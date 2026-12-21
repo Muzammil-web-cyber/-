@@ -455,7 +455,7 @@ export function TeacherDashboardView({
               {filteredObjectives.map((att) => {
                 const total = att.total || 10;
                 const pct = Math.round((att.score / total) * 100);
-                const passed = att.score >= Math.ceil(total * 0.8);
+                const passed = att.score >= Math.ceil(total * 0.9);
                 const isExpanded = expandedAttemptId === att.id;
                 const chapter = ALL_CHAPTERS.find((c) => c.id === att.chapterId);
 
@@ -475,7 +475,10 @@ export function TeacherDashboardView({
                         </div>
                         <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums">
                           <span className="font-bold text-[#0F3D34]">
-                            اسکور: {att.score} / {total} ({pct}%)
+                            اسکور:{' '}
+                            <span className="ltr-frac">
+                              {att.score}/{total} ({pct}%)
+                            </span>
                           </span>
                           <span className="text-[#A67C2E]">+{att.lightsEarned} انوارِ علم</span>
                         </div>
@@ -489,7 +492,7 @@ export function TeacherDashboardView({
                               : 'bg-[#FAF0F0] text-[#9A3434]'
                           }`}
                         >
-                          {passed ? 'کامیاب (80%+)' : 'دوبارہ کوشش درکار'}
+                          {passed ? 'کامیاب (90%+)' : 'دوبارہ کوشش درکار'}
                         </span>
                         {chapter && (
                           <button

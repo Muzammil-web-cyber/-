@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,6 +8,8 @@ import {
   ChevronDown,
   ChevronUp,
   Lock,
+  Mic,
+  MicOff,
   PenTool,
   RotateCcw,
   Volume2,
@@ -16,8 +18,13 @@ import {
 import {
   ALL_ABWAB_GARDAN,
   BAB_CATEGORIES,
-  normalizeSarfAnswer,
+  BAB_OPTIONS,
+  HAFT_AQSAM_OPTIONS,
+  SEEGHA_OPTIONS,
+  SHASH_AQSAM_OPTIONS,
+  evaluateSarfAnswer,
   type BabCategory,
+  type SarfMatchResult,
   type SeeghaQuestion,
 } from '../data/abwabCurriculum';
 import {
@@ -28,6 +35,11 @@ import {
   type MaadiTypeId,
 } from '../lib/maadiTypes';
 import { speakArabic } from '../lib/speech';
+import {
+  isVoiceRecognitionSupported,
+  startUrduVoiceRecognition,
+  type SpeechRecognitionInstance,
+} from '../lib/voiceRecognition';
 
 interface ConjugatorViewProps {
   userId?: string;
@@ -38,13 +50,13 @@ type MainPage = 'maadi_lesson' | 'gardans' | 'seegha_exam';
 type GardanTense = MaadiTypeId | 'mudari';
 type FieldKey = 'wazn' | 'seegha' | 'bahs' | 'shashAqsam' | 'haftAqsam' | 'bab';
 
-const PARSE_FIELDS: { key: FieldKey; label: string }[] = [
+const PARSE_FIELDS: { key: FieldKey; label: string; options?: string[]; voice?: boolean }[] = [
   { key: 'wazn', label: 'بر وزن' },
-  { key: 'seegha', label: 'صیغہ' },
+  { key: 'seegha', label: 'صیغہ', options: SEEGHA_OPTIONS, voice: true },
   { key: 'bahs', label: 'بحث' },
-  { key: 'shashAqsam', label: 'شش اقسام' },
-  { key: 'haftAqsam', label: 'ہفت اقسام' },
-  { key: 'bab', label: 'از باب' },
+  { key: 'shashAqsam', label: 'شش اقسام', options: SHASH_AQSAM_OPTIONS, voice: true },
+  { key: 'haftAqsam', label: 'ہفت اقسام', options: HAFT_AQSAM_OPTIONS, voice: true },
+  { key: 'bab', label: 'از باب', options: BAB_OPTIONS, voice: true },
 ];
 
 type AnswerMap = Record<string, Record<FieldKey, string>>;
@@ -100,21 +112,16 @@ function emptyAnswersFor(questions: SeeghaQuestion[]): AnswerMap {
   return map;
 }
 
-function isFieldCorrect(q: SeeghaQuestion, key: FieldKey, userVal: string): boolean {
-  const normUser = normalizeSarfAnswer(userVal);
-  if (!normUser) return false;
-
+function checkField(q: SeeghaQuestion, key: FieldKey, userVal: string): SarfMatchResult {
   if (key === 'wazn') {
-    const accepted = [q.wazn, ...(q.acceptedWazn ?? [])].map(normalizeSarfAnswer);
-    return accepted.includes(normUser);
+    const accepted = [q.wazn, ...(q.acceptedWazn ?? [])];
+    return evaluateSarfAnswer(userVal, accepted);
   }
   if (key === 'bab') {
-    const accepted = [q.bab, ...(q.acceptedBab ?? [])].map(normalizeSarfAnswer);
-    return accepted.some(
-      (a) => a === normUser || (normUser.length >= 4 && a.includes(normUser))
-    );
+    const accepted = [q.bab, ...(q.acceptedBab ?? [])];
+    return evaluateSarfAnswer(userVal, accepted, { allowBabSubstring: true });
   }
-  return normUser === normalizeSarfAnswer(q[key]);
+  return evaluateSarfAnswer(userVal, [q[key]]);
 }
 
 export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProps) {
@@ -140,12 +147,115 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
     totalFields: number;
     percent: number;
     passed: boolean;
-    details: Record<string, Record<FieldKey, boolean>>;
+    details: Record<string, Record<FieldKey, SarfMatchResult>>;
   } | null>(null);
+
+  // Voice answer state (built-in browser Speech Recognition, lang="ur-PK")
+  const [voiceSupported, setVoiceSupported] = useState(false);
+  const [listeningFieldId, setListeningFieldId] = useState<string | null>(null);
+  const [voiceNotices, setVoiceNotices] = useState<Record<string, { type: 'ok' | 'err'; text: string }>>({});
+  const [manualVoiceFields, setManualVoiceFields] = useState<Record<string, boolean>>({});
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+
+  useEffect(() => {
+    setVoiceSupported(isVoiceRecognitionSupported());
+    return () => {
+      recognitionRef.current?.abort();
+      recognitionRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     setProgress(loadProgress(userId));
   }, [userId]);
+
+  const stopListening = () => {
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        // ignore if already stopped
+      }
+      recognitionRef.current = null;
+    }
+    setListeningFieldId(null);
+  };
+
+  const handleToggleVoice = (qId: string, fieldKey: FieldKey, options?: string[]) => {
+    const fieldDomId = `${qId}-${fieldKey}`;
+    if (listeningFieldId === fieldDomId) {
+      stopListening();
+      return;
+    }
+
+    stopListening();
+    setVoiceNotices((prev) => {
+      const next = { ...prev };
+      delete next[fieldDomId];
+      return next;
+    });
+    setListeningFieldId(fieldDomId);
+
+    const instance = startUrduVoiceRecognition({
+      onResult: ({ transcript, alternatives }) => {
+        // First check if any recognized alternative exactly matches a canonical option
+        let exactOption: string | null = null;
+        if (options && options.length > 0) {
+          for (const candidate of [transcript, ...alternatives]) {
+            for (const opt of options) {
+              const res = evaluateSarfAnswer(candidate, [opt], {
+                allowBabSubstring: fieldKey === 'bab',
+              });
+              if (res.matched && res.exact) {
+                exactOption = opt;
+                break;
+              }
+            }
+            if (exactOption) break;
+          }
+        }
+
+        if (exactOption) {
+          handleFieldChange(qId, fieldKey, exactOption);
+          setManualVoiceFields((prev) => ({ ...prev, [fieldDomId]: false }));
+          setVoiceNotices((prev) => ({
+            ...prev,
+            [fieldDomId]: {
+              type: 'ok',
+              text: `آپ کی آواز سے درج ہوا: «${exactOption}»`,
+            },
+          }));
+        } else {
+          // Put raw spoken words into an editable input so student can see & fix them before checking
+          handleFieldChange(qId, fieldKey, transcript);
+          setManualVoiceFields((prev) => ({ ...prev, [fieldDomId]: true }));
+          setVoiceNotices((prev) => ({
+            ...prev,
+            [fieldDomId]: {
+              type: 'ok',
+              text: `آپ کی آواز سے درج ہوا: «${transcript}» — ضرورت ہو تو درست کر لیں۔`,
+            },
+          }));
+        }
+      },
+      onError: (urduMessage) => {
+        setVoiceNotices((prev) => ({
+          ...prev,
+          [fieldDomId]: { type: 'err', text: urduMessage },
+        }));
+      },
+      onEnd: () => {
+        recognitionRef.current = null;
+        setListeningFieldId((curr) => (curr === fieldDomId ? null : curr));
+      },
+    });
+
+    if (!instance) {
+      setListeningFieldId(null);
+      return;
+    }
+    recognitionRef.current = instance;
+  };
 
   const babIndex = useMemo(
     () => ALL_ABWAB_GARDAN.findIndex((b) => b.id === selectedId),
@@ -165,6 +275,9 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
     const target = ALL_ABWAB_GARDAN[idx];
     setSelectedId(id);
     setCategoryFilter(target.category);
+    stopListening();
+    setManualVoiceFields({});
+    setVoiceNotices({});
     setAnswers(emptyAnswersFor(target.seeghaQuestions));
     setSubmittedResult(null);
     setActiveQIndex(0);
@@ -190,14 +303,14 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
   const handleGradeExam = () => {
     let correctFields = 0;
     const totalFields = bab.seeghaQuestions.length * PARSE_FIELDS.length;
-    const details: Record<string, Record<FieldKey, boolean>> = {};
+    const details: Record<string, Record<FieldKey, SarfMatchResult>> = {};
 
     for (const q of bab.seeghaQuestions) {
-      const qRes = {} as Record<FieldKey, boolean>;
+      const qRes = {} as Record<FieldKey, SarfMatchResult>;
       for (const f of PARSE_FIELDS) {
-        const ok = isFieldCorrect(q, f.key, answers[q.id]?.[f.key] ?? '');
-        qRes[f.key] = ok;
-        if (ok) correctFields += 1;
+        const res = checkField(q, f.key, answers[q.id]?.[f.key] ?? '');
+        qRes[f.key] = res;
+        if (res.matched) correctFields += 1;
       }
       details[q.id] = qRes;
     }
@@ -223,6 +336,9 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
   };
 
   const handleResetExam = () => {
+    stopListening();
+    setVoiceNotices({});
+    setManualVoiceFields({});
     setAnswers(emptyAnswersFor(bab.seeghaQuestions));
     setSubmittedResult(null);
     setActiveQIndex(0);
@@ -258,17 +374,21 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
           <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-white">
             🔄 گردانیں، ماضی کی اقسام اور صیغہ پہچان
           </h1>
-          <p className="text-xs sm:text-sm text-[#DCE7F5]">
-            تیسیر ابواب الصرف کے ۲۲ ابواب · مکمل: <strong className="text-[#E8C872] tabular-nums">{passedCount}/{ALL_ABWAB_GARDAN.length}</strong> · ۹۰٪ پر اگلی گردان Unlock
+          <p className="text-sm text-[#DCE7F5]">
+            تیسیر ابواب الصرف کے 22 ابواب · مکمل:{' '}
+            <strong className="text-[#E8C872] ltr-frac">
+              {passedCount}/{ALL_ABWAB_GARDAN.length}
+            </strong>{' '}
+            · 90% پر اگلی گردان Unlock
           </p>
         </div>
 
         {/* 3 Separate Clean Sub-Page Tabs */}
         <div className="flex flex-wrap gap-1.5 bg-white/10 p-1 rounded-xl shrink-0">
           {[
-            { id: 'maadi_lesson' as MainPage, label: '۱۔ ماضی کی ۶ اقسام', icon: BookOpen },
-            { id: 'gardans' as MainPage, label: '۲۔ گردانیں', icon: BookOpenCheck },
-            { id: 'seegha_exam' as MainPage, label: '۳۔ صیغے حل کریں', icon: PenTool },
+            { id: 'maadi_lesson' as MainPage, label: '1. ماضی کی 6 اقسام', icon: BookOpen },
+            { id: 'gardans' as MainPage, label: '2. گردانیں (22 ابواب)', icon: BookOpenCheck },
+            { id: 'seegha_exam' as MainPage, label: '3. صیغے حل کریں', icon: PenTool },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = page === tab.id;
@@ -340,8 +460,9 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
               </button>
             </div>
 
-            {/* Compact 14-Form Grid for Lesson Example */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {/* 14-Form Conjugation Grid (horizontally scrollable on very narrow phones) */}
+            <div className="scroll-table-wrap">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 min-w-[280px]">
               {lessonForms.map((item, idx) => (
                 <button
                   key={idx}
@@ -357,6 +478,7 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
                   </span>
                 </button>
               ))}
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E3EAF3]">
@@ -507,8 +629,9 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
               {gardanRuleMeta ? gardanRuleMeta.formulaText : MUDARI_FORMATION_RULE}
             </div>
 
-            {/* Compact 14-Form Table */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            {/* 14-Form Conjugation Table (horizontally scrollable on narrow screens) */}
+            <div className="scroll-table-wrap">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 min-w-[280px]">
               {gardanForms.map((item, idx) => (
                 <button
                   key={idx}
@@ -524,6 +647,7 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
                   </span>
                 </button>
               ))}
+              </div>
             </div>
 
             <div className="flex justify-end pt-2 border-t border-[#E3EAF3]">
@@ -561,9 +685,11 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
             {guideOpen && (
               <div className="p-4 sm:p-5 space-y-3 text-xs sm:text-sm text-[#394B61] leading-[1.95]">
                 <p>
-                  <strong>ہدایت:</strong> ہر باب کے ۵ صیغے حل کرنے کے لیے ترتیب وار{' '}
-                  <strong>بر وزن، صیغہ، بحث، شش اقسام، ہفت اقسام، از باب</strong> ہاتھ سے ٹائپ کریں۔
-                  اعراب لکھنا ضروری نہیں۔ <strong>۹۰٪ نمبر (۲۷/۳۰ خانے)</strong> حاصل کرنے پر اگلی گردان{' '}
+                  <strong>ہدایت:</strong> ہر باب کے 5 صیغے حل کرنے کے لیے{' '}
+                  <strong>صیغہ، شش اقسام، ہفت اقسام اور از باب</strong> فہرست سے منتخب کریں، اور{' '}
+                  <strong>بر وزن</strong> و <strong>بحث</strong> ٹائپ کریں (معمولی املا کے فرق پر
+                  نمبر نہیں کٹیں گے اور اعراب لکھنا ضروری نہیں)۔{' '}
+                  <strong className="ltr-frac">90% (27/30)</strong> خانے درست ہونے پر اگلی گردان{' '}
                   <strong>Unlock</strong> ہو گی۔
                 </p>
                 <div className="bg-[#FAF6EA] border border-[#DEC98A] rounded-xl p-3.5">
@@ -641,8 +767,8 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="text-xs font-bold text-[#4A607A] tabular-nums">
-                    صیغہ {activeQIndex + 1} / ۵
+                  <span className="text-xs font-bold text-[#4A607A]">
+                    صیغہ <span className="ltr-frac">{activeQIndex + 1}/5</span>
                   </span>
                   <span className="font-arabic text-3xl sm:text-4xl font-bold text-[#1E3A5F]">
                     {activeQuestion.word}
@@ -657,44 +783,139 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
                 </button>
               </div>
 
-              {/* Exact 6 Blank Lines (No Examples/Placeholders) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Selectable dropdowns + Voice mic button for صیغہ, شش اقسام, ہفت اقسام, باب + fuzzy-checked inputs for بر وزن & بحث */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {PARSE_FIELDS.map((field) => {
+                  const fieldDomId = `${activeQuestion.id}-${field.key}`;
                   const val = answers[activeQuestion.id]?.[field.key] ?? '';
                   const checked = submittedResult?.details[activeQuestion.id]?.[field.key];
+                  const isExact = checked?.matched && checked.exact;
+                  const isFuzzy = checked?.matched && !checked.exact;
+                  const isWrong = checked && !checked.matched;
+                  const isListening = listeningFieldId === fieldDomId;
+                  const vNotice = voiceNotices[fieldDomId];
+                  const useManualText = !field.options || Boolean(manualVoiceFields[fieldDomId]);
+
+                  const fieldClass = `flex-1 min-w-0 w-full min-h-[48px] ps-3.5 pe-10 py-2.5 text-base rounded-xl border focus:outline-none transition-colors ${
+                    isExact
+                      ? 'bg-[#EDF9F1] border-[#1F7A4C] text-[#145333]'
+                      : isFuzzy
+                        ? 'bg-[#FFF9E8] border-[#B6851C] text-[#5C4312]'
+                        : isWrong
+                          ? 'bg-[#FDF1F1] border-[#B43C3C] text-[#802525]'
+                          : isListening
+                            ? 'bg-[#EEF5FF] border-[#1E3A5F] text-[#1A211F]'
+                            : 'bg-[#FAFBFD] border-[#C9D6E6] focus:border-[#1E3A5F] text-[#1A211F]'
+                  }`;
                   return (
-                    <div key={field.key} className="space-y-1">
-                      <label
-                        htmlFor={`${activeQuestion.id}-${field.key}`}
-                        className="block text-xs font-bold text-[#162C49]"
-                      >
-                        {field.label}:
-                      </label>
-                      <div className="relative">
-                        <input
-                          id={`${activeQuestion.id}-${field.key}`}
-                          type="text"
-                          value={val}
-                          onChange={(e) =>
-                            handleFieldChange(activeQuestion.id, field.key, e.target.value)
-                          }
-                          className={`w-full px-3.5 py-2 text-sm rounded-lg border focus:outline-none transition-colors ${
-                            checked === true
-                              ? 'bg-[#EDF9F1] border-[#1F7A4C] text-[#145333]'
-                              : checked === false
-                                ? 'bg-[#FDF1F1] border-[#B43C3C] text-[#802525]'
-                                : 'bg-[#FAFBFD] border-[#C9D6E6] focus:border-[#1E3A5F] text-[#1A211F]'
-                          }`}
-                        />
-                        {checked === true && (
-                          <CheckCircle2 className="w-4 h-4 text-[#1F7A4C] absolute end-3 top-1/2 -translate-y-1/2" />
-                        )}
-                        {checked === false && (
-                          <XCircle className="w-4 h-4 text-[#B43C3C] absolute end-3 top-1/2 -translate-y-1/2" />
+                    <div key={field.key} className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <label
+                          htmlFor={fieldDomId}
+                          className="block text-sm font-bold text-[#162C49]"
+                        >
+                          {field.label}:
+                        </label>
+                        {field.options && manualVoiceFields[fieldDomId] && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setManualVoiceFields((prev) => ({
+                                ...prev,
+                                [fieldDomId]: false,
+                              }))
+                            }
+                            className="text-xs font-bold text-[#1E3A5F] hover:underline cursor-pointer"
+                          >
+                            فہرست سے منتخب کریں
+                          </button>
                         )}
                       </div>
-                      {checked === false && (
-                        <p className="text-[11px] text-[#9A3434]">
+                      <div className="flex items-center gap-2">
+                        <div className="relative flex-1 min-w-0">
+                          {!useManualText && field.options ? (
+                            <select
+                              id={fieldDomId}
+                              value={val}
+                              onChange={(e) =>
+                                handleFieldChange(activeQuestion.id, field.key, e.target.value)
+                              }
+                              className={fieldClass}
+                            >
+                              <option value="">-- منتخب کریں --</option>
+                              {field.options.map((opt) => (
+                                <option key={opt} value={opt}>
+                                  {opt}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <input
+                              id={fieldDomId}
+                              type="text"
+                              value={val}
+                              onChange={(e) =>
+                                handleFieldChange(activeQuestion.id, field.key, e.target.value)
+                              }
+                              className={fieldClass}
+                            />
+                          )}
+                          {isExact && (
+                            <CheckCircle2 className="w-5 h-5 text-[#1F7A4C] absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          )}
+                          {isFuzzy && (
+                            <CheckCircle2 className="w-5 h-5 text-[#B6851C] absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          )}
+                          {isWrong && (
+                            <XCircle className="w-5 h-5 text-[#B43C3C] absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          )}
+                        </div>
+
+                        {field.voice && voiceSupported && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleToggleVoice(activeQuestion.id, field.key, field.options)
+                            }
+                            aria-label={isListening ? 'سننا بند کریں' : `${field.label} بول کر بتائیں`}
+                            title={isListening ? 'سننا بند کریں' : 'بول کر جواب بتائیں'}
+                            className={`min-w-[48px] min-h-[48px] rounded-xl border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                              isListening
+                                ? 'bg-[#9A3434] border-[#9A3434] text-white animate-pulse'
+                                : 'bg-[#EEF3FA] border-[#C9D6E6] text-[#1E3A5F] hover:bg-[#DCE7F5]'
+                            }`}
+                          >
+                            {isListening ? (
+                              <MicOff className="w-5 h-5" />
+                            ) : (
+                              <Mic className="w-5 h-5" />
+                            )}
+                          </button>
+                        )}
+                      </div>
+
+                      {isListening && (
+                        <p className="text-sm font-bold text-[#1E3A5F] leading-[2]">
+                          بولیں، سن رہا ہوں...
+                        </p>
+                      )}
+                      {!isListening && vNotice && (
+                        <p
+                          className={`text-sm leading-[2] ${
+                            vNotice.type === 'err' ? 'text-[#9A3434]' : 'text-[#1E3A5F]'
+                          }`}
+                        >
+                          {vNotice.text}
+                        </p>
+                      )}
+                      {isFuzzy && (
+                        <p className="text-sm text-[#6B4E16] leading-[2]">
+                          صیغہ درست ہے، املا درست کر لیں — درست املا:{' '}
+                          <strong>{activeQuestion[field.key]}</strong>
+                        </p>
+                      )}
+                      {isWrong && (
+                        <p className="text-sm text-[#9A3434] leading-[2]">
                           درست جواب: <strong>{activeQuestion[field.key]}</strong>
                         </p>
                       )}
@@ -758,9 +979,11 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
                       ? `🎉 ماشاءاللہ! آپ کامیاب ہو گئے (${submittedResult.percent}%)`
                       : `ابھی ۹۰٪ مکمل نہیں ہوا (${submittedResult.percent}%)`}
                   </p>
-                  <p className="text-xs tabular-nums">
-                    درست خانے: <strong>{submittedResult.correctFields}</strong> /{' '}
-                    <strong>{submittedResult.totalFields}</strong>
+                  <p className="text-sm">
+                    درست خانے:{' '}
+                    <strong className="ltr-frac">
+                      {submittedResult.correctFields}/{submittedResult.totalFields}
+                    </strong>
                   </p>
                 </div>
                 {submittedResult.passed && nextBab && (

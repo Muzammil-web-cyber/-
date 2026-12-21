@@ -142,7 +142,7 @@ export async function recordObjectiveAttempt(params: {
   const { profile, chapterId, chapterNumber, chapterTitle, score, answers } = params;
   const total = params.total === 10 || answers.length === 10 ? 10 : 5;
   const attemptId = makeSafeId(`obj_${chapterNumber}`);
-  const passThreshold = Math.ceil(total * 0.8); // 4/5 or 8/10
+  const passThreshold = Math.ceil(total * 0.9); // 90% required (5/5 or 9/10)
   const passed = score >= passThreshold;
   const perfect = score === total;
   const alreadyCompleted = profile.completedChapters.includes(chapterId);
@@ -737,5 +737,45 @@ export async function reviewCertificateRequest(params: {
     teacherNote: cleanNote,
     reviewedBy: teacherUid,
     issuedAt,
+  };
+}
+
+export async function markRulesLevelComplete(
+  profile: UserProfile,
+  markerId = 'rules-complete'
+): Promise<UserProfile> {
+  if (profile.completedChapters.includes(markerId)) {
+    return profile;
+  }
+  const nextCompleted = [...profile.completedChapters, markerId].slice(0, 25);
+  const nextLights = profile.knowledgeLights + 80;
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'users', profile.uid), {
+      completedChapters: arrayUnion(markerId),
+      knowledgeLights: nextLights,
+      updatedAt: serverTimestamp(),
+    });
+    batch.set(
+      doc(db, 'leaderboard', profile.uid),
+      {
+        uid: profile.uid,
+        displayName: profile.displayName.slice(0, 80),
+        rankTitle: getRankForLights(nextLights).title,
+        knowledgeLights: nextLights,
+        sealsCount: profile.earnedSeals.length,
+        chaptersCompleted: nextCompleted.length,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `users/${profile.uid}`);
+  }
+  return {
+    ...profile,
+    completedChapters: nextCompleted,
+    knowledgeLights: nextLights,
   };
 }

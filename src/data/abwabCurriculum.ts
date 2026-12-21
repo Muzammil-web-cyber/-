@@ -1010,15 +1010,145 @@ export const ALL_ABWAB_GARDAN: GardanBab[] = [
   },
 ];
 
-/** Normalizes Urdu/Arabic strings so grading ignores harakaat, punctuation, spaces, and minor glyph variants */
+export const SEEGHA_OPTIONS: string[] = [...SEEGHA_LABELS];
+
+export const SHASH_AQSAM_OPTIONS: string[] = [
+  'ثلاثی مجرد',
+  'ثلاثی مزید فیہ',
+  'رباعی مجرد',
+  'رباعی مزید فیہ',
+  'خماسی مجرد',
+  'خماسی مزید فیہ',
+];
+
+export const HAFT_AQSAM_OPTIONS: string[] = [
+  'صحیح',
+  'مہموز',
+  'مضاعف',
+  'مثال',
+  'اجوف',
+  'ناقص',
+  'لفیف',
+];
+
+export const BAB_OPTIONS: string[] = Array.from(
+  new Set(ALL_ABWAB_GARDAN.flatMap((b) => b.seeghaQuestions.map((q) => q.bab)))
+);
+
+export interface SarfMatchResult {
+  matched: boolean;
+  exact: boolean;
+  similarity: number;
+  expected: string;
+}
+
+const URDU_ARABIC_DIGITS: Record<string, string> = {
+  '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4',
+  '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
+  '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+  '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+};
+
+/**
+ * Normalizes Urdu/Arabic strings so grading ignores extra spaces, harakaat (اعراب),
+ * zero-width characters, punctuation, numeral styles, and common glyph variants
+ * (ی/ي/ى/ے/ئ, ک/ك, ہ/ه/ة/ۃ/ھ, أ/إ/آ/ٱ, ؤ).
+ */
 export function normalizeSarfAnswer(raw: string): string {
   return raw
     .trim()
-    .replace(/[\u064B-\u065F\u0670\u0640]/g, '') // strip harakaat & tatweel
+    .replace(/\s+/g, ' ') // collapse extra spaces first
+    .replace(/[\u200B-\u200F\u202A-\u202E\uFEFF]/g, '') // strip invisible bidi/ZWJ chars
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '') // strip Arabic diacritics & tatweel
     .replace(/[أإآٱ]/g, 'ا')
-    .replace(/[ىي]/g, 'ی')
+    .replace(/[ىيےئ]/g, 'ی')
     .replace(/ك/g, 'ک')
-    .replace(/ة/g, 'ہ')
-    .replace(/[\s،,۔.\-—:/()«»]/g, '')
+    .replace(/[هةۃھ]/g, 'ہ')
+    .replace(/ؤ/g, 'و')
+    .replace(/[۰-۹٠-٩]/g, (d) => URDU_ARABIC_DIGITS[d] ?? d)
+    .replace(/[\s،,۔.\-—:/()«»'"؛;؟?!]/g, '')
     .toLowerCase();
+}
+
+/** Standard Levenshtein edit distance between two normalized strings. */
+function levenshteinDistance(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+
+  let prev = new Array<number>(n + 1);
+  let curr = new Array<number>(n + 1);
+  for (let j = 0; j <= n; j++) prev[j] = j;
+
+  for (let i = 1; i <= m; i++) {
+    curr[0] = i;
+    const chA = a[i - 1];
+    for (let j = 1; j <= n; j++) {
+      const cost = chA === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(
+        prev[j] + 1,      // deletion
+        curr[j - 1] + 1,  // insertion
+        prev[j - 1] + cost // substitution
+      );
+    }
+    const tmp = prev;
+    prev = curr;
+    curr = tmp;
+  }
+  return prev[n];
+}
+
+/** Similarity ratio between 0 and 1 using Levenshtein distance. */
+export function sarfSimilarity(a: string, b: string): number {
+  if (!a && !b) return 1;
+  if (!a || !b) return 0;
+  const maxLen = Math.max(a.length, b.length);
+  return 1 - levenshteinDistance(a, b) / maxLen;
+}
+
+export const FUZZY_ACCEPT_THRESHOLD = 0.8;
+
+/**
+ * Evaluates a student's answer against one or more accepted Urdu/Arabic answers.
+ * - Exact match after normalization => matched: true, exact: true
+ * - Similarity >= 80% => matched: true, exact: false (no marks deducted; show spelling hint)
+ * - Otherwise => matched: false, exact: false
+ */
+export function evaluateSarfAnswer(
+  userVal: string,
+  acceptedTargets: string[],
+  options?: { allowBabSubstring?: boolean }
+): SarfMatchResult {
+  const primary = acceptedTargets[0] ?? '';
+  const normUser = normalizeSarfAnswer(userVal);
+  if (!normUser) {
+    return { matched: false, exact: false, similarity: 0, expected: primary };
+  }
+
+  let bestSim = 0;
+  for (const rawTarget of acceptedTargets) {
+    const normTarget = normalizeSarfAnswer(rawTarget);
+    if (!normTarget) continue;
+
+    if (normUser === normTarget) {
+      return { matched: true, exact: true, similarity: 1, expected: primary };
+    }
+    if (
+      options?.allowBabSubstring &&
+      normUser.length >= 4 &&
+      normTarget.includes(normUser) &&
+      normUser.length / normTarget.length >= 0.75
+    ) {
+      return { matched: true, exact: true, similarity: 1, expected: primary };
+    }
+
+    const sim = sarfSimilarity(normUser, normTarget);
+    if (sim > bestSim) bestSim = sim;
+  }
+
+  if (bestSim >= FUZZY_ACCEPT_THRESHOLD) {
+    return { matched: true, exact: false, similarity: bestSim, expected: primary };
+  }
+  return { matched: false, exact: false, similarity: bestSim, expected: primary };
 }

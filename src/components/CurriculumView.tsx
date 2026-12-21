@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { CheckCircle2, Bookmark as BookmarkIcon, ArrowLeft, Lock, Trash2 } from 'lucide-react';
-import { ALL_CHAPTERS, CURRICULUM_STAGES } from '../data/curriculum';
+import { CheckCircle2, Bookmark as BookmarkIcon, ArrowLeft, Lock, Trash2, BookOpen } from 'lucide-react';
+import { ALL_CHAPTERS, CURRICULUM_STAGES, RULES_LEVEL_COMPLETE_ID } from '../data/curriculum';
+import { ALL_SARFI_QAWANIN } from '../data/sarfiQawanin';
 import { getStageLockInfo } from '../lib/stageUnlock';
 import type { Bookmark, ObjectiveAttempt, StageId, UserProfile, WrittenSubmission } from '../types/sarf';
 
@@ -13,6 +14,7 @@ interface CurriculumViewProps {
   submissions: WrittenSubmission[];
   bookmarks: Bookmark[];
   onOpenChapter: (chapterId: string) => void;
+  onOpenRulesLevel: () => void;
   onRemoveBookmark: (id: string) => void;
 }
 
@@ -23,6 +25,7 @@ export function CurriculumView({
   submissions,
   bookmarks,
   onOpenChapter,
+  onOpenRulesLevel,
   onRemoveBookmark,
 }: CurriculumViewProps) {
   const [stageFilter, setStageFilter] = useState<'all' | StageId>('all');
@@ -32,7 +35,13 @@ export function CurriculumView({
   const filtered =
     stageFilter === 'all'
       ? ALL_CHAPTERS
-      : ALL_CHAPTERS.filter((c) => c.stage === stageFilter);
+      : stageFilter === 'rules'
+        ? []
+        : ALL_CHAPTERS.filter((c) => c.stage === stageFilter);
+
+  const showRulesCard = stageFilter === 'all' || stageFilter === 'rules';
+  const rulesLockInfo = getStageLockInfo('rules', completed, isTeacher);
+  const rulesCompleted = completed.includes(RULES_LEVEL_COMPLETE_ID);
 
   const getBestAttempt = (chapterId: string): ObjectiveAttempt | null => {
     const chAttempts = attempts.filter((a) => a.chapterId === chapterId);
@@ -55,61 +64,124 @@ export function CurriculumView({
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-10 pb-20">
-      {/* Architectural Header Banner */}
-      <div className="relative h-52 sm:h-60 rounded-xl overflow-hidden border border-[#DED9CC] bg-[#0F3D34]">
+      {/* Header Banner */}
+      <div className="relative min-h-[210px] rounded-2xl overflow-hidden border border-[#DED9CC] bg-[#0F3D34]">
         {!bannerFailed && (
           <img
             src={LIBRARY_IMG}
             alt="علم الصرف کے ابواب کی درس گاہ"
             referrerPolicy="no-referrer"
             onError={() => setBannerFailed(true)}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover absolute inset-0"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-l from-[#0F3D34]/90 via-[#0F3D34]/65 to-[#0F3D34]/30 flex flex-col justify-end p-6 sm:p-8 text-white">
-          <p className="text-xs text-white/80 mb-1">مرحلہ وار نصاب · آسان تا ماہرانہ</p>
-          <h1 className="font-editorial text-3xl sm:text-4xl font-bold">
-            مکمل ۱۲ ابوابِ علم الصرف
+        <div className="relative z-10 bg-gradient-to-l from-[#0F3D34]/92 via-[#0F3D34]/75 to-[#0F3D34]/45 flex flex-col justify-end p-6 sm:p-8 text-white space-y-2 min-h-[210px]">
+          <p className="text-sm text-white/90">5 درجات · ترتیب وار نصاب · 90% امتحان پر اگلا درجہ</p>
+          <h1 className="font-editorial text-[26px] sm:text-[30px] font-bold text-white">
+            مکمل 12 اسباق اور 81 صرفی قوانین
           </h1>
-          <p className="text-sm text-white/85 mt-1 max-w-xl">
-            ہر باب میں مختصر قواعد اور ۴۵ منٹ کا ۲۰ سوالی امتحان (۵ معروضی + ۱۵ مشقی) شامل ہے۔
+          <p className="text-white/90 max-w-2xl leading-[2.1]">
+            ہر سبق میں آسان تعریف، مثالیں، جدول، مشق اور 45 منٹ کا امتحان (5 معروضی + 15 مشقی) شامل
+            ہے۔ درجہ 4 میں 81 قوانین PDF کے ساتھ ایک ایک کر کے پڑھیں۔
           </p>
         </div>
       </div>
 
-      {/* Stage Filter Segmented Bar (Interactive buttons allowed) */}
-      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-[#EFECE4] rounded-lg w-fit">
+      {/* 5-Level Filter Bar */}
+      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-[#EFECE4] rounded-xl w-fit">
         <button
+          type="button"
           onClick={() => setStageFilter('all')}
-          className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+          className={`touch-btn px-4 py-2 text-sm font-bold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
             stageFilter === 'all'
               ? 'bg-white text-[#0F3D34] shadow-sm'
               : 'text-[#525E59] hover:text-[#1A211F]'
           }`}
         >
-          تمام ابواب (۱۲)
+          تمام درجات (5)
         </button>
         {CURRICULUM_STAGES.map((st) => {
           const stLock = getStageLockInfo(st.id, completed, isTeacher);
           return (
             <button
               key={st.id}
+              type="button"
               onClick={() => setStageFilter(st.id)}
-              className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1 ${
+              className={`touch-btn px-4 py-2 text-sm font-bold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
                 stageFilter === st.id
                   ? 'bg-white text-[#0F3D34] shadow-sm'
                   : 'text-[#525E59] hover:text-[#1A211F]'
               }`}
             >
-              {!stLock.unlocked && <Lock className="w-3 h-3" />}
+              {!stLock.unlocked && <Lock className="w-3.5 h-3.5 shrink-0" />}
               <span>{st.title.split(':')[0]}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Chapters Grid */}
+      {/* Chapters + Level 4 Rules Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {showRulesCard && (
+          <button
+            type="button"
+            onClick={onOpenRulesLevel}
+            className={`text-start rounded-2xl p-6 flex flex-col justify-between transition-colors cursor-pointer group border-2 ${
+              !rulesLockInfo.unlocked
+                ? 'bg-[#F4F1E9] border-[#DED9CC] opacity-85 hover:border-[#A67C2E]/60'
+                : 'bg-[#FFFBF9] border-[#5B2333]/40 hover:border-[#5B2333]'
+            }`}
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2 text-sm text-[#5B2333]">
+                <span className="font-bold">درجہ 4 · PDF رسالہ</span>
+                {rulesCompleted ? (
+                  <span className="inline-flex items-center gap-1 text-[#0F3D34] font-bold">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>مکمل</span>
+                  </span>
+                ) : !rulesLockInfo.unlocked ? (
+                  <span className="inline-flex items-center gap-1 text-[#9A3434] font-bold">
+                    <Lock className="w-4 h-4 shrink-0" />
+                    <span className="font-ui">LOCK 🔒</span>
+                  </span>
+                ) : null}
+              </div>
+
+              <h2 className="font-editorial text-[24px] font-bold text-[#2D171E] group-hover:text-[#5B2333] inline-flex items-center gap-2">
+                <BookOpen className="w-5 h-5 shrink-0" />
+                <span>81 صرفی قوانین (8 ابواب)</span>
+              </h2>
+              <p className="text-sm text-[#525E59] leading-[2.1]">
+                صحیح، مہموز، مضاعف و ادغام، مثال، اجوف، ناقص، لفیف اور اسماء مشتقہ کے تمام 81 قوانین
+                — ہر قانون کے ساتھ واجب/جائز حکم، مشق اور امتحان۔
+              </p>
+            </div>
+
+            <div className="pt-5 mt-5 border-t border-[#F0E4E7] flex items-center justify-between text-sm">
+              {!rulesLockInfo.unlocked ? (
+                <span className="text-[#9A3434] font-bold">
+                  پہلے {rulesLockInfo.prevStageShortTitle} پاس کریں (
+                  <span className="ltr-frac">
+                    {rulesLockInfo.passedCount}/{rulesLockInfo.requiredCount}
+                  </span>
+                  )
+                </span>
+              ) : (
+                <>
+                  <span className="text-[#5B2333] font-bold">
+                    {ALL_SARFI_QAWANIN.length} قوانین · PDF
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[#5B2333] font-bold">
+                    <span>کھولیں</span>
+                    <ArrowLeft className="w-4 h-4 shrink-0" />
+                  </span>
+                </>
+              )}
+            </div>
+          </button>
+        )}
+
         {filtered.map((chapter) => {
           const isCompleted = completed.includes(chapter.id);
           const lockInfo = getStageLockInfo(chapter.stage, completed, isTeacher);
@@ -120,61 +192,80 @@ export function CurriculumView({
           return (
             <button
               key={chapter.id}
+              type="button"
               onClick={() => onOpenChapter(chapter.id)}
-              className={`text-start rounded-xl p-6 flex flex-col justify-between transition-colors cursor-pointer group border ${
+              className={`text-start rounded-2xl p-6 flex flex-col justify-between transition-colors cursor-pointer group border ${
                 locked
                   ? 'bg-[#F4F1E9] border-[#DED9CC] opacity-85 hover:border-[#A67C2E]/60'
                   : 'bg-white border-[#DED9CC] hover:border-[#0F3D34]'
               }`}
             >
               <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2 text-xs text-[#525E59]">
+                <div className="flex items-center justify-between gap-2 text-sm text-[#525E59]">
                   <span>
-                    {chapter.stageTitle} · {chapter.difficulty}
+                    {chapter.stageTitle.split(':')[0]} · {chapter.difficulty}
                   </span>
                   {isCompleted ? (
-                    <span className="inline-flex items-center gap-1 text-[#0F3D34] font-semibold">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>✅ مکمل</span>
+                    <span className="inline-flex items-center gap-1 text-[#0F3D34] font-bold">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>مکمل</span>
                     </span>
                   ) : locked ? (
-                    <span className="inline-flex items-center gap-1 text-[#9A3434] font-semibold">
-                      <Lock className="w-3.5 h-3.5" />
+                    <span className="inline-flex items-center gap-1 text-[#9A3434] font-bold">
+                      <Lock className="w-4 h-4 shrink-0" />
                       <span className="font-ui">LOCK 🔒</span>
                     </span>
                   ) : null}
                 </div>
 
-                <h2 className={`font-editorial text-xl font-bold leading-snug ${locked ? 'text-[#525E59]' : 'text-[#1A211F] group-hover:text-[#0F3D34]'}`}>
+                <h2
+                  className={`font-editorial text-[23px] font-bold ${
+                    locked ? 'text-[#525E59]' : 'text-[#1A211F] group-hover:text-[#0F3D34]'
+                  }`}
+                >
                   {chapter.title}
                 </h2>
-                <p className="text-sm text-[#525E59] leading-relaxed">
+                <p className="text-sm text-[#525E59] leading-[2.1]">
                   {chapter.subtitle}
                 </p>
               </div>
 
               <div className="pt-5 mt-5 border-t border-[#EFECE4] space-y-2">
-                <div className="flex items-center justify-between text-xs text-[#525E59] tabular-nums">
+                <div className="flex items-center justify-between text-sm text-[#525E59]">
                   <span>
-                    معروضی: {best !== null ? `${best.score}/${best.total || 10}` : '۵ سوالات'}
+                    معروضی:{' '}
+                    {best !== null ? (
+                      <span className="ltr-frac font-bold text-[#0F3D34]">
+                        {best.score}/{best.total || 10}
+                      </span>
+                    ) : (
+                      '5 سوالات'
+                    )}
                   </span>
                   <span>
-                    مشقی: {written.total}/15 جمع شدہ
+                    مشقی:{' '}
+                    <span className="ltr-frac font-bold text-[#1A211F]">
+                      {written.total}/15
+                    </span>
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-xs pt-1">
+                <div className="flex items-center justify-between text-sm pt-1">
                   {locked ? (
-                    <span className="text-[#9A3434] font-medium">
-                      پہلے {lockInfo.prevStageShortTitle} پاس کریں ({lockInfo.passedCount}/{lockInfo.requiredCount})
+                    <span className="text-[#9A3434] font-bold">
+                      پہلے {lockInfo.prevStageShortTitle} پاس کریں (
+                      <span className="ltr-frac">
+                        {lockInfo.passedCount}/{lockInfo.requiredCount}
+                      </span>
+                      )
                     </span>
                   ) : (
                     <>
-                      <span className="text-[#525E59] tabular-nums">
-                        ⏱️ تقریباً {chapter.estimatedMinutes} منٹ
+                      <span className="text-[#525E59]">
+                        تقریباً {chapter.estimatedMinutes} منٹ
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[#0F3D34] font-semibold">
+                      <span className="inline-flex items-center gap-1 text-[#0F3D34] font-bold">
                         <span>کھولیں</span>
-                        <ArrowLeft className="w-3.5 h-3.5" />
+                        <ArrowLeft className="w-4 h-4 shrink-0" />
                       </span>
                     </>
                   )}
@@ -189,8 +280,8 @@ export function CurriculumView({
       {bookmarks.length > 0 && (
         <section className="pt-6 border-t border-[#DED9CC] space-y-4">
           <div className="flex items-center gap-2">
-            <BookmarkIcon className="w-4 h-4 text-[#A67C2E]" />
-            <h2 className="font-editorial text-2xl font-bold text-[#1A211F]">
+            <BookmarkIcon className="w-5 h-5 text-[#A67C2E] shrink-0" />
+            <h2 className="font-editorial text-[24px] font-bold text-[#1A211F]">
               محفوظ کردہ نشانات اور نوٹس
             </h2>
           </div>
@@ -201,22 +292,24 @@ export function CurriculumView({
                 className="bg-white border border-[#DED9CC] rounded-xl p-5 flex items-start justify-between gap-4"
               >
                 <button
+                  type="button"
                   onClick={() => onOpenChapter(bm.chapterId)}
-                  className="text-right flex-1 cursor-pointer"
+                  className="text-start flex-1 cursor-pointer"
                 >
-                  <p className="text-sm font-bold text-[#0F3D34] hover:underline">
+                  <p className="text-base font-bold text-[#0F3D34] hover:underline">
                     {bm.title}
                   </p>
                   {bm.note && (
-                    <p className="text-xs text-[#525E59] mt-1 leading-relaxed">
+                    <p className="text-sm text-[#525E59] mt-1 leading-[2]">
                       {bm.note}
                     </p>
                   )}
                 </button>
                 <button
+                  type="button"
                   onClick={() => onRemoveBookmark(bm.id)}
                   aria-label="نشان حذف کریں"
-                  className="p-2 text-[#525E59] hover:text-[#9A3434] hover:bg-[#FAF0F0] rounded-lg transition-colors cursor-pointer"
+                  className="min-w-[48px] min-h-[48px] p-2 text-[#525E59] hover:text-[#9A3434] hover:bg-[#FAF0F0] rounded-xl transition-colors cursor-pointer flex items-center justify-center"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

@@ -5,7 +5,8 @@ import {
   fetchStudentCertificateRequest,
   submitCertificateRequest,
 } from '../lib/firestoreService';
-import { getNextRank, getSealLabel, SCHOLAR_RANKS } from '../lib/ranks';
+import { TOTAL_REQUIRED_MODULES } from '../data/curriculum';
+import { getSealLabel, SCHOLAR_RANKS } from '../lib/ranks';
 import type {
   AppView,
   CertificateRequest,
@@ -81,8 +82,7 @@ export function StandingsView({
           </div>
           {!user.earnedSeals || user.earnedSeals.length === 0 ? (
             <div className="bg-white border border-[#E6DAC0] rounded-xl p-6 text-sm text-[#525E59]">
-              کسی بھی باب کا معروضی حصہ (کم از کم ۴/۵ یعنی ۸۰٪) مکمل کر کے اپنی پہلی مہرِ زمردی یا مکمل نمبروں
-              کے ساتھ مہرِ طلائی حاصل کریں۔
+              کسی بھی باب کا معروضی حصہ (کم از کم <span className="ltr-frac font-bold">5/5 (90%)</span>) مکمل کر کے اپنی پہلی مہرِ زمردی یا مہرِ طلائی حاصل کریں۔
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
@@ -138,7 +138,7 @@ export function StandingsView({
           </div>
         ) : (
           <div className="bg-white border border-[#DED9CC] rounded-xl overflow-hidden">
-            <div className="overflow-x-auto">
+            <div className="scroll-table-wrap">
               <table className="w-full text-sm min-w-[500px]">
                 <thead>
                   <tr className="bg-[#F6EEDB] border-b border-[#E3D3AE] text-[#563E10]">
@@ -160,8 +160,8 @@ export function StandingsView({
                         {entry.displayName}
                       </td>
                       <td className="py-3 px-4 text-[#0F3D34]">{entry.rankTitle}</td>
-                      <td className="py-3 px-4 tabular-nums">
-                        {entry.chaptersCompleted} / 12
+                      <td className="py-3 px-4 ltr-frac font-semibold">
+                        {entry.chaptersCompleted}/{TOTAL_REQUIRED_MODULES}
                       </td>
                       <td className="py-3 px-4">
                         <span className="inline-flex items-center gap-1 font-bold text-[#A67C2E] tabular-nums">
@@ -233,7 +233,7 @@ export function CertificateView({
   }
 
   const completedCount = user.completedChapters?.length ?? 0;
-  const requiredChapters = 12;
+  const requiredChapters = TOTAL_REQUIRED_MODULES;
   const isEligible = completedCount >= requiredChapters;
 
   const totalPossible = attempts.reduce((sum, a) => sum + (a.total || 10), 0);
@@ -374,7 +374,7 @@ export function CertificateView({
                 <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#DED9CC] text-center bg-[#F9F7F1]">
                   <div className="p-3.5">
                     <p className="text-[10px] uppercase tracking-wider text-[#525E59]">Modules Passed</p>
-                    <p className="text-lg font-bold text-[#0F3D34] tabular-nums">{certReq.chaptersCompleted} / 12</p>
+                    <p className="text-lg font-bold text-[#0F3D34] tabular-nums">{certReq.chaptersCompleted} / {TOTAL_REQUIRED_MODULES}</p>
                   </div>
                   <div className="p-3.5">
                     <p className="text-[10px] uppercase tracking-wider text-[#525E59]">Average Score</p>
@@ -483,9 +483,9 @@ export function CertificateView({
         {/* Progress Summary */}
         <div className="max-w-md mx-auto bg-[#F6F4EE] border border-[#DED9CC] rounded-xl p-5 space-y-3">
           <div className="flex items-center justify-between text-xs sm:text-sm tabular-nums">
-            <span className="text-[#525E59]">مکمل شدہ امتحانات</span>
-            <strong className="text-[#0F3D34]">
-              {completedCount} / {requiredChapters}
+            <span className="text-[#525E59]">مکمل شدہ امتحانات (12 اسباق + درجہ 4 قوانین)</span>
+            <strong className="text-[#0F3D34] ltr-frac">
+              {completedCount}/{requiredChapters}
             </strong>
           </div>
           <div className="w-full h-2.5 bg-[#DED9CC] rounded-full overflow-hidden">

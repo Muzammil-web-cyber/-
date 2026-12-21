@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Bell, Menu, X, CheckCheck } from 'lucide-react';
-import type { AppLanguage, UIStrings } from '../lib/i18n';
+import type { UIStrings } from '../lib/i18n';
 import { formatTimestampUrdu } from '../lib/speech';
 import type {
   AppView,
@@ -12,9 +12,7 @@ import type {
 interface HeaderProps {
   currentView: AppView;
   activeStageId: StageId;
-  language: AppLanguage;
   t: UIStrings;
-  onChangeLanguage: (lang: AppLanguage) => void;
   onNavigate: (view: AppView) => void;
   onOpenStage: (stageId: StageId) => void;
   onOpenChapter: (chapterId: string) => void;
@@ -29,9 +27,7 @@ interface HeaderProps {
 export function Header({
   currentView,
   activeStageId,
-  language,
   t,
-  onChangeLanguage,
   onNavigate,
   onOpenStage,
   onOpenChapter,
@@ -77,21 +73,22 @@ export function Header({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#F6F4EE]/95 backdrop-blur-sm border-b border-[#DED9CC] no-print">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 lg:gap-8">
-        {/* Zone 1: Brand wordmark */}
+    <header className="sticky top-0 z-40 bg-[#F6F4EE]/95 backdrop-blur-sm border-b border-[#DED9CC] no-print overflow-visible">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-[82px] py-2 flex items-center justify-between gap-4 lg:gap-6 overflow-visible">
+        {/* Zone 1: Brand wordmark (generous vertical padding so Nastaliq never clips) */}
         <button
+          type="button"
           onClick={() => {
             onNavigate('home');
             setMobileOpen(false);
           }}
-          className="font-editorial text-2xl sm:text-3xl font-bold text-[#0F3D34] whitespace-nowrap shrink-0 cursor-pointer hover:opacity-80 transition-opacity leading-none py-1"
+          className="font-editorial text-[26px] sm:text-[30px] font-bold text-[#0F3D34] whitespace-nowrap shrink-0 cursor-pointer hover:opacity-85 transition-opacity py-3 px-1 leading-[2] overflow-visible min-h-[54px] inline-flex items-center"
         >
           {t.brand}
         </button>
 
-        {/* Zone 2: Concise single-line nav links (Teacher link only visible to verified teacher) */}
-        <nav className="hidden lg:flex items-center gap-5 text-sm font-medium">
+        {/* Zone 2: Clean single-line Urdu nav links */}
+        <nav className="hidden lg:flex items-center gap-4 text-[16px] font-bold overflow-visible">
           {navItems.map((item) => {
             const active =
               currentView === item.id ||
@@ -100,10 +97,11 @@ export function Header({
             return (
               <button
                 key={item.id}
+                type="button"
                 onClick={() => handleNav(item.id)}
-                className={`py-1.5 whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
+                className={`touch-btn px-2 py-2 whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer leading-[2] overflow-visible ${
                   active
-                    ? 'border-[#0F3D34] text-[#0F3D34] font-semibold'
+                    ? 'border-[#0F3D34] text-[#0F3D34]'
                     : 'border-transparent text-[#525E59] hover:text-[#1A211F]'
                 }`}
               >
@@ -113,59 +111,26 @@ export function Header({
           })}
         </nav>
 
-        {/* Zone 3: Language switch + Notification Bell (when signed in) + Account action */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          {/* Compact Language Switcher */}
-          <div
-            className="hidden sm:flex items-center bg-[#EFECE4] rounded-lg p-0.5 text-[11px] font-ui font-semibold"
-            role="group"
-            aria-label="Language"
-          >
-            {(
-              [
-                ['ur', 'اردو'],
-                ['en', 'EN'],
-                ['ar', 'عربی'],
-              ] as [AppLanguage, string][]
-            ).map(([code, label]) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => onChangeLanguage(code)}
-                className={`px-2 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                  language === code
-                    ? 'bg-white text-[#0F3D34] shadow-sm'
-                    : 'text-[#525E59] hover:text-[#1A211F]'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {/* Real Teacher-Comment Notification Bell */}
+        {/* Zone 3: Notification Bell + Account button */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0 overflow-visible">
           {user && (
             <div className="relative" ref={notifRef}>
               <button
                 type="button"
                 onClick={() => setNotifOpen((v) => !v)}
                 aria-label={t.notificationsTitle}
-                className="relative p-2 text-[#1A211F] hover:bg-[#EFECE4] rounded-lg transition-colors cursor-pointer"
+                className="relative min-w-[48px] min-h-[48px] p-2.5 text-[#1A211F] hover:bg-[#EFECE4] rounded-xl transition-colors cursor-pointer inline-flex items-center justify-center"
               >
                 <Bell className="w-5 h-5" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-[#9A3434] text-white text-[10px] font-ui font-bold rounded-full flex items-center justify-center tabular-nums">
+                  <span className="absolute top-1 right-1 min-w-[20px] h-[20px] px-1 bg-[#9A3434] text-white text-[11px] font-ui font-bold rounded-full flex items-center justify-center tabular-nums">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
               </button>
 
               {notifOpen && (
-                <div
-                  className={`absolute top-12 w-80 sm:w-96 max-w-[92vw] bg-white border border-[#DED9CC] rounded-xl shadow-lg overflow-hidden z-50 ${
-                    t.dir === 'rtl' ? 'left-0' : 'right-0'
-                  }`}
-                >
+                <div className="absolute top-14 left-0 w-80 sm:w-96 max-w-[92vw] bg-white border border-[#DED9CC] rounded-xl shadow-lg overflow-hidden z-50">
                   <div className="px-4 py-3 bg-[#F6F4EE] border-b border-[#DED9CC] flex items-center justify-between gap-2">
                     <span className="text-sm font-bold text-[#1A211F]">
                       {t.notificationsTitle}
@@ -174,9 +139,9 @@ export function Header({
                       <button
                         type="button"
                         onClick={onMarkAllRead}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F3D34] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#0F3D34] hover:underline cursor-pointer min-h-[40px] px-1"
                       >
-                        <CheckCheck className="w-3.5 h-3.5" />
+                        <CheckCheck className="w-4 h-4 shrink-0" />
                         <span>{t.markAllRead}</span>
                       </button>
                     )}
@@ -184,7 +149,7 @@ export function Header({
 
                   <div className="max-h-80 overflow-y-auto divide-y divide-[#EFECE4]">
                     {notifications.length === 0 ? (
-                      <p className="p-6 text-center text-xs text-[#525E59]">
+                      <p className="p-6 text-center text-sm text-[#525E59]">
                         {t.notificationsEmpty}
                       </p>
                     ) : (
@@ -211,30 +176,33 @@ export function Header({
                           >
                             <div className="flex items-center justify-between gap-2 text-xs">
                               <span
-                                className={`font-semibold ${
+                                className={`font-bold ${
                                   n.status === 'approved' || n.status === 'certificate_approved'
                                     ? 'text-[#0F3D34]'
                                     : 'text-[#9A3434]'
                                 }`}
                               >
                                 {n.status === 'certificate_approved'
-                                  ? '📜 Certificate Approved'
+                                  ? 'سند منظور ہو گئی'
                                   : n.status === 'certificate_rejected'
-                                    ? '📜 Certificate Update'
+                                    ? 'سند کے متعلق پیغام'
                                     : n.status === 'approved'
-                                      ? `${t.approvedLabel} · ${t.teacherScoreLabel}: ${n.teacherScore}/10`
-                                      : `${t.revisionLabel} · ${t.teacherScoreLabel}: ${n.teacherScore}/10`}
+                                      ? `${t.approvedLabel} · ${t.teacherScoreLabel}: `
+                                      : `${t.revisionLabel} · ${t.teacherScoreLabel}: `}
+                                {!isCert && (
+                                  <span className="ltr-frac">{n.teacherScore}/10</span>
+                                )}
                               </span>
-                              <span className="text-[#525E59] text-[11px]">
+                              <span className="text-[#525E59] text-xs">
                                 {formatTimestampUrdu(n.createdAt)}
                               </span>
                             </div>
-                            <p className="text-xs font-semibold text-[#1A211F] truncate">
+                            <p className="text-sm font-bold text-[#1A211F] truncate">
                               {isCert
                                 ? n.chapterTitle
-                                : `${n.chapterTitle} — Q${n.questionIndex}`}
+                                : `${n.chapterTitle} — سوال ${n.questionIndex}`}
                             </p>
-                            <p className="text-xs text-[#343E3B] leading-relaxed line-clamp-2">
+                            <p className="text-sm text-[#343E3B] leading-[2] line-clamp-2">
                               {n.message}
                             </p>
                           </button>
@@ -249,11 +217,12 @@ export function Header({
 
           {user ? (
             <button
+              type="button"
               onClick={() => {
                 onNavigate('profile');
                 setMobileOpen(false);
               }}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs sm:text-sm font-ui font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer max-w-[155px] ${
+              className={`touch-btn inline-flex items-center gap-2 px-3.5 py-2 text-sm font-bold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer max-w-[165px] leading-[2] overflow-visible ${
                 currentView === 'profile'
                   ? 'bg-[#0F3D34] text-white'
                   : 'text-[#0F3D34] bg-[#E7F0ED] hover:bg-[#d8e7e2]'
@@ -263,27 +232,29 @@ export function Header({
                 <img
                   src={user.photoUrl}
                   alt={user.displayName}
-                  className="w-5 h-5 rounded-full object-cover shrink-0 border border-white/60"
+                  className="w-6 h-6 rounded-full object-cover shrink-0 border border-white/60"
                 />
               )}
               <span className="truncate">{user.displayName}</span>
             </button>
           ) : (
             <button
+              type="button"
               onClick={() => {
                 onOpenAuth('signin');
                 setMobileOpen(false);
               }}
-              className="px-4 py-2 text-xs sm:text-sm font-ui font-semibold text-white bg-[#0F3D34] hover:bg-[#175246] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="touch-btn px-5 py-2 text-sm font-bold text-white bg-[#0F3D34] hover:bg-[#175246] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer leading-[2] overflow-visible"
             >
               {t.signIn}
             </button>
           )}
 
           <button
+            type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="مینو"
-            className="lg:hidden p-2 text-[#1A211F] hover:bg-[#EFECE4] rounded-lg transition-colors cursor-pointer"
+            className="lg:hidden min-w-[48px] min-h-[48px] p-2.5 text-[#1A211F] hover:bg-[#EFECE4] rounded-xl transition-colors cursor-pointer inline-flex items-center justify-center"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -292,31 +263,8 @@ export function Header({
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden bg-white border-b border-[#DED9CC] px-4 py-3 space-y-2">
-          <div className="flex sm:hidden items-center gap-1 pb-2 border-b border-[#EFECE4]">
-            {(
-              [
-                ['ur', 'اردو'],
-                ['en', 'EN'],
-                ['ar', 'عربی'],
-              ] as [AppLanguage, string][]
-            ).map(([code, label]) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => onChangeLanguage(code)}
-                className={`flex-1 py-1.5 text-xs font-ui font-semibold rounded-md cursor-pointer ${
-                  language === code
-                    ? 'bg-[#0F3D34] text-white'
-                    : 'bg-[#EFECE4] text-[#525E59]'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-col gap-1">
+        <div className="lg:hidden bg-white border-b border-[#DED9CC] px-4 py-3 space-y-1.5">
+          <div className="flex flex-col gap-1.5">
             {navItems.map((item) => {
               const active =
                 currentView === item.id ||
@@ -325,10 +273,11 @@ export function Header({
               return (
                 <button
                   key={item.id}
+                  type="button"
                   onClick={() => handleNav(item.id)}
-                  className={`text-start px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                  className={`touch-btn text-start px-4 py-2.5 rounded-xl text-base font-bold transition-colors cursor-pointer leading-[2] overflow-visible ${
                     active
-                      ? 'bg-[#E7F0ED] text-[#0F3D34] font-semibold'
+                      ? 'bg-[#E7F0ED] text-[#0F3D34]'
                       : 'text-[#525E59] hover:bg-[#F6F4EE]'
                   }`}
                 >
@@ -337,18 +286,20 @@ export function Header({
               );
             })}
             <button
+              type="button"
               onClick={() => handleNav('certificate')}
-              className="text-start px-3 py-2.5 rounded-lg text-sm font-medium text-[#525E59] hover:bg-[#F6F4EE] cursor-pointer"
+              className="touch-btn text-start px-4 py-2.5 rounded-xl text-base font-bold text-[#525E59] hover:bg-[#F6F4EE] cursor-pointer leading-[2] overflow-visible"
             >
               {t.navCertificate}
             </button>
             {!user && (
               <button
+                type="button"
                 onClick={() => {
                   onOpenAuth('signup');
                   setMobileOpen(false);
                 }}
-                className="text-start px-3 py-2.5 rounded-lg text-sm font-semibold text-[#0F3D34] hover:bg-[#E7F0ED] cursor-pointer"
+                className="touch-btn text-start px-4 py-2.5 rounded-xl text-base font-bold text-[#0F3D34] hover:bg-[#E7F0ED] cursor-pointer leading-[2] overflow-visible"
               >
                 {t.signUp}
               </button>

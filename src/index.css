@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", "Amiri", Georgia, serif;
-  --font-nastaliq: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", "Vazirmatn", serif;
-  --font-arabic: "Amiri", "Traditional Arabic", Georgia, serif;
-  --font-sans: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", "Vazirmatn", system-ui, sans-serif;
+  --font-display: "Noto Nastaliq Urdu", serif;
+  --font-nastaliq: "Noto Nastaliq Urdu", serif;
+  --font-arabic: "Amiri", serif;
+  --font-sans: "Noto Nastaliq Urdu", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
   --color-parchment: #F6F4EE;
@@ -24,7 +24,7 @@
 
 @layer base {
   html {
-    font-family: var(--font-nastaliq);
+    font-family: "Noto Nastaliq Urdu", serif;
     scroll-behavior: smooth;
     background-color: var(--color-parchment);
     color: var(--color-ink);
@@ -35,38 +35,104 @@
     margin: 0;
     min-height: 100vh;
     overflow-x: hidden;
-    line-height: 2.05;
+    font-family: "Noto Nastaliq Urdu", serif;
+    font-size: 19px;
+    line-height: 2.2;
+    letter-spacing: 0;
   }
 
   h1, h2, h3, .font-editorial {
-    font-family: var(--font-display);
+    font-family: "Noto Nastaliq Urdu", serif;
+    font-weight: 700;
+    line-height: 2;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    letter-spacing: 0;
+    overflow: visible;
     text-wrap: balance;
-    line-height: 1.95;
   }
 
-  input, select, textarea, button {
+  h1 {
+    font-size: clamp(26px, 3vw, 30px);
+  }
+
+  h2 {
+    font-size: clamp(24px, 2.5vw, 28px);
+  }
+
+  h3 {
+    font-size: clamp(21px, 2vw, 24px);
+  }
+
+  button, a, nav button {
+    line-height: 2;
+    letter-spacing: 0;
+    overflow: visible;
+  }
+
+  /* Ensure interactive buttons have >= 48px touch target and never clip Nastaliq dots */
+  button {
     font-family: inherit;
   }
+
+  p, span, li, label, td, th, input, select, textarea {
+    letter-spacing: 0;
+    font-family: inherit;
+  }
+
+  table {
+    border-collapse: collapse;
+  }
+}
+
+/* Re-enable clean UI font strictly for LTR English areas (board certificate, serials) */
+.font-ui {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 .font-nastaliq {
-  font-family: var(--font-nastaliq);
-  line-height: 2.15;
-}
-
-.font-ui {
-  font-family: "Vazirmatn", system-ui, -apple-system, sans-serif;
+  font-family: "Noto Nastaliq Urdu", serif;
+  line-height: 2.2;
+  letter-spacing: 0;
 }
 
 .font-arabic {
-  font-family: var(--font-arabic);
-  line-height: 2.05;
+  font-family: "Amiri", serif;
+  font-size: 22px;
+  line-height: 2.2;
   letter-spacing: 0;
+  overflow: visible;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-  font-family: "Vazirmatn", "IBM Plex Mono", sans-serif;
+  font-family: "IBM Plex Mono", system-ui, sans-serif;
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
+.ltr-frac {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  font-family: "IBM Plex Mono", system-ui, sans-serif;
+}
+
+.touch-btn {
+  min-height: 48px;
+  line-height: 2;
+  overflow: visible;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.scroll-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .page-enter {

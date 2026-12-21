@@ -5,7 +5,7 @@ export interface ChapterExam20 {
   written15: WrittenQuestion[];    // 15 Written/Practice questions
   totalCount: number;              // Always 20
   durationSeconds: number;         // 45 minutes = 2700 seconds
-  objectivePassScore: number;      // 4 / 5 = 80%
+  objectivePassScore: number;      // 5 / 5 = 100% (90%+)
 }
 
 export const EXAM_DURATION_SECONDS = 45 * 60; // 45 minutes
@@ -104,6 +104,6 @@ export function buildChapterExam20(chapter: SarfChapter): ChapterExam20 {
     written15,
     totalCount: objective5.length + written15.length,
     durationSeconds: EXAM_DURATION_SECONDS,
-    objectivePassScore: 4, // 4/5 = 80%
+    objectivePassScore: 5, // 90% required (5/5)
   };
 }

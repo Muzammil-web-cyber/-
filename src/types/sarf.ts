@@ -1,6 +1,6 @@
 export type UserRole = 'student' | 'teacher';
 
-export type StageId = 'foundation' | 'core' | 'abwab' | 'advanced';
+export type StageId = 'foundation' | 'core' | 'abwab' | 'rules' | 'advanced';
 
 export interface LessonSection {
   heading: string;
@@ -39,6 +39,7 @@ export interface SarfChapter {
   title: string;
   subtitle: string;
   estimatedMinutes: number;
+  previousRevision?: string[];
   summaryPoints: string[];
   sections: LessonSection[];
   objectiveQuestions: ObjectiveQuestion[]; // Always 10

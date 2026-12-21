@@ -1,5 +1,12 @@
-import { ALL_CHAPTERS, CURRICULUM_STAGES, getChapterById } from '../data/curriculum';
+import {
+  ALL_CHAPTERS,
+  CURRICULUM_STAGES,
+  RULES_LEVEL_COMPLETE_ID,
+  getChapterById,
+} from '../data/curriculum';
 import type { StageId } from '../types/sarf';
+
+export const PASS_PERCENT = 90;
 
 export interface StageLockInfo {
   unlocked: boolean;
@@ -10,6 +17,7 @@ export interface StageLockInfo {
   requiredCount: number;
   passedCount: number;
   remainingCount: number;
+  prevIsRulesLevel: boolean;
 }
 
 export function getStageLockInfo(
@@ -30,10 +38,28 @@ export function getStageLockInfo(
       requiredCount: 0,
       passedCount: 0,
       remainingCount: 0,
+      prevIsRulesLevel: false,
     };
   }
 
   const prevStage = CURRICULUM_STAGES[stageIndex - 1];
+  const prevIsRulesLevel = Boolean(prevStage.isRulesLevel);
+
+  if (prevIsRulesLevel) {
+    const done = completedSet.has(RULES_LEVEL_COMPLETE_ID);
+    return {
+      unlocked: isTeacher || done,
+      stageIndex,
+      prevStageId: prevStage.id,
+      prevStageNumber: prevStage.levelNumber,
+      prevStageShortTitle: prevStage.title.split(':')[0]?.trim() || prevStage.title,
+      requiredCount: 8,
+      passedCount: done ? 8 : 0,
+      remainingCount: done ? 0 : 8,
+      prevIsRulesLevel: true,
+    };
+  }
+
   const prevChapters = ALL_CHAPTERS.filter((c) => c.stage === prevStage.id);
   const passedCount = prevChapters.filter((c) => completedSet.has(c.id)).length;
   const requiredCount = prevChapters.length;
@@ -44,11 +70,12 @@ export function getStageLockInfo(
     unlocked,
     stageIndex,
     prevStageId: prevStage.id,
-    prevStageNumber: stageIndex,
+    prevStageNumber: prevStage.levelNumber,
     prevStageShortTitle: prevStage.title.split(':')[0]?.trim() || prevStage.title,
     requiredCount,
     passedCount,
     remainingCount,
+    prevIsRulesLevel: false,
   };
 }
 

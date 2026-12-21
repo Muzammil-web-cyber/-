@@ -54,12 +54,10 @@ export function ProfileView({
 }: ProfileViewProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Editable Profile fields
   const [nameInput, setNameInput] = useState(user.displayName);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [nameBusy, setNameBusy] = useState(false);
 
-  // Password Change fields
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
@@ -79,7 +77,7 @@ export function ProfileView({
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      setNotice({ type: 'err', text: 'Please select a valid image file (JPG, PNG, or WebP).' });
+      setNotice({ type: 'err', text: 'براہ کرم درست تصویر منتخب کریں (JPG، PNG یا WebP)۔' });
       return;
     }
 
@@ -89,11 +87,11 @@ export function ProfileView({
       const dataUrl = await compressAvatarImage(file);
       await updateStudentProfile({ uid: user.uid, photoUrl: dataUrl });
       onUserUpdated({ ...user, photoUrl: dataUrl });
-      setNotice({ type: 'ok', text: 'Profile photo updated successfully.' });
+      setNotice({ type: 'ok', text: 'پروفائل تصویر کامیابی سے تبدیل ہو گئی۔' });
     } catch {
       setNotice({
         type: 'err',
-        text: 'Could not upload profile photo. Please try a smaller image.',
+        text: 'تصویر اپلوڈ نہیں ہو سکی۔ براہ کرم نسبتاً چھوٹی تصویر منتخب کریں۔',
       });
     } finally {
       setPhotoBusy(false);
@@ -105,7 +103,7 @@ export function ProfileView({
     e.preventDefault();
     const clean = nameInput.trim();
     if (clean.length < 2) {
-      setNotice({ type: 'err', text: 'Display name must be at least 2 characters.' });
+      setNotice({ type: 'err', text: 'نام کم از کم 2 حروف کا ہونا چاہیے۔' });
       return;
     }
     setNameBusy(true);
@@ -116,9 +114,9 @@ export function ProfileView({
         await updateProfile(fbUser, { displayName: clean });
       }
       onUserUpdated({ ...user, displayName: clean });
-      setNotice({ type: 'ok', text: 'Your name has been updated successfully.' });
+      setNotice({ type: 'ok', text: 'آپ کا نام کامیابی سے محفوظ ہو گیا۔' });
     } catch {
-      setNotice({ type: 'err', text: 'Failed to update name. Please try again.' });
+      setNotice({ type: 'err', text: 'نام محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔' });
     } finally {
       setNameBusy(false);
     }
@@ -127,12 +125,12 @@ export function ProfileView({
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fbUser || !user.email) return;
-    if (newPassword.length < 6) {
-      setNotice({ type: 'err', text: 'New password must be at least 6 characters.' });
+    if (newPassword.length < 8) {
+      setNotice({ type: 'err', text: 'نیا پاسورڈ کم از کم 8 حروف کا ہونا چاہیے۔' });
       return;
     }
     if (newPassword !== confirmNewPassword) {
-      setNotice({ type: 'err', text: 'New passwords do not match.' });
+      setNotice({ type: 'err', text: 'نیا پاسورڈ اور تصدیقی پاسورڈ آپس میں نہیں ملتے۔' });
       return;
     }
     setPwBusy(true);
@@ -144,18 +142,18 @@ export function ProfileView({
       setCurrentPassword('');
       setNewPassword('');
       setConfirmNewPassword('');
-      setNotice({ type: 'ok', text: 'Your password has been changed successfully.' });
+      setNotice({ type: 'ok', text: 'آپ کا پاسورڈ کامیابی سے تبدیل ہو گیا۔' });
     } catch (err: unknown) {
       const code =
         typeof err === 'object' && err !== null && 'code' in err
           ? String((err as { code?: unknown }).code)
           : '';
       if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
-        setNotice({ type: 'err', text: 'Current password is incorrect.' });
+        setNotice({ type: 'err', text: 'موجودہ پاسورڈ درست نہیں ہے۔' });
       } else {
         setNotice({
           type: 'err',
-          text: 'Could not update password. You can use the Reset Link option instead.',
+          text: 'پاسورڈ تبدیل نہیں ہو سکا۔ آپ ری سیٹ لنک بھی استعمال کر سکتے ہیں۔',
         });
       }
     } finally {
@@ -171,12 +169,12 @@ export function ProfileView({
       await sendEmailVerification(fbUser);
       setNotice({
         type: 'ok',
-        text: 'Verification email sent! Please check your inbox and sign out/in after clicking the link.',
+        text: 'تصدیقی ای میل بھیج دی گئی ہے۔ لنک پر کلک کرنے کے بعد لاگ آؤٹ کر کے دوبارہ داخل ہوں۔',
       });
     } catch {
       setNotice({
         type: 'err',
-        text: 'Could not send verification email right now. Please try again later.',
+        text: 'اس وقت تصدیقی ای میل نہیں بھیجی جا سکی۔ تھوڑی دیر بعد کوشش کریں۔',
       });
     } finally {
       setBusy(false);
@@ -191,17 +189,17 @@ export function ProfileView({
       await sendPasswordResetEmail(auth, user.email);
       setNotice({
         type: 'ok',
-        text: `A password reset link has been sent to ${user.email}.`,
+        text: `پاسورڈ ری سیٹ لنک ${user.email} پر بھیج دیا گیا ہے۔`,
       });
     } catch {
-      setNotice({ type: 'err', text: 'Failed to send password reset email.' });
+      setNotice({ type: 'err', text: 'پاسورڈ ری سیٹ ای میل نہیں بھیجی جا سکی۔' });
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div dir="ltr" lang="en" className="max-w-5xl mx-auto px-4 sm:px-6 py-10 pb-20 space-y-8 font-ui page-enter">
+    <div dir="rtl" lang="ur" className="max-w-5xl mx-auto px-4 sm:px-6 py-10 pb-20 space-y-8 page-enter">
       {/* Identity Header with Editable Avatar */}
       <div className="bg-white border border-[#DED9CC] rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-5 flex-1">
@@ -221,8 +219,8 @@ export function ProfileView({
               type="button"
               disabled={photoBusy}
               onClick={() => fileInputRef.current?.click()}
-              title="Change Profile Photo"
-              className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#0F3D34] hover:bg-[#175246] text-white flex items-center justify-center shadow-sm cursor-pointer disabled:opacity-60"
+              title="پروفائل تصویر تبدیل کریں"
+              className="absolute bottom-0 left-0 w-9 h-9 rounded-full bg-[#0F3D34] hover:bg-[#175246] text-white flex items-center justify-center shadow-sm cursor-pointer disabled:opacity-60"
             >
               <Camera className="w-4 h-4" />
             </button>
@@ -236,48 +234,50 @@ export function ProfileView({
           </div>
 
           <div className="space-y-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#525E59]">
-              <span className="font-semibold text-[#0F3D34]">
-                {isTeacher ? 'Teacher Account' : 'Student Account'}
+            <div className="flex flex-wrap items-center gap-2 text-sm text-[#525E59]">
+              <span className="font-bold text-[#0F3D34]">
+                {isTeacher ? 'استاد کا اکاؤنٹ' : 'طالب علم اکاؤنٹ'}
               </span>
               {user.username && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="font-mono">@{user.username}</span>
+                  <span dir="ltr" className="font-mono">@{user.username}</span>
                 </>
               )}
               <span aria-hidden="true">·</span>
-              <span className="truncate">{user.email}</span>
+              <span dir="ltr" className="truncate font-ui">{user.email}</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#1A211F] truncate">
+            <h1 className="font-editorial text-[26px] sm:text-[30px] font-bold text-[#1A211F] truncate">
               {user.displayName}
             </h1>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               {isVerified ? (
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F3D34]">
-                  <CheckCircle2 className="w-4 h-4" />
-                  Email Verified
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0F3D34]">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>ای میل تصدیق شدہ</span>
                 </span>
               ) : (
                 <button
+                  type="button"
                   onClick={handleResendVerification}
                   disabled={busy}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A67C2E] hover:underline cursor-pointer"
+                  className="touch-btn inline-flex items-center gap-1.5 px-2 text-sm font-bold text-[#A67C2E] hover:underline cursor-pointer"
                 >
-                  <Mail className="w-4 h-4" />
-                  Resend Verification Email
+                  <Mail className="w-4 h-4 shrink-0" />
+                  <span>تصدیقی ای میل دوبارہ بھیجیں</span>
                 </button>
               )}
               <span aria-hidden="true" className="text-[#DED9CC]">|</span>
               <button
+                type="button"
                 onClick={handleSendPasswordReset}
                 disabled={busy}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F3D34] hover:underline cursor-pointer"
+                className="touch-btn inline-flex items-center gap-1.5 px-2 text-sm font-bold text-[#0F3D34] hover:underline cursor-pointer"
               >
-                <KeyRound className="w-3.5 h-3.5" />
-                Send Reset Link
+                <KeyRound className="w-4 h-4 shrink-0" />
+                <span>ری سیٹ لنک بھیجیں</span>
               </button>
             </div>
           </div>
@@ -285,33 +285,35 @@ export function ProfileView({
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <button
+            type="button"
             onClick={() => onNavigate('certificate')}
-            className="px-4 py-2.5 text-xs font-semibold bg-[#E7F0ED] text-[#0F3D34] hover:bg-[#d8e7e2] rounded-xl transition-colors cursor-pointer"
+            className="touch-btn px-5 py-2.5 text-sm font-bold bg-[#E7F0ED] text-[#0F3D34] hover:bg-[#d8e7e2] rounded-xl transition-colors cursor-pointer"
           >
-            Certificate Inbox
+            اسناد اور انباکس
           </button>
           <button
+            type="button"
             onClick={onSignOut}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#9A3434] bg-[#FAF0F0] hover:bg-[#f4dfdf] rounded-xl transition-colors cursor-pointer"
+            className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-[#9A3434] bg-[#FAF0F0] hover:bg-[#f4dfdf] rounded-xl transition-colors cursor-pointer"
           >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Sign Out</span>
+            <LogOut className="w-4 h-4 shrink-0" />
+            <span>لاگ آؤٹ</span>
           </button>
         </div>
       </div>
 
       {notice && (
         <div
-          className={`px-4 py-3 rounded-xl border text-sm flex items-center gap-2 ${
+          className={`px-4 py-3 rounded-xl border text-sm flex items-center gap-2.5 leading-[2.1] ${
             notice.type === 'ok'
               ? 'bg-[#E7F0ED] border-[#0F3D34]/25 text-[#0F3D34]'
               : 'bg-[#FAF0F0] border-[#9A3434]/30 text-[#9A3434]'
           }`}
         >
           {notice.type === 'ok' ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <CheckCircle2 className="w-5 h-5 shrink-0" />
           ) : (
-            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <AlertTriangle className="w-5 h-5 shrink-0" />
           )}
           <span>{notice.text}</span>
         </div>
@@ -323,83 +325,89 @@ export function ProfileView({
           onSubmit={handleSaveName}
           className="bg-white border border-[#DED9CC] rounded-2xl p-6 space-y-4"
         >
-          <h2 className="text-lg font-bold text-[#1A211F]">Edit Display Name</h2>
-          <p className="text-xs text-[#525E59]">
-            This name appears on your profile, leaderboard, and official certificate.
+          <h2 className="font-editorial text-[24px] font-bold text-[#1A211F]">نام تبدیل کریں</h2>
+          <p className="text-sm text-[#525E59] leading-[2.1]">
+            یہ نام آپ کی پروفائل، درجہ بندی کی فہرست اور سرکاری سند پر دکھایا جائے گا۔
           </p>
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[#1A211F]">Full Name</label>
+            <label className="text-sm font-bold text-[#1A211F]">پورا نام</label>
             <input
               type="text"
               required
               maxLength={80}
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm border border-[#DED9CC] rounded-lg bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
+              className="w-full min-h-[48px] px-4 py-2.5 text-base border border-[#DED9CC] rounded-xl bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
             />
           </div>
           <button
             type="submit"
             disabled={nameBusy}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-lg cursor-pointer"
+            className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-sm font-bold rounded-xl cursor-pointer"
           >
-            <Save className="w-4 h-4" />
-            <span>{nameBusy ? 'Saving...' : 'Save Changes'}</span>
+            <Save className="w-4 h-4 shrink-0" />
+            <span>{nameBusy ? 'محفوظ ہو رہا ہے...' : 'تبدیلیاں محفوظ کریں'}</span>
           </button>
         </form>
 
         <div className="bg-white border border-[#DED9CC] rounded-2xl p-6 space-y-4">
-          <h2 className="text-lg font-bold text-[#1A211F]">Change Password</h2>
+          <h2 className="font-editorial text-[24px] font-bold text-[#1A211F]">پاسورڈ تبدیل کریں</h2>
+          <p className="text-sm text-[#525E59] leading-[2]">
+            قواعد: کم از کم 8 حروف، بڑا اور چھوٹا حرف، ایک عدد اور ایک خاص علامت (@ # $) شامل ہو۔
+          </p>
           {hasPasswordProvider ? (
             <form onSubmit={handleChangePassword} className="space-y-3">
               <input
+                dir="ltr"
                 type="password"
                 required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Current password"
-                className="w-full px-3.5 py-2.5 text-sm border border-[#DED9CC] rounded-lg bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
+                className="w-full min-h-[48px] px-4 py-2.5 text-base font-ui border border-[#DED9CC] rounded-xl bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
+                  dir="ltr"
                   type="password"
                   required
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="New password (min 6)"
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#DED9CC] rounded-lg bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
+                  placeholder="New password (min 8)"
+                  className="w-full min-h-[48px] px-4 py-2.5 text-base font-ui border border-[#DED9CC] rounded-xl bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
                 />
                 <input
+                  dir="ltr"
                   type="password"
                   required
                   value={confirmNewPassword}
                   onChange={(e) => setConfirmNewPassword(e.target.value)}
                   placeholder="Confirm new password"
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#DED9CC] rounded-lg bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
+                  className="w-full min-h-[48px] px-4 py-2.5 text-base font-ui border border-[#DED9CC] rounded-xl bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={pwBusy}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-lg cursor-pointer"
+                className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-sm font-bold rounded-xl cursor-pointer"
               >
-                <KeyRound className="w-4 h-4" />
-                <span>{pwBusy ? 'Updating...' : 'Update Password'}</span>
+                <KeyRound className="w-4 h-4 shrink-0" />
+                <span>{pwBusy ? 'تبدیل ہو رہا ہے...' : 'پاسورڈ اپڈیٹ کریں'}</span>
               </button>
             </form>
           ) : (
-            <div className="space-y-3 text-sm text-[#525E59]">
+            <div className="space-y-3 text-sm text-[#525E59] leading-[2.1]">
               <p>
-                You signed in with Google. You can also send a password reset link to your email to
-                set a password for email sign-in.
+                آپ نے Google اکاؤنٹ سے سائن ان کیا ہے۔ ای میل کے ساتھ پاسورڈ بنانے کے لیے نیچے
+                بٹن دبا کر ری سیٹ لنک منگوائیں۔
               </p>
               <button
                 type="button"
                 onClick={handleSendPasswordReset}
                 disabled={busy}
-                className="px-4 py-2 bg-[#E7F0ED] text-[#0F3D34] text-xs font-semibold rounded-lg cursor-pointer"
+                className="touch-btn px-5 py-2.5 bg-[#E7F0ED] text-[#0F3D34] text-sm font-bold rounded-xl cursor-pointer"
               >
-                Send Password Setup Link
+                پاسورڈ سیٹ اپ لنک بھیجیں
               </button>
             </div>
           )}
@@ -409,28 +417,28 @@ export function ProfileView({
       {/* Stats Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white border border-[#DED9CC] rounded-xl p-5">
-          <p className="text-xs text-[#525E59] mb-1">Current Rank</p>
+          <p className="text-sm text-[#525E59] mb-1">موجودہ درجہ</p>
           <p className="text-lg font-bold text-[#0F3D34]">{rankInfo.current.title}</p>
         </div>
         <div className="bg-white border border-[#DED9CC] rounded-xl p-5">
-          <p className="text-xs text-[#525E59] mb-1">Knowledge Lights</p>
+          <p className="text-sm text-[#525E59] mb-1">انوارِ علم</p>
           <p className="text-2xl font-bold text-[#A67C2E] tabular-nums inline-flex items-center gap-1.5">
-            <Sun className="w-5 h-5" />
-            {user.knowledgeLights}
+            <Sun className="w-5 h-5 shrink-0" />
+            <span>{user.knowledgeLights}</span>
           </p>
         </div>
         <div className="bg-white border border-[#DED9CC] rounded-xl p-5">
-          <p className="text-xs text-[#525E59] mb-1">Earned Seals</p>
+          <p className="text-sm text-[#525E59] mb-1">حاصل کردہ مہریں</p>
           <p className="text-2xl font-bold text-[#0F3D34] tabular-nums inline-flex items-center gap-1.5">
-            <Award className="w-5 h-5" />
-            {user.earnedSeals?.length ?? 0}
+            <Award className="w-5 h-5 shrink-0" />
+            <span>{user.earnedSeals?.length ?? 0}</span>
           </p>
         </div>
         <div className="bg-white border border-[#DED9CC] rounded-xl p-5">
-          <p className="text-xs text-[#525E59] mb-1">Study Streak</p>
+          <p className="text-sm text-[#525E59] mb-1">تسلسل (اسٹریک)</p>
           <p className="text-2xl font-bold text-[#1A211F] tabular-nums inline-flex items-center gap-1.5">
-            <Flame className="w-5 h-5" />
-            {user.streakDays || 1} days
+            <Flame className="w-5 h-5 shrink-0" />
+            <span>{user.streakDays || 1} دن</span>
           </p>
         </div>
       </div>
@@ -438,23 +446,24 @@ export function ProfileView({
       {/* Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <section className="bg-white border border-[#DED9CC] rounded-2xl p-6 space-y-4">
-          <h2 className="text-lg font-bold text-[#1A211F]">
-            Recent Quiz Results ({attempts.length})
+          <h2 className="font-editorial text-[24px] font-bold text-[#1A211F]">
+            حالیہ معروضی نتائج ({attempts.length})
           </h2>
           {attempts.length === 0 ? (
-            <p className="text-sm text-[#525E59]">No quiz attempts recorded yet.</p>
+            <p className="text-sm text-[#525E59]">ابھی کوئی معروضی امتحان درج نہیں ہوا۔</p>
           ) : (
             <div className="divide-y divide-[#EFECE4]">
               {attempts.slice(0, 6).map((a) => (
                 <button
                   key={a.id}
+                  type="button"
                   onClick={() => onOpenChapter(a.chapterId)}
-                  className="w-full py-3 text-left flex items-center justify-between gap-3 hover:bg-[#F6F4EE]/60 px-2 rounded cursor-pointer"
+                  className="touch-btn w-full py-3 text-start flex items-center justify-between gap-3 hover:bg-[#F6F4EE]/60 px-2 rounded-lg cursor-pointer"
                 >
-                  <p className="text-sm font-semibold text-[#1A211F] truncate" dir="auto">
+                  <p className="text-sm font-bold text-[#1A211F] truncate">
                     {a.chapterTitle}
                   </p>
-                  <span className="text-sm font-bold text-[#0F3D34] tabular-nums shrink-0">
+                  <span className="ltr-frac text-sm font-bold text-[#0F3D34] shrink-0">
                     {a.score}/{a.total || 10}
                   </span>
                 </button>
@@ -464,29 +473,30 @@ export function ProfileView({
         </section>
 
         <section className="bg-white border border-[#DED9CC] rounded-2xl p-6 space-y-4">
-          <h2 className="text-lg font-bold text-[#1A211F]">
-            Written Submissions ({submissions.length})
+          <h2 className="font-editorial text-[24px] font-bold text-[#1A211F]">
+            تحریری و تصویری مشقیں ({submissions.length})
           </h2>
           {submissions.length === 0 ? (
-            <p className="text-sm text-[#525E59]">No written or photo exercises submitted yet.</p>
+            <p className="text-sm text-[#525E59]">ابھی کوئی مشقی جواب جمع نہیں کروایا گیا۔</p>
           ) : (
             <div className="divide-y divide-[#EFECE4]">
               {submissions.slice(0, 6).map((s) => (
                 <button
                   key={s.id}
+                  type="button"
                   onClick={() => onOpenChapter(s.chapterId)}
-                  className="w-full py-3 text-left flex items-center justify-between gap-3 hover:bg-[#F6F4EE]/60 px-2 rounded cursor-pointer"
+                  className="touch-btn w-full py-3 text-start flex items-center justify-between gap-3 hover:bg-[#F6F4EE]/60 px-2 rounded-lg cursor-pointer"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#1A211F] truncate" dir="auto">
-                      {s.chapterTitle} — Q{s.questionIndex}
+                    <p className="text-sm font-bold text-[#1A211F] truncate">
+                      {s.chapterTitle} — سوال {s.questionIndex}
                     </p>
                     <p className="text-xs text-[#525E59]">
-                      {s.submissionType === 'photo' ? 'Notebook Photo' : 'Typed Answer'}
+                      {s.submissionType === 'photo' ? 'رجسٹر کی تصویر' : 'ٹائپ شدہ جواب'}
                     </p>
                   </div>
                   <span
-                    className={`text-xs font-semibold shrink-0 ${
+                    className={`text-sm font-bold shrink-0 ${
                       s.status === 'approved'
                         ? 'text-[#0F3D34]'
                         : s.status === 'needs_revision'
@@ -494,11 +504,13 @@ export function ProfileView({
                           : 'text-[#A67C2E]'
                     }`}
                   >
-                    {s.status === 'approved'
-                      ? `${s.teacherScore}/10`
-                      : s.status === 'needs_revision'
-                        ? 'Needs Revision'
-                        : 'Pending'}
+                    {s.status === 'approved' ? (
+                      <span className="ltr-frac">{s.teacherScore}/10</span>
+                    ) : s.status === 'needs_revision' ? (
+                      'اصلاح درکار'
+                    ) : (
+                      'زیرِ جائزہ'
+                    )}
                   </span>
                 </button>
               ))}

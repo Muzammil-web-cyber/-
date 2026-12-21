@@ -21,15 +21,21 @@ import { AuthView } from './components/AuthView';
 import { ProfileView } from './components/ProfileView';
 import { WelcomeModal } from './components/WelcomeModal';
 import { FloatingWhatsAppButton, InlineWhatsAppLink } from './components/WhatsAppButton';
-import { ALL_CHAPTERS, CURRICULUM_STAGES, getChapterById } from './data/curriculum';
+import {
+  ALL_CHAPTERS,
+  CURRICULUM_STAGES,
+  RULES_LEVEL_COMPLETE_ID,
+  getChapterById,
+} from './data/curriculum';
 import { auth, db, handleFirestoreError, OperationType, testConnection } from './lib/firebase';
-import { TRANSLATIONS, type AppLanguage } from './lib/i18n';
+import { TRANSLATIONS } from './lib/i18n';
 import { isChapterUnlocked } from './lib/stageUnlock';
 import {
   ensureUserProfile,
   fetchStudentData,
   markAllNotificationsRead,
   markNotificationRead,
+  markRulesLevelComplete,
   removeBookmark,
 } from './lib/firestoreService';
 import type {
@@ -42,19 +48,8 @@ import type {
   WrittenSubmission,
 } from './types/sarf';
 
-function readInitialLang(): AppLanguage {
-  try {
-    const saved = localStorage.getItem('maktab_lang');
-    if (saved === 'en' || saved === 'ar' || saved === 'ur') return saved;
-  } catch {
-    // ignore storage errors
-  }
-  return 'ur';
-}
-
 function MainApp() {
-  const [language, setLanguage] = useState<AppLanguage>(readInitialLang);
-  const t = TRANSLATIONS[language];
+  const t = TRANSLATIONS.ur;
 
   const [view, setView] = useState<AppView>('home');
   const [activeStageId, setActiveStageId] = useState<StageId>('foundation');
@@ -75,15 +70,11 @@ function MainApp() {
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
   const [notifications, setNotifications] = useState<TeacherNotification[]>([]);
 
-  // Sync HTML lang, dir, canonical URL, and og:url
+  // Always keep HTML lang="ur" dir="rtl" and sync canonical/og:url
   useEffect(() => {
-    document.documentElement.lang = language;
-    document.documentElement.dir = t.dir;
-    try {
-      localStorage.setItem('maktab_lang', language);
-    } catch {
-      // ignore storage errors
-    }
+    document.documentElement.lang = 'ur';
+    document.documentElement.dir = 'rtl';
+
     const pageUrl = `${window.location.origin}${window.location.pathname}`;
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
@@ -100,7 +91,7 @@ function MainApp() {
       document.head.appendChild(ogUrl);
     }
     ogUrl.setAttribute('content', pageUrl);
-  }, [language, t.dir]);
+  }, []);
 
   // Initial Firestore connectivity verification
   useEffect(() => {
@@ -229,6 +220,16 @@ function MainApp() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleRulesLevelCompleted = async () => {
+    if (!userProfile) return;
+    try {
+      const updated = await markRulesLevelComplete(userProfile, RULES_LEVEL_COMPLETE_ID);
+      setUserProfile(updated);
+    } catch {
+      setAuthError('درجہ 4 کی تکمیل سرور پر محفوظ نہیں ہو سکی۔ براہ کرم انٹرنیٹ چیک کریں۔');
+    }
+  };
+
   const handleNavigate = (nextView: AppView) => {
     if (nextView === 'teacher' && !isTeacher) {
       setView('home');
@@ -285,7 +286,9 @@ function MainApp() {
   if (!authReady) {
     return (
       <div className="min-h-screen bg-[#F6F4EE] flex flex-col items-center justify-center p-6 text-center space-y-3">
-        <p className="font-editorial text-4xl font-bold text-[#0F3D34]">{t.brand}</p>
+        <p className="font-editorial text-[32px] font-bold text-[#0F3D34] py-3 overflow-visible">
+          {t.brand}
+        </p>
         <p className="text-sm text-[#525E59]">لوڈ ہو رہا ہے...</p>
       </div>
     );
@@ -297,11 +300,12 @@ function MainApp() {
       <div className="min-h-screen bg-[#F4F3EF] flex flex-col justify-center">
         {authError && (
           <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 w-full">
-            <div className="bg-[#FAF0F0] border border-[#9A3434]/30 text-[#9A3434] text-sm px-4 py-3 rounded-lg flex items-center justify-between gap-4">
+            <div className="bg-[#FAF0F0] border border-[#9A3434]/30 text-[#9A3434] text-sm px-4 py-3 rounded-xl flex items-center justify-between gap-4">
               <span>{authError}</span>
               <button
+                type="button"
                 onClick={() => setAuthError(null)}
-                className="text-xs font-semibold hover:underline cursor-pointer"
+                className="touch-btn px-2 text-sm font-bold hover:underline cursor-pointer"
               >
                 {t.close}
               </button>
@@ -342,9 +346,7 @@ function MainApp() {
       <Header
         currentView={view}
         activeStageId={activeStageId}
-        language={language}
         t={t}
-        onChangeLanguage={setLanguage}
         onNavigate={handleNavigate}
         onOpenStage={handleOpenStage}
         onOpenChapter={handleOpenChapter}
@@ -366,11 +368,12 @@ function MainApp() {
 
       {authError && (
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 w-full no-print">
-          <div className="bg-[#FAF0F0] border border-[#9A3434]/30 text-[#9A3434] text-sm px-4 py-3 rounded-lg flex items-center justify-between gap-4">
+          <div className="bg-[#FAF0F0] border border-[#9A3434]/30 text-[#9A3434] text-sm px-4 py-3 rounded-xl flex items-center justify-between gap-4">
             <span>{authError}</span>
             <button
+              type="button"
               onClick={() => setAuthError(null)}
-              className="text-xs font-semibold hover:underline cursor-pointer"
+              className="touch-btn px-2 text-sm font-bold hover:underline cursor-pointer"
             >
               {t.close}
             </button>
@@ -392,7 +395,6 @@ function MainApp() {
 
         {view === 'guide' && (
           <GuideView
-            language={language}
             t={t}
             onNavigate={handleNavigate}
             onOpenStage={handleOpenStage}
@@ -409,6 +411,8 @@ function MainApp() {
             submissions={submissions}
             onSelectStage={handleOpenStage}
             onOpenChapter={handleOpenChapter}
+            onRulesLevelCompleted={handleRulesLevelCompleted}
+            onOpenConjugator={() => handleNavigate('conjugator')}
             onGoHome={() => handleNavigate('home')}
           />
         )}
@@ -423,6 +427,7 @@ function MainApp() {
             submissions={submissions}
             bookmarks={bookmarks}
             onOpenChapter={handleOpenChapter}
+            onOpenRulesLevel={() => handleOpenStage('rules')}
             onRemoveBookmark={handleRemoveBookmark}
           />
         )}
@@ -506,35 +511,52 @@ function MainApp() {
       </main>
 
       <footer className="border-t border-[#DED9CC] bg-[#EFECE4]/60 py-7 px-4 sm:px-6 no-print">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#525E59]">
-          <p className="font-editorial text-xl font-bold text-[#0F3D34]">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#525E59]">
+          <p className="font-editorial text-[24px] font-bold text-[#0F3D34] py-2 overflow-visible">
             {t.brand}
           </p>
-          <div className="flex flex-wrap items-center gap-4">
-            <button onClick={() => handleNavigate('guide')} className="hover:text-[#0F3D34] cursor-pointer">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => handleNavigate('guide')}
+              className="touch-btn px-2 hover:text-[#0F3D34] cursor-pointer"
+            >
               {t.navGuide}
             </button>
             {CURRICULUM_STAGES.map((st, idx) => (
               <button
                 key={st.id}
+                type="button"
                 onClick={() => handleOpenStage(st.id)}
-                className="hover:text-[#0F3D34] cursor-pointer"
+                className="touch-btn px-2 hover:text-[#0F3D34] cursor-pointer"
               >
                 {t.stageWord} {idx + 1}
               </button>
             ))}
-            <button onClick={() => handleNavigate('books')} className="hover:text-[#0F3D34] cursor-pointer">
+            <button
+              type="button"
+              onClick={() => handleNavigate('books')}
+              className="touch-btn px-2 hover:text-[#0F3D34] cursor-pointer"
+            >
               {t.navBooks}
             </button>
-            <button onClick={() => handleNavigate('conjugator')} className="hover:text-[#0F3D34] cursor-pointer">
+            <button
+              type="button"
+              onClick={() => handleNavigate('conjugator')}
+              className="touch-btn px-2 hover:text-[#0F3D34] cursor-pointer"
+            >
               {t.navConjugator}
             </button>
             {isTeacher && (
-              <button onClick={() => handleNavigate('teacher')} className="hover:text-[#0F3D34] cursor-pointer">
+              <button
+                type="button"
+                onClick={() => handleNavigate('teacher')}
+                className="touch-btn px-2 hover:text-[#0F3D34] cursor-pointer"
+              >
                 {t.navTeacher}
               </button>
             )}
-            <InlineWhatsAppLink label={language === 'en' ? 'Contact' : 'رابطہ کریں'} />
+            <InlineWhatsAppLink label="رابطہ کریں" />
           </div>
         </div>
       </footer>

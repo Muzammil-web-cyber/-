@@ -18,6 +18,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { HARAKAAT_KEYS } from '../data/conjugatorData';
+import { CURRICULUM_STAGES } from '../data/curriculum';
 import { buildChapterExam20, EXAM_DURATION_SECONDS } from '../lib/examBuilder';
 import { compressDataUrl, compressNotebookImage, formatBytesUrdu } from '../lib/imageUtils';
 import { speakArabic, formatTimestampUrdu } from '../lib/speech';
@@ -146,7 +147,7 @@ export function ChapterView({
         0
       );
       const objTotal = objQuestions.length;
-      const objPassed = objScore >= exam.objectivePassScore; // 4/5 = 80%
+      const objPassed = objScore >= exam.objectivePassScore; // 5/5 (90%+)
 
       setExamSaving(true);
       setExamSubmitted(true);
@@ -327,6 +328,7 @@ export function ChapterView({
   const totalAnswered = answeredObjCount + filledWrittenCount;
 
   const activeLessonSection = chapter.sections[lessonIdx] ?? chapter.sections[0];
+  const stageMeta = CURRICULUM_STAGES.find((s) => s.id === chapter.stage);
   const isObjStep = examStep < exam.objective5.length;
   const activeObjQ = isObjStep ? exam.objective5[examStep] : null;
   const activeWrittenQ = !isObjStep
@@ -452,13 +454,21 @@ export function ChapterView({
           ────────────────────────────────────────── */}
       {tab === 'lesson' && activeLessonSection && (
         <div className="bg-white border border-[#DED9CC] rounded-2xl p-5 sm:p-7 space-y-5 shadow-xs">
+          {stageMeta?.revisionHint && lessonIdx === 0 && (
+            <div className="bg-[#FAF6EA] border border-[#DEC98A] rounded-xl px-4 py-3 text-sm text-[#563E10] leading-[2.1]">
+              <strong>اعادہ: </strong>
+              {stageMeta.revisionHint}
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE4] pb-3">
             <div className="flex flex-wrap items-center gap-1.5">
               {chapter.sections.map((sec, idx) => (
                 <button
                   key={idx}
+                  type="button"
                   onClick={() => setLessonIdx(idx)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${
+                  className={`touch-btn px-3.5 py-2 text-sm font-bold rounded-lg cursor-pointer transition-colors ${
                     idx === lessonIdx
                       ? 'bg-[#0F3D34] text-white'
                       : 'bg-[#F6F4EE] text-[#525E59] hover:text-[#1A211F]'
@@ -468,8 +478,8 @@ export function ChapterView({
                 </button>
               ))}
             </div>
-            <span className="text-xs text-[#525E59] tabular-nums">
-              {lessonIdx + 1} / {chapter.sections.length}
+            <span className="text-sm text-[#525E59] ltr-frac font-bold">
+              {lessonIdx + 1}/{chapter.sections.length}
             </span>
           </div>
 
@@ -505,8 +515,8 @@ export function ChapterView({
             )}
 
             {activeLessonSection.table && (
-              <div className="overflow-x-auto pt-1">
-                <table className="w-full text-sm border-collapse min-w-[480px]">
+              <div className="scroll-table-wrap pt-1 border border-[#DED9CC] rounded-xl">
+                <table className="w-full text-sm border-collapse min-w-[520px]">
                   <thead>
                     <tr className="bg-[#EFECE4] border-b border-[#DED9CC]">
                       {activeLessonSection.table.headers.map((h, hIdx) => (
@@ -562,10 +572,11 @@ export function ChapterView({
               </button>
             </div>
             <button
+              type="button"
               onClick={() => setTab('exam')}
-              className="px-5 py-2.5 bg-[#0F3D34] hover:bg-[#175246] text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer"
+              className="touch-btn px-5 py-2.5 bg-[#0F3D34] hover:bg-[#175246] text-white text-sm font-bold rounded-xl cursor-pointer"
             >
-              ⏱️ اب مکمل امتحان (۲۰ سوالات · ۴۵ منٹ) شروع کریں ←
+              اب مکمل امتحان (20 سوالات · 45 منٹ) شروع کریں ←
             </button>
           </div>
         </div>
@@ -626,10 +637,10 @@ export function ChapterView({
                 <span>{formatTimer(timeLeft)}</span>
               </div>
 
-              <div className="flex items-center gap-3 text-xs text-[#525E59] tabular-nums">
-                <span>معروضی: <strong>{answeredObjCount}/5</strong></span>
-                <span>مشقی: <strong>{filledWrittenCount}/15</strong></span>
-                <span className="font-bold text-[#0F3D34]">کل: {totalAnswered}/20</span>
+              <div className="flex items-center gap-3 text-xs sm:text-sm text-[#525E59]">
+                <span>معروضی: <strong className="ltr-frac">{answeredObjCount}/5</strong></span>
+                <span>مشقی: <strong className="ltr-frac">{filledWrittenCount}/15</strong></span>
+                <span className="font-bold text-[#0F3D34]">کل: <span className="ltr-frac">{totalAnswered}/20</span></span>
               </div>
 
               {!examSubmitted ? (
@@ -710,13 +721,16 @@ export function ChapterView({
               }`}
             >
               <p className="font-editorial text-2xl font-bold">
-                {timeExpired ? '⏰ وقت ختم — ' : ''}
-                معروضی نتیجہ: {examResult.objScore} / {examResult.objTotal} ({Math.round((examResult.objScore / examResult.objTotal) * 100)}%)
+                {timeExpired ? 'وقت ختم — ' : ''}
+                معروضی نتیجہ:{' '}
+                <span className="ltr-frac">
+                  {examResult.objScore}/{examResult.objTotal} ({Math.round((examResult.objScore / examResult.objTotal) * 100)}%)
+                </span>
               </p>
-              <p className="text-xs sm:text-sm text-[#1A211F]">
+              <p className="text-sm text-[#1A211F] leading-[2]">
                 {examResult.objPassed
-                  ? 'ماشاءاللہ! آپ ۸۰٪ سے زائد نمبروں کے ساتھ کامیاب ہو گئے ہیں۔'
-                  : 'کامیابی کے لیے کم از کم ۴/۵ (۸۰٪) نمبر ضروری ہیں۔'}{' '}
+                  ? 'ماشاءاللہ! آپ 90% یا اس سے زائد نمبروں کے ساتھ کامیاب ہو گئے ہیں۔'
+                  : 'کامیابی اور اگلا درجہ کھولنے کے لیے کم از کم 5/5 (90%+) نمبر ضروری ہیں۔'}{' '}
                 مشقی جمع شدہ سوالات: <strong>{examResult.writtenSent}</strong>
                 {examResult.savedRemote ? ` · +${examResult.lightsEarned} انوارِ علم محفوظ ہوئے۔` : ' · نتیجہ محفوظ کرنے کے لیے سائن ان کریں۔'}
               </p>
