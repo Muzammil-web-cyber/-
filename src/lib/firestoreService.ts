@@ -1,0 +1,728 @@
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+  writeBatch,
+  increment,
+  arrayUnion,
+  deleteDoc,
+} from 'firebase/firestore';
+import {
+  BOOTSTRAPPED_ADMIN_EMAIL,
+  db,
+  handleFirestoreError,
+  OperationType,
+} from './firebase';
+import { computeUpdatedStreak, getRankForLights } from './ranks';
+import type {
+  Bookmark,
+  CertificateRequest,
+  CertificateStatus,
+  LeaderboardEntry,
+  ObjectiveAttempt,
+  SubmissionPhoto,
+  SubmissionStatus,
+  SubmissionType,
+  UserProfile,
+  WrittenSubmission,
+} from '../types/sarf';
+
+function makeSafeId(prefix: string): string {
+  const rand = Math.random().toString(36).slice(2, 10);
+  return `${prefix}_${Date.now()}_${rand}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+}
+
+export async function ensureUserProfile(user: {
+  uid: string;
+  username?: string;
+  displayName: string | null;
+  email: string | null;
+  emailVerified: boolean;
+}): Promise<{ profile: UserProfile; isTeacher: boolean }> {
+  const userRef = doc(db, 'users', user.uid);
+  const teacherRef = doc(db, 'teachers', user.uid);
+  const isAdmin =
+    Boolean(user.emailVerified) && user.email === BOOTSTRAPPED_ADMIN_EMAIL;
+
+  let isTeacher = isAdmin;
+  if (!isTeacher && user.emailVerified) {
+    try {
+      const tSnap = await getDoc(teacherRef);
+      if (tSnap.exists()) {
+        isTeacher = true;
+      }
+    } catch {
+      isTeacher = false;
+    }
+  }
+
+  let snap;
+  try {
+    snap = await getDoc(userRef);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, `users/${user.uid}`);
+  }
+
+  const safeName = (user.displayName || user.username || user.email?.split('@')[0] || 'طالبِ علم')
+    .trim()
+    .slice(0, 80);
+
+  const sanitizedUsername = (user.username || '')
+    .trim()
+    .replace(/[^a-zA-Z0-9_\-.]/g, '')
+    .slice(0, 40);
+
+  if (!snap.exists()) {
+    const streak = computeUpdatedStreak('', 0);
+    const newProfile: UserProfile = {
+      uid: user.uid,
+      ...(sanitizedUsername.length >= 2 ? { username: sanitizedUsername } : {}),
+      displayName: safeName,
+      email: (user.email || '').slice(0, 120),
+      role: isAdmin ? 'teacher' : 'student',
+      knowledgeLights: 0,
+      streakDays: streak.streakDays,
+      lastStudyDate: streak.lastStudyDate,
+      completedChapters: [],
+      earnedSeals: [],
+    };
+    const lbEntry: LeaderboardEntry = {
+      uid: user.uid,
+      displayName: safeName,
+      rankTitle: getRankForLights(0).title,
+      knowledgeLights: 0,
+      sealsCount: 0,
+      chaptersCompleted: 0,
+    };
+
+    try {
+      const batch = writeBatch(db);
+      batch.set(userRef, {
+        ...newProfile,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      batch.set(doc(db, 'leaderboard', user.uid), {
+        ...lbEntry,
+        updatedAt: serverTimestamp(),
+      });
+      await batch.commit();
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, `users/${user.uid}`);
+    }
+    return { profile: newProfile, isTeacher };
+  }
+
+  const existing = snap.data() as UserProfile;
+  const effectiveIsTeacher = isTeacher || (user.emailVerified && existing.role === 'teacher');
+  return { profile: existing, isTeacher: effectiveIsTeacher };
+}
+
+export async function recordObjectiveAttempt(params: {
+  profile: UserProfile;
+  chapterId: string;
+  chapterNumber: number;
+  chapterTitle: string;
+  score: number;
+  total?: number;
+  answers: number[];
+}): Promise<{
+  lightsEarned: number;
+  newSealId: string | null;
+  updatedProfile: UserProfile;
+}> {
+  const { profile, chapterId, chapterNumber, chapterTitle, score, answers } = params;
+  const total = params.total === 10 || answers.length === 10 ? 10 : 5;
+  const attemptId = makeSafeId(`obj_${chapterNumber}`);
+  const passThreshold = Math.ceil(total * 0.8); // 4/5 or 8/10
+  const passed = score >= passThreshold;
+  const perfect = score === total;
+  const alreadyCompleted = profile.completedChapters.includes(chapterId);
+
+  let lightsEarned = score * (total === 5 ? 10 : 5); // 50 base lights for perfect
+  if (perfect) lightsEarned += 40;
+  else if (passed) lightsEarned += 15;
+  if (alreadyCompleted) {
+    lightsEarned = Math.min(lightsEarned, 20);
+  }
+
+  const emeraldSeal = `ch_${chapterNumber}_emerald`;
+  const goldSeal = `ch_${chapterNumber}_gold`;
+  let newSealId: string | null = null;
+  if (perfect && !profile.earnedSeals.includes(goldSeal)) {
+    newSealId = goldSeal;
+  } else if (passed && !profile.earnedSeals.includes(emeraldSeal)) {
+    newSealId = emeraldSeal;
+  }
+
+  const streak = computeUpdatedStreak(profile.lastStudyDate, profile.streakDays);
+  const nextLights = profile.knowledgeLights + lightsEarned;
+  const nextCompleted =
+    passed && !alreadyCompleted
+      ? [...profile.completedChapters, chapterId].slice(0, 25)
+      : profile.completedChapters;
+  const nextSeals =
+    newSealId && !profile.earnedSeals.includes(newSealId)
+      ? [...profile.earnedSeals, newSealId].slice(0, 50)
+      : profile.earnedSeals;
+
+  const attemptPayload = {
+    id: attemptId,
+    studentId: profile.uid,
+    studentName: profile.displayName.slice(0, 80),
+    chapterId: chapterId.slice(0, 40),
+    chapterTitle: chapterTitle.slice(0, 160),
+    score: Math.max(0, Math.min(total, Math.round(score))),
+    total,
+    lightsEarned,
+    answers: answers.slice(0, total).map((n) => Math.round(n)),
+    completedAt: serverTimestamp(),
+  };
+
+  try {
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'objectiveAttempts', attemptId), attemptPayload);
+    const userUpdates: Record<string, unknown> = {
+      knowledgeLights: nextLights,
+      streakDays: streak.streakDays,
+      lastStudyDate: streak.lastStudyDate,
+      updatedAt: serverTimestamp(),
+    };
+    if (passed && !alreadyCompleted) {
+      userUpdates.completedChapters = arrayUnion(chapterId);
+    }
+    if (newSealId) {
+      userUpdates.earnedSeals = arrayUnion(newSealId);
+    }
+    batch.update(doc(db, 'users', profile.uid), userUpdates);
+    batch.set(
+      doc(db, 'leaderboard', profile.uid),
+      {
+        uid: profile.uid,
+        displayName: profile.displayName.slice(0, 80),
+        rankTitle: getRankForLights(nextLights).title,
+        knowledgeLights: nextLights,
+        sealsCount: nextSeals.length,
+        chaptersCompleted: nextCompleted.length,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `objectiveAttempts/${attemptId}`);
+  }
+
+  return {
+    lightsEarned,
+    newSealId,
+    updatedProfile: {
+      ...profile,
+      knowledgeLights: nextLights,
+      streakDays: streak.streakDays,
+      lastStudyDate: streak.lastStudyDate,
+      completedChapters: nextCompleted,
+      earnedSeals: nextSeals,
+    },
+  };
+}
+
+export async function submitWrittenAnswer(params: {
+  existingSubmissionId?: string;
+  profile: UserProfile;
+  chapterId: string;
+  chapterTitle: string;
+  questionId: string;
+  questionIndex: number;
+  questionText: string;
+  submissionType: SubmissionType;
+  typedAnswer: string;
+  photoData?: { dataUrl: string; mimeType: 'image/jpeg' | 'image/webp' | 'image/png' } | null;
+}): Promise<WrittenSubmission> {
+  const {
+    existingSubmissionId,
+    profile,
+    chapterId,
+    chapterTitle,
+    questionId,
+    questionIndex,
+    questionText,
+    submissionType,
+    typedAnswer,
+    photoData,
+  } = params;
+
+  const submissionId = existingSubmissionId || makeSafeId(`sub_${questionId}`);
+  const hasPhoto = Boolean(photoData?.dataUrl);
+  const subRef = doc(db, 'writtenSubmissions', submissionId);
+  const photoRef = doc(db, 'submissionPhotos', submissionId);
+
+  try {
+    const batch = writeBatch(db);
+    if (existingSubmissionId) {
+      batch.update(subRef, {
+        submissionType,
+        typedAnswer: typedAnswer.trim().slice(0, 4000),
+        hasPhoto: submissionType === 'photo' ? true : hasPhoto,
+        status: 'pending' as SubmissionStatus,
+        teacherScore: 0,
+        lightsAwarded: 0,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      batch.set(subRef, {
+        id: submissionId,
+        studentId: profile.uid,
+        studentName: profile.displayName.slice(0, 80),
+        chapterId: chapterId.slice(0, 40),
+        chapterTitle: chapterTitle.slice(0, 160),
+        questionId: questionId.slice(0, 60),
+        questionIndex,
+        questionText: questionText.slice(0, 1000),
+        submissionType,
+        typedAnswer: typedAnswer.trim().slice(0, 4000),
+        hasPhoto,
+        status: 'pending' as SubmissionStatus,
+        teacherScore: 0,
+        teacherFeedback: '',
+        reviewedBy: '',
+        lightsAwarded: 0,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    if (photoData && hasPhoto) {
+      batch.set(photoRef, {
+        submissionId,
+        studentId: profile.uid,
+        mimeType: photoData.mimeType,
+        dataUrl: photoData.dataUrl,
+        createdAt: serverTimestamp(),
+      });
+    }
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `writtenSubmissions/${submissionId}`);
+  }
+
+  return {
+    id: submissionId,
+    studentId: profile.uid,
+    studentName: profile.displayName,
+    chapterId,
+    chapterTitle,
+    questionId,
+    questionIndex,
+    questionText,
+    submissionType,
+    typedAnswer: typedAnswer.trim(),
+    hasPhoto,
+    status: 'pending',
+    teacherScore: 0,
+    teacherFeedback: '',
+    reviewedBy: '',
+    lightsAwarded: 0,
+  };
+}
+
+export async function fetchSubmissionPhoto(submissionId: string): Promise<SubmissionPhoto | null> {
+  try {
+    const snap = await getDoc(doc(db, 'submissionPhotos', submissionId));
+    if (!snap.exists()) return null;
+    return snap.data() as SubmissionPhoto;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, `submissionPhotos/${submissionId}`);
+  }
+}
+
+export async function fetchStudentData(uid: string): Promise<{
+  attempts: ObjectiveAttempt[];
+  submissions: WrittenSubmission[];
+  bookmarks: Bookmark[];
+}> {
+  try {
+    const [attSnap, subSnap, bmSnap] = await Promise.all([
+      getDocs(
+        query(
+          collection(db, 'objectiveAttempts'),
+          where('studentId', '==', uid),
+          limit(100)
+        )
+      ),
+      getDocs(
+        query(
+          collection(db, 'writtenSubmissions'),
+          where('studentId', '==', uid),
+          limit(150)
+        )
+      ),
+      getDocs(
+        query(
+          collection(db, 'bookmarks'),
+          where('userId', '==', uid),
+          limit(50)
+        )
+      ),
+    ]);
+
+    const attempts = attSnap.docs.map((d) => d.data() as ObjectiveAttempt);
+    attempts.sort((a, b) => (b.completedAt?.seconds ?? 0) - (a.completedAt?.seconds ?? 0));
+
+    const submissions = subSnap.docs.map((d) => d.data() as WrittenSubmission);
+    submissions.sort((a, b) => (b.updatedAt?.seconds ?? 0) - (a.updatedAt?.seconds ?? 0));
+
+    const bookmarks = bmSnap.docs.map((d) => d.data() as Bookmark);
+    bookmarks.sort((a, b) => (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0));
+
+    return { attempts, submissions, bookmarks };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'studentData');
+  }
+}
+
+export async function fetchLeaderboard(): Promise<LeaderboardEntry[]> {
+  try {
+    const snap = await getDocs(
+      query(
+        collection(db, 'leaderboard'),
+        where('knowledgeLights', '>=', 0),
+        orderBy('knowledgeLights', 'desc'),
+        limit(50)
+      )
+    );
+    return snap.docs.map((d) => d.data() as LeaderboardEntry);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'leaderboard');
+  }
+}
+
+export async function fetchTeacherSubmissions(): Promise<WrittenSubmission[]> {
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'writtenSubmissions'), limit(200))
+    );
+    const items = snap.docs.map((d) => d.data() as WrittenSubmission);
+    items.sort((a, b) => (b.updatedAt?.seconds ?? 0) - (a.updatedAt?.seconds ?? 0));
+    return items;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'writtenSubmissions');
+  }
+}
+
+export async function fetchTeacherStudents(): Promise<UserProfile[]> {
+  try {
+    const snap = await getDocs(query(collection(db, 'users'), limit(100)));
+    const students = snap.docs.map((d) => d.data() as UserProfile);
+    students.sort((a, b) => b.knowledgeLights - a.knowledgeLights);
+    return students;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'users');
+  }
+}
+
+export async function gradeSubmission(params: {
+  submission: WrittenSubmission;
+  teacherUid: string;
+  status: 'approved' | 'needs_revision';
+  teacherScore: number;
+  teacherFeedback: string;
+  chapterNumber?: number;
+}): Promise<{ lightsDelta: number }> {
+  const { submission, teacherUid, status, teacherScore, teacherFeedback } = params;
+  const clampedScore = Math.max(0, Math.min(10, Math.round(teacherScore)));
+  const newLights = status === 'approved' ? clampedScore * 4 : 0;
+  const lightsDelta = newLights - (submission.lightsAwarded || 0);
+  const notifId = makeSafeId('ntf');
+  const trimmedFeedback = teacherFeedback.trim().slice(0, 1500);
+  const fallbackMsg =
+    status === 'approved'
+      ? `آپ کے مشقی سوال ${submission.questionIndex} کو منظور کر لیا گیا ہے (${clampedScore}/10)۔`
+      : `آپ کے مشقی سوال ${submission.questionIndex} میں اصلاح درکار ہے۔`;
+
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'writtenSubmissions', submission.id), {
+      status,
+      teacherScore: clampedScore,
+      teacherFeedback: trimmedFeedback,
+      reviewedBy: teacherUid,
+      lightsAwarded: newLights,
+      updatedAt: serverTimestamp(),
+    });
+
+    if (lightsDelta !== 0) {
+      batch.update(doc(db, 'users', submission.studentId), {
+        knowledgeLights: increment(lightsDelta),
+        updatedAt: serverTimestamp(),
+      });
+      batch.update(doc(db, 'leaderboard', submission.studentId), {
+        knowledgeLights: increment(lightsDelta),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    batch.set(doc(db, 'notifications', notifId), {
+      id: notifId,
+      studentId: submission.studentId,
+      submissionId: submission.id,
+      chapterId: submission.chapterId.slice(0, 40),
+      chapterTitle: submission.chapterTitle.slice(0, 160),
+      questionIndex: submission.questionIndex,
+      status,
+      teacherScore: clampedScore,
+      message: (trimmedFeedback || fallbackMsg).slice(0, 1500),
+      read: false,
+      createdAt: serverTimestamp(),
+    });
+
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `writtenSubmissions/${submission.id}`);
+  }
+
+  return { lightsDelta };
+}
+
+export async function markNotificationRead(notifId: string): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'notifications', notifId), { read: true });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `notifications/${notifId}`);
+  }
+}
+
+export async function markAllNotificationsRead(notifIds: string[]): Promise<void> {
+  if (notifIds.length === 0) return;
+  try {
+    const batch = writeBatch(db);
+    for (const id of notifIds.slice(0, 30)) {
+      batch.update(doc(db, 'notifications', id), { read: true });
+    }
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, 'notifications');
+  }
+}
+
+export async function addBookmark(params: {
+  userId: string;
+  chapterId: string;
+  title: string;
+  note: string;
+}): Promise<Bookmark> {
+  const id = makeSafeId('bm');
+  const bookmark: Bookmark = {
+    id,
+    userId: params.userId,
+    chapterId: params.chapterId.slice(0, 40),
+    title: params.title.trim().slice(0, 120),
+    note: params.note.trim().slice(0, 1000),
+  };
+  try {
+    await setDoc(doc(db, 'bookmarks', id), {
+      ...bookmark,
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `bookmarks/${id}`);
+  }
+  return bookmark;
+}
+
+export async function removeBookmark(bookmarkId: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'bookmarks', bookmarkId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `bookmarks/${bookmarkId}`);
+  }
+}
+
+export async function updateStudentProfile(params: {
+  uid: string;
+  displayName?: string;
+  photoUrl?: string;
+}): Promise<void> {
+  const userUpdates: Record<string, unknown> = {
+    updatedAt: serverTimestamp(),
+  };
+  let cleanName: string | undefined;
+
+  if (typeof params.displayName === 'string') {
+    cleanName = params.displayName.trim().slice(0, 80);
+    if (cleanName) {
+      userUpdates.displayName = cleanName;
+    }
+  }
+  if (typeof params.photoUrl === 'string') {
+    userUpdates.photoUrl = params.photoUrl.slice(0, 150000);
+  }
+
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'users', params.uid), userUpdates);
+    if (cleanName) {
+      batch.update(doc(db, 'leaderboard', params.uid), {
+        displayName: cleanName,
+        updatedAt: serverTimestamp(),
+      });
+    }
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `users/${params.uid}`);
+  }
+}
+
+export async function updateStudentDisplayName(
+  uid: string,
+  displayName: string
+): Promise<void> {
+  await updateStudentProfile({ uid, displayName });
+}
+
+export async function fetchStudentCertificateRequest(
+  studentId: string
+): Promise<CertificateRequest | null> {
+  try {
+    const snap = await getDoc(doc(db, 'certificateRequests', studentId));
+    if (!snap.exists()) return null;
+    return snap.data() as CertificateRequest;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, `certificateRequests/${studentId}`);
+  }
+}
+
+export async function submitCertificateRequest(params: {
+  profile: UserProfile;
+  avgQuizScore: number;
+  approvedWritten: number;
+  existingStatus?: CertificateStatus | null;
+}): Promise<CertificateRequest> {
+  const { profile, avgQuizScore, approvedWritten, existingStatus } = params;
+  const payload = {
+    studentId: profile.uid,
+    studentName: profile.displayName.trim().slice(0, 80),
+    username: (profile.username || '').trim().slice(0, 40),
+    email: profile.email.trim().slice(0, 120),
+    chaptersCompleted: profile.completedChapters?.length ?? 0,
+    avgQuizScore: Math.max(0, Math.min(100, Math.round(avgQuizScore))),
+    approvedWritten: Math.max(0, Math.min(100, approvedWritten)),
+    knowledgeLights: Math.max(0, Math.min(100000, profile.knowledgeLights ?? 0)),
+    sealsCount: Math.max(0, Math.min(100, profile.earnedSeals?.length ?? 0)),
+    status: 'pending' as CertificateStatus,
+    serialNumber: '',
+    grade: '',
+    teacherNote: '',
+    reviewedBy: '',
+    issuedAt: '',
+  };
+
+  try {
+    const ref = doc(db, 'certificateRequests', profile.uid);
+    if (existingStatus === 'rejected') {
+      await updateDoc(ref, {
+        ...payload,
+        requestedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(ref, {
+        ...payload,
+        requestedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `certificateRequests/${profile.uid}`);
+  }
+
+  return payload;
+}
+
+export async function fetchAllCertificateRequests(): Promise<CertificateRequest[]> {
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'certificateRequests'), limit(100))
+    );
+    const list = snap.docs.map((d) => d.data() as CertificateRequest);
+    list.sort((a, b) => (b.requestedAt?.seconds ?? 0) - (a.requestedAt?.seconds ?? 0));
+    return list;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'certificateRequests');
+  }
+}
+
+export async function reviewCertificateRequest(params: {
+  request: CertificateRequest;
+  teacherUid: string;
+  decision: 'approved' | 'rejected';
+  serialNumber: string;
+  grade: string;
+  teacherNote: string;
+}): Promise<CertificateRequest> {
+  const { request, teacherUid, decision, serialNumber, grade, teacherNote } = params;
+  const cleanSerial = serialNumber.trim().slice(0, 40);
+  const cleanGrade = grade.trim().slice(0, 40);
+  const cleanNote = teacherNote.trim().slice(0, 1000);
+  const issuedAt =
+    decision === 'approved'
+      ? new Intl.DateTimeFormat('en-GB', {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric',
+        }).format(new Date())
+      : '';
+
+  const notifId = makeSafeId('cert_notif');
+  const notifMessage =
+    decision === 'approved'
+      ? `Congratulations! Your official certificate (${cleanSerial}) has been approved and delivered to your Certificate Inbox.${cleanNote ? ` Note: ${cleanNote}` : ''}`
+      : cleanNote || 'Your certificate request requires further review. Please check with your teacher.';
+
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'certificateRequests', request.studentId), {
+      status: decision,
+      serialNumber: decision === 'approved' ? cleanSerial : '',
+      grade: decision === 'approved' ? cleanGrade : '',
+      teacherNote: cleanNote,
+      reviewedBy: teacherUid,
+      issuedAt,
+      updatedAt: serverTimestamp(),
+    });
+    batch.set(doc(db, 'notifications', notifId), {
+      id: notifId,
+      studentId: request.studentId,
+      submissionId: request.studentId,
+      chapterId: 'certificate',
+      chapterTitle: 'Official Board Certificate',
+      questionIndex: 0,
+      status: decision === 'approved' ? 'certificate_approved' : 'certificate_rejected',
+      teacherScore: Math.max(0, Math.min(100, request.avgQuizScore)),
+      message: notifMessage.slice(0, 1500),
+      read: false,
+      createdAt: serverTimestamp(),
+    });
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `certificateRequests/${request.studentId}`);
+  }
+
+  return {
+    ...request,
+    status: decision,
+    serialNumber: decision === 'approved' ? cleanSerial : '',
+    grade: decision === 'approved' ? cleanGrade : '',
+    teacherNote: cleanNote,
+    reviewedBy: teacherUid,
+    issuedAt,
+  };
+}

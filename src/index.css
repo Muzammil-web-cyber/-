@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", "Amiri", Georgia, serif;
+  --font-nastaliq: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", "Vazirmatn", serif;
+  --font-arabic: "Amiri", "Traditional Arabic", Georgia, serif;
+  --font-sans: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", "Vazirmatn", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-parchment: #F6F4EE;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #EFECE4;
+  --color-border-hairline: #DED9CC;
+  --color-ink: #1A211F;
+  --color-ink-muted: #525E59;
+  --color-emerald-ink: #0F3D34;
+  --color-emerald-hover: #175246;
+  --color-emerald-soft: #E7F0ED;
+  --color-brass: #A67C2E;
+  --color-brass-soft: #F7F1E3;
+  --color-crimson: #9A3434;
+  --color-crimson-soft: #FAF0F0;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-nastaliq);
+    scroll-behavior: smooth;
+    background-color: var(--color-parchment);
+    color: var(--color-ink);
+    font-size: 16px;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 2.05;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    line-height: 1.95;
+  }
+
+  input, select, textarea, button {
+    font-family: inherit;
+  }
+}
+
+.font-nastaliq {
+  font-family: var(--font-nastaliq);
+  line-height: 2.15;
+}
+
+.font-ui {
+  font-family: "Vazirmatn", system-ui, -apple-system, sans-serif;
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+  line-height: 2.05;
+  letter-spacing: 0;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-family: "Vazirmatn", "IBM Plex Mono", sans-serif;
+}
+
+.page-enter {
+  animation: pageFadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .print-certificate {
+    box-shadow: none !important;
+    border: 2px solid #0F3D34 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

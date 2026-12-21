@@ -1,0 +1,204 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated learner or teacher account and scholarly progress record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-\\.]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 120 },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 150000 },
+        "role": { "type": "string", "enum": ["student", "teacher"] },
+        "knowledgeLights": { "type": "integer", "description": "Scholarly Lights earned (alternative to coins)." },
+        "streakDays": { "type": "integer" },
+        "lastStudyDate": { "type": "string", "minLength": 0, "maxLength": 20 },
+        "completedChapters": { "type": "array", "description": "Max 25 chapter IDs." },
+        "earnedSeals": { "type": "array", "description": "Max 50 seal IDs." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "knowledgeLights", "streakDays", "lastStudyDate", "completedChapters", "earnedSeals", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public display-only scholarly standings without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "rankTitle": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "knowledgeLights": { "type": "integer" },
+        "sealsCount": { "type": "integer" },
+        "chaptersCompleted": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "rankTitle", "knowledgeLights", "sealsCount", "chaptersCompleted", "updatedAt"]
+    },
+    "TeacherRecord": {
+      "title": "TeacherRecord",
+      "description": "Trusted allowlist of authorized teachers.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "addedAt"]
+    },
+    "ObjectiveAttempt": {
+      "title": "ObjectiveAttempt",
+      "description": "Completed 10-question objective quiz attempt for a chapter.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "chapterId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "chapterTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "score": { "type": "integer" },
+        "total": { "type": "integer" },
+        "lightsEarned": { "type": "integer" },
+        "answers": { "type": "array" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "studentName", "chapterId", "chapterTitle", "score", "total", "lightsEarned", "answers", "completedAt"]
+    },
+    "WrittenSubmission": {
+      "title": "WrittenSubmission",
+      "description": "Practical written question answer submitted either as typed text or uploaded register photo.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "chapterId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "chapterTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "questionId": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "questionIndex": { "type": "integer" },
+        "questionText": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "submissionType": { "type": "string", "enum": ["typed", "photo"] },
+        "typedAnswer": { "type": "string", "minLength": 0, "maxLength": 4000 },
+        "hasPhoto": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "approved", "needs_revision"] },
+        "teacherScore": { "type": "integer" },
+        "teacherFeedback": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "reviewedBy": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "lightsAwarded": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "studentName", "chapterId", "chapterTitle", "questionId", "questionIndex", "questionText", "submissionType", "typedAnswer", "hasPhoto", "status", "teacherScore", "teacherFeedback", "reviewedBy", "lightsAwarded", "createdAt", "updatedAt"]
+    },
+    "SubmissionPhoto": {
+      "title": "SubmissionPhoto",
+      "description": "Compressed handwritten register photo linked 1:1 to a written submission.",
+      "type": "object",
+      "properties": {
+        "submissionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/webp", "image/png"] },
+        "dataUrl": { "type": "string", "minLength": 10, "maxLength": 450000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["submissionId", "studentId", "mimeType", "dataUrl", "createdAt"]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "Student saved lesson bookmark and personal study note.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chapterId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "note": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "chapterId", "title", "note", "createdAt"]
+    },
+    "TeacherNotification": {
+      "title": "TeacherNotification",
+      "description": "In-app notification sent to a student when the teacher comments or grades their submission.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submissionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chapterId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "chapterTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "questionIndex": { "type": "integer" },
+        "status": { "type": "string", "enum": ["approved", "needs_revision", "certificate_approved", "certificate_rejected"] },
+        "teacherScore": { "type": "integer" },
+        "message": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "submissionId", "chapterId", "chapterTitle", "questionIndex", "status", "teacherScore", "message", "read", "createdAt"]
+    },
+    "CertificateRequest": {
+      "title": "CertificateRequest",
+      "description": "Student request for an official English board certificate requiring teacher approval.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "username": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "chaptersCompleted": { "type": "integer" },
+        "avgQuizScore": { "type": "integer" },
+        "approvedWritten": { "type": "integer" },
+        "knowledgeLights": { "type": "integer" },
+        "sealsCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "serialNumber": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "grade": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "teacherNote": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "reviewedBy": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "requestedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "issuedAt": { "type": "string", "minLength": 0, "maxLength": 40 }
+      },
+      "required": ["studentId", "studentName", "username", "email", "chaptersCompleted", "avgQuizScore", "approvedWritten", "knowledgeLights", "sealsCount", "status", "serialNumber", "grade", "teacherNote", "reviewedBy", "requestedAt", "updatedAt", "issuedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account and progress records (email PII isolated to owner or teacher)."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public-to-signed-in display standings with no PII."
+    },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/TeacherRecord" },
+      "description": "Trusted teacher allowlist managed by bootstrapped admin."
+    },
+    "/objectiveAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/ObjectiveAttempt" },
+      "description": "10-question objective quiz attempts owned by students and readable by teachers."
+    },
+    "/writtenSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/WrittenSubmission" },
+      "description": "Written/photo practical exercise submissions reviewed by teachers."
+    },
+    "/submissionPhotos/{submissionId}": {
+      "schema": { "$ref": "#/entities/SubmissionPhoto" },
+      "description": "Compressed notebook photos linked 1:1 to written submissions."
+    },
+    "/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "Personal lesson bookmarks and notes."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/TeacherNotification" },
+      "description": "In-app notifications delivered to students when a teacher reviews or comments or issues a certificate."
+    },
+    "/certificateRequests/{studentId}": {
+      "schema": { "$ref": "#/entities/CertificateRequest" },
+      "description": "Official certificate requests submitted after exams and issued only after teacher approval."
+    }
+  }
+}

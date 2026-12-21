@@ -1,0 +1,6 @@
+{
+  "name": "مکتبِ صرف — علم الصرف کی جامع تدریسی گاہ",
+  "description": "ابتداء سے انتہا تک مکمل ابوابِ علم الصرف، معروضی و مشقی سوالات، رجسٹر کی تصویر اپلوڈ، اساتذہ کا ڈیش بورڈ اور جدید گردانی آلات۔",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

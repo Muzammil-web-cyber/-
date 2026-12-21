@@ -1,0 +1,828 @@
+import { useEffect, useState } from 'react';
+import {
+  Award,
+  Camera,
+  CheckCircle2,
+  Eye,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  Users,
+  X,
+  AlertTriangle,
+  FileText,
+  ZoomIn,
+} from 'lucide-react';
+import { ALL_CHAPTERS } from '../data/curriculum';
+import {
+  fetchAllCertificateRequests,
+  fetchSubmissionPhoto,
+  fetchTeacherStudents,
+  fetchTeacherSubmissions,
+  gradeSubmission,
+  reviewCertificateRequest,
+} from '../lib/firestoreService';
+import { getRankForLights } from '../lib/ranks';
+import { formatTimestampUrdu } from '../lib/speech';
+import type {
+  CertificateRequest,
+  SubmissionStatus,
+  UserProfile,
+  WrittenSubmission,
+} from '../types/sarf';
+
+interface TeacherDashboardViewProps {
+  user: UserProfile | null;
+  isTeacher: boolean;
+  onSignIn: () => void;
+}
+
+type FilterMode = 'all' | SubmissionStatus | 'photo_only';
+
+export function TeacherDashboardView({
+  user,
+  isTeacher,
+  onSignIn,
+}: TeacherDashboardViewProps) {
+  const [tab, setTab] = useState<'submissions' | 'students' | 'certificates'>('submissions');
+  const [submissions, setSubmissions] = useState<WrittenSubmission[]>([]);
+  const [students, setStudents] = useState<UserProfile[]>([]);
+  const [certRequests, setCertRequests] = useState<CertificateRequest[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Filters
+  const [filterMode, setFilterMode] = useState<FilterMode>('pending');
+  const [chapterFilter, setChapterFilter] = useState<string>('all');
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // Photo lightbox
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+  const [lightboxCaption, setLightboxCaption] = useState<string>('');
+
+  const loadData = async () => {
+    if (!user || !isTeacher) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const [subs, stds, certs] = await Promise.all([
+        fetchTeacherSubmissions(),
+        fetchTeacherStudents(),
+        fetchAllCertificateRequests(),
+      ]);
+      setSubmissions(subs);
+      setStudents(stds);
+      setCertRequests(certs);
+    } catch {
+      setError('ڈیش بورڈ کا ڈیٹا لوڈ نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں۔');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+  }, [user?.uid, isTeacher]);
+
+  if (!user) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
+        <div className="bg-white border border-[#DED9CC] rounded-xl p-10 text-center space-y-5">
+          <ShieldCheck className="w-10 h-10 text-[#0F3D34] mx-auto" strokeWidth={1.5} />
+          <h1 className="font-editorial text-3xl font-bold text-[#1A211F]">
+            استاد کا ڈیش بورڈ
+          </h1>
+          <p className="text-sm sm:text-base text-[#525E59] max-w-md mx-auto leading-relaxed">
+            طلباء کی اپلوڈ کردہ رجسٹر تصاویر، ٹائپ شدہ جوابات، نمبر دینے اور تبصرہ تحریر کرنے کے
+            لیے اپنے تصدیق شدہ استاد اکاؤنٹ سے سائن ان کریں۔
+          </p>
+          <button
+            onClick={onSignIn}
+            className="px-6 py-3 bg-[#0F3D34] text-white text-sm font-semibold rounded-lg hover:bg-[#175246] transition-colors cursor-pointer"
+          >
+            گوگل سائن ان کریں
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isTeacher) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
+        <div className="bg-white border border-[#DED9CC] rounded-xl p-10 text-center space-y-4">
+          <ShieldCheck className="w-10 h-10 text-[#A67C2E] mx-auto" strokeWidth={1.5} />
+          <h1 className="font-editorial text-3xl font-bold text-[#1A211F]">
+            مخصوص برائے اساتذہ
+          </h1>
+          <p className="text-sm sm:text-base text-[#525E59] max-w-lg mx-auto leading-relaxed">
+            آپ اس وقت بطور طالبِ علم ({user.email}) لاگ ان ہیں۔ آپ کے تمام جمع شدہ تحریری جوابات
+            اور رجسٹر کی تصاویر محفوظ طریقے سے استاد کے ڈیش بورڈ میں دکھائی دیتی ہیں۔ یہ صفحہ صرف
+            منظور شدہ استاد اکاؤنٹ کے لیے کھلتا ہے۔
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const pendingCount = submissions.filter((s) => s.status === 'pending').length;
+  const approvedCount = submissions.filter((s) => s.status === 'approved').length;
+  const photoCount = submissions.filter((s) => s.hasPhoto).length;
+
+  const filteredSubs = submissions.filter((sub) => {
+    if (filterMode === 'photo_only' && !sub.hasPhoto) return false;
+    if (
+      filterMode !== 'all' &&
+      filterMode !== 'photo_only' &&
+      sub.status !== filterMode
+    ) {
+      return false;
+    }
+    if (chapterFilter !== 'all' && sub.chapterId !== chapterFilter) return false;
+    if (searchTerm.trim()) {
+      const q = searchTerm.trim().toLowerCase();
+      return (
+        sub.studentName.toLowerCase().includes(q) ||
+        sub.questionText.toLowerCase().includes(q) ||
+        sub.typedAnswer.toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 pb-20 space-y-8">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#DED9CC] pb-6">
+        <div>
+          <p className="text-xs text-[#525E59] mb-1">
+            استادِ محترم: {user.displayName} · براہِ راست جانچ و اصلاح
+          </p>
+          <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#1A211F]">
+            استاد کا ڈیش بورڈ
+          </h1>
+        </div>
+        <button
+          onClick={loadData}
+          disabled={loading}
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-white border border-[#DED9CC] hover:border-[#0F3D34] text-[#0F3D34] rounded-lg transition-colors cursor-pointer self-start sm:self-auto"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <span>تازہ کریں</span>
+        </button>
+      </div>
+
+      {/* KPI Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white border border-[#DED9CC] rounded-xl p-5">
+          <p className="text-xs text-[#525E59] mb-1">زیرِ جائزہ مشقیں</p>
+          <p className="text-3xl font-bold text-[#A67C2E] tabular-nums">{pendingCount}</p>
+        </div>
+        <div className="bg-white border border-[#DED9CC] rounded-xl p-5">
+          <p className="text-xs text-[#525E59] mb-1">منظور شدہ جوابات</p>
+          <p className="text-3xl font-bold text-[#0F3D34] tabular-nums">{approvedCount}</p>
+        </div>
+        <div className="bg-white border border-[#DED9CC] rounded-xl p-5">
+          <p className="text-xs text-[#525E59] mb-1">رجسٹر کی تصاویر</p>
+          <p className="text-3xl font-bold text-[#1A211F] tabular-nums">{photoCount}</p>
+        </div>
+        <div className="bg-white border border-[#DED9CC] rounded-xl p-5">
+          <p className="text-xs text-[#525E59] mb-1">رجسٹرڈ طلباء</p>
+          <p className="text-3xl font-bold text-[#1A211F] tabular-nums">{students.length}</p>
+        </div>
+      </div>
+
+      {error && (
+        <div className="p-4 bg-[#FAF0F0] border border-[#9A3434]/30 rounded-lg text-sm text-[#9A3434] flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* Primary View Switch */}
+      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-[#EFECE4] rounded-lg w-fit">
+        <button
+          onClick={() => setTab('submissions')}
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-md cursor-pointer ${
+            tab === 'submissions'
+              ? 'bg-white text-[#0F3D34] shadow-sm'
+              : 'text-[#525E59] hover:text-[#1A211F]'
+          }`}
+        >
+          <FileText className="w-4 h-4" />
+          <span>موصول شدہ جوابات و تصاویر ({submissions.length})</span>
+        </button>
+        <button
+          onClick={() => setTab('certificates')}
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-md cursor-pointer ${
+            tab === 'certificates'
+              ? 'bg-white text-[#0F3D34] shadow-sm'
+              : 'text-[#525E59] hover:text-[#1A211F]'
+          }`}
+        >
+          <Award className="w-4 h-4" />
+          <span>
+            📜 اسناد کی درخواستیں ({certRequests.filter((r) => r.status === 'pending').length})
+          </span>
+        </button>
+        <button
+          onClick={() => setTab('students')}
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-md cursor-pointer ${
+            tab === 'students'
+              ? 'bg-white text-[#0F3D34] shadow-sm'
+              : 'text-[#525E59] hover:text-[#1A211F]'
+          }`}
+        >
+          <Users className="w-4 h-4" />
+          <span>طلباء کا ریکارڈ ({students.length})</span>
+        </button>
+      </div>
+
+      {tab === 'submissions' && (
+        <div className="space-y-6">
+          {/* Filter Controls */}
+          <div className="bg-white border border-[#DED9CC] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  ['pending', 'زیرِ جائزہ'],
+                  ['all', 'تمام'],
+                  ['photo_only', 'صرف تصاویر'],
+                  ['approved', 'منظور شدہ'],
+                  ['needs_revision', 'اصلاح درکار'],
+                ] as [FilterMode, string][]
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  onClick={() => setFilterMode(key)}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                    filterMode === key
+                      ? 'bg-[#0F3D34] text-white'
+                      : 'bg-[#F6F4EE] text-[#525E59] hover:text-[#1A211F]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <select
+                value={chapterFilter}
+                onChange={(e) => setChapterFilter(e.target.value)}
+                className="px-3 py-1.5 text-xs border border-[#DED9CC] rounded-lg bg-[#F6F4EE] text-[#1A211F] focus:outline-none focus:border-[#0F3D34]"
+              >
+                <option value="all">تمام ابواب</option>
+                {ALL_CHAPTERS.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    باب {c.number}: {c.title.split(':')[1]?.trim() || c.title}
+                  </option>
+                ))}
+              </select>
+
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-[#525E59] absolute right-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="طالب علم یا سوال تلاش..."
+                  className="pr-8 pl-3 py-1.5 text-xs border border-[#DED9CC] rounded-lg bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34] w-48"
+                />
+              </div>
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="bg-white border border-[#DED9CC] rounded-xl p-12 text-center text-sm text-[#525E59]">
+              طلباء کے جوابات لوڈ ہو رہے ہیں...
+            </div>
+          ) : filteredSubs.length === 0 ? (
+            <div className="bg-white border border-[#DED9CC] rounded-xl p-12 text-center space-y-2">
+              <p className="font-editorial text-xl font-bold text-[#1A211F]">
+                اس فلٹر میں کوئی جواب موجود نہیں
+              </p>
+              <p className="text-sm text-[#525E59]">
+                جب طلباء تحریری جواب یا رجسٹر کی تصویر اپلوڈ کریں گے تو وہ سوال سمیت یہاں ظاہر ہوگی۔
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {filteredSubs.map((sub) => (
+                <TeacherSubmissionCard
+                  key={sub.id}
+                  submission={sub}
+                  teacherUid={user.uid}
+                  onOpenLightbox={(url, caption) => {
+                    setLightboxUrl(url);
+                    setLightboxCaption(caption);
+                  }}
+                  onGraded={(updated) =>
+                    setSubmissions((prev) =>
+                      prev.map((item) => (item.id === updated.id ? updated : item))
+                    )
+                  }
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === 'students' && (
+        <div className="bg-white border border-[#DED9CC] rounded-xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm min-w-[600px]">
+              <thead>
+                <tr className="bg-[#EFECE4] border-b border-[#DED9CC]">
+                  <th className="py-3 px-4 text-right font-semibold">طالب علم</th>
+                  <th className="py-3 px-4 text-right font-semibold">ای میل</th>
+                  <th className="py-3 px-4 text-right font-semibold">درجہ</th>
+                  <th className="py-3 px-4 text-right font-semibold">انوارِ علم</th>
+                  <th className="py-3 px-4 text-right font-semibold">مکمل ابواب</th>
+                  <th className="py-3 px-4 text-right font-semibold">مہریں</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EFECE4]">
+                {students.map((st) => (
+                  <tr key={st.uid} className="hover:bg-[#F6F4EE]/60">
+                    <td className="py-3 px-4 font-semibold text-[#1A211F]">
+                      {st.displayName}
+                    </td>
+                    <td className="py-3 px-4 text-xs text-[#525E59]" dir="ltr">
+                      {st.email}
+                    </td>
+                    <td className="py-3 px-4 text-[#0F3D34] font-medium">
+                      {getRankForLights(st.knowledgeLights).title}
+                    </td>
+                    <td className="py-3 px-4 tabular-nums font-bold text-[#A67C2E]">
+                      {st.knowledgeLights}
+                    </td>
+                    <td className="py-3 px-4 tabular-nums">
+                      {st.completedChapters?.length ?? 0} / 12
+                    </td>
+                    <td className="py-3 px-4 tabular-nums">
+                      {st.earnedSeals?.length ?? 0}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {tab === 'certificates' && (
+        <div className="space-y-4">
+          {certRequests.length === 0 ? (
+            <div className="bg-white border border-[#DED9CC] rounded-xl p-10 text-center text-sm text-[#525E59]">
+              ابھی تک کسی طالب علم نے سند کی درخواست جمع نہیں کروائی۔
+            </div>
+          ) : (
+            certRequests.map((req) => (
+              <CertificateRequestCard
+                key={req.studentId}
+                request={req}
+                teacherUid={user.uid}
+                onUpdated={(updated) =>
+                  setCertRequests((prev) =>
+                    prev.map((r) => (r.studentId === updated.studentId ? updated : r))
+                  )
+                }
+              />
+            ))
+          )}
+        </div>
+      )}
+
+      {/* Fullscreen Image Zoom Lightbox */}
+      {lightboxUrl && (
+        <div
+          className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
+          onClick={() => setLightboxUrl(null)}
+        >
+          <div
+            className="max-w-4xl w-full bg-white rounded-xl overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-4 px-5 py-3 border-b border-[#DED9CC] bg-[#F6F4EE]">
+              <p className="text-sm font-semibold text-[#1A211F] truncate">
+                {lightboxCaption}
+              </p>
+              <button
+                onClick={() => setLightboxUrl(null)}
+                className="p-1.5 text-[#525E59] hover:text-[#1A211F] rounded cursor-pointer"
+                aria-label="بند کریں"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4 bg-[#1A211F] flex items-center justify-center max-h-[78vh] overflow-auto">
+              <img
+                src={lightboxUrl}
+                alt={lightboxCaption}
+                className="max-w-full max-h-[74vh] object-contain rounded"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TeacherSubmissionCard({
+  submission,
+  teacherUid,
+  onOpenLightbox,
+  onGraded,
+}: {
+  submission: WrittenSubmission;
+  teacherUid: string;
+  onOpenLightbox: (url: string, caption: string) => void;
+  onGraded: (updated: WrittenSubmission) => void;
+}) {
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [loadingPhoto, setLoadingPhoto] = useState(false);
+  const [score, setScore] = useState<number>(
+    submission.teacherScore || 8
+  );
+  const [feedback, setFeedback] = useState(submission.teacherFeedback || '');
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const loadPhoto = async () => {
+    if (!submission.hasPhoto || photoUrl) return;
+    setLoadingPhoto(true);
+    try {
+      const p = await fetchSubmissionPhoto(submission.id);
+      if (p?.dataUrl) setPhotoUrl(p.dataUrl);
+    } catch {
+      setMsg('تصویر لوڈ کرنے میں مسئلہ پیش آیا۔');
+    } finally {
+      setLoadingPhoto(false);
+    }
+  };
+
+  useEffect(() => {
+    if (submission.hasPhoto) {
+      loadPhoto();
+    }
+  }, [submission.id]);
+
+  const handleGrade = async (status: 'approved' | 'needs_revision') => {
+    setSaving(true);
+    setMsg(null);
+    try {
+      const { lightsDelta } = await gradeSubmission({
+        submission,
+        teacherUid,
+        status,
+        teacherScore: status === 'approved' ? score : Math.min(score, 5),
+        teacherFeedback: feedback,
+      });
+      onGraded({
+        ...submission,
+        status,
+        teacherScore: status === 'approved' ? score : Math.min(score, 5),
+        teacherFeedback: feedback.trim(),
+        reviewedBy: teacherUid,
+        lightsAwarded: status === 'approved' ? score * 4 : 0,
+      });
+      setMsg(
+        status === 'approved'
+          ? `منظور شدہ! طالب علم کو ${score}/10 نمبر دیے گئے${
+              lightsDelta > 0 ? ` (+${lightsDelta} انوارِ علم)` : ''
+            }۔`
+          : 'اصلاح کا پیغام طالب علم کو ارسال کر دیا گیا۔'
+      );
+    } catch {
+      setMsg('محفوظ کرنے میں ناکامی۔ دوبارہ کوشش کریں۔');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="bg-white border border-[#DED9CC] rounded-xl p-6 space-y-5">
+      {/* Top Meta Line */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFECE4] pb-3">
+        <div className="text-xs text-[#525E59] flex flex-wrap items-center gap-2">
+          <span className="text-sm font-bold text-[#1A211F]">{submission.studentName}</span>
+          <span aria-hidden="true">·</span>
+          <span>{submission.chapterTitle}</span>
+          <span aria-hidden="true">·</span>
+          <span className="tabular-nums">سوال {submission.questionIndex}</span>
+          <span aria-hidden="true">·</span>
+          <span>{formatTimestampUrdu(submission.updatedAt)}</span>
+        </div>
+
+        <span
+          className={`text-xs font-semibold ${
+            submission.status === 'approved'
+              ? 'text-[#0F3D34]'
+              : submission.status === 'needs_revision'
+                ? 'text-[#9A3434]'
+                : 'text-[#A67C2E]'
+          }`}
+        >
+          {submission.status === 'approved'
+            ? `منظور شدہ (${submission.teacherScore}/10)`
+            : submission.status === 'needs_revision'
+              ? 'اصلاح درکار'
+              : 'زیرِ جائزہ'}
+        </span>
+      </div>
+
+      {/* Question Shown Alongside Student Answer & Photo */}
+      <div className="p-4 bg-[#F6F4EE] border border-[#DED9CC] rounded-lg space-y-1">
+        <p className="text-xs font-semibold text-[#0F3D34]">مشقی سوال:</p>
+        <p className="text-sm sm:text-base font-medium text-[#1A211F] leading-relaxed">
+          {submission.questionText}
+        </p>
+      </div>
+
+      {/* Student Answer Area */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className={submission.hasPhoto ? 'lg:col-span-6 space-y-3' : 'lg:col-span-12 space-y-3'}>
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#525E59]">
+            {submission.submissionType === 'photo' ? (
+              <Camera className="w-3.5 h-3.5 text-[#0F3D34]" />
+            ) : (
+              <FileText className="w-3.5 h-3.5 text-[#0F3D34]" />
+            )}
+            <span>
+              {submission.submissionType === 'photo'
+                ? 'رجسٹر کی تصویر کے ساتھ نوٹ:'
+                : 'طالب علم کا ٹائپ شدہ جواب:'}
+            </span>
+          </div>
+
+          {submission.typedAnswer ? (
+            <div className="p-4 bg-white border border-[#DED9CC] rounded-lg font-arabic text-xl leading-[2] whitespace-pre-wrap text-[#1A211F]">
+              {submission.typedAnswer}
+            </div>
+          ) : (
+            <p className="text-xs text-[#525E59] italic">کوئی اضافی تحریر نہیں لکھی گئی۔</p>
+          )}
+        </div>
+
+        {submission.hasPhoto && (
+          <div className="lg:col-span-6 space-y-2">
+            <div className="flex items-center justify-between text-xs text-[#525E59]">
+              <span className="font-semibold">اپلوڈ شدہ رجسٹر تصویر</span>
+              {photoUrl && (
+                <button
+                  onClick={() =>
+                    onOpenLightbox(
+                      photoUrl,
+                      `${submission.studentName} — ${submission.chapterTitle} (سوال ${submission.questionIndex})`
+                    )
+                  }
+                  className="inline-flex items-center gap-1 text-[#0F3D34] font-semibold hover:underline cursor-pointer"
+                >
+                  <ZoomIn className="w-3.5 h-3.5" />
+                  <span>بڑا کر کے دیکھیں</span>
+                </button>
+              )}
+            </div>
+
+            {photoUrl ? (
+              <button
+                onClick={() =>
+                  onOpenLightbox(
+                    photoUrl,
+                    `${submission.studentName} — ${submission.chapterTitle} (سوال ${submission.questionIndex})`
+                  )
+                }
+                className="w-full bg-[#F6F4EE] border border-[#DED9CC] hover:border-[#0F3D34] rounded-lg overflow-hidden p-2 flex justify-center cursor-zoom-in transition-colors"
+              >
+                <img
+                  src={photoUrl}
+                  alt={`رجسٹر تصویر از ${submission.studentName}`}
+                  className="max-h-72 object-contain rounded"
+                />
+              </button>
+            ) : (
+              <button
+                onClick={loadPhoto}
+                disabled={loadingPhoto}
+                className="w-full py-10 bg-[#F6F4EE] border border-[#DED9CC] rounded-lg flex flex-col items-center gap-2 text-xs text-[#525E59] cursor-pointer"
+              >
+                <Eye className="w-5 h-5" />
+                <span>{loadingPhoto ? 'تصویر لوڈ ہو رہی ہے...' : 'تصویر دیکھنے کے لیے کلک کریں'}</span>
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Grading & Feedback Form */}
+      <div className="pt-4 border-t border-[#EFECE4] space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+          <div className="flex items-center gap-2 shrink-0">
+            <label className="text-xs font-semibold text-[#1A211F]">نمبر (از ۱۰):</label>
+            <input
+              type="range"
+              min={0}
+              max={10}
+              value={score}
+              onChange={(e) => setScore(Number(e.target.value))}
+              className="w-28 accent-[#0F3D34]"
+            />
+            <span className="text-sm font-bold text-[#0F3D34] tabular-nums w-10">
+              {score}/10
+            </span>
+          </div>
+
+          <input
+            type="text"
+            value={feedback}
+            onChange={(e) => setFeedback(e.target.value)}
+            maxLength={1500}
+            placeholder="استاد کا رہنما تبصرہ یا اصلاحی نوٹ تحریر کریں..."
+            className="flex-1 px-3.5 py-2 text-sm border border-[#DED9CC] rounded-lg bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {msg ? (
+            <span className="text-xs text-[#0F3D34] font-medium flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>{msg}</span>
+            </span>
+          ) : (
+            <span className="text-xs text-[#525E59] tabular-nums">
+              منظوری پر +{score * 4} انوارِ علم طالب علم کو ملیں گے
+            </span>
+          )}
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => handleGrade('needs_revision')}
+              disabled={saving}
+              className="px-4 py-2 text-xs font-semibold text-[#9A3434] bg-[#FAF0F0] hover:bg-[#f4dfdf] border border-[#9A3434]/20 rounded-lg transition-colors cursor-pointer"
+            >
+              اصلاح کے لیے واپس
+            </button>
+            <button
+              onClick={() => handleGrade('approved')}
+              disabled={saving}
+              className="px-5 py-2 text-xs font-semibold text-white bg-[#0F3D34] hover:bg-[#175246] rounded-lg transition-colors cursor-pointer"
+            >
+              {saving ? 'محفوظ ہو رہا ہے...' : 'منظور کریں اور نمبر دیں'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CertificateRequestCard({
+  request,
+  teacherUid,
+  onUpdated,
+}: {
+  request: CertificateRequest;
+  teacherUid: string;
+  onUpdated: (next: CertificateRequest) => void;
+}) {
+  const defaultSerial =
+    request.serialNumber ||
+    `MS-${new Date().getFullYear()}-${String(
+      Math.abs(request.studentId.split('').reduce((a, c) => a + c.charCodeAt(0), 1000)) % 9000 + 1000
+    )}`;
+
+  const [serialNumber, setSerialNumber] = useState(defaultSerial);
+  const [grade, setGrade] = useState(
+    request.grade ||
+      (request.avgQuizScore >= 90
+        ? 'A+ (With Distinction)'
+        : request.avgQuizScore >= 80
+          ? 'A (Merit)'
+          : request.avgQuizScore >= 70
+            ? 'B+ (Very Good)'
+            : 'Pass')
+  );
+  const [note, setNote] = useState(request.teacherNote || '');
+  const [saving, setSaving] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const handleDecision = async (decision: 'approved' | 'rejected') => {
+    setSaving(true);
+    setStatusMsg(null);
+    try {
+      const updated = await reviewCertificateRequest({
+        request,
+        teacherUid,
+        decision,
+        serialNumber,
+        grade,
+        teacherNote: note,
+      });
+      onUpdated(updated);
+      setStatusMsg(
+        decision === 'approved'
+          ? '✅ سند منظور ہو کر طالب علم کے انباکس میں بھیج دی گئی ہے۔'
+          : 'درخواست نوٹ کے ساتھ واپس بھیج دی گئی۔'
+      );
+    } catch {
+      setStatusMsg('کارروائی مکمل نہیں ہو سکی، دوبارہ کوشش کریں۔');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="bg-white border border-[#DED9CC] rounded-2xl p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFECE4] pb-3">
+        <div>
+          <p className="text-lg font-bold text-[#1A211F] font-ui">{request.studentName}</p>
+          <p className="text-xs text-[#525E59] font-ui">
+            {request.username ? `@${request.username} · ` : ''}
+            {request.email}
+          </p>
+        </div>
+        <span
+          className={`text-xs font-semibold px-3 py-1 rounded-md ${
+            request.status === 'approved'
+              ? 'bg-[#E7F0ED] text-[#0F3D34]'
+              : request.status === 'rejected'
+                ? 'bg-[#FAF0F0] text-[#9A3434]'
+                : 'bg-[#F7F1E3] text-[#7a5a1d]'
+          }`}
+        >
+          {request.status === 'approved'
+            ? `✅ جاری شدہ (${request.serialNumber})`
+            : request.status === 'rejected'
+              ? 'واپس بھیجی گئی'
+              : '⏳ منظوری کی منتظر'}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-[#F6F4EE] border border-[#DED9CC] rounded-xl p-4 tabular-nums">
+        <div>مکمل ابواب: <strong className="text-[#0F3D34]">{request.chaptersCompleted}/12</strong></div>
+        <div>اوسط اسکور: <strong className="text-[#0F3D34]">{request.avgQuizScore}%</strong></div>
+        <div>منظور مشقیں: <strong className="text-[#0F3D34]">{request.approvedWritten}</strong></div>
+        <div>انوارِ علم: <strong className="text-[#A67C2E]">{request.knowledgeLights}</strong></div>
+      </div>
+
+      <div dir="ltr" className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-ui">
+        <div className="space-y-1">
+          <label className="text-xs font-semibold text-[#1A211F]">Serial Number</label>
+          <input
+            type="text"
+            value={serialNumber}
+            onChange={(e) => setSerialNumber(e.target.value)}
+            maxLength={40}
+            className="w-full px-3 py-2 text-xs font-mono border border-[#DED9CC] rounded-lg bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
+          />
+        </div>
+        <div className="space-y-1">
+          <label className="text-xs font-semibold text-[#1A211F]">Award Grade</label>
+          <select
+            value={grade}
+            onChange={(e) => setGrade(e.target.value)}
+            className="w-full px-3 py-2 text-xs border border-[#DED9CC] rounded-lg bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
+          >
+            <option value="A+ (With Distinction)">A+ (With Distinction)</option>
+            <option value="A (Merit)">A (Merit)</option>
+            <option value="B+ (Very Good)">B+ (Very Good)</option>
+            <option value="B (Good)">B (Good)</option>
+            <option value="Pass">Pass</option>
+          </select>
+        </div>
+      </div>
+
+      <input
+        type="text"
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        placeholder="Optional examiner note (English or Urdu)..."
+        maxLength={1000}
+        className="w-full px-3.5 py-2 text-xs sm:text-sm border border-[#DED9CC] rounded-lg bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="text-xs text-[#0F3D34] font-medium">{statusMsg || ''}</span>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => handleDecision('rejected')}
+            disabled={saving}
+            className="px-4 py-2 text-xs font-semibold text-[#9A3434] bg-[#FAF0F0] hover:bg-[#f4dfdf] border border-[#9A3434]/20 rounded-lg cursor-pointer"
+          >
+            واپس بھیجیں
+          </button>
+          <button
+            onClick={() => handleDecision('approved')}
+            disabled={saving}
+            className="px-5 py-2 text-xs font-semibold text-white bg-[#0F3D34] hover:bg-[#175246] rounded-lg cursor-pointer"
+          >
+            {saving ? 'جاری ہو رہی ہے...' : '✅ منظور کریں اور انباکس میں سند بھیجیں'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
