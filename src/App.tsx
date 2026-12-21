@@ -20,6 +20,7 @@ import { CertificateView, StandingsView } from './components/StandingsAndCertifi
 import { AuthView } from './components/AuthView';
 import { ProfileView } from './components/ProfileView';
 import { WelcomeModal } from './components/WelcomeModal';
+import { FloatingWhatsAppButton, InlineWhatsAppLink } from './components/WhatsAppButton';
 import { ALL_CHAPTERS, CURRICULUM_STAGES, getChapterById } from './data/curriculum';
 import { auth, db, handleFirestoreError, OperationType, testConnection } from './lib/firebase';
 import { TRANSLATIONS, type AppLanguage } from './lib/i18n';
@@ -290,6 +291,37 @@ function MainApp() {
     );
   }
 
+  // Mandatory Sign Up / Sign In gate for unauthenticated visitors
+  if (!userProfile) {
+    return (
+      <div className="min-h-screen bg-[#F4F3EF] flex flex-col justify-center">
+        {authError && (
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 w-full">
+            <div className="bg-[#FAF0F0] border border-[#9A3434]/30 text-[#9A3434] text-sm px-4 py-3 rounded-lg flex items-center justify-between gap-4">
+              <span>{authError}</span>
+              <button
+                onClick={() => setAuthError(null)}
+                className="text-xs font-semibold hover:underline cursor-pointer"
+              >
+                {t.close}
+              </button>
+            </div>
+          </div>
+        )}
+        <AuthView
+          initialTab="signup"
+          hideBack
+          onSignupMeta={(uname) => {
+            pendingUsernameRef.current = uname;
+          }}
+          onSuccess={handleAuthSuccess}
+          onBack={() => {}}
+        />
+        <FloatingWhatsAppButton />
+      </div>
+    );
+  }
+
   const VIEW_BG_MAP: Record<AppView, string> = {
     home: 'bg-[#F3F7F4]',
     guide: 'bg-[#EEF6F6]',
@@ -502,9 +534,11 @@ function MainApp() {
                 {t.navTeacher}
               </button>
             )}
+            <InlineWhatsAppLink label={language === 'en' ? 'Contact' : 'رابطہ کریں'} />
           </div>
         </div>
       </footer>
+      <FloatingWhatsAppButton />
     </div>
   );
 }

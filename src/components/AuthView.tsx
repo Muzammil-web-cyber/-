@@ -26,6 +26,7 @@ type AuthTab = 'signin' | 'signup' | 'reset';
 
 interface AuthViewProps {
   initialTab?: AuthTab;
+  hideBack?: boolean;
   onSuccess: () => void;
   onBack: () => void;
   onSignupMeta: (username: string) => void;
@@ -72,6 +73,7 @@ function mapFirebaseAuthError(err: unknown): string {
 
 export function AuthView({
   initialTab = 'signin',
+  hideBack = false,
   onSuccess,
   onBack,
   onSignupMeta,
@@ -240,13 +242,15 @@ export function AuthView({
 
   return (
     <div dir="ltr" lang="en" className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 pb-20 font-ui page-enter">
-      <button
-        onClick={onBack}
-        className="inline-flex items-center gap-2 text-sm text-[#0F3D34] hover:underline mb-6 cursor-pointer"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        <span>Back to Home</span>
-      </button>
+      {!hideBack && (
+        <button
+          onClick={onBack}
+          className="inline-flex items-center gap-2 text-sm text-[#0F3D34] hover:underline mb-6 cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Home</span>
+        </button>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 bg-white border border-[#DED9CC] rounded-2xl overflow-hidden shadow-sm">
         {/* Side Panel */}
@@ -371,7 +375,7 @@ export function AuthView({
                     required
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
-                    placeholder="••••••••"
+                    placeholder="e.g. Muzammil123@"
                     className="w-full pl-10 pr-10 py-2.5 text-sm border border-[#DED9CC] rounded-lg bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
                   />
                   <button
@@ -383,6 +387,7 @@ export function AuthView({
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                <p className="text-[11px] text-[#525E59]">Example: Muzammil123@</p>
               </div>
 
               <button
@@ -409,10 +414,11 @@ export function AuthView({
                       maxLength={40}
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
-                      placeholder="ali_sarf12"
+                      placeholder="e.g. muzammil_12"
                       className="w-full pl-10 pr-3 py-2.5 text-sm border border-[#DED9CC] rounded-lg bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
                     />
                   </div>
+                  <p className="text-[11px] text-[#525E59]">Example: muzammil_12</p>
                 </div>
 
                 <div className="space-y-1.5">
@@ -424,7 +430,7 @@ export function AuthView({
                       required
                       value={signupEmail}
                       onChange={(e) => setSignupEmail(e.target.value)}
-                      placeholder="ali@example.com"
+                      placeholder="muzammil@example.com"
                       className="w-full pl-10 pr-3 py-2.5 text-sm border border-[#DED9CC] rounded-lg bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
                     />
                   </div>
@@ -441,7 +447,7 @@ export function AuthView({
                       required
                       value={signupPassword}
                       onChange={(e) => setSignupPassword(e.target.value)}
-                      placeholder="Min 6 characters"
+                      placeholder="e.g. Muzammil123@"
                       className="w-full pl-10 pr-9 py-2.5 text-sm border border-[#DED9CC] rounded-lg bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
                     />
                     <button
@@ -453,6 +459,7 @@ export function AuthView({
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
+                  <p className="text-[11px] text-[#525E59]">Example: Muzammil123@</p>
                 </div>
 
                 <div className="space-y-1.5">
@@ -559,6 +566,10 @@ export function AuthView({
           )}
         </div>
       </div>
+
+      <p className="text-center text-xs text-[#525E59] mt-6">
+        Developed by <span className="font-semibold text-[#0F3D34]">Muhammad Muzammil Hussain</span>
+      </p>
     </div>
   );
 }

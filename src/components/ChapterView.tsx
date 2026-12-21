@@ -746,8 +746,10 @@ export function ChapterView({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {activeObjQ.options.map((opt, optIdx) => {
                   const picked = selectedAnswers[activeObjQ.id];
+                  const alreadyAnswered = picked !== undefined;
                   const active = picked === optIdx;
                   const isCorrect = optIdx === activeObjQ.correctIndex;
+                  const isLocked = examSubmitted || alreadyAnswered;
                   let btnStyle =
                     'bg-[#F6F4EE] border-[#DED9CC] text-[#1A211F] hover:border-[#0F3D34]';
                   if (examSubmitted) {
@@ -758,18 +760,21 @@ export function ChapterView({
                     }
                   } else if (active) {
                     btnStyle = 'bg-[#0F3D34] border-[#0F3D34] text-white font-semibold';
+                  } else if (alreadyAnswered) {
+                    btnStyle = 'bg-[#F4F3EF] border-[#E3DFD4] text-[#7D8582] opacity-70';
                   }
                   return (
                     <button
                       key={optIdx}
-                      disabled={examSubmitted}
-                      onClick={() =>
+                      disabled={isLocked}
+                      onClick={() => {
+                        if (selectedAnswers[activeObjQ.id] !== undefined || examSubmitted) return;
                         setSelectedAnswers((prev) => ({
                           ...prev,
                           [activeObjQ.id]: optIdx,
-                        }))
-                      }
-                      className={`text-right px-4 py-3 rounded-xl border text-sm flex items-center justify-between gap-2 cursor-pointer disabled:cursor-default ${btnStyle}`}
+                        }));
+                      }}
+                      className={`text-right px-4 py-3 rounded-xl border text-sm flex items-center justify-between gap-2 cursor-pointer disabled:cursor-not-allowed ${btnStyle}`}
                     >
                       <span>{opt}</span>
                       {examSubmitted && isCorrect && <CheckCircle2 className="w-4 h-4 shrink-0" />}
@@ -780,6 +785,12 @@ export function ChapterView({
                   );
                 })}
               </div>
+
+              {!examSubmitted && selectedAnswers[activeObjQ.id] !== undefined && (
+                <p className="text-xs text-[#6B4E16] bg-[#FAF6EA] border border-[#DEC98A] rounded-lg px-3 py-2">
+                  🔒 آپ کا جواب لاک ہو چکا ہے — معروضی جواب منتخب ہونے کے بعد تبدیل نہیں کیا جا سکتا۔
+                </p>
+              )}
 
               {examSubmitted && (
                 <p className="text-xs text-[#525E59] pt-2 border-t border-[#EFECE4]">
