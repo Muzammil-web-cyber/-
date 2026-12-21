@@ -17,6 +17,7 @@ import { ALL_CHAPTERS } from '../data/curriculum';
 import {
   fetchAllCertificateRequests,
   fetchSubmissionPhoto,
+  fetchTeacherObjectiveAttempts,
   fetchTeacherStudents,
   fetchTeacherSubmissions,
   gradeSubmission,
@@ -26,6 +27,7 @@ import { getRankForLights } from '../lib/ranks';
 import { formatTimestampUrdu } from '../lib/speech';
 import type {
   CertificateRequest,
+  ObjectiveAttempt,
   SubmissionStatus,
   UserProfile,
   WrittenSubmission,
@@ -44,8 +46,9 @@ export function TeacherDashboardView({
   isTeacher,
   onSignIn,
 }: TeacherDashboardViewProps) {
-  const [tab, setTab] = useState<'submissions' | 'students' | 'certificates'>('submissions');
+  const [tab, setTab] = useState<'submissions' | 'objectives' | 'students' | 'certificates'>('submissions');
   const [submissions, setSubmissions] = useState<WrittenSubmission[]>([]);
+  const [objectiveAttempts, setObjectiveAttempts] = useState<ObjectiveAttempt[]>([]);
   const [students, setStudents] = useState<UserProfile[]>([]);
   const [certRequests, setCertRequests] = useState<CertificateRequest[]>([]);
   const [loading, setLoading] = useState(false);
@@ -55,6 +58,9 @@ export function TeacherDashboardView({
   const [filterMode, setFilterMode] = useState<FilterMode>('pending');
   const [chapterFilter, setChapterFilter] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [objChapterFilter, setObjChapterFilter] = useState<string>('all');
+  const [objSearchTerm, setObjSearchTerm] = useState('');
+  const [expandedAttemptId, setExpandedAttemptId] = useState<string | null>(null);
 
   // Photo lightbox
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
@@ -64,24 +70,61 @@ export function TeacherDashboardView({
     if (!user || !isTeacher) return;
     setLoading(true);
     setError(null);
-    try {
-      const [subs, stds, certs] = await Promise.all([
-        fetchTeacherSubmissions(),
-        fetchTeacherStudents(),
-        fetchAllCertificateRequests(),
-      ]);
-      setSubmissions(subs);
-      setStudents(stds);
-      setCertRequests(certs);
-    } catch {
-      setError('ڈیش بورڈ کا ڈیٹا لوڈ نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں۔');
-    } finally {
-      setLoading(false);
+    const errors: string[] = [];
+
+    const [subsRes, objRes, stdsRes, certsRes] = await Promise.allSettled([
+      fetchTeacherSubmissions(),
+      fetchTeacherObjectiveAttempts(),
+      fetchTeacherStudents(),
+      fetchAllCertificateRequests(),
+    ]);
+
+    if (subsRes.status === 'fulfilled') {
+      setSubmissions(subsRes.value);
+      // If there are written submissions but none pending, switch filter to 'all' so teacher sees them immediately
+      if (
+        subsRes.value.length > 0 &&
+        subsRes.value.filter((s) => s.status === 'pending').length === 0
+      ) {
+        setFilterMode((prev) => (prev === 'pending' ? 'all' : prev));
+      }
+    } else {
+      errors.push('تحریری جوابات لوڈ نہیں ہو سکے');
     }
+
+    if (objRes.status === 'fulfilled') {
+      setObjectiveAttempts(objRes.value);
+    } else {
+      errors.push('معروضی نتائج لوڈ نہیں ہو سکے');
+    }
+
+    if (stdsRes.status === 'fulfilled') {
+      setStudents(stdsRes.value);
+    } else {
+      errors.push('طلباء کا ریکارڈ لوڈ نہیں ہو سکا');
+    }
+
+    if (certsRes.status === 'fulfilled') {
+      setCertRequests(certsRes.value);
+    } else {
+      errors.push('اسناد کی درخواستیں لوڈ نہیں ہو سکیں');
+    }
+
+    if (errors.length > 0) {
+      setError(`${errors.join(' · ')}۔ براہ کرم تازہ کریں یا دوبارہ کوشش کریں۔`);
+    }
+    setLoading(false);
   };
 
   useEffect(() => {
     loadData();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void loadData();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
   }, [user?.uid, isTeacher]);
 
   if (!user) {
@@ -127,7 +170,20 @@ export function TeacherDashboardView({
 
   const pendingCount = submissions.filter((s) => s.status === 'pending').length;
   const approvedCount = submissions.filter((s) => s.status === 'approved').length;
+  const needsRevisionCount = submissions.filter((s) => s.status === 'needs_revision').length;
   const photoCount = submissions.filter((s) => s.hasPhoto).length;
+
+  const filteredObjectives = objectiveAttempts.filter((att) => {
+    if (objChapterFilter !== 'all' && att.chapterId !== objChapterFilter) return false;
+    if (objSearchTerm.trim()) {
+      const q = objSearchTerm.trim().toLowerCase();
+      return (
+        att.studentName.toLowerCase().includes(q) ||
+        att.chapterTitle.toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
 
   const filteredSubs = submissions.filter((sub) => {
     if (filterMode === 'photo_only' && !sub.hasPhoto) return false;
@@ -173,7 +229,7 @@ export function TeacherDashboardView({
       </div>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="bg-white border border-[#DED9CC] rounded-xl p-5">
           <p className="text-xs text-[#525E59] mb-1">زیرِ جائزہ مشقیں</p>
           <p className="text-3xl font-bold text-[#A67C2E] tabular-nums">{pendingCount}</p>
@@ -186,6 +242,14 @@ export function TeacherDashboardView({
           <p className="text-xs text-[#525E59] mb-1">رجسٹر کی تصاویر</p>
           <p className="text-3xl font-bold text-[#1A211F] tabular-nums">{photoCount}</p>
         </div>
+        <button
+          type="button"
+          onClick={() => setTab('objectives')}
+          className="bg-white border border-[#DED9CC] hover:border-[#0F3D34] rounded-xl p-5 text-right transition-colors cursor-pointer"
+        >
+          <p className="text-xs text-[#525E59] mb-1">معروضی امتحانات</p>
+          <p className="text-3xl font-bold text-[#1E3A5F] tabular-nums">{objectiveAttempts.length}</p>
+        </button>
         <div className="bg-white border border-[#DED9CC] rounded-xl p-5">
           <p className="text-xs text-[#525E59] mb-1">رجسٹرڈ طلباء</p>
           <p className="text-3xl font-bold text-[#1A211F] tabular-nums">{students.length}</p>
@@ -210,7 +274,18 @@ export function TeacherDashboardView({
           }`}
         >
           <FileText className="w-4 h-4" />
-          <span>موصول شدہ جوابات و تصاویر ({submissions.length})</span>
+          <span>تحریری و تصویری جوابات ({submissions.length})</span>
+        </button>
+        <button
+          onClick={() => setTab('objectives')}
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-md cursor-pointer ${
+            tab === 'objectives'
+              ? 'bg-white text-[#0F3D34] shadow-sm'
+              : 'text-[#525E59] hover:text-[#1A211F]'
+          }`}
+        >
+          <CheckCircle2 className="w-4 h-4" />
+          <span>معروضی نتائج ({objectiveAttempts.length})</span>
         </button>
         <button
           onClick={() => setTab('certificates')}
@@ -245,11 +320,11 @@ export function TeacherDashboardView({
             <div className="flex flex-wrap items-center gap-1.5">
               {(
                 [
-                  ['pending', 'زیرِ جائزہ'],
-                  ['all', 'تمام'],
-                  ['photo_only', 'صرف تصاویر'],
-                  ['approved', 'منظور شدہ'],
-                  ['needs_revision', 'اصلاح درکار'],
+                  ['pending', `زیرِ جائزہ (${pendingCount})`],
+                  ['all', `تمام (${submissions.length})`],
+                  ['photo_only', `صرف تصاویر (${photoCount})`],
+                  ['approved', `منظور شدہ (${approvedCount})`],
+                  ['needs_revision', `اصلاح درکار (${needsRevisionCount})`],
                 ] as [FilterMode, string][]
               ).map(([key, label]) => (
                 <button
@@ -329,43 +404,198 @@ export function TeacherDashboardView({
         </div>
       )}
 
+      {tab === 'objectives' && (
+        <div className="space-y-5">
+          <div className="bg-white border border-[#DED9CC] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs sm:text-sm font-semibold text-[#1A211F]">
+              طلباء کے جمع شدہ تمام معروضی امتحانات ({filteredObjectives.length})
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <select
+                value={objChapterFilter}
+                onChange={(e) => setObjChapterFilter(e.target.value)}
+                className="px-3 py-1.5 text-xs border border-[#DED9CC] rounded-lg bg-[#F6F4EE] text-[#1A211F] focus:outline-none focus:border-[#0F3D34]"
+              >
+                <option value="all">تمام ابواب</option>
+                {ALL_CHAPTERS.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    باب {c.number}: {c.title.split(':')[1]?.trim() || c.title}
+                  </option>
+                ))}
+              </select>
+
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-[#525E59] absolute right-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={objSearchTerm}
+                  onChange={(e) => setObjSearchTerm(e.target.value)}
+                  placeholder="طالب علم یا باب تلاش..."
+                  className="pr-8 pl-3 py-1.5 text-xs border border-[#DED9CC] rounded-lg bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34] w-48"
+                />
+              </div>
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="bg-white border border-[#DED9CC] rounded-xl p-12 text-center text-sm text-[#525E59]">
+              معروضی نتائج لوڈ ہو رہے ہیں...
+            </div>
+          ) : filteredObjectives.length === 0 ? (
+            <div className="bg-white border border-[#DED9CC] rounded-xl p-12 text-center space-y-2">
+              <p className="font-editorial text-xl font-bold text-[#1A211F]">
+                ابھی تک کوئی معروضی نتیجہ موجود نہیں
+              </p>
+              <p className="text-sm text-[#525E59]">
+                جب کوئی طالب علم معروضی سوالات یا باب کا امتحان جمع کروائے گا تو اس کا نتیجہ اور منتخب جوابات فوراً یہاں نظر آئیں گے۔
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filteredObjectives.map((att) => {
+                const total = att.total || 10;
+                const pct = Math.round((att.score / total) * 100);
+                const passed = att.score >= Math.ceil(total * 0.8);
+                const isExpanded = expandedAttemptId === att.id;
+                const chapter = ALL_CHAPTERS.find((c) => c.id === att.chapterId);
+
+                return (
+                  <div
+                    key={att.id}
+                    className="bg-white border border-[#DED9CC] rounded-xl p-5 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#525E59]">
+                          <span className="text-sm font-bold text-[#1A211F]">{att.studentName}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{att.chapterTitle}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{formatTimestampUrdu(att.completedAt)}</span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums">
+                          <span className="font-bold text-[#0F3D34]">
+                            اسکور: {att.score} / {total} ({pct}%)
+                          </span>
+                          <span className="text-[#A67C2E]">+{att.lightsEarned} انوارِ علم</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`text-xs font-semibold px-3 py-1 rounded-md ${
+                            passed
+                              ? 'bg-[#E7F0ED] text-[#0F3D34]'
+                              : 'bg-[#FAF0F0] text-[#9A3434]'
+                          }`}
+                        >
+                          {passed ? 'کامیاب (80%+)' : 'دوبارہ کوشش درکار'}
+                        </span>
+                        {chapter && (
+                          <button
+                            type="button"
+                            onClick={() => setExpandedAttemptId(isExpanded ? null : att.id)}
+                            className="px-3 py-1.5 text-xs font-semibold border border-[#DED9CC] hover:border-[#0F3D34] rounded-lg text-[#0F3D34] cursor-pointer"
+                          >
+                            {isExpanded ? 'تفصیل بند کریں' : 'جوابات دیکھیں'}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {isExpanded && chapter && (
+                      <div className="pt-3 border-t border-[#EFECE4] space-y-2">
+                        {att.answers.map((pickedIdx, idx) => {
+                          const q = chapter.objectiveQuestions[idx];
+                          if (!q) return null;
+                          const isCorrect = pickedIdx === q.correctIndex;
+                          const pickedText =
+                            pickedIdx >= 0 && pickedIdx < q.options.length
+                              ? q.options[pickedIdx]
+                              : 'جواب منتخب نہیں کیا گیا';
+                          return (
+                            <div
+                              key={q.id}
+                              className={`p-3 rounded-lg border text-xs space-y-1 ${
+                                isCorrect
+                                  ? 'bg-[#E7F0ED]/50 border-[#0F3D34]/20'
+                                  : 'bg-[#FAF0F0]/70 border-[#9A3434]/20'
+                              }`}
+                            >
+                              <p className="font-semibold text-[#1A211F]">
+                                سوال {idx + 1}: {q.question}
+                              </p>
+                              <p className={isCorrect ? 'text-[#0F3D34]' : 'text-[#9A3434]'}>
+                                طالب علم کا جواب: <strong>{pickedText}</strong>{' '}
+                                {isCorrect ? '✓' : '✗'}
+                              </p>
+                              {!isCorrect && (
+                                <p className="text-[#0F3D34]">
+                                  درست جواب: <strong>{q.options[q.correctIndex]}</strong>
+                                </p>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
       {tab === 'students' && (
         <div className="bg-white border border-[#DED9CC] rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm min-w-[600px]">
+            <table className="w-full text-sm min-w-[740px]">
               <thead>
                 <tr className="bg-[#EFECE4] border-b border-[#DED9CC]">
                   <th className="py-3 px-4 text-right font-semibold">طالب علم</th>
                   <th className="py-3 px-4 text-right font-semibold">ای میل</th>
                   <th className="py-3 px-4 text-right font-semibold">درجہ</th>
+                  <th className="py-3 px-4 text-right font-semibold">معروضی</th>
+                  <th className="py-3 px-4 text-right font-semibold">تحریری</th>
                   <th className="py-3 px-4 text-right font-semibold">انوارِ علم</th>
                   <th className="py-3 px-4 text-right font-semibold">مکمل ابواب</th>
                   <th className="py-3 px-4 text-right font-semibold">مہریں</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EFECE4]">
-                {students.map((st) => (
-                  <tr key={st.uid} className="hover:bg-[#F6F4EE]/60">
-                    <td className="py-3 px-4 font-semibold text-[#1A211F]">
-                      {st.displayName}
-                    </td>
-                    <td className="py-3 px-4 text-xs text-[#525E59]" dir="ltr">
-                      {st.email}
-                    </td>
-                    <td className="py-3 px-4 text-[#0F3D34] font-medium">
-                      {getRankForLights(st.knowledgeLights).title}
-                    </td>
-                    <td className="py-3 px-4 tabular-nums font-bold text-[#A67C2E]">
-                      {st.knowledgeLights}
-                    </td>
-                    <td className="py-3 px-4 tabular-nums">
-                      {st.completedChapters?.length ?? 0} / 12
-                    </td>
-                    <td className="py-3 px-4 tabular-nums">
-                      {st.earnedSeals?.length ?? 0}
-                    </td>
-                  </tr>
-                ))}
+                {students.map((st) => {
+                  const objCount = objectiveAttempts.filter((a) => a.studentId === st.uid).length;
+                  const subCount = submissions.filter((s) => s.studentId === st.uid).length;
+                  return (
+                    <tr key={st.uid} className="hover:bg-[#F6F4EE]/60">
+                      <td className="py-3 px-4 font-semibold text-[#1A211F]">
+                        {st.displayName}
+                      </td>
+                      <td className="py-3 px-4 text-xs text-[#525E59]" dir="ltr">
+                        {st.email}
+                      </td>
+                      <td className="py-3 px-4 text-[#0F3D34] font-medium">
+                        {getRankForLights(st.knowledgeLights).title}
+                      </td>
+                      <td className="py-3 px-4 tabular-nums text-[#1E3A5F] font-semibold">
+                        {objCount}
+                      </td>
+                      <td className="py-3 px-4 tabular-nums text-[#0F3D34] font-semibold">
+                        {subCount}
+                      </td>
+                      <td className="py-3 px-4 tabular-nums font-bold text-[#A67C2E]">
+                        {st.knowledgeLights}
+                      </td>
+                      <td className="py-3 px-4 tabular-nums">
+                        {st.completedChapters?.length ?? 0} / 12
+                      </td>
+                      <td className="py-3 px-4 tabular-nums">
+                        {st.earnedSeals?.length ?? 0}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

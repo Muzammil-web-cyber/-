@@ -429,6 +429,19 @@ export async function fetchTeacherStudents(): Promise<UserProfile[]> {
   }
 }
 
+export async function fetchTeacherObjectiveAttempts(): Promise<ObjectiveAttempt[]> {
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'objectiveAttempts'), limit(200))
+    );
+    const attempts = snap.docs.map((d) => d.data() as ObjectiveAttempt);
+    attempts.sort((a, b) => (b.completedAt?.seconds ?? 0) - (a.completedAt?.seconds ?? 0));
+    return attempts;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'objectiveAttempts');
+  }
+}
+
 export async function gradeSubmission(params: {
   submission: WrittenSubmission;
   teacherUid: string;

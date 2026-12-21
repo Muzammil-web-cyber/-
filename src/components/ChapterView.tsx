@@ -154,6 +154,7 @@ export function ChapterView({
 
       let lightsEarned = objScore * 10 + (objScore === objTotal ? 40 : objPassed ? 15 : 0);
       let writtenSent = 0;
+      let writtenFailed = 0;
       let savedRemote = false;
 
       if (user) {
@@ -178,7 +179,7 @@ export function ChapterView({
         for (const wq of exam.written15) {
           const draft = writtenDrafts[wq.id];
           if (!draft) continue;
-          const hasTyped = draft.mode === 'typed' && draft.typedText.trim().length >= 2;
+          const hasTyped = draft.mode === 'typed' && draft.typedText.trim().length >= 1;
           const hasPhoto = draft.mode === 'photo' && Boolean(draft.photoPreview);
           if (!hasTyped && !hasPhoto) continue;
 
@@ -205,7 +206,7 @@ export function ChapterView({
             onSubmissionSaved(saved);
             writtenSent += 1;
           } catch {
-            // keep going for remaining answers
+            writtenFailed += 1;
           }
         }
       }
@@ -219,11 +220,15 @@ export function ChapterView({
         savedRemote,
       });
       setExamSaving(false);
+
+      const hasWriteError = Boolean(user && (!savedRemote || writtenFailed > 0));
       setNotice({
-        type: 'ok',
-        text: triggeredByTimer
-          ? `۴۵ منٹ مکمل ہونے پر امتحان خودکار جمع ہو گیا! معروضی: ${objScore}/${objTotal} · مشقی جمع شدہ: ${writtenSent}`
-          : `مکمل امتحان جمع ہو گیا! معروضی: ${objScore}/${objTotal} · مشقی جمع شدہ: ${writtenSent}`,
+        type: hasWriteError ? 'err' : 'ok',
+        text: hasWriteError
+          ? `انتباہ: کچھ جوابات سرور پر محفوظ نہیں ہو سکے (${!savedRemote ? 'معروضی نتیجہ محفوظ نہیں ہوا' : ''}${!savedRemote && writtenFailed > 0 ? ' · ' : ''}${writtenFailed > 0 ? `${writtenFailed} مشقی جوابات ناکام` : ''})۔ براہ کرم انٹرنیٹ چیک کریں اور دوبارہ کوشش کریں۔`
+          : triggeredByTimer
+            ? `۴۵ منٹ مکمل ہونے پر امتحان خودکار جمع ہو گیا! معروضی: ${objScore}/${objTotal} · مشقی جمع شدہ: ${writtenSent}`
+            : `مکمل امتحان جمع ہو گیا! معروضی: ${objScore}/${objTotal} · مشقی جمع شدہ: ${writtenSent}`,
       });
     },
     [
@@ -316,7 +321,7 @@ export function ChapterView({
     const existing = chapterSubs.some((s) => s.questionId === q.id);
     return (
       existing ||
-      (d && ((d.mode === 'typed' && d.typedText.trim().length >= 2) || Boolean(d.photoPreview)))
+      (d && ((d.mode === 'typed' && d.typedText.trim().length >= 1) || Boolean(d.photoPreview)))
     );
   }).length;
   const totalAnswered = answeredObjCount + filledWrittenCount;
@@ -667,7 +672,7 @@ export function ChapterView({
                         chapterSubs.some((s) => s.questionId === wq.id) ||
                         Boolean(
                           d &&
-                            ((d.mode === 'typed' && d.typedText.trim().length >= 2) ||
+                            ((d.mode === 'typed' && d.typedText.trim().length >= 1) ||
                               d.photoPreview)
                         )
                       );
@@ -975,7 +980,7 @@ function WrittenQuestionCard({
       return;
     }
     setError(null);
-    if (mode === 'typed' && typedText.trim().length < 2) {
+    if (mode === 'typed' && typedText.trim().length < 1) {
       setError('براہ کرم اپنا تحریری جواب ٹائپ کریں۔');
       return;
     }
