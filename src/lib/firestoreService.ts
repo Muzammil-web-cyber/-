@@ -46,7 +46,7 @@ export async function ensureUserProfile(user: {
   displayName: string | null;
   email: string | null;
   emailVerified: boolean;
-}): Promise<{ profile: UserProfile; isTeacher: boolean }> {
+}): Promise<{ profile: UserProfile; isTeacher: boolean; isNewUser: boolean }> {
   const userRef = doc(db, 'users', user.uid);
   const teacherRef = doc(db, 'teachers', user.uid);
   const isAdmin =
@@ -118,12 +118,12 @@ export async function ensureUserProfile(user: {
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, `users/${user.uid}`);
     }
-    return { profile: newProfile, isTeacher };
+    return { profile: newProfile, isTeacher, isNewUser: true };
   }
 
   const existing = snap.data() as UserProfile;
   const effectiveIsTeacher = isTeacher || (user.emailVerified && existing.role === 'teacher');
-  return { profile: existing, isTeacher: effectiveIsTeacher };
+  return { profile: existing, isTeacher: effectiveIsTeacher, isNewUser: false };
 }
 
 export async function recordObjectiveAttempt(params: {

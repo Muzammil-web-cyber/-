@@ -20,6 +20,12 @@ import { CertificateView, StandingsView } from './components/StandingsAndCertifi
 import { AuthView } from './components/AuthView';
 import { ProfileView } from './components/ProfileView';
 import { WelcomeModal } from './components/WelcomeModal';
+import { FlowerShower } from './components/FlowerShower';
+import {
+  OfflineStatusBanner,
+  PWAInstallBanner,
+  PWAUpdateBanner,
+} from './components/PWABanners';
 import { FloatingWhatsAppButton, InlineWhatsAppLink } from './components/WhatsAppButton';
 import {
   ALL_CHAPTERS,
@@ -29,6 +35,7 @@ import {
 } from './data/curriculum';
 import { auth, db, handleFirestoreError, OperationType, testConnection } from './lib/firebase';
 import { TRANSLATIONS } from './lib/i18n';
+import { toUrduDigits } from './lib/numerals';
 import { isChapterUnlocked } from './lib/stageUnlock';
 import {
   ensureUserProfile,
@@ -59,6 +66,7 @@ function MainApp() {
   const shouldShowWelcomeRef = useRef<boolean>(false);
 
   const [welcomeOpen, setWelcomeOpen] = useState(false);
+  const [showFlowers, setShowFlowers] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -69,6 +77,12 @@ function MainApp() {
   const [submissions, setSubmissions] = useState<WrittenSubmission[]>([]);
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
   const [notifications, setNotifications] = useState<TeacherNotification[]>([]);
+
+  // Safety timeout so first load never hangs indefinitely on slow mobile networks
+  useEffect(() => {
+    const timer = window.setTimeout(() => setAuthReady(true), 4500);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Always keep HTML lang="ur" dir="rtl" and sync canonical/og:url
   useEffect(() => {
@@ -116,7 +130,11 @@ function MainApp() {
         const chosenUsername = pendingUsernameRef.current;
         pendingUsernameRef.current = undefined;
 
-        const { profile, isTeacher: teacherFlag } = await ensureUserProfile({
+        const {
+          profile,
+          isTeacher: teacherFlag,
+          isNewUser,
+        } = await ensureUserProfile({
           uid: fbUser.uid,
           username: chosenUsername,
           displayName: chosenUsername || fbUser.displayName,
@@ -126,7 +144,11 @@ function MainApp() {
         setUserProfile(profile);
         setIsTeacher(teacherFlag);
 
-        if (shouldShowWelcomeRef.current) {
+        // Trigger flower shower on first-time signup only
+        if (isNewUser) {
+          setShowFlowers(true);
+          setWelcomeOpen(true);
+        } else if (shouldShowWelcomeRef.current) {
           shouldShowWelcomeRef.current = false;
           setWelcomeOpen(true);
         }
@@ -189,6 +211,7 @@ function MainApp() {
     try {
       await signOut(auth);
       setWelcomeOpen(false);
+      setShowFlowers(false);
       setView('home');
     } catch {
       setAuthError('لاگ آؤٹ کرنے میں مسئلہ پیش آیا۔');
@@ -283,13 +306,42 @@ function MainApp() {
 
   const activeChapter = getChapterById(selectedChapterId) ?? ALL_CHAPTERS[0];
 
+  // Fast opening loading screen — dismissed immediately as soon as auth is ready
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#F6F4EE] flex flex-col items-center justify-center p-6 text-center space-y-3">
-        <p className="font-editorial text-[32px] font-bold text-[#0F3D34] py-3 overflow-visible">
-          {t.brand}
-        </p>
-        <p className="text-sm text-[#525E59]">لوڈ ہو رہا ہے...</p>
+      <div
+        dir="ltr"
+        lang="en"
+        className="min-h-screen bg-[#0F3D34] text-white flex flex-col items-center justify-between px-6 py-12 text-center font-ui"
+      >
+        <div className="h-6" aria-hidden="true" />
+
+        <div className="space-y-6 max-w-sm w-full">
+          <div className="space-y-2">
+            <h1 className="font-ui text-4xl sm:text-5xl font-bold tracking-tight text-white py-0">
+              Maktab-e-Sarf
+            </h1>
+            <div className="w-16 h-[2px] bg-[#D4AF5A] mx-auto rounded-full" />
+          </div>
+
+          <div className="space-y-3 pt-2">
+            <div className="w-48 h-1 bg-white/20 rounded-full mx-auto overflow-hidden">
+              <div className="w-20 h-full bg-[#D4AF5A] rounded-full splash-bar" />
+            </div>
+            <p className="text-sm font-medium text-white/85 tracking-wide">
+              Loading...
+            </p>
+          </div>
+        </div>
+
+        <footer className="space-y-1">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-white/55">
+            Developed by
+          </p>
+          <p className="text-sm sm:text-base font-semibold text-[#F2D58C]">
+            Muhammad Muzammil Hussain
+          </p>
+        </footer>
       </div>
     );
   }
@@ -297,30 +349,35 @@ function MainApp() {
   // Mandatory Sign Up / Sign In gate for unauthenticated visitors
   if (!userProfile) {
     return (
-      <div className="min-h-screen bg-[#F4F3EF] flex flex-col justify-center">
-        {authError && (
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 w-full">
-            <div className="bg-[#FAF0F0] border border-[#9A3434]/30 text-[#9A3434] text-sm px-4 py-3 rounded-xl flex items-center justify-between gap-4">
-              <span>{authError}</span>
-              <button
-                type="button"
-                onClick={() => setAuthError(null)}
-                className="touch-btn px-2 text-sm font-bold hover:underline cursor-pointer"
-              >
-                {t.close}
-              </button>
+      <div className="min-h-screen bg-[#F4F3EF] flex flex-col">
+        <OfflineStatusBanner />
+        <PWAInstallBanner />
+        <PWAUpdateBanner />
+        <div className="flex-1 flex flex-col justify-center">
+          {authError && (
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 w-full">
+              <div className="bg-[#FAF0F0] border border-[#9A3434]/30 text-[#9A3434] text-sm px-4 py-3 rounded-xl flex items-center justify-between gap-4 leading-[2.2]">
+                <span>{authError}</span>
+                <button
+                  type="button"
+                  onClick={() => setAuthError(null)}
+                  className="touch-btn px-2 text-sm font-bold hover:underline cursor-pointer"
+                >
+                  {t.close}
+                </button>
+              </div>
             </div>
-          </div>
-        )}
-        <AuthView
-          initialTab="signup"
-          hideBack
-          onSignupMeta={(uname) => {
-            pendingUsernameRef.current = uname;
-          }}
-          onSuccess={handleAuthSuccess}
-          onBack={() => {}}
-        />
+          )}
+          <AuthView
+            initialTab="signup"
+            hideBack
+            onSignupMeta={(uname) => {
+              pendingUsernameRef.current = uname;
+            }}
+            onSuccess={handleAuthSuccess}
+            onBack={() => {}}
+          />
+        </div>
         <FloatingWhatsAppButton />
       </div>
     );
@@ -343,6 +400,8 @@ function MainApp() {
 
   return (
     <div className={`min-h-screen flex flex-col text-[#1A211F] transition-colors duration-300 ${VIEW_BG_MAP[view] || 'bg-[#F6F4EE]'}`}>
+      <FlowerShower active={showFlowers} onComplete={() => setShowFlowers(false)} />
+
       <Header
         currentView={view}
         activeStageId={activeStageId}
@@ -358,6 +417,10 @@ function MainApp() {
         onMarkAllRead={handleMarkAllRead}
       />
 
+      <OfflineStatusBanner />
+      <PWAInstallBanner />
+      <PWAUpdateBanner />
+
       {welcomeOpen && userProfile && (
         <WelcomeModal
           name={userProfile.displayName}
@@ -368,12 +431,12 @@ function MainApp() {
 
       {authError && (
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 w-full no-print">
-          <div className="bg-[#FAF0F0] border border-[#9A3434]/30 text-[#9A3434] text-sm px-4 py-3 rounded-xl flex items-center justify-between gap-4">
+          <div className="bg-[#FAF0F0] border border-[#9A3434]/30 text-[#9A3434] text-xs sm:text-sm px-4 py-3 rounded-xl flex items-center justify-between gap-4">
             <span>{authError}</span>
             <button
               type="button"
               onClick={() => setAuthError(null)}
-              className="touch-btn px-2 text-sm font-bold hover:underline cursor-pointer"
+              className="touch-btn px-2 text-xs sm:text-sm font-bold hover:underline cursor-pointer"
             >
               {t.close}
             </button>
@@ -510,12 +573,12 @@ function MainApp() {
         )}
       </main>
 
-      <footer className="border-t border-[#DED9CC] bg-[#EFECE4]/60 py-7 px-4 sm:px-6 no-print">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#525E59]">
-          <p className="font-editorial text-[24px] font-bold text-[#0F3D34] py-2 overflow-visible">
+      <footer className="border-t border-[#DED9CC] bg-[#EFECE4]/60 py-6 px-4 sm:px-6 no-print">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-[#525E59]">
+          <p className="font-editorial text-[20px] sm:text-[24px] font-bold text-[#0F3D34] py-1 overflow-visible">
             {t.brand}
           </p>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => handleNavigate('guide')}
@@ -530,7 +593,7 @@ function MainApp() {
                 onClick={() => handleOpenStage(st.id)}
                 className="touch-btn px-2 hover:text-[#0F3D34] cursor-pointer"
               >
-                {t.stageWord} {idx + 1}
+                {t.stageWord} {toUrduDigits(idx + 1)}
               </button>
             ))}
             <button
@@ -559,6 +622,9 @@ function MainApp() {
             <InlineWhatsAppLink label="رابطہ کریں" />
           </div>
         </div>
+        <p dir="ltr" className="text-center text-[11px] sm:text-xs font-ui text-[#525E59] mt-4 pt-3 border-t border-[#DED9CC]/60">
+          Developed by <span className="font-semibold text-[#0F3D34]">Muhammad Muzammil Hussain</span>
+        </p>
       </footer>
       <FloatingWhatsAppButton />
     </div>

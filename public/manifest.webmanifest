@@ -1,0 +1,35 @@
+{
+  "id": "/",
+  "name": "مکتبِ صرف",
+  "short_name": "مکتبِ صرف",
+  "description": "مکتبِ صرف — علم الصرف کی جامع تدریسی گاہ: ۵ درجات، ۸۱ صرفی قوانین مع پی ڈی ایف، ۲۲ ابواب کی گردانیں اور آف لائن مطالعہ۔",
+  "lang": "ur",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0F3D34",
+  "background_color": "#F6F4EE",
+  "categories": ["education", "books"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

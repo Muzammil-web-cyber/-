@@ -5,10 +5,12 @@ import {
   Award,
   CheckCircle2,
   Download,
+  Eye,
   FileText,
   Lock,
   RotateCcw,
   Volume2,
+  WifiOff,
   XCircle,
 } from 'lucide-react';
 import {
@@ -22,6 +24,8 @@ import {
   getRulesByBab,
   type RuleRuling,
 } from '../data/sarfiQawanin';
+import { OFFLINE_ERROR_URDU, isBrowserOnline } from '../hooks/usePWA';
+import { formatUrduFraction, formatUrduPercent, toUrduDigits } from '../lib/numerals';
 import { speakArabic } from '../lib/speech';
 
 interface RulesProgress {
@@ -100,7 +104,8 @@ export function RulesLevelView({
 }: RulesLevelViewProps) {
   const [progress, setProgress] = useState<RulesProgress>(() => loadProgress(userId));
   const [activeBabId, setActiveBabId] = useState<number>(1);
-  const [mode, setMode] = useState<'rule' | 'bab_test'>('rule');
+  const [mode, setMode] = useState<'rule' | 'bab_test' | 'teacher_preview'>('rule');
+  const [previewBabFilter, setPreviewBabFilter] = useState<number | 'all'>('all');
   const [activeRuleId, setActiveRuleId] = useState<number>(1);
 
   // Per-rule practice & mini-quiz state
@@ -117,6 +122,7 @@ export function RulesLevelView({
     percent: number;
     passed: boolean;
   } | null>(null);
+  const [offlineError, setOfflineError] = useState<string | null>(null);
   const [syncingLevel, setSyncingLevel] = useState(false);
   const [showIntro, setShowIntro] = useState(false);
 
@@ -197,6 +203,11 @@ export function RulesLevelView({
 
   const handlePickRuleOption = (optIdx: number) => {
     if (selectedRuleOpt !== null) return; // Immediate MCQ lock
+    if (!isBrowserOnline()) {
+      setOfflineError(OFFLINE_ERROR_URDU);
+      return;
+    }
+    setOfflineError(null);
     setSelectedRuleOpt(optIdx);
     const correct = optIdx === activeRule.quiz.correctIndex;
     if (correct && !progress.passedRuleIds.includes(activeRule.id)) {
@@ -210,6 +221,7 @@ export function RulesLevelView({
   const handlePickCombinedOption = (ruleId: number, optIdx: number) => {
     if (babTestSubmitted) return;
     if (babTestAnswers[ruleId] !== undefined) return; // Immediate MCQ lock
+    setOfflineError(null);
     setBabTestAnswers((prev) => ({
       ...prev,
       [ruleId]: optIdx,
@@ -218,6 +230,11 @@ export function RulesLevelView({
 
   const handleSubmitBabTest = async () => {
     if (babTestSubmitted) return;
+    if (!isBrowserOnline()) {
+      setOfflineError(OFFLINE_ERROR_URDU);
+      return;
+    }
+    setOfflineError(null);
     const total = combinedQuestions.length;
     const score = combinedQuestions.reduce(
       (sum, q) => (babTestAnswers[q.ruleId] === q.correctIndex ? sum + 1 : sum),
@@ -287,28 +304,35 @@ export function RulesLevelView({
         </div>
       )}
 
+      {offlineError && (
+        <div className="bg-[#FAF0F0] border border-[#9A3434]/35 text-[#9A3434] rounded-2xl p-4 flex items-start gap-2.5 text-sm leading-[2.2]">
+          <WifiOff className="w-5 h-5 shrink-0 mt-1" />
+          <span>{offlineError}</span>
+        </div>
+      )}
+
       {/* Downloadable PDF Banner + Overall Progress */}
       <div className="bg-white border border-[#DED9CC] rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 shadow-xs">
         <div className="space-y-2 flex-1">
-          <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#0F3D34]">
-            صرفی قوانین — 81 قوانین، 8 ابواب
+          <h2 className="font-editorial text-[22px] sm:text-[26px] font-bold text-[#0F3D34]">
+            صرفی قوانین — {toUrduDigits(81)} قوانین، {toUrduDigits(8)} ابواب
           </h2>
-          <p className="text-[#525E59] leading-[2.1]">
+          <p className="text-[#525E59] leading-[2.2]">
             ہر قانون ترتیب سے ایک ایک کر کے پڑھیں، مشق لکھیں اور چھوٹا امتحان پاس کر کے اگلا قانون
-            کھولیں۔ باب کے تمام قوانین مکمل ہونے پر مشترکہ امتحان (90%) پاس کریں۔
+            کھولیں۔ باب کے تمام قوانین مکمل ہونے پر مشترکہ امتحان ({formatUrduPercent(90)}) پاس کریں۔
           </p>
-          <div className="flex flex-wrap items-center gap-4 pt-1 text-sm font-semibold text-[#1A211F]">
+          <div className="flex flex-wrap items-center gap-4 pt-1 text-sm font-semibold text-[#1A211F] leading-[2.2]">
             <span>
               مکمل قوانین:{' '}
               <span className="ltr-frac text-[#0F3D34]">
-                {rulesPassedCount}/{ALL_SARFI_QAWANIN.length}
+                {formatUrduFraction(rulesPassedCount, ALL_SARFI_QAWANIN.length)}
               </span>
             </span>
             <span aria-hidden="true" className="text-[#DED9CC]">|</span>
             <span>
               مکمل ابواب:{' '}
               <span className="ltr-frac text-[#0F3D34]">
-                {babPassedCount}/{QAWANIN_ABWAB.length}
+                {formatUrduFraction(babPassedCount, QAWANIN_ABWAB.length)}
               </span>
             </span>
             <button
@@ -327,7 +351,7 @@ export function RulesLevelView({
           className="touch-btn inline-flex items-center justify-center gap-2.5 px-6 py-3 bg-[#5B2333] hover:bg-[#712D41] text-white font-bold rounded-xl transition-colors shrink-0 shadow-xs"
         >
           <Download className="w-5 h-5 shrink-0" />
-          <span>PDF ڈاؤنلوڈ کریں (sarfi-qawanin.pdf)</span>
+          <span>پی ڈی ایف ڈاؤنلوڈ کریں</span>
         </a>
       </div>
 
@@ -394,7 +418,7 @@ export function RulesLevelView({
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 w-full">
-                  <span className="font-bold">باب {bab.id}</span>
+                  <span className="font-bold">باب {toUrduDigits(bab.id)}</span>
                   {passed ? (
                     <CheckCircle2
                       className={`w-4 h-4 shrink-0 ${active ? 'text-[#e3c485]' : 'text-[#0F3D34]'}`}
@@ -403,11 +427,11 @@ export function RulesLevelView({
                     <Lock className="w-4 h-4 shrink-0 text-[#9A3434]" />
                   ) : null}
                 </div>
-                <span className="font-bold leading-[1.8]">{bab.shortTitle}</span>
-                <span className={`text-sm ${active ? 'text-white/85' : 'text-[#525E59]'}`}>
-                  قوانین <span className="ltr-frac">{bab.ruleRange[0]}-{bab.ruleRange[1]}</span> ·{' '}
+                <span className="font-bold leading-[1.9]">{bab.shortTitle}</span>
+                <span className={`text-sm leading-[2.1] ${active ? 'text-white/85' : 'text-[#525E59]'}`}>
+                  قوانین <span className="ltr-frac">{toUrduDigits(bab.ruleRange[0])}-{toUrduDigits(bab.ruleRange[1])}</span> ·{' '}
                   <span className="ltr-frac">
-                    {doneInBab}/{rulesInBab.length}
+                    {formatUrduFraction(doneInBab, rulesInBab.length)}
                   </span>
                 </span>
               </button>
@@ -416,21 +440,25 @@ export function RulesLevelView({
         </div>
       </div>
 
-      {/* Active Bab Header + Rule / Combined Test Mode Tabs */}
+      {/* Active Bab Header + Rule / Combined Test / Teacher Preview Tabs */}
       <div className="bg-white border border-[#DED9CC] rounded-2xl p-5 sm:p-6 space-y-5 shadow-xs">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#EFECE4] pb-4">
           <div className="space-y-1">
-            <h3 className="font-editorial text-2xl sm:text-3xl font-bold text-[#0F3D34]">
-              {activeBab.title}
+            <h3 className="font-editorial text-[20px] sm:text-[26px] font-bold text-[#0F3D34]">
+              {mode === 'teacher_preview' ? 'استاد کا جائزہ — تمام ۸۱ قوانین اور امتحانات' : activeBab.title}
             </h3>
-            <p className="text-[#525E59] leading-[2]">{activeBab.description}</p>
+            <p className="text-[#525E59] leading-[2.2]">
+              {mode === 'teacher_preview'
+                ? 'صرف استاد کے اکاؤنٹ کے لیے: ہر قانون کا نمبر، باب، اردو متن، عربی مثال مع اعراب، واجب / جائز کی نشان دہی، مشق و جواب، چھوٹے امتحان کے درست جوابات اور ہر باب کا مشترکہ ٹیسٹ۔ طلباء کی ترتیب اس سے متاثر نہیں ہوتی۔'
+                : activeBab.description}
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setMode('rule')}
-              className={`touch-btn px-5 py-2.5 rounded-xl font-bold border transition-colors cursor-pointer ${
+              className={`touch-btn px-4 py-2 rounded-xl font-bold border transition-colors cursor-pointer text-sm ${
                 mode === 'rule'
                   ? 'bg-[#0F3D34] border-[#0F3D34] text-white'
                   : 'bg-[#F6F4EE] border-[#DED9CC] text-[#1A211F] hover:border-[#0F3D34]'
@@ -445,7 +473,7 @@ export function RulesLevelView({
                 setMode('bab_test');
                 resetBabTestState();
               }}
-              className={`touch-btn px-5 py-2.5 rounded-xl font-bold border transition-colors inline-flex items-center gap-2 ${
+              className={`touch-btn px-4 py-2 rounded-xl font-bold border transition-colors inline-flex items-center gap-2 text-sm ${
                 !canTakeBabTest
                   ? 'bg-[#F4F1E9] border-[#DED9CC] text-[#7D8582] cursor-not-allowed'
                   : mode === 'bab_test'
@@ -454,8 +482,22 @@ export function RulesLevelView({
               }`}
             >
               {!canTakeBabTest && <Lock className="w-4 h-4 shrink-0" />}
-              <span>مشترکہ ٹیسٹ (90%)</span>
+              <span>مشترکہ ٹیسٹ ({formatUrduPercent(90)})</span>
             </button>
+            {isTeacher && (
+              <button
+                type="button"
+                onClick={() => setMode('teacher_preview')}
+                className={`touch-btn px-4 py-2 rounded-xl font-bold border transition-colors inline-flex items-center gap-2 cursor-pointer text-sm ${
+                  mode === 'teacher_preview'
+                    ? 'bg-[#1E3A5F] border-[#1E3A5F] text-white'
+                    : 'bg-[#EEF3FA] border-[#1E3A5F]/35 text-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white'
+                }`}
+              >
+                <Eye className="w-4 h-4 shrink-0" />
+                <span>استاد کا جائزہ</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -865,6 +907,176 @@ export function RulesLevelView({
                 </button>
               </div>
             )}
+          </div>
+        )}
+
+        {/* MODE 3: TEACHER-ONLY PREVIEW OF ALL 81 RULES & COMBINED TESTS */}
+        {isTeacher && mode === 'teacher_preview' && (
+          <div className="space-y-6">
+            <div className="bg-[#EEF3FA] border border-[#1E3A5F]/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <p className="font-bold text-[#1E3A5F] inline-flex items-center gap-2">
+                  <Eye className="w-5 h-5 shrink-0" />
+                  <span>استاد کا جائزہ — مکمل تصدیقی ویو ({toUrduDigits(ALL_SARFI_QAWANIN.length)} قوانین)</span>
+                </p>
+                <p className="text-sm text-[#394B61] leading-[2.2]">
+                  ہر قانون اپنی اصل ترتیب، واجب / جائز کے حکم، مشق کے جواب، چھوٹے امتحان اور باب کے مشترکہ ٹیسٹ کے درست جوابات کے ساتھ نیچے موجود ہے۔
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <select
+                  aria-label="باب منتخب کریں"
+                  value={previewBabFilter === 'all' ? 'all' : String(previewBabFilter)}
+                  onChange={(e) =>
+                    setPreviewBabFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))
+                  }
+                  className="min-h-[46px] px-4 py-2 rounded-xl border border-[#1E3A5F]/35 bg-white text-[#1E3A5F] font-bold text-sm"
+                >
+                  <option value="all">تمام {toUrduDigits(8)} ابواب ({toUrduDigits(81)} قوانین)</option>
+                  {QAWANIN_ABWAB.map((b) => (
+                    <option key={b.id} value={String(b.id)}>
+                      باب {toUrduDigits(b.id)}: {b.shortTitle}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {(previewBabFilter === 'all'
+              ? QAWANIN_ABWAB
+              : QAWANIN_ABWAB.filter((b) => b.id === previewBabFilter)
+            ).map((bab) => {
+              const rulesOfBab = getRulesByBab(bab.id);
+              const babTest = buildBabCombinedTest(bab.id);
+
+              return (
+                <div
+                  key={bab.id}
+                  className="border border-[#DED9CC] rounded-2xl overflow-hidden bg-[#FAF9F5]"
+                >
+                  <div className="bg-[#0F3D34] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="font-editorial text-[20px] sm:text-[22px] font-bold">
+                      {bab.title}
+                    </h4>
+                    <span className="text-sm text-white/90">
+                      قوانین{' '}
+                      <span className="ltr-frac">
+                        {toUrduDigits(bab.ruleRange[0])}-{toUrduDigits(bab.ruleRange[1])}
+                      </span>{' '}
+                      ({toUrduDigits(rulesOfBab.length)})
+                    </span>
+                  </div>
+
+                  <div className="p-4 sm:p-6 space-y-5">
+                    {rulesOfBab.map((rule) => {
+                      const rBadge = rulingStyle(rule.ruling);
+                      return (
+                        <div
+                          key={rule.id}
+                          className="bg-white border border-[#DED9CC] rounded-2xl p-4 sm:p-5 space-y-3"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-[#0F3D34]">
+                              <span>قانون {toUrduDigits(rule.id)}</span>
+                              <span aria-hidden="true" className="text-[#DED9CC]">·</span>
+                              <span className="text-[#525E59]">{bab.shortTitle}</span>
+                            </div>
+                            <span
+                              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border font-bold text-xs leading-[2] ${rBadge.box}`}
+                            >
+                              <span className={`w-2 h-2 rounded-full shrink-0 ${rBadge.dot}`} />
+                              <span>{rule.rulingLabel}</span>
+                            </span>
+                          </div>
+
+                          <p className="font-bold text-[#1A211F] leading-[2.25] text-[17px] sm:text-[18px]">
+                            {rule.ruleText}
+                          </p>
+
+                          <div className="bg-[#FAF9F5] border border-[#E6E0D3] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                            <p dir="rtl" lang="ar" className="font-arabic text-[22px] sm:text-[24px] leading-[2.2] text-[#0F3D34]">
+                              {rule.example}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => speakArabic(rule.example.replace(/[←،/]/g, ' '))}
+                              className="touch-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#E7F0ED] text-[#0F3D34] text-xs font-bold rounded-xl cursor-pointer"
+                            >
+                              <Volume2 className="w-4 h-4 shrink-0" />
+                              <span>سنیں</span>
+                            </button>
+                          </div>
+
+                          {/* Practice + Correct Guidance */}
+                          <div className="bg-[#F6F4EE] border border-[#DED9CC] rounded-xl p-3.5 space-y-1 text-sm leading-[2.2]">
+                            <p className="font-bold text-[#0F3D34]">مشق: <span className="font-normal text-[#1A211F]">{rule.practicePrompt}</span></p>
+                            <p className="text-[#145333]"><strong>درست جواب / رہنمائی:</strong> {rule.practiceHint}</p>
+                          </div>
+
+                          {/* Single-Rule Quiz + Correct Answer */}
+                          <div className="bg-[#FAFBFD] border border-[#C9D6E6] rounded-xl p-3.5 space-y-2 text-sm leading-[2.2]">
+                            <p className="font-bold text-[#1E3A5F]">چھوٹا امتحان: <span className="font-normal text-[#1A211F]">{rule.quiz.question}</span></p>
+                            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                              {rule.quiz.options.map((opt, oIdx) => {
+                                const isAns = oIdx === rule.quiz.correctIndex;
+                                return (
+                                  <li
+                                    key={oIdx}
+                                    className={`px-3 py-1.5 rounded-lg border leading-[2.1] flex items-center justify-between gap-2 ${
+                                      isAns
+                                        ? 'bg-[#E7F0ED] border-[#0F3D34] text-[#0F3D34] font-bold'
+                                        : 'bg-white border-[#DED9CC] text-[#525E59]'
+                                    }`}
+                                  >
+                                    <span>{opt}</span>
+                                    {isAns && <CheckCircle2 className="w-4 h-4 shrink-0" />}
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                            <p className="text-[#343E3B]"><strong>وضاحت:</strong> {rule.quiz.explanation}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    {/* Combined Test for this Bab with Correct Answers */}
+                    <div className="bg-[#FAF2F3] border border-[#5B2333]/30 rounded-2xl p-4 sm:p-5 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h5 className="font-editorial text-[19px] font-bold text-[#5B2333]">
+                          باب {toUrduDigits(bab.id)} کا مشترکہ ٹیسٹ — درست جوابات ({toUrduDigits(babTest.length)} سوالات)
+                        </h5>
+                        <span className="text-xs sm:text-sm font-bold text-[#5B2333]">
+                          پاسنگ حد: {formatUrduPercent(90)}
+                        </span>
+                      </div>
+
+                      <div className="space-y-3">
+                        {babTest.map((tq, idx) => (
+                          <div key={tq.ruleId} className="bg-white border border-[#E6CFD5] rounded-xl p-3.5 space-y-2 text-sm leading-[2.2]">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-bold text-[#5B2333]">
+                                سوال {toUrduDigits(idx + 1)} (قانون {toUrduDigits(tq.ruleId)})
+                              </span>
+                              <span dir="rtl" lang="ar" className="font-arabic text-lg text-[#0F3D34]">
+                                {tq.example}
+                              </span>
+                            </div>
+                            <p className="font-bold text-[#1A211F]">{tq.question}</p>
+                            <p className="text-[#0F3D34] bg-[#E7F0ED] border border-[#0F3D34]/25 rounded-lg px-3 py-1.5 font-bold inline-flex items-center gap-1.5">
+                              <CheckCircle2 className="w-4 h-4 shrink-0" />
+                              <span>درست جواب: {tq.options[tq.correctIndex]}</span>
+                            </p>
+                            <p className="text-[#525E59]"><strong>وضاحت:</strong> {tq.explanation}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

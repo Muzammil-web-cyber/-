@@ -1,0 +1,31 @@
+MAKTAB-E-SARF: REMAINING FIXES + PWA (separate instruction, do all of it, do not skip anything)
+
+I checked the updated website https://maktab-e-sarf.vercel.app/ while signed in. The font, the 5 levels, the new Level 4 صرفی قوانین, the selectable options for صیغہ / شش اقسام / ہفت اقسام / باب, and the microphone buttons on those four fields are now present. Do not undo any of that. Now finish only the remaining items below.
+
+PART 1: TEACHER PREVIEW OF LEVEL 4 (so the 81 rules can be checked)
+- Level 4 is locked for my student account, so nobody can verify that all 81 rules were entered correctly, in the right order, with the right واجب / جائز marking, practice and exam for each rule, and a combined test after each chapter.
+- Add a teacher-only preview: only the teacher/admin account can open every level, every chapter and every one of the 81 rules without passing the previous exams, clearly marked "استاد کا جائزہ" (teacher preview).
+- This preview must not change anything for students: students still unlock one rule at a time only after passing the previous rule's exam, and the next chapter still starts only after passing the chapter test.
+- In teacher preview, show for each rule: its number, chapter name, the rule text in Urdu, the Arabic example with full i'rab, واجب or جائز exactly as in sarfi-qawanin.pdf, its practice questions with the correct answers, and its exam questions with the correct answers. Also show each chapter's combined test with its correct answers.
+- Do not change the wording, order or واجب / جائز marking of any rule while doing this.
+
+PART 2: MAKE THE SITE A PWA (Chrome install + offline reading)
+- Add a proper web app manifest (manifest.webmanifest) with: name "مکتبِ صرف", short_name "مکتبِ صرف", lang "ur", dir "rtl", start_url "/", display "standalone", a theme color and background color matching the site, and icons at 192x192 and 512x512, including a maskable icon. The icon must be the site logo, readable on a mobile home screen.
+- Add a service worker so the site can be installed from Chrome on Android ("Install app") and opens from the home-screen icon like an app, without the browser address bar.
+- Show a clear Urdu install button/banner inside the site for students who can install it, for example "ایپ انسٹال کریں", and hide it once the app is already installed. Do not show it again and again to a student who dismissed it.
+- Offline reading: cache the app shell, the Urdu and Arabic fonts, and every lesson and rule page the student has already opened while online, plus sarfi-qawanin.pdf, so those opened lessons can be read again without internet.
+- These things must stay online-only and must never pretend to have worked offline: Sign In, Sign Up, submitting any exam or practice answer, saving progress, leaderboard, teacher feedback, and certificates. If a student tries any of these while offline, show a clear Urdu message, for example: "انٹرنیٹ نہیں ہے، یہ کام انٹرنیٹ کے بغیر نہیں ہو سکتا۔ آپ کا جواب محفوظ نہیں ہوا۔" Never mark an exam as submitted or passed while offline.
+- When a new version of the site is published, students with the installed app must get the update: show a simple Urdu "نئی اپڈیٹ آ گئی ہے" refresh prompt instead of silently serving the old cached version forever.
+- Test before reporting done: on Android Chrome the install option appears, the installed app opens full-screen with the correct name and icon, an already-opened lesson reopens offline, and trying to submit an exam offline shows the Urdu message above and does not save a result.
+
+PART 3: REMAINING SMALL FIXES SEEN IN THE CHECK
+- Slow first load: the loading screen stayed for more than 15 seconds and a hero image was still loading. Make the first load fast: compress and resize images, lazy-load images that are not on the first screen, do not block the whole page on large images, and show the real content as soon as it is ready instead of a long loading screen.
+- One numeral system: Urdu digits (۵، ۱۵، ۲۰، ۴۵) and Western digits (14, 22, 81, 90%) are still mixed on the same pages. Use Urdu numerals consistently in the Urdu interface, including counts and percentages. Keep fractions such as ۱/۳ wrapped in dir="ltr" so they never render reversed.
+- Sign Up password field: the placeholder "Create a strong password" is clipped by the eye icon and reads "Create a strong pas:". Shorten the placeholder and add enough padding so no text is ever hidden under the eye icon.
+- Language: the signed-in site is Urdu, but Sign In, Sign Up and Reset Password are entirely English. Make those three pages Urdu RTL like the rest of the site, with the same Nastaliq font sizes and line-height, so a new student is not stopped by English at the very first step.
+- Paragraph spacing: body paragraphs still have tight line-height and the descenders of one line nearly touch the ascenders of the next. Set Urdu body text to line-height 2.2 everywhere, including small meta lines, so no Nastaliq dots or descenders touch or clip.
+- Voice and spelling for the two remaining typed fields: in صیغہ حل کریں, the بر وزن and بحث fields are still plain typed boxes with no microphone button. Add the same microphone button (Speech Recognition, lang = "ur-PK", no external API) and the same fuzzy answer checking to these two fields as well: normalize spaces, diacritics and similar letters (ی/ي, ک/ك, ہ/ه/ة), accept at least 80% similarity as correct, and if close but not exact show "صیغہ درست ہے، املا درست کر لیں" with the correct spelling, without deducting marks.
+
+PART 4: DO NOT BREAK ANYTHING
+- Do not delete or hide the Firebase web apiKey, and do not weaken the Firestore/Storage Security Rules. A student may read/write only their own record, answers and uploaded notebook photos; only the teacher account may read all students, give feedback and issue certificates.
+- After all changes, test on mobile and desktop: Sign In, Sign Up, Reset Password, opening a Level 1 lesson, the صیغہ حل کریں practice with options and microphone, teacher preview of Level 4 rules, notebook photo upload, PWA install, and offline reading of an opened lesson. Report done only after all of these work.

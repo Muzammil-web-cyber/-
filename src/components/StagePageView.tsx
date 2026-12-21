@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, BookOpen, Lock, PenTool, Puzzle } 
 import { ALL_CHAPTERS, CURRICULUM_STAGES, RULES_LEVEL_COMPLETE_ID } from '../data/curriculum';
 import { ALL_SARFI_QAWANIN } from '../data/sarfiQawanin';
 import type { UIStrings } from '../lib/i18n';
+import { formatUrduFraction, formatUrduPercent, toUrduDigits } from '../lib/numerals';
 import { getStageLockInfo } from '../lib/stageUnlock';
 import type { ObjectiveAttempt, StageId, UserProfile, WrittenSubmission } from '../types/sarf';
 import { RulesLevelView } from './RulesLevelView';
@@ -15,27 +16,27 @@ const STAGE_THEME: Record<
   foundation: {
     accent: 'text-[#0F3D34]',
     softBg: 'from-[#0F3D34]/90 via-[#0F3D34]/75 to-[#175246]/55',
-    levelNum: 'درجہ 1',
+    levelNum: 'درجہ ۱',
   },
   core: {
     accent: 'text-[#144c41]',
     softBg: 'from-[#144c41]/92 via-[#0F3D34]/75 to-[#2c5c50]/55',
-    levelNum: 'درجہ 2',
+    levelNum: 'درجہ ۲',
   },
   abwab: {
     accent: 'text-[#6e521e]',
     softBg: 'from-[#3a2d12]/92 via-[#524019]/75 to-[#0F3D34]/55',
-    levelNum: 'درجہ 3',
+    levelNum: 'درجہ ۳',
   },
   rules: {
     accent: 'text-[#5B2333]',
     softBg: 'from-[#461926]/94 via-[#5B2333]/80 to-[#0F3D34]/55',
-    levelNum: 'درجہ 4',
+    levelNum: 'درجہ ۴',
   },
   advanced: {
     accent: 'text-[#1A211F]',
     softBg: 'from-[#182120]/95 via-[#0F3D34]/80 to-[#223431]/60',
-    levelNum: 'درجہ 5',
+    levelNum: 'درجہ ۵',
   },
 };
 
@@ -140,7 +141,7 @@ export function StagePageView({
               >
                 {!stLock.unlocked && <Lock className="w-3.5 h-3.5 shrink-0" />}
                 <span>
-                  {t.stageWord} {idx + 1}
+                  {t.stageWord} {toUrduDigits(idx + 1)}
                 </span>
               </button>
             );
@@ -153,39 +154,50 @@ export function StagePageView({
         <img
           src={LIBRARY_IMG}
           alt={stage.title}
+          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover opacity-35"
         />
-        <div className={`relative z-10 bg-gradient-to-l ${theme.softBg} p-7 sm:p-10 space-y-4`}>
-          <div className="flex flex-wrap items-center gap-2.5 text-sm text-white/90">
+        <div className={`relative z-10 bg-gradient-to-l ${theme.softBg} p-6 sm:p-10 space-y-4`}>
+          <div className="flex flex-wrap items-center gap-2.5 text-sm text-white/90 leading-[2.2]">
             <span>{theme.levelNum}</span>
             <span aria-hidden="true">·</span>
-            <span>{stage.chapterRange}</span>
+            <span>{toUrduDigits(stage.chapterRange)}</span>
             <span aria-hidden="true">·</span>
             <span>سطح: {stage.difficulty}</span>
             <span aria-hidden="true">·</span>
             <span>{lockInfo.unlocked ? t.unlockedLabel : t.lockedLabel}</span>
           </div>
 
-          <h1 className="font-editorial text-[26px] sm:text-[30px] font-bold text-white">
-            {stage.title}
+          <h1 className="font-editorial text-[24px] sm:text-[30px] font-bold text-white">
+            {toUrduDigits(stage.title)}
           </h1>
           <p className="text-white/95 max-w-3xl leading-[2.2]">
-            {stage.subtitle}
+            {toUrduDigits(stage.subtitle)}
           </p>
-          <p className="text-sm text-[#e3c485] font-bold leading-[2]">
-            مقصد: {stage.goal}
+          <p className="text-sm text-[#e3c485] font-bold leading-[2.2]">
+            مقصد: {toUrduDigits(stage.goal)}
           </p>
 
           <div className="pt-2 max-w-md space-y-2">
-            <div className="flex items-center justify-between text-sm text-white/90">
+            <div className="flex items-center justify-between text-sm text-white/90 leading-[2.2]">
               <span>اس درجے میں پیش رفت</span>
-              <span className="ltr-frac font-bold">
-                {isRulesLevel
-                  ? rulesLevelDone
-                    ? `${ALL_SARFI_QAWANIN.length}/${ALL_SARFI_QAWANIN.length}`
-                    : `${pct}%`
-                  : `${completedInStage}/${totalInStage} (${pct}%)`}
+              <span className="font-bold">
+                {isRulesLevel ? (
+                  rulesLevelDone ? (
+                    <span className="ltr-frac">
+                      {formatUrduFraction(ALL_SARFI_QAWANIN.length, ALL_SARFI_QAWANIN.length)}
+                    </span>
+                  ) : (
+                    formatUrduPercent(pct)
+                  )
+                ) : (
+                  <>
+                    <span className="ltr-frac">{formatUrduFraction(completedInStage, totalInStage)}</span>{' '}
+                    ({formatUrduPercent(pct)})
+                  </>
+                )}
               </span>
             </div>
             <div className="w-full h-2.5 bg-white/25 rounded-full overflow-hidden">
@@ -218,17 +230,18 @@ export function StagePageView({
               <>
                 اگلا درجہ کھولنے کے لیے پہلے{' '}
                 <strong className="text-[#0F3D34]">{lockInfo.prevStageShortTitle}</strong> کے
-                تمام 8 ابواب (81 قوانین) کے مشترکہ امتحانات (کم از کم <strong>90%</strong>) پاس
-                کرنا ضروری ہے۔
+                تمام {toUrduDigits(8)} ابواب ({toUrduDigits(81)} قوانین) کے مشترکہ امتحانات (کم از کم{' '}
+                <strong>{formatUrduPercent(90)}</strong>) پاس کرنا ضروری ہے۔
               </>
             ) : (
               <>
                 اگلا درجہ کھولنے کے لیے پہلے{' '}
                 <strong className="text-[#0F3D34]">{lockInfo.prevStageShortTitle}</strong> کے
-                تمام <strong>{lockInfo.requiredCount}</strong> اسباق کے معروضی امتحانات (کم از کم{' '}
-                <strong className="ltr-frac">5/5 (90%)</strong>) پاس کرنا ضروری ہے۔ ابھی آپ نے{' '}
+                تمام <strong>{toUrduDigits(lockInfo.requiredCount)}</strong> اسباق کے معروضی امتحانات (کم از کم{' '}
+                <strong className="ltr-frac">{formatUrduFraction(5, 5)}</strong> ·{' '}
+                <strong>{formatUrduPercent(90)}</strong>) پاس کرنا ضروری ہے۔ ابھی آپ نے{' '}
                 <strong className="ltr-frac">
-                  {lockInfo.passedCount}/{lockInfo.requiredCount}
+                  {formatUrduFraction(lockInfo.passedCount, lockInfo.requiredCount)}
                 </strong>{' '}
                 اسباق پاس کیے ہیں۔
               </>
@@ -278,14 +291,14 @@ export function StagePageView({
                   className="bg-white border border-[#DED9CC] hover:border-[#0F3D34] rounded-2xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6 transition-all cursor-pointer group hover:shadow-sm"
                 >
                   <div className="space-y-2.5 flex-1">
-                    <div className="flex flex-wrap items-center gap-2.5 text-sm text-[#525E59]">
+                    <div className="flex flex-wrap items-center gap-2.5 text-sm text-[#525E59] leading-[2.2]">
                       <span className="font-bold text-[#0F3D34]">
-                        {t.chapterWord} {chapter.number}
+                        {t.chapterWord} {toUrduDigits(chapter.number)}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span>{chapter.difficulty}</span>
                       <span aria-hidden="true">·</span>
-                      <span>تقریباً {chapter.estimatedMinutes} منٹ</span>
+                      <span>تقریباً {toUrduDigits(chapter.estimatedMinutes)} منٹ</span>
                       {isCompleted && (
                         <>
                           <span aria-hidden="true">·</span>
@@ -297,24 +310,24 @@ export function StagePageView({
                       )}
                     </div>
 
-                    <h2 className="font-editorial text-[24px] sm:text-[26px] font-bold text-[#1A211F] group-hover:text-[#0F3D34] transition-colors">
+                    <h2 className="font-editorial text-[22px] sm:text-[26px] font-bold text-[#1A211F] group-hover:text-[#0F3D34] transition-colors">
                       {chapter.title}
                     </h2>
-                    <p className="text-[#525E59] leading-[2.1]">
+                    <p className="text-[#525E59] leading-[2.2]">
                       {chapter.subtitle}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-5 pt-2 text-sm text-[#525E59]">
+                    <div className="flex flex-wrap items-center gap-5 pt-2 text-sm text-[#525E59] leading-[2.2]">
                       <span className="inline-flex items-center gap-1.5">
                         <BookOpen className="w-4 h-4 text-[#0F3D34] shrink-0" />
                         <span>
                           معروضی:{' '}
                           {best !== null ? (
                             <span className="ltr-frac font-bold text-[#0F3D34]">
-                              {best.score}/{best.total || 10}
+                              {formatUrduFraction(best.score, best.total || 10)}
                             </span>
                           ) : (
-                            '5 سوالات (پاس: 90%)'
+                            `${toUrduDigits(5)} سوالات (پاس: ${formatUrduPercent(90)})`
                           )}
                         </span>
                       </span>
@@ -323,9 +336,9 @@ export function StagePageView({
                         <span>
                           مشقی:{' '}
                           <span className="ltr-frac font-bold text-[#1A211F]">
-                            {written.total}/15
+                            {formatUrduFraction(written.total, 15)}
                           </span>{' '}
-                          جمع شدہ · 45 منٹ امتحان
+                          جمع شدہ · {toUrduDigits(45)} منٹ امتحان
                         </span>
                       </span>
                     </div>

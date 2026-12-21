@@ -29,6 +29,7 @@ import {
   removeBookmark,
   submitWrittenAnswer,
 } from '../lib/firestoreService';
+import { OFFLINE_ERROR_URDU, isBrowserOnline } from '../hooks/usePWA';
 import type {
   Bookmark as BookmarkType,
   SarfChapter,
@@ -139,6 +140,10 @@ export function ChapterView({
   const handleSubmitFullExam = useCallback(
     async (triggeredByTimer = false) => {
       if (examSaving || examSubmitted) return;
+      if (!isBrowserOnline()) {
+        setNotice({ type: 'err', text: OFFLINE_ERROR_URDU });
+        return;
+      }
 
       const objQuestions = exam.objective5;
       const answerList = objQuestions.map((q) => selectedAnswers[q.id] ?? -1);

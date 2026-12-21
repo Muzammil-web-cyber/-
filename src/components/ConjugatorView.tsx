@@ -35,6 +35,7 @@ import {
   type MaadiTypeId,
 } from '../lib/maadiTypes';
 import { speakArabic } from '../lib/speech';
+import { OFFLINE_ERROR_URDU, isBrowserOnline } from '../hooks/usePWA';
 import {
   isVoiceRecognitionSupported,
   startUrduVoiceRecognition,
@@ -51,9 +52,9 @@ type GardanTense = MaadiTypeId | 'mudari';
 type FieldKey = 'wazn' | 'seegha' | 'bahs' | 'shashAqsam' | 'haftAqsam' | 'bab';
 
 const PARSE_FIELDS: { key: FieldKey; label: string; options?: string[]; voice?: boolean }[] = [
-  { key: 'wazn', label: 'بر وزن' },
+  { key: 'wazn', label: 'بر وزن', voice: true },
   { key: 'seegha', label: 'صیغہ', options: SEEGHA_OPTIONS, voice: true },
-  { key: 'bahs', label: 'بحث' },
+  { key: 'bahs', label: 'بحث', voice: true },
   { key: 'shashAqsam', label: 'شش اقسام', options: SHASH_AQSAM_OPTIONS, voice: true },
   { key: 'haftAqsam', label: 'ہفت اقسام', options: HAFT_AQSAM_OPTIONS, voice: true },
   { key: 'bab', label: 'از باب', options: BAB_OPTIONS, voice: true },
@@ -155,6 +156,7 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
   const [listeningFieldId, setListeningFieldId] = useState<string | null>(null);
   const [voiceNotices, setVoiceNotices] = useState<Record<string, { type: 'ok' | 'err'; text: string }>>({});
   const [manualVoiceFields, setManualVoiceFields] = useState<Record<string, boolean>>({});
+  const [offlineError, setOfflineError] = useState<string | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
 
   useEffect(() => {
@@ -301,6 +303,12 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
   };
 
   const handleGradeExam = () => {
+    if (!isBrowserOnline()) {
+      setOfflineError(OFFLINE_ERROR_URDU);
+      return;
+    }
+    setOfflineError(null);
+
     let correctFields = 0;
     const totalFields = bab.seeghaQuestions.length * PARSE_FIELDS.length;
     const details: Record<string, Record<FieldKey, SarfMatchResult>> = {};
@@ -337,6 +345,7 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
 
   const handleResetExam = () => {
     stopListening();
+    setOfflineError(null);
     setVoiceNotices({});
     setManualVoiceFields({});
     setAnswers(emptyAnswersFor(bab.seeghaQuestions));
@@ -783,7 +792,13 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
                 </button>
               </div>
 
-              {/* Selectable dropdowns + Voice mic button for صیغہ, شش اقسام, ہفت اقسام, باب + fuzzy-checked inputs for بر وزن & بحث */}
+              {offlineError && (
+                <div className="bg-[#FAF0F0] border border-[#9A3434]/35 text-[#9A3434] rounded-xl p-3.5 text-sm font-bold leading-[2.2]">
+                  {offlineError}
+                </div>
+              )}
+
+              {/* Selectable dropdowns + Voice mic button on ALL 6 fields (بر وزن، صیغہ، بحث، شش اقسام، ہفت اقسام، از باب) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {PARSE_FIELDS.map((field) => {
                   const fieldDomId = `${activeQuestion.id}-${field.key}`;
