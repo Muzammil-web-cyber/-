@@ -79,7 +79,7 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-40 bg-[#F6F4EE]/92 dark:bg-[#0B1412]/92 backdrop-blur-md border-b border-[#DED9CC] dark:border-[#1E332E] transition-colors no-print">
-      <div className="max-w-6xl mx-auto px-3 sm:px-6 min-h-[60px] sm:min-h-[76px] py-1.5 sm:py-2 flex items-center justify-between gap-2 sm:gap-3">
+      <div className="max-w-6xl mx-auto px-3 sm:px-5 min-h-[52px] sm:min-h-[62px] py-1 flex items-center justify-between gap-2 sm:gap-3">
         {/* Zone 1: 3D Brand Logo */}
         <button
           type="button"

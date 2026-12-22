@@ -525,8 +525,10 @@ function MainApp() {
         {view === 'guide' && (
           <GuideView
             t={t}
+            lang={lang}
             onNavigate={handleNavigate}
             onOpenStage={handleOpenStage}
+            onOpenChapter={handleOpenChapter}
           />
         )}
 

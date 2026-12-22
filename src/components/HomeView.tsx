@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import {
-  ArrowLeft,
-  ArrowRight,
   Award,
   BookMarked,
   BookOpen,
   BookX,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Compass,
+  Download,
   Flame,
   GraduationCap,
   Layers,
@@ -16,12 +16,16 @@ import {
   Play,
   Repeat2,
   ShieldCheck,
+  Smartphone,
   Sun,
   Trophy,
+  User,
+  X,
 } from 'lucide-react';
 import { DailyCard } from './DailyCard';
 import { ALL_CHAPTERS, RULES_LEVEL_COMPLETE_ID } from '../data/curriculum';
 import { KNOWLEDGE_SLIDES } from '../data/knowledgeGallery';
+import { usePWAInstall } from '../hooks/usePWA';
 import type { AppLanguage, UIStrings } from '../lib/i18n';
 import { loadMistakes } from '../lib/mistakeNotebook';
 import { getNextRank } from '../lib/ranks';
@@ -51,6 +55,23 @@ export function HomeView({
   const [isHovered, setIsHovered] = useState(false);
   const [failedSlides, setFailedSlides] = useState<Record<number, boolean>>({});
   const [mistakeCount, setMistakeCount] = useState<number>(() => loadMistakes(user?.uid).length);
+  const [installGuideOpen, setInstallGuideOpen] = useState(false);
+  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+
+  const handleInstallAppClick = async () => {
+    if (isInstalled) {
+      setInstallGuideOpen(true);
+      return;
+    }
+    if (isInstallable) {
+      const accepted = await install();
+      if (!accepted) {
+        setInstallGuideOpen(true);
+      }
+      return;
+    }
+    setInstallGuideOpen(true);
+  };
 
   useEffect(() => {
     const refresh = () => setMistakeCount(loadMistakes(user?.uid).length);
@@ -81,90 +102,166 @@ export function HomeView({
   const goPrev = () => setActiveSlide((prev) => (prev - 1 + totalSlides) % totalSlides);
   const goNext = () => setActiveSlide((prev) => (prev + 1) % totalSlides);
 
-  const ForwardIcon = t.dir === 'rtl' ? ArrowLeft : ArrowRight;
+  const rulesDone = completed.includes(RULES_LEVEL_COMPLETE_ID) ? 1 : 0;
+  const totalChapters = ALL_CHAPTERS.length;
+  const doneChapters = ALL_CHAPTERS.filter((c) => completed.includes(c.id)).length;
+  const nextChapter =
+    ALL_CHAPTERS.find((c) => !completed.includes(c.id)) ?? ALL_CHAPTERS[0];
+
+  const folderBoxes: {
+    key: string;
+    onClick: () => void;
+    title: string;
+    meta: string;
+    accentBar: string;
+    iconBg: string;
+    borderHover: string;
+    metaColor: string;
+    icon: typeof Layers;
+  }[] = [
+    {
+      key: 'guide',
+      onClick: () => onNavigate('guide'),
+      title: lang === 'ur' ? 'استعمال کا طریقہ' : 'How to Use',
+      meta: lang === 'ur' ? 'نئے طلبہ' : 'Start Guide',
+      accentBar: 'bg-[#145259] dark:bg-[#5AAEB6]',
+      iconBg: 'bg-[#E6F3F4] dark:bg-[#14363A] text-[#145259] dark:text-[#8FD7DE]',
+      borderHover: 'hover:border-[#145259] dark:hover:border-[#5AAEB6]',
+      metaColor: 'text-[#145259] dark:text-[#8FD7DE]',
+      icon: Compass,
+    },
+    {
+      key: 'levels',
+      onClick: () => onNavigate('levels'),
+      title: lang === 'ur' ? '۵ درجات' : '5 Levels',
+      meta:
+        lang === 'ur'
+          ? formatUrduFraction(doneChapters + rulesDone, totalChapters + 1)
+          : `${doneChapters + rulesDone}/${totalChapters + 1}`,
+      accentBar: 'bg-[#0F3D34] dark:bg-[#E5BC5E]',
+      iconBg: 'bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE]',
+      borderHover: 'hover:border-[#0F3D34] dark:hover:border-[#E5BC5E]',
+      metaColor: 'text-[#0F3D34] dark:text-[#A9DFCE]',
+      icon: Layers,
+    },
+    {
+      key: 'conjugator',
+      onClick: () => onNavigate('conjugator'),
+      title: lang === 'ur' ? 'گردان و اجراء' : 'Conjugation',
+      meta: lang === 'ur' ? '۲۲ ابواب' : '22 Abwab',
+      accentBar: 'bg-[#1E3A5F] dark:bg-[#6EA4DC]',
+      iconBg: 'bg-[#EBF1FA] dark:bg-[#172C46] text-[#1E3A5F] dark:text-[#98C2F0]',
+      borderHover: 'hover:border-[#1E3A5F] dark:hover:border-[#6EA4DC]',
+      metaColor: 'text-[#1E3A5F] dark:text-[#98C2F0]',
+      icon: Repeat2,
+    },
+    {
+      key: 'books',
+      onClick: () => onNavigate('books'),
+      title: lang === 'ur' ? 'کتبِ صرف' : 'Sarf Books',
+      meta: lang === 'ur' ? 'PDF کتب' : 'Read & PDF',
+      accentBar: 'bg-[#5B2333] dark:bg-[#BA6D83]',
+      iconBg: 'bg-[#F8ECED] dark:bg-[#361B23] text-[#5B2333] dark:text-[#E5A7B9]',
+      borderHover: 'hover:border-[#5B2333] dark:hover:border-[#BA6D83]',
+      metaColor: 'text-[#5B2333] dark:text-[#E5A7B9]',
+      icon: BookMarked,
+    },
+    {
+      key: 'mistakes',
+      onClick: () => onNavigate('mistakes'),
+      title: lang === 'ur' ? 'غلطیوں کی بیاض' : 'Mistakes',
+      meta:
+        lang === 'ur'
+          ? `محفوظ: ${toUrduDigits(mistakeCount)}`
+          : `Saved: ${mistakeCount}`,
+      accentBar: 'bg-[#9A3434] dark:bg-[#D97979]',
+      iconBg: 'bg-[#FAF0F0] dark:bg-[#3A1E1E] text-[#9A3434] dark:text-[#F09A9A]',
+      borderHover: 'hover:border-[#9A3434] dark:hover:border-[#D97979]',
+      metaColor: 'text-[#9A3434] dark:text-[#F09A9A]',
+      icon: BookX,
+    },
+    {
+      key: 'standings',
+      onClick: () => onNavigate('standings'),
+      title: lang === 'ur' ? 'درجہ بندی' : 'Rankings',
+      meta: lang === 'ur' ? 'ہفتہ وار' : 'Weekly',
+      accentBar: 'bg-[#A67C2E] dark:bg-[#E5BC5E]',
+      iconBg: 'bg-[#FBF3E0] dark:bg-[#332712] text-[#7A5917] dark:text-[#F2D58C]',
+      borderHover: 'hover:border-[#A67C2E] dark:hover:border-[#E5BC5E]',
+      metaColor: 'text-[#7A5917] dark:text-[#F2D58C]',
+      icon: Trophy,
+    },
+    {
+      key: 'certificate',
+      onClick: () => onNavigate('certificate'),
+      title: lang === 'ur' ? 'اعزازی سند' : 'Certificate',
+      meta: lang === 'ur' ? 'خودکار سند' : 'Auto Seal',
+      accentBar: 'bg-[#4F6128] dark:bg-[#8EAA4D]',
+      iconBg: 'bg-[#EFF3E4] dark:bg-[#232B14] text-[#3F4A23] dark:text-[#C5D98E]',
+      borderHover: 'hover:border-[#4F6128] dark:hover:border-[#8EAA4D]',
+      metaColor: 'text-[#3F4A23] dark:text-[#C5D98E]',
+      icon: GraduationCap,
+    },
+    {
+      key: 'profile',
+      onClick: () => onNavigate('profile'),
+      title: lang === 'ur' ? 'میری پروفائل' : 'Profile',
+      meta: lang === 'ur' ? rankInfo.current.title : 'Progress',
+      accentBar: 'bg-[#0F3D34] dark:bg-[#D4AF5A]',
+      iconBg: 'bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#F2D58C]',
+      borderHover: 'hover:border-[#0F3D34] dark:hover:border-[#D4AF5A]',
+      metaColor: 'text-[#0F3D34] dark:text-[#F2D58C]',
+      icon: User,
+    },
+    isTeacher
+      ? {
+          key: 'teacher',
+          onClick: () => onNavigate('teacher'),
+          title: lang === 'ur' ? 'استاد پینل' : 'Teacher',
+          meta: lang === 'ur' ? 'انتظامیہ' : 'Dashboard',
+          accentBar: 'bg-[#243B53] dark:bg-[#6C98C6]',
+          iconBg: 'bg-[#E9EFF6] dark:bg-[#192838] text-[#243B53] dark:text-[#A0C4E8]',
+          borderHover: 'hover:border-[#243B53] dark:hover:border-[#6C98C6]',
+          metaColor: 'text-[#243B53] dark:text-[#A0C4E8]',
+          icon: ShieldCheck,
+        }
+      : {
+          key: 'next-lesson',
+          onClick: () =>
+            onOpenChapter ? onOpenChapter(nextChapter.id) : onNavigate('levels'),
+          title:
+            completed.length === 0
+              ? lang === 'ur'
+                ? 'پہلا سبق'
+                : 'Lesson 1'
+              : lang === 'ur'
+                ? 'اگلا سبق'
+                : 'Next Lesson',
+          meta: lang === 'ur' ? 'فوراً کھولیں' : 'Open Now',
+          accentBar: 'bg-[#0F3D34] dark:bg-[#E5BC5E]',
+          iconBg: 'bg-[#0F3D34] text-[#F2D58C]',
+          borderHover: 'hover:border-[#0F3D34] dark:hover:border-[#E5BC5E]',
+          metaColor: 'text-[#0F3D34] dark:text-[#E5BC5E]',
+          icon: BookOpen,
+        },
+  ];
 
   return (
     <div
       dir={t.dir}
-      className="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-10 pb-16 space-y-8 sm:space-y-10 page-enter"
+      className="max-w-5xl mx-auto px-2.5 sm:px-5 pt-2.5 sm:pt-4 pb-12 space-y-3 sm:space-y-4 page-enter"
     >
-      {/* Hero + 10-Image Auto-Sliding Knowledge Gallery */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-stretch">
-        <div className="lg:col-span-6 glass-card flex flex-col justify-center space-y-4 sm:space-y-5 border border-[#CFE0D8] dark:border-[#254039] rounded-2xl p-5 sm:p-8">
-          <h1 className="font-editorial text-[21px] sm:text-[28px] lg:text-[30px] font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[1.95]">
-            {t.homeTitle}
-          </h1>
-
-          <p className="text-[14px] sm:text-[16px] text-[#525E59] dark:text-[#C5D1CC] leading-[2.05] max-w-xl">
-            {t.homeDesc}
-          </p>
-
-          <div className="pt-1 flex flex-wrap items-center gap-2.5 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate('levels')}
-              className="touch-btn inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 bg-[#0F3D34] hover:bg-[#175246] text-white text-xs sm:text-sm font-bold rounded-xl transition-all hover:-translate-y-0.5 shadow-sm cursor-pointer"
-            >
-              <span>{t.homeStartBtn}</span>
-              <ForwardIcon className="w-4 h-4 shrink-0" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigate('guide')}
-              className="touch-btn inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold text-[#0F3D34] dark:text-[#D9ECE5] bg-[#E7F0ED] dark:bg-[#19332D] hover:bg-[#d8e7e2] dark:hover:bg-[#23453D] rounded-xl transition-colors cursor-pointer"
-            >
-              <span>{t.homeGuideBtn}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigate('books')}
-              className="touch-btn inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold text-[#0F3D34] dark:text-[#E5BC5E] bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#254039] hover:border-[#0F3D34] rounded-xl transition-colors cursor-pointer"
-            >
-              <BookOpen className="w-4 h-4 shrink-0" />
-              <span>{t.homeBooksBtn}</span>
-            </button>
-          </div>
-
-          {user && (
-            <div className="pt-3.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-[#525E59] dark:text-[#C5D1CC] border-t border-[#DED9CC]/80 dark:border-[#243B35] leading-[2.2]">
-              <span className="font-bold text-[#0F3D34] dark:text-[#A9DFCE]">
-                {rankInfo.current.title}
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-[#A67C2E] dark:text-[#E5BC5E] font-bold">
-                <Sun className="w-4 h-4 shrink-0" />
-                <span>{lang === 'ur' ? toUrduDigits(user.knowledgeLights) : user.knowledgeLights}</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-bold">
-                <Award className="w-4 h-4 text-[#0F3D34] dark:text-[#A9DFCE] shrink-0" />
-                <span>
-                  {lang === 'ur'
-                    ? toUrduDigits(user.earnedSeals?.length ?? 0)
-                    : user.earnedSeals?.length ?? 0}
-                </span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-bold">
-                <Flame className="w-4 h-4 text-[#1A211F] dark:text-[#F2D58C] shrink-0" />
-                <span>
-                  {lang === 'ur'
-                    ? `${toUrduDigits(user.streakDays || 1)} دن`
-                    : `${user.streakDays || 1}d`}
-                </span>
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* 10-Image Auto-Sliding Carousel with Quran & Hadith Below Each Image */}
-        <div
-          className="lg:col-span-6 glass-card flex flex-col border border-[#DED9CC] dark:border-[#254039] rounded-2xl overflow-hidden"
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-          onTouchStart={() => setIsHovered(true)}
-          onTouchEnd={() => setIsHovered(false)}
-        >
-          <div className="relative w-full aspect-[4/3] sm:aspect-[16/11] bg-[#0F3D34] overflow-hidden">
+      {/* 1. TOP FRONT: Compact 3D Auto-Sliding Quran & Hadith Showcase Banner */}
+      <section
+        className="banner-3d glass-card border border-[#D4AF5A]/55 dark:border-[#E5BC5E]/35 rounded-2xl overflow-hidden bg-gradient-to-br from-[#FAF8F2] via-white to-[#EFECE4] dark:from-[#0D1E1A] dark:via-[#122621] dark:to-[#0A1613]"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onTouchStart={() => setIsHovered(true)}
+        onTouchEnd={() => setIsHovered(false)}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-12 items-stretch">
+          {/* Compact Image Pane */}
+          <div className="relative sm:col-span-5 h-[132px] sm:h-[188px] bg-[#0F3D34] overflow-hidden">
             {KNOWLEDGE_SLIDES.map((slide, idx) => {
               const isActive = idx === activeSlide;
               const failed = failedSlides[slide.id];
@@ -189,8 +286,8 @@ export function HomeView({
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-[#0F3D34] via-[#175246] to-[#234d42] flex items-center justify-center p-6 text-white text-center">
-                      <BookOpen className="w-12 h-12 opacity-60" />
+                    <div className="w-full h-full bg-gradient-to-br from-[#0F3D34] via-[#175246] to-[#234d42] flex items-center justify-center text-white">
+                      <BookOpen className="w-9 h-9 opacity-70" />
                     </div>
                   )}
                 </div>
@@ -201,324 +298,282 @@ export function HomeView({
               type="button"
               onClick={goPrev}
               aria-label="Previous slide"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/45 hover:bg-black/65 text-white flex items-center justify-center transition-colors cursor-pointer"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center cursor-pointer"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={goNext}
               aria-label="Next slide"
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/45 hover:bg-black/65 text-white flex items-center justify-center transition-colors cursor-pointer"
+              className="absolute left-1.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center cursor-pointer"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
+
+            <span className="absolute bottom-1.5 right-2 z-20 px-2 py-0.5 rounded-md bg-black/50 text-[#F8E2A6] text-[10px] font-bold backdrop-blur-xs">
+              {currentSlide.category} · {formatUrduFraction(activeSlide + 1, totalSlides)}
+            </span>
           </div>
 
-          <div className="flex-1 p-4 sm:p-5 bg-[#FAF8F2]/90 dark:bg-[#101D1A] border-t border-[#DED9CC] dark:border-[#243B35] flex flex-col justify-between gap-3">
-            <div className="space-y-2 text-center" dir="rtl">
-              <div className="flex items-center justify-center gap-2 text-[11px] sm:text-xs text-[#525E59] dark:text-[#A9B8B2] leading-[2.2]">
-                <span className="font-bold text-[#0F3D34] dark:text-[#A9DFCE]">
-                  {currentSlide.category}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="font-semibold ltr-frac">
-                  {formatUrduFraction(activeSlide + 1, totalSlides)}
-                </span>
-              </div>
-
+          {/* Compact Quran & Hadith Text Pane */}
+          <div className="sm:col-span-7 px-3 py-2 sm:px-5 sm:py-3 flex flex-col justify-between gap-1.5 text-center sm:text-start">
+            <div className="space-y-1" dir="rtl">
               <p
                 key={`ar-${currentSlide.id}`}
                 lang="ar"
-                className="font-arabic text-[18px] sm:text-[22px] font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[2.05] page-enter"
+                className="font-arabic text-[15px] sm:text-[19px] font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[1.85] page-enter"
               >
                 {currentSlide.arabic}
               </p>
-
               <p
                 key={`ur-${currentSlide.id}`}
-                className="text-[13px] sm:text-[15px] text-[#2A3330] dark:text-[#D9E0DC] leading-[2] page-enter"
+                className="text-[11.5px] sm:text-[13px] text-[#2A3330] dark:text-[#D9E0DC] leading-[1.85] page-enter"
               >
                 {currentSlide.urdu}
               </p>
-
-              <p className="text-[11px] sm:text-xs text-[#A67C2E] dark:text-[#E5BC5E] font-bold">
-                — {currentSlide.source}
-              </p>
             </div>
 
-            <div className="pt-2 border-t border-[#E6E0D3] dark:border-[#243B35] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-1.5 flex-wrap justify-center flex-1">
+            <div className="pt-1 border-t border-[#E6E0D3]/80 dark:border-[#243B35] flex items-center justify-between gap-2">
+              <p className="text-[10px] sm:text-[11px] font-bold text-[#A67C2E] dark:text-[#E5BC5E] leading-[1.6]">
+                — {currentSlide.source}
+              </p>
+
+              <div className="flex items-center gap-1">
                 {KNOWLEDGE_SLIDES.map((s, idx) => (
                   <button
                     key={s.id}
                     type="button"
                     onClick={() => setActiveSlide(idx)}
                     aria-label={`Slide ${idx + 1}`}
-                    className={`h-2 rounded-full transition-all cursor-pointer ${
+                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
                       idx === activeSlide
-                        ? 'w-5 bg-[#0F3D34] dark:bg-[#E5BC5E]'
-                        : 'w-2 bg-[#C8C2B4] dark:bg-[#3A4F49] hover:bg-[#8B9892]'
+                        ? 'w-3.5 bg-[#0F3D34] dark:bg-[#E5BC5E]'
+                        : 'w-1.5 bg-[#C8C2B4] dark:bg-[#3A4F49]'
                     }`}
                   />
                 ))}
+                <button
+                  type="button"
+                  onClick={() => setIsPlaying((v) => !v)}
+                  aria-label={isPlaying ? 'Pause' : 'Play'}
+                  className="ms-1 w-6 h-6 rounded-md border border-[#DED9CC] dark:border-[#254039] bg-white dark:bg-[#14221F] text-[#0F3D34] dark:text-[#E5BC5E] flex items-center justify-center cursor-pointer shrink-0"
+                >
+                  {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsPlaying((v) => !v)}
-                aria-label={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
-                className="min-w-[36px] min-h-[36px] rounded-lg border border-[#DED9CC] dark:border-[#254039] bg-white dark:bg-[#14221F] hover:bg-[#EFECE4] dark:hover:bg-[#1D352F] text-[#0F3D34] dark:text-[#E5BC5E] flex items-center justify-center transition-colors cursor-pointer shrink-0"
-              >
-                {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-              </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Beginner Quick-Start Guide — only shown until Lesson 1 is completed */}
-      {user && completed.length === 0 && (
-        <section className="glass-card border border-[#D4AF5A]/55 dark:border-[#E5BC5E]/35 rounded-2xl p-4 sm:p-6 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div className="space-y-0.5">
-              <p className="text-[11px] sm:text-xs font-bold text-[#A67C2E] dark:text-[#E5BC5E]">
-                {lang === 'ur' ? 'نئے طالب علم کے لیے رہنمائی' : 'New Student Quick Start'}
-              </p>
-              <h2 className="font-editorial text-[19px] sm:text-[23px] font-bold text-[#0F3D34] dark:text-[#F2D58C] py-0">
-                {lang === 'ur' ? 'یہاں سے شروع کریں — پہلا سبق' : 'Start Here — Lesson 1'}
-              </h2>
+      {/* 2. COMPACT SMALL FOLDER BOXES — All 9 together right below the banner */}
+      <section className="glass-card border border-[#CFE0D8] dark:border-[#254039] rounded-2xl p-2 sm:p-3 space-y-2">
+        {/* Slim 1-line Stats Strip */}
+        <div className="flex items-center justify-between gap-2 px-1 pb-1.5 border-b border-[#E6E0D3] dark:border-[#243B35]">
+          <h1 className="font-editorial text-[14px] sm:text-[16px] font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[1.75] py-0">
+            {lang === 'ur' ? 'مکتبِ صرف' : 'Maktab-e-Sarf'}
+          </h1>
+
+          {user && (
+            <div className="flex items-center gap-x-2.5 text-[10.5px] sm:text-xs font-bold text-[#525E59] dark:text-[#C5D1CC]">
+              <span className="inline-flex items-center gap-1 text-[#A67C2E] dark:text-[#E5BC5E]">
+                <Sun className="w-3 h-3 shrink-0" />
+                <span>{lang === 'ur' ? toUrduDigits(user.knowledgeLights) : user.knowledgeLights}</span>
+              </span>
+              <span className="inline-flex items-center gap-1 text-[#0F3D34] dark:text-[#A9DFCE]">
+                <Award className="w-3 h-3 shrink-0" />
+                <span>
+                  {lang === 'ur'
+                    ? toUrduDigits(user.earnedSeals?.length ?? 0)
+                    : user.earnedSeals?.length ?? 0}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1 text-[#1A211F] dark:text-[#F2D58C]">
+                <Flame className="w-3 h-3 shrink-0" />
+                <span>
+                  {lang === 'ur'
+                    ? `${toUrduDigits(user.streakDays || 1)} دن`
+                    : `${user.streakDays || 1}d`}
+                </span>
+              </span>
             </div>
+          )}
+        </div>
+
+        {/* 3×3 Compact Small Folder Boxes */}
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+          {folderBoxes.map((folder) => {
+            const Icon = folder.icon;
+            return (
+              <button
+                key={folder.key}
+                type="button"
+                onClick={folder.onClick}
+                className={`relative bg-white/95 dark:bg-[#101D1A] border border-[#DED9CC] dark:border-[#243B35] ${folder.borderHover} rounded-xl px-1.5 pt-2.5 pb-2 sm:px-3 sm:py-2.5 text-center sm:text-start flex flex-col sm:flex-row items-center sm:justify-start justify-center gap-1 sm:gap-2.5 shadow-xs hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] transition-all cursor-pointer group overflow-visible`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`absolute top-0 inset-x-2.5 h-[2px] rounded-b-full ${folder.accentBar} opacity-85`}
+                />
+                <span
+                  className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center shrink-0 ${folder.iconBg}`}
+                >
+                  <Icon className="w-4 h-4" />
+                </span>
+                <span className="min-w-0 flex flex-col sm:items-start items-center overflow-visible">
+                  <span className="font-editorial text-[11.5px] sm:text-[13.5px] font-bold text-[#1A211F] dark:text-[#F0ECE1] leading-[1.75] overflow-visible">
+                    {folder.title}
+                  </span>
+                  <span
+                    className={`text-[9.5px] sm:text-[10.5px] font-bold ${folder.metaColor} opacity-90 leading-[1.55]`}
+                  >
+                    {folder.meta}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {/* 10th Folder Bar: Install App (keeps 3x3 symmetrical & always visible) */}
+        <button
+          type="button"
+          onClick={handleInstallAppClick}
+          className="relative w-full bg-gradient-to-l from-[#0F3D34] via-[#155246] to-[#0D352D] hover:from-[#155246] hover:to-[#0F3D34] text-white border border-[#D4AF5A]/55 rounded-xl px-3 py-2 sm:py-2.5 flex items-center justify-between gap-2.5 shadow-sm active:scale-[0.99] transition-all cursor-pointer"
+        >
+          <span className="flex items-center gap-2.5 min-w-0">
+            <span className="w-8 h-8 rounded-lg bg-[#D4AF5A]/20 border border-[#D4AF5A]/45 text-[#F2D58C] flex items-center justify-center shrink-0">
+              {isInstalled ? (
+                <CheckCircle2 className="w-4 h-4" />
+              ) : (
+                <Download className="w-4 h-4" />
+              )}
+            </span>
+            <span className="flex flex-col items-start text-start overflow-visible">
+              <span className="font-editorial text-[12.5px] sm:text-[14px] font-bold text-[#FFF4CE] leading-[1.7] overflow-visible">
+                {isInstalled
+                  ? lang === 'ur'
+                    ? 'ایپ انسٹال ہو چکی ہے'
+                    : 'App Installed'
+                  : lang === 'ur'
+                    ? 'ایپ انسٹال کریں'
+                    : 'Install App'}
+              </span>
+              <span className="text-[10px] sm:text-[11px] text-[#CFE0D8] leading-[1.5]">
+                {isInstalled
+                  ? lang === 'ur'
+                    ? 'مکتبِ صرف آپ کے موبائل میں محفوظ ہے'
+                    : 'Maktab-e-Sarf is installed on your device'
+                  : lang === 'ur'
+                    ? 'موبائل پر ایپ انسٹال کر کے آف لائن پڑھیں'
+                    : 'Install on mobile & read lessons offline'}
+              </span>
+            </span>
+          </span>
+          <span className="px-2.5 py-1 rounded-lg bg-[#D4AF5A] text-[#0F3D34] text-[10.5px] sm:text-xs font-bold shrink-0">
+            {isInstalled
+              ? lang === 'ur'
+                ? 'انسٹال شدہ'
+                : 'Done'
+              : lang === 'ur'
+                ? 'انسٹال'
+                : 'Install'}
+          </span>
+        </button>
+      </section>
+
+      {/* 3. Daily Sarfi Rule or Daily Sigha */}
+      <DailyCard lang={lang} t={t} />
+
+      {/* Install App Instructions Modal */}
+      {installGuideOpen && (
+        <div
+          dir={t.dir}
+          className="fixed inset-0 z-[90] bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4"
+          onClick={() => setInstallGuideOpen(false)}
+        >
+          <div
+            className="max-w-sm w-full bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#2B4840] rounded-2xl p-5 sm:p-6 space-y-4 text-center shadow-2xl relative page-enter"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setInstallGuideOpen(false)}
+              aria-label={t.close}
+              className="absolute top-3 end-3 p-1.5 text-[#525E59] dark:text-[#A8B6B0] hover:text-[#1A211F] dark:hover:text-white rounded-lg cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="flex flex-col items-center gap-2 pt-1">
+              <img
+                src="/pwa-192x192.png"
+                alt="Maktab-e-Sarf"
+                className="w-14 h-14 rounded-2xl border border-[#D4AF5A]/50 shadow-md"
+              />
+              <h3 className="font-editorial text-[18px] font-bold text-[#0F3D34] dark:text-[#F2D58C] py-0">
+                {isInstalled
+                  ? lang === 'ur'
+                    ? 'ایپ پہلے سے انسٹال ہے'
+                    : 'App Already Installed'
+                  : lang === 'ur'
+                    ? 'مکتبِ صرف ایپ انسٹال کریں'
+                    : 'Install Maktab-e-Sarf App'}
+              </h3>
+            </div>
+
+            {isInstalled ? (
+              <p className="text-xs sm:text-sm text-[#525E59] dark:text-[#C5D1CC] leading-[2]">
+                {lang === 'ur'
+                  ? 'ما شاء اللہ! مکتبِ صرف آپ کے آلے پر کامیابی سے انسٹال ہے اور آف لائن اسباق کے لیے تیار ہے۔'
+                  : 'Maktab-e-Sarf is already installed on your device and ready for offline reading.'}
+              </p>
+            ) : isIOS ? (
+              <div className="bg-[#FAF8F2] dark:bg-[#0D1816] border border-[#E5DEC9] dark:border-[#243B35] rounded-xl p-3.5 text-xs sm:text-sm text-[#2A3330] dark:text-[#E5E2D8] leading-[2.05] text-start space-y-1.5">
+                <p className="font-bold text-[#0F3D34] dark:text-[#A9DFCE] flex items-center gap-1.5">
+                  <Smartphone className="w-4 h-4 shrink-0" />
+                  <span>{lang === 'ur' ? 'آئی فون (Safari) کا طریقہ:' : 'iPhone (Safari) Steps:'}</span>
+                </p>
+                <p>
+                  {lang === 'ur'
+                    ? '۱۔ نیچے Share (شیئر) والا بٹن دبائیں۔'
+                    : '1. Tap the Share button at the bottom.'}
+                </p>
+                <p>
+                  {lang === 'ur'
+                    ? '۲۔ فہرست میں Add to Home Screen منتخب کریں۔'
+                    : '2. Select "Add to Home Screen".'}
+                </p>
+              </div>
+            ) : (
+              <div className="bg-[#FAF8F2] dark:bg-[#0D1816] border border-[#E5DEC9] dark:border-[#243B35] rounded-xl p-3.5 text-xs sm:text-sm text-[#2A3330] dark:text-[#E5E2D8] leading-[2.05] text-start space-y-1.5">
+                <p className="font-bold text-[#0F3D34] dark:text-[#A9DFCE] flex items-center gap-1.5">
+                  <Smartphone className="w-4 h-4 shrink-0" />
+                  <span>{lang === 'ur' ? 'موبائل یا کمپیوٹر پر طریقہ:' : 'How to Install:'}</span>
+                </p>
+                <p>
+                  {lang === 'ur'
+                    ? '۱۔ براؤزر کے اوپر کونے میں تین نقطے (⋮) یا مینو دبائیں۔'
+                    : '1. Open the browser menu (⋮).'}
+                </p>
+                <p>
+                  {lang === 'ur'
+                    ? '۲۔ «ایپ انسٹال کریں» یا Add to Home screen منتخب کریں۔'
+                    : '2. Tap "Install app" or "Add to Home screen".'}
+                </p>
+              </div>
+            )}
 
             <button
               type="button"
-              onClick={() =>
-                onOpenChapter
-                  ? onOpenChapter(ALL_CHAPTERS[0].id)
-                  : onNavigate('levels')
-              }
-              className="touch-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0F3D34] hover:bg-[#175246] text-white text-xs sm:text-sm font-bold rounded-xl transition-colors shrink-0 cursor-pointer"
+              onClick={() => setInstallGuideOpen(false)}
+              className="touch-btn w-full px-5 py-2 bg-[#0F3D34] hover:bg-[#175246] text-white text-xs sm:text-sm font-bold rounded-xl cursor-pointer"
             >
-              <span>{lang === 'ur' ? 'پہلا سبق کھولیں' : 'Open Lesson 1'}</span>
-              <ForwardIcon className="w-4 h-4 shrink-0" />
+              {lang === 'ur' ? 'ٹھیک ہے' : 'Got it'}
             </button>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-1">
-            {[
-              {
-                num: lang === 'ur' ? '۱' : '1',
-                title: lang === 'ur' ? 'سبق پڑھیں' : 'Read Lesson 1',
-                desc:
-                  lang === 'ur'
-                    ? 'آسان اردو میں بنیادی تعارف دیکھیں۔'
-                    : 'Learn the core concept in simple steps.',
-              },
-              {
-                num: lang === 'ur' ? '۲' : '2',
-                title: lang === 'ur' ? 'آواز کے ساتھ سنیں' : 'Listen to Audio',
-                desc:
-                  lang === 'ur'
-                    ? 'قاعدہ اور عربی مثال کی تلاوت سنیں۔'
-                    : 'Hear the rule and Arabic examples aloud.',
-              },
-              {
-                num: lang === 'ur' ? '۳' : '3',
-                title: lang === 'ur' ? 'مختصر مشق کریں' : 'Take Short Quiz',
-                desc:
-                  lang === 'ur'
-                    ? 'غلط سوال خود بخود غلطیوں کی کاپی میں جمع ہوگا۔'
-                    : 'Missed questions save to your Mistake Notebook.',
-              },
-            ].map((step) => (
-              <div
-                key={step.num}
-                className="flex items-start gap-3 bg-[#FAF8F2] dark:bg-[#101D1A] border border-[#E6E0D3] dark:border-[#243B35] rounded-xl p-3"
-              >
-                <span className="w-7 h-7 rounded-full bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#F2D58C] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                  {step.num}
-                </span>
-                <div className="space-y-0.5 min-w-0">
-                  <p className="text-xs sm:text-sm font-bold text-[#1A211F] dark:text-[#F0ECE1] leading-[1.8]">
-                    {step.title}
-                  </p>
-                  <p className="text-[11px] sm:text-xs text-[#525E59] dark:text-[#A9B8B2] leading-[1.9]">
-                    {step.desc}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Daily Sarfi Rule or Daily Sigha */}
-      <DailyCard lang={lang} t={t} />
-
-      {/* One-Page-Per-Section Hub Cards */}
-      <section className="space-y-4 sm:space-y-5 pt-4 border-t border-[#DED9CC] dark:border-[#243B35]">
-        <div>
-          <p className="text-xs sm:text-sm text-[#525E59] dark:text-[#A8B6B0] leading-[2.1]">
-            {t.homeStagesSub}
-          </p>
-          <h2 className="font-editorial text-[20px] sm:text-[26px] font-bold text-[#1A211F] dark:text-[#F0ECE1]">
-            {t.homeStagesHeading}
-          </h2>
         </div>
-
-        {(() => {
-          const rulesDone = completed.includes(RULES_LEVEL_COMPLETE_ID) ? 1 : 0;
-          const totalChapters = ALL_CHAPTERS.length;
-          const doneChapters = ALL_CHAPTERS.filter((c) => completed.includes(c.id)).length;
-
-          const hubCards: {
-            view: AppView;
-            title: string;
-            desc: string;
-            meta: string;
-            accent: string;
-            titleHover: string;
-            iconBg: string;
-            borderHover: string;
-            icon: typeof Layers;
-          }[] = [
-            {
-              view: 'levels',
-              title: t.hubLevelsTitle,
-              desc: t.hubLevelsDesc,
-              meta:
-                lang === 'ur'
-                  ? `مکمل: ${formatUrduFraction(doneChapters + rulesDone, totalChapters + 1)}`
-                  : `Done: ${doneChapters + rulesDone}/${totalChapters + 1}`,
-              accent: 'text-[#0F3D34] dark:text-[#A9DFCE]',
-              titleHover: 'group-hover:text-[#0F3D34] dark:group-hover:text-[#F2D58C]',
-              iconBg: 'bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE]',
-              borderHover: 'hover:border-[#0F3D34] dark:hover:border-[#E5BC5E]',
-              icon: Layers,
-            },
-            {
-              view: 'conjugator',
-              title: t.hubConjTitle,
-              desc: t.hubConjDesc,
-              meta: lang === 'ur' ? '۳ ذیلی صفحات' : '3 Sub-pages',
-              accent: 'text-[#1E3A5F] dark:text-[#98C2F0]',
-              titleHover: 'group-hover:text-[#1E3A5F] dark:group-hover:text-[#98C2F0]',
-              iconBg: 'bg-[#EBF1FA] dark:bg-[#172C46] text-[#1E3A5F] dark:text-[#98C2F0]',
-              borderHover: 'hover:border-[#1E3A5F] dark:hover:border-[#6EA4DC]',
-              icon: Repeat2,
-            },
-            {
-              view: 'mistakes',
-              title: t.hubMistakesTitle,
-              desc: t.hubMistakesDesc,
-              meta:
-                lang === 'ur'
-                  ? `محفوظ: ${toUrduDigits(mistakeCount)}`
-                  : `Saved: ${mistakeCount}`,
-              accent: 'text-[#9A3434] dark:text-[#F09A9A]',
-              titleHover: 'group-hover:text-[#9A3434] dark:group-hover:text-[#F09A9A]',
-              iconBg: 'bg-[#FAF0F0] dark:bg-[#3A1E1E] text-[#9A3434] dark:text-[#F09A9A]',
-              borderHover: 'hover:border-[#9A3434] dark:hover:border-[#D97979]',
-              icon: BookX,
-            },
-            {
-              view: 'books',
-              title: t.hubBooksTitle,
-              desc: t.hubBooksDesc,
-              meta: lang === 'ur' ? 'مطالعہ و ڈاؤنلوڈ' : 'Read & PDF',
-              accent: 'text-[#5B2333] dark:text-[#E5A7B9]',
-              titleHover: 'group-hover:text-[#5B2333] dark:group-hover:text-[#E5A7B9]',
-              iconBg: 'bg-[#F8ECED] dark:bg-[#361B23] text-[#5B2333] dark:text-[#E5A7B9]',
-              borderHover: 'hover:border-[#5B2333] dark:hover:border-[#BA6D83]',
-              icon: BookMarked,
-            },
-            {
-              view: 'guide',
-              title: t.hubGuideTitle,
-              desc: t.hubGuideDesc,
-              meta: lang === 'ur' ? 'مرحلہ وار رہنمائی' : 'Step-by-step',
-              accent: 'text-[#145259] dark:text-[#8FD7DE]',
-              titleHover: 'group-hover:text-[#145259] dark:group-hover:text-[#8FD7DE]',
-              iconBg: 'bg-[#E6F3F4] dark:bg-[#14363A] text-[#145259] dark:text-[#8FD7DE]',
-              borderHover: 'hover:border-[#145259] dark:hover:border-[#5AAEB6]',
-              icon: Compass,
-            },
-            {
-              view: 'standings',
-              title: t.hubStandingsTitle,
-              desc: t.hubStandingsDesc,
-              meta: lang === 'ur' ? 'ہفتہ وار و مجموعی' : 'Weekly & All-Time',
-              accent: 'text-[#7A5917] dark:text-[#F2D58C]',
-              titleHover: 'group-hover:text-[#7A5917] dark:group-hover:text-[#F2D58C]',
-              iconBg: 'bg-[#FBF3E0] dark:bg-[#332712] text-[#7A5917] dark:text-[#F2D58C]',
-              borderHover: 'hover:border-[#A67C2E] dark:hover:border-[#E5BC5E]',
-              icon: Trophy,
-            },
-            {
-              view: 'certificate',
-              title: t.hubCertTitle,
-              desc: t.hubCertDesc,
-              meta: lang === 'ur' ? 'خودکار سند' : 'Auto-generated',
-              accent: 'text-[#3F4A23] dark:text-[#C5D98E]',
-              titleHover: 'group-hover:text-[#3F4A23] dark:group-hover:text-[#C5D98E]',
-              iconBg: 'bg-[#EFF3E4] dark:bg-[#232B14] text-[#3F4A23] dark:text-[#C5D98E]',
-              borderHover: 'hover:border-[#4F6128] dark:hover:border-[#8EAA4D]',
-              icon: GraduationCap,
-            },
-            ...(isTeacher
-              ? [
-                  {
-                    view: 'teacher' as AppView,
-                    title: t.hubTeacherTitle,
-                    desc: t.hubTeacherDesc,
-                    meta: lang === 'ur' ? 'صرف استاد کے لیے' : 'Teacher Only',
-                    accent: 'text-[#243B53] dark:text-[#A0C4E8]',
-                    titleHover: 'group-hover:text-[#243B53] dark:group-hover:text-[#A0C4E8]',
-                    iconBg: 'bg-[#E9EFF6] dark:bg-[#192838] text-[#243B53] dark:text-[#A0C4E8]',
-                    borderHover: 'hover:border-[#243B53] dark:hover:border-[#6C98C6]',
-                    icon: ShieldCheck,
-                  },
-                ]
-              : []),
-          ];
-
-          return (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-              {hubCards.map((card) => {
-                const Icon = card.icon;
-                return (
-                  <button
-                    key={card.view}
-                    type="button"
-                    onClick={() => onNavigate(card.view)}
-                    className={`glass-card border border-[#DED9CC] dark:border-[#243B35] ${card.borderHover} rounded-2xl p-5 sm:p-6 text-start flex flex-col justify-between gap-4 transition-all hover:-translate-y-1 hover:shadow-md cursor-pointer group`}
-                  >
-                    <div className="space-y-3">
-                      <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${card.iconBg}`}>
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <h3 className={`font-editorial text-[20px] sm:text-[23px] font-bold text-[#1A211F] dark:text-[#F0ECE1] ${card.titleHover} transition-colors`}>
-                        {card.title}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-[#525E59] dark:text-[#B5C4BE] leading-[2.2]">
-                        {card.desc}
-                      </p>
-                    </div>
-                    <div className="pt-3 border-t border-[#EFECE4] dark:border-[#243B35] flex items-center justify-between gap-2 text-xs sm:text-sm leading-[2.2]">
-                      <span className="text-[#525E59] dark:text-[#A8B6B0] font-bold">
-                        {card.meta}
-                      </span>
-                      <span className={`font-bold inline-flex items-center gap-1 ${card.accent}`}>
-                        <span>{t.openPage}</span>
-                        <ForwardIcon className="w-4 h-4 shrink-0" />
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          );
-        })()}
-      </section>
+      )}
     </div>
   );
 }
