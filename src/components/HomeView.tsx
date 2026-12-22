@@ -34,6 +34,7 @@ interface HomeViewProps {
   lang: AppLanguage;
   t: UIStrings;
   onNavigate: (view: AppView) => void;
+  onOpenChapter?: (chapterId: string) => void;
   onOpenAuth: (tab: 'signin' | 'signup') => void;
 }
 
@@ -43,6 +44,7 @@ export function HomeView({
   lang,
   t,
   onNavigate,
+  onOpenChapter,
 }: HomeViewProps) {
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -273,6 +275,81 @@ export function HomeView({
           </div>
         </div>
       </section>
+
+      {/* Beginner Quick-Start Guide — only shown until Lesson 1 is completed */}
+      {user && completed.length === 0 && (
+        <section className="glass-card border border-[#D4AF5A]/55 dark:border-[#E5BC5E]/35 rounded-2xl p-4 sm:p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="space-y-0.5">
+              <p className="text-[11px] sm:text-xs font-bold text-[#A67C2E] dark:text-[#E5BC5E]">
+                {lang === 'ur' ? 'نئے طالب علم کے لیے رہنمائی' : 'New Student Quick Start'}
+              </p>
+              <h2 className="font-editorial text-[19px] sm:text-[23px] font-bold text-[#0F3D34] dark:text-[#F2D58C] py-0">
+                {lang === 'ur' ? 'یہاں سے شروع کریں — پہلا سبق' : 'Start Here — Lesson 1'}
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                onOpenChapter
+                  ? onOpenChapter(ALL_CHAPTERS[0].id)
+                  : onNavigate('levels')
+              }
+              className="touch-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0F3D34] hover:bg-[#175246] text-white text-xs sm:text-sm font-bold rounded-xl transition-colors shrink-0 cursor-pointer"
+            >
+              <span>{lang === 'ur' ? 'پہلا سبق کھولیں' : 'Open Lesson 1'}</span>
+              <ForwardIcon className="w-4 h-4 shrink-0" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-1">
+            {[
+              {
+                num: lang === 'ur' ? '۱' : '1',
+                title: lang === 'ur' ? 'سبق پڑھیں' : 'Read Lesson 1',
+                desc:
+                  lang === 'ur'
+                    ? 'آسان اردو میں بنیادی تعارف دیکھیں۔'
+                    : 'Learn the core concept in simple steps.',
+              },
+              {
+                num: lang === 'ur' ? '۲' : '2',
+                title: lang === 'ur' ? 'آواز کے ساتھ سنیں' : 'Listen to Audio',
+                desc:
+                  lang === 'ur'
+                    ? 'قاعدہ اور عربی مثال کی تلاوت سنیں۔'
+                    : 'Hear the rule and Arabic examples aloud.',
+              },
+              {
+                num: lang === 'ur' ? '۳' : '3',
+                title: lang === 'ur' ? 'مختصر مشق کریں' : 'Take Short Quiz',
+                desc:
+                  lang === 'ur'
+                    ? 'غلط سوال خود بخود غلطیوں کی کاپی میں جمع ہوگا۔'
+                    : 'Missed questions save to your Mistake Notebook.',
+              },
+            ].map((step) => (
+              <div
+                key={step.num}
+                className="flex items-start gap-3 bg-[#FAF8F2] dark:bg-[#101D1A] border border-[#E6E0D3] dark:border-[#243B35] rounded-xl p-3"
+              >
+                <span className="w-7 h-7 rounded-full bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#F2D58C] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  {step.num}
+                </span>
+                <div className="space-y-0.5 min-w-0">
+                  <p className="text-xs sm:text-sm font-bold text-[#1A211F] dark:text-[#F0ECE1] leading-[1.8]">
+                    {step.title}
+                  </p>
+                  <p className="text-[11px] sm:text-xs text-[#525E59] dark:text-[#A9B8B2] leading-[1.9]">
+                    {step.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Daily Sarfi Rule or Daily Sigha */}
       <DailyCard lang={lang} t={t} />

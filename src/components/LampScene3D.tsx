@@ -21,26 +21,29 @@ const CONE_VERTEX_SHADER = `
 
 const CONE_FRAGMENT_SHADER = `
   uniform float uIntensity;
+  uniform float uOpacityScale;
   uniform vec3 uColorTop;
   uniform vec3 uColorBottom;
   varying vec2 vUv;
   varying vec3 vNormalView;
   varying vec3 vViewPos;
   void main() {
-    // vUv.y = 1 near shade rim, 0 at bottom of cone
-    float vertical = smoothstep(0.0, 0.85, vUv.y) * smoothstep(1.0, 0.90, vUv.y);
-    // Soft fresnel fade on outer edges so the beam never looks sharp
+    float vertical = smoothstep(0.0, 0.88, vUv.y) * smoothstep(1.0, 0.88, vUv.y);
     vec3 viewDir = normalize(vViewPos);
     float edge = abs(dot(normalize(vNormalView), viewDir));
-    float softEdge = pow(edge, 1.35);
+    float softEdge = pow(edge, 1.45);
     vec3 col = mix(uColorBottom, uColorTop, vUv.y);
-    float alpha = vertical * softEdge * uIntensity * 0.42;
+    float alpha = vertical * softEdge * uIntensity * uOpacityScale;
     gl_FragColor = vec4(col, alpha);
   }
 `;
 
-function createSoftDotTexture(): THREE.CanvasTexture {
-  const size = 64;
+function createSoftGlowTexture(
+  innerColor = 'rgba(255, 245, 210, 1)',
+  midColor = 'rgba(248, 198, 92, 0.65)',
+  outerColor = 'rgba(245, 190, 80, 0)'
+): THREE.CanvasTexture {
+  const size = 128;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -49,19 +52,75 @@ function createSoftDotTexture(): THREE.CanvasTexture {
     const grad = ctx.createRadialGradient(
       size / 2,
       size / 2,
-      1,
+      2,
       size / 2,
       size / 2,
       size / 2
     );
-    grad.addColorStop(0, 'rgba(255, 240, 195, 1)');
-    grad.addColorStop(0.35, 'rgba(245, 200, 110, 0.65)');
-    grad.addColorStop(1, 'rgba(245, 200, 110, 0)');
+    grad.addColorStop(0, innerColor);
+    grad.addColorStop(0.32, midColor);
+    grad.addColorStop(1, outerColor);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createEmeraldFiligreeTexture(maxAniso: number): THREE.CanvasTexture {
+  const w = 512;
+  const h = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    // Rich translucent emerald vertical gradient
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#0B3E31');
+    bg.addColorStop(0.42, '#116550');
+    bg.addColorStop(0.82, '#167B61');
+    bg.addColorStop(1, '#0F5241');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle Islamic diamond lattice etched into the glass
+    ctx.strokeStyle = 'rgba(235, 202, 118, 0.24)';
+    ctx.lineWidth = 1.6;
+    const step = 32;
+    for (let y = 16; y < h; y += step) {
+      for (let x = 0; x < w; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x + step / 2, y);
+        ctx.lineTo(x + step, y + step / 2);
+        ctx.lineTo(x + step / 2, y + step);
+        ctx.lineTo(x, y + step / 2);
+        ctx.closePath();
+        ctx.stroke();
+
+        // Tiny gold star knot
+        ctx.fillStyle = 'rgba(248, 220, 146, 0.22)';
+        ctx.beginPath();
+        ctx.arc(x + step / 2, y + step / 2, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Lower ornate gold band
+    const band = ctx.createLinearGradient(0, h - 30, 0, h - 8);
+    band.addColorStop(0, 'rgba(218, 178, 92, 0.08)');
+    band.addColorStop(0.5, 'rgba(242, 210, 128, 0.58)');
+    band.addColorStop(1, 'rgba(182, 138, 52, 0.14)');
+    ctx.fillStyle = band;
+    ctx.fillRect(0, h - 30, w, 22);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.repeat.set(2, 1);
+  tex.anisotropy = maxAniso;
   return tex;
 }
 
@@ -114,12 +173,12 @@ export function LampScene3D({ lampOn }: LampScene3DProps) {
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.22;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(0x000000, 0);
 
     const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || 320;
+    const height = container.clientHeight || 160;
     renderer.setSize(width, height);
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
@@ -138,28 +197,29 @@ export function LampScene3D({ lampOn }: LampScene3DProps) {
 
     const scene = new THREE.Scene();
 
-    // Studio environment reflections for realistic brass & emerald glass
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTex = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTex;
     pmremGenerator.dispose();
 
+    // Closer framing so the ornate lamp fills the compact vertical space richly
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 40);
-    camera.position.set(0, 0.1, 6.2);
-    camera.lookAt(0, -0.35, 0);
+    camera.position.set(0, 0.25, 5.15);
+    camera.lookAt(0, -0.05, 0);
 
-    // Subtle cool emerald ambient fill
-    const hemiLight = new THREE.HemisphereLight(0x88c4b4, 0x102822, 0.55);
+    const hemiLight = new THREE.HemisphereLight(0x98d8c6, 0x162f26, 0.7);
     scene.add(hemiLight);
 
-    // Subtle rim light behind lamp to separate emerald shade from dark background
-    const rimLight = new THREE.DirectionalLight(0xc9e8dd, 0.65);
-    rimLight.position.set(-2.5, 2.5, -2.5);
+    const keyLight = new THREE.DirectionalLight(0xffefc9, 1.1);
+    keyLight.position.set(2.4, 3.0, 3.4);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xd9f2e9, 0.95);
+    rimLight.position.set(-2.8, 2.2, -2.5);
     scene.add(rimLight);
 
-    // ─── Composite 3D Pendant Lamp (pivots from ceiling at y = 2.15) ───
     const pivotGroup = new THREE.Group();
-    pivotGroup.position.set(0, 2.15, 0);
+    pivotGroup.position.set(0, 1.75, 0);
     scene.add(pivotGroup);
 
     const disposables: { dispose: () => void }[] = [];
@@ -168,210 +228,257 @@ export function LampScene3D({ lampOn }: LampScene3DProps) {
       return obj;
     };
 
-    const brassMat = track(
-      new THREE.MeshStandardMaterial({
-        color: 0xd4ad5a,
-        metalness: 0.92,
-        roughness: 0.24,
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    const shadeTex = track(createEmeraldFiligreeTexture(maxAniso));
+
+    const goldBrassMat = track(
+      new THREE.MeshPhysicalMaterial({
+        color: 0xe6be63,
+        metalness: 0.95,
+        roughness: 0.18,
+        clearcoat: 0.4,
+        clearcoatRoughness: 0.2,
       })
     );
 
-    const darkBrassMat = track(
+    const agedBrassMat = track(
       new THREE.MeshStandardMaterial({
-        color: 0x8f6c2a,
-        metalness: 0.85,
-        roughness: 0.42,
-      })
-    );
-
-    const cordMat = track(
-      new THREE.MeshStandardMaterial({
-        color: 0x1a1e1c,
-        metalness: 0.05,
-        roughness: 0.92,
+        color: 0x9b7428,
+        metalness: 0.88,
+        roughness: 0.36,
       })
     );
 
     const emeraldShadeOuterMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: 0x0f5c49,
-        emissive: new THREE.Color(0x0b4b38),
-        emissiveIntensity: 0.75,
-        metalness: 0.08,
-        roughness: 0.16,
+        map: shadeTex,
+        color: 0xffffff,
+        emissive: new THREE.Color(0x0f5d47),
+        emissiveMap: shadeTex,
+        emissiveIntensity: 0.92,
+        metalness: 0.12,
+        roughness: 0.15,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.08,
+        clearcoatRoughness: 0.06,
         side: THREE.FrontSide,
       })
     );
 
     const shadeInnerMat = track(
       new THREE.MeshStandardMaterial({
-        color: 0xf7dca0,
-        emissive: new THREE.Color(0xffbe55),
-        emissiveIntensity: 2.2,
-        metalness: 0.3,
-        roughness: 0.32,
+        color: 0xffe4a8,
+        emissive: new THREE.Color(0xffbe4d),
+        emissiveIntensity: 2.55,
+        metalness: 0.35,
+        roughness: 0.28,
         side: THREE.BackSide,
       })
     );
 
     const bulbGlassMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: 0xfff3d1,
-        emissive: new THREE.Color(0xffcb66),
-        emissiveIntensity: 3.1,
-        roughness: 0.15,
+        color: 0xfff7dc,
+        emissive: new THREE.Color(0xffcc62),
+        emissiveIntensity: 3.4,
+        roughness: 0.12,
         metalness: 0,
         transparent: true,
-        opacity: 0.96,
+        opacity: 0.98,
       })
     );
 
     const filamentMat = track(
       new THREE.MeshBasicMaterial({
-        color: 0xfff8df,
+        color: 0xfffbe8,
       })
     );
 
-    // 1. Ceiling canopy (mounted fixed at top of pivot)
+    // 1. Ceiling rosette canopy
     const canopyPts = [
       new THREE.Vector2(0.01, 0.0),
-      new THREE.Vector2(0.32, 0.0),
-      new THREE.Vector2(0.28, -0.09),
-      new THREE.Vector2(0.11, -0.14),
-      new THREE.Vector2(0.08, -0.22),
-      new THREE.Vector2(0.01, -0.22),
+      new THREE.Vector2(0.36, 0.0),
+      new THREE.Vector2(0.32, -0.07),
+      new THREE.Vector2(0.22, -0.11),
+      new THREE.Vector2(0.11, -0.16),
+      new THREE.Vector2(0.07, -0.24),
+      new THREE.Vector2(0.01, -0.24),
     ];
-    const canopy = new THREE.Mesh(track(new THREE.LatheGeometry(canopyPts, 32)), brassMat);
+    const canopy = new THREE.Mesh(track(new THREE.LatheGeometry(canopyPts, 36)), goldBrassMat);
     pivotGroup.add(canopy);
 
-    // 2. Braided cord
-    const cord = new THREE.Mesh(
-      track(new THREE.CylinderGeometry(0.022, 0.022, 1.05, 16)),
-      cordMat
+    // 2. Decorative beaded brass chain
+    const chainRod = new THREE.Mesh(
+      track(new THREE.CylinderGeometry(0.016, 0.016, 0.62, 12)),
+      agedBrassMat
     );
-    cord.position.set(0, -0.72, 0);
-    pivotGroup.add(cord);
+    chainRod.position.y = -0.52;
+    pivotGroup.add(chainRod);
 
-    // 3. Lamp head group hanging from cord end
+    const linkGeo = track(new THREE.TorusGeometry(0.036, 0.009, 10, 20));
+    for (let i = 0; i < 6; i++) {
+      const link = new THREE.Mesh(linkGeo, goldBrassMat);
+      link.position.y = -0.27 - i * 0.09;
+      link.rotation.y = i % 2 === 0 ? 0 : Math.PI / 2;
+      pivotGroup.add(link);
+    }
+
+    // 3. Lamp head group hanging from the brass chain
     const headGroup = new THREE.Group();
-    headGroup.position.set(0, -1.22, 0);
+    headGroup.position.set(0, -0.82, 0);
     pivotGroup.add(headGroup);
 
-    // Ornate brass holder cap
+    // Ornate multi-tiered brass crown cap
     const holderPts = [
-      new THREE.Vector2(0.01, 0.06),
-      new THREE.Vector2(0.075, 0.06),
-      new THREE.Vector2(0.085, -0.02),
-      new THREE.Vector2(0.15, -0.08),
-      new THREE.Vector2(0.15, -0.19),
-      new THREE.Vector2(0.24, -0.26),
-      new THREE.Vector2(0.22, -0.29),
+      new THREE.Vector2(0.01, 0.08),
+      new THREE.Vector2(0.08, 0.08),
+      new THREE.Vector2(0.11, 0.02),
+      new THREE.Vector2(0.095, -0.04),
+      new THREE.Vector2(0.18, -0.1),
+      new THREE.Vector2(0.16, -0.18),
+      new THREE.Vector2(0.28, -0.27),
+      new THREE.Vector2(0.24, -0.3),
     ];
-    const holder = new THREE.Mesh(track(new THREE.LatheGeometry(holderPts, 36)), brassMat);
+    const holder = new THREE.Mesh(track(new THREE.LatheGeometry(holderPts, 40)), goldBrassMat);
     headGroup.add(holder);
 
-    // Decorative collar ring
+    // Upper collar ring with tiny pearl-gold beads
     const collarRing = new THREE.Mesh(
-      track(new THREE.TorusGeometry(0.155, 0.016, 12, 32)),
-      darkBrassMat
+      track(new THREE.TorusGeometry(0.255, 0.018, 14, 40)),
+      agedBrassMat
     );
     collarRing.rotation.x = Math.PI / 2;
-    collarRing.position.y = -0.14;
+    collarRing.position.y = -0.265;
     headGroup.add(collarRing);
 
-    // 4. Sculpted domed emerald-glass shade (outer)
+    const beadGeo = track(new THREE.SphereGeometry(0.022, 12, 10));
+    for (let i = 0; i < 12; i++) {
+      const angle = (i * Math.PI * 2) / 12;
+      const bead = new THREE.Mesh(beadGeo, goldBrassMat);
+      bead.position.set(Math.cos(angle) * 0.27, -0.27, Math.sin(angle) * 0.27);
+      headGroup.add(bead);
+    }
+
+    // 4. Sculpted royal emerald stained-glass dome
     const shadePts = [
-      new THREE.Vector2(0.21, -0.26),
-      new THREE.Vector2(0.45, -0.34),
-      new THREE.Vector2(0.76, -0.52),
-      new THREE.Vector2(1.02, -0.76),
-      new THREE.Vector2(1.16, -0.98),
-      new THREE.Vector2(1.2, -1.04),
+      new THREE.Vector2(0.23, -0.27),
+      new THREE.Vector2(0.49, -0.35),
+      new THREE.Vector2(0.8, -0.52),
+      new THREE.Vector2(1.06, -0.74),
+      new THREE.Vector2(1.2, -0.94),
+      new THREE.Vector2(1.24, -1.01),
     ];
-    const shadeGeo = track(new THREE.LatheGeometry(shadePts, 48));
+    const shadeGeo = track(new THREE.LatheGeometry(shadePts, 56));
     const shadeOuter = new THREE.Mesh(shadeGeo, emeraldShadeOuterMat);
     headGroup.add(shadeOuter);
 
-    // 5. Inner warm reflector dome
+    // 5. Inner warm golden reflector dome
     const innerPts = shadePts.map((v) => new THREE.Vector2(v.x * 0.985, v.y - 0.008));
-    const shadeInner = new THREE.Mesh(track(new THREE.LatheGeometry(innerPts, 48)), shadeInnerMat);
+    const shadeInner = new THREE.Mesh(track(new THREE.LatheGeometry(innerPts, 56)), shadeInnerMat);
     headGroup.add(shadeInner);
 
-    // 6. Rolled brass bottom rim
-    const rimRing = new THREE.Mesh(
-      track(new THREE.TorusGeometry(1.195, 0.022, 16, 64)),
-      brassMat
-    );
-    rimRing.rotation.x = Math.PI / 2;
-    rimRing.position.y = -1.038;
-    headGroup.add(rimRing);
-
-    // Three brass accent studs around the upper neck
-    const studGeo = track(new THREE.CylinderGeometry(0.022, 0.022, 0.06, 12));
-    for (let i = 0; i < 3; i++) {
-      const angle = (i * Math.PI * 2) / 3;
-      const stud = new THREE.Mesh(studGeo, darkBrassMat);
-      stud.position.set(Math.cos(angle) * 0.165, -0.17, Math.sin(angle) * 0.165);
-      stud.rotation.z = Math.PI / 2;
-      stud.rotation.y = -angle;
-      headGroup.add(stud);
+    // 6. Eight sculpted brass meridian ribs curving over the emerald glass
+    const ribCurvePts = shadePts.map((v) => new THREE.Vector3(v.x + 0.012, v.y, 0));
+    const ribCurve = new THREE.CatmullRomCurve3(ribCurvePts);
+    const ribGeo = track(new THREE.TubeGeometry(ribCurve, 24, 0.014, 8, false));
+    for (let i = 0; i < 8; i++) {
+      const rib = new THREE.Mesh(ribGeo, goldBrassMat);
+      rib.rotation.y = (i * Math.PI * 2) / 8;
+      headGroup.add(rib);
     }
 
-    // 7. Glowing Edison bulb & filament
-    const bulbScrew = new THREE.Mesh(
-      track(new THREE.CylinderGeometry(0.085, 0.085, 0.12, 20)),
-      darkBrassMat
+    // 7. Rolled double brass bottom rim + scalloped gold teardrops
+    const rimRing = new THREE.Mesh(
+      track(new THREE.TorusGeometry(1.238, 0.026, 16, 64)),
+      goldBrassMat
     );
-    bulbScrew.position.y = -0.62;
+    rimRing.rotation.x = Math.PI / 2;
+    rimRing.position.y = -1.008;
+    headGroup.add(rimRing);
+
+    const dropGeo = track(new THREE.OctahedronGeometry(0.032, 0));
+    for (let i = 0; i < 16; i++) {
+      const angle = (i * Math.PI * 2) / 16;
+      const drop = new THREE.Mesh(dropGeo, goldBrassMat);
+      drop.scale.set(0.75, 1.4, 0.75);
+      drop.position.set(Math.cos(angle) * 1.232, -1.072, Math.sin(angle) * 1.232);
+      headGroup.add(drop);
+    }
+
+    // 8. Glowing Edison bulb, filament, and radiant golden halo sprite
+    const bulbScrew = new THREE.Mesh(
+      track(new THREE.CylinderGeometry(0.088, 0.088, 0.13, 20)),
+      agedBrassMat
+    );
+    bulbScrew.position.y = -0.6;
     headGroup.add(bulbScrew);
 
-    const bulb = new THREE.Mesh(track(new THREE.SphereGeometry(0.22, 28, 24)), bulbGlassMat);
-    bulb.scale.set(1, 1.15, 1);
-    bulb.position.y = -0.88;
+    const bulb = new THREE.Mesh(track(new THREE.SphereGeometry(0.23, 28, 24)), bulbGlassMat);
+    bulb.scale.set(1, 1.14, 1);
+    bulb.position.y = -0.87;
     headGroup.add(bulb);
 
     const filament = new THREE.Mesh(
-      track(new THREE.TorusGeometry(0.075, 0.011, 10, 24)),
+      track(new THREE.TorusGeometry(0.08, 0.012, 10, 24)),
       filamentMat
     );
-    filament.position.y = -0.88;
+    filament.position.y = -0.87;
     headGroup.add(filament);
 
-    // 8. Pull chain with brass teardrop finial
-    const pullChain = new THREE.Mesh(
-      track(new THREE.CylinderGeometry(0.008, 0.008, 0.56, 8)),
-      brassMat
+    const haloTex = track(
+      createSoftGlowTexture(
+        'rgba(255, 248, 215, 0.95)',
+        'rgba(255, 205, 95, 0.48)',
+        'rgba(255, 180, 60, 0)'
+      )
     );
-    pullChain.position.set(0.46, -1.26, 0.12);
+    const haloMat = track(
+      new THREE.SpriteMaterial({
+        map: haloTex,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        opacity: 0.92,
+      })
+    );
+    const bulbHalo = new THREE.Sprite(haloMat);
+    bulbHalo.scale.set(1.55, 1.55, 1);
+    bulbHalo.position.set(0, -0.92, 0.08);
+    headGroup.add(bulbHalo);
+
+    // 9. Ornate pull chain with golden crescent finial
+    const pullChain = new THREE.Mesh(
+      track(new THREE.CylinderGeometry(0.008, 0.008, 0.48, 8)),
+      goldBrassMat
+    );
+    pullChain.position.set(0.54, -1.2, 0.15);
     headGroup.add(pullChain);
 
-    const pullBead = new THREE.Mesh(track(new THREE.SphereGeometry(0.042, 16, 14)), brassMat);
+    const pullBead = new THREE.Mesh(track(new THREE.SphereGeometry(0.045, 16, 14)), goldBrassMat);
     pullBead.scale.set(1, 1.35, 1);
-    pullBead.position.set(0.46, -1.55, 0.12);
+    pullBead.position.set(0.54, -1.46, 0.15);
     headGroup.add(pullBead);
 
     // Dynamic warm lights attached to the bulb
-    const bulbPointLight = new THREE.PointLight(0xffcb6d, 10.5, 12, 1.6);
-    bulbPointLight.position.set(0, -1.0, 0.25);
+    const bulbPointLight = new THREE.PointLight(0xffcb66, 12.5, 13, 1.5);
+    bulbPointLight.position.set(0, -0.98, 0.25);
     headGroup.add(bulbPointLight);
 
-    const spotLight = new THREE.SpotLight(0xffd78c, 16, 15, Math.PI / 3.1, 0.85, 1.3);
-    spotLight.position.set(0, -0.95, 0);
-    spotLight.target.position.set(0, -4.5, 0.5);
+    const spotLight = new THREE.SpotLight(0xffdc8f, 18, 16, Math.PI / 3.0, 0.9, 1.25);
+    spotLight.position.set(0, -0.92, 0);
+    spotLight.target.position.set(0, -4.5, 0.4);
     headGroup.add(spotLight);
     headGroup.add(spotLight.target);
 
-    // Soft volumetric light cone shining downward toward the login card
-    const coneUniforms = {
+    // Dual-layer volumetric light cone (bright inner core + wide soft wash)
+    const coneUniformsOuter = {
       uIntensity: { value: lampOnRef.current ? 1.0 : 0.0 },
-      uColorTop: { value: new THREE.Color(0xffe09c) },
-      uColorBottom: { value: new THREE.Color(0xdfb05b) },
+      uOpacityScale: { value: 0.34 },
+      uColorTop: { value: new THREE.Color(0xffe6a6) },
+      uColorBottom: { value: new THREE.Color(0xd9a84a) },
     };
-    const coneMat = track(
+    const coneMatOuter = track(
       new THREE.ShaderMaterial({
-        uniforms: coneUniforms,
+        uniforms: coneUniformsOuter,
         vertexShader: CONE_VERTEX_SHADER,
         fragmentShader: CONE_FRAGMENT_SHADER,
         transparent: true,
@@ -380,23 +487,49 @@ export function LampScene3D({ lampOn }: LampScene3DProps) {
         side: THREE.DoubleSide,
       })
     );
-    const coneGeo = track(new THREE.ConeGeometry(2.95, 4.3, 48, 1, true));
-    const coneMesh = new THREE.Mesh(coneGeo, coneMat);
-    coneMesh.position.set(0, -3.12, 0);
-    headGroup.add(coneMesh);
+    const coneOuter = new THREE.Mesh(
+      track(new THREE.ConeGeometry(3.25, 4.1, 48, 1, true)),
+      coneMatOuter
+    );
+    coneOuter.position.set(0, -2.98, 0);
+    headGroup.add(coneOuter);
 
-    // Subtle golden dust motes floating inside the warm light cone
-    const moteCount = 46;
+    const coneUniformsInner = {
+      uIntensity: { value: lampOnRef.current ? 1.0 : 0.0 },
+      uOpacityScale: { value: 0.42 },
+      uColorTop: { value: new THREE.Color(0xfff4cf) },
+      uColorBottom: { value: new THREE.Color(0xf2c66d) },
+    };
+    const coneMatInner = track(
+      new THREE.ShaderMaterial({
+        uniforms: coneUniformsInner,
+        vertexShader: CONE_VERTEX_SHADER,
+        fragmentShader: CONE_FRAGMENT_SHADER,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+      })
+    );
+    const coneInner = new THREE.Mesh(
+      track(new THREE.ConeGeometry(1.9, 3.3, 40, 1, true)),
+      coneMatInner
+    );
+    coneInner.position.set(0, -2.6, 0);
+    headGroup.add(coneInner);
+
+    // Floating golden dust motes shimmering in the lamp beam
+    const moteCount = 58;
     const motePos = new Float32Array(moteCount * 3);
     const moteBase = new Float32Array(moteCount * 3);
     const motePhases = new Float32Array(moteCount);
     for (let i = 0; i < moteCount; i++) {
-      const y = -1.1 - Math.random() * 2.9;
-      const spread = 0.75 + Math.abs(y + 1.1) * 0.48;
+      const y = -1.05 - Math.random() * 2.4;
+      const spread = 0.72 + Math.abs(y + 1.05) * 0.56;
       const r = Math.random() * spread;
       const a = Math.random() * Math.PI * 2;
       const x = Math.cos(a) * r;
-      const z = Math.sin(a) * r * 0.6;
+      const z = Math.sin(a) * r * 0.55;
       motePos[i * 3] = x;
       motePos[i * 3 + 1] = y;
       motePos[i * 3 + 2] = z;
@@ -407,42 +540,40 @@ export function LampScene3D({ lampOn }: LampScene3DProps) {
     }
     const moteGeo = track(new THREE.BufferGeometry());
     moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
-    const dotTex = track(createSoftDotTexture());
+    const dotTex = track(createSoftGlowTexture());
     const moteMat = track(
       new THREE.PointsMaterial({
-        size: 0.085,
+        size: 0.088,
         map: dotTex,
         transparent: true,
-        opacity: 0.72,
+        opacity: 0.85,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
-        color: 0xffe6a8,
+        color: 0xffeba8,
       })
     );
     const motes = new THREE.Points(moteGeo, moteMat);
     headGroup.add(motes);
 
-    // Pointer parallax state
     const targetTilt = { x: 0, z: 0 };
     const onPointerMove = (e: PointerEvent) => {
       const nx = (e.clientX / window.innerWidth) * 2 - 1;
       const ny = (e.clientY / window.innerHeight) * 2 - 1;
-      targetTilt.z = -nx * 0.075;
-      targetTilt.x = ny * 0.035;
+      targetTilt.z = -nx * 0.08;
+      targetTilt.x = ny * 0.032;
     };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
     const onResize = () => {
       if (!container) return;
       const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || 320;
+      const h = container.clientHeight || 160;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
     window.addEventListener('resize', onResize);
 
-    // Animation loop with exponential damping + software WebGL pacing
     let frameId = 0;
     let disposed = false;
     let lastTime = performance.now();
@@ -480,9 +611,8 @@ export function LampScene3D({ lampOn }: LampScene3DProps) {
       const targetPower = lampOnRef.current ? 1 : 0;
       power = THREE.MathUtils.damp(power, targetPower, 5.5, dt);
 
-      // Gentle realistic pendulum sway + subtle breathing flicker
-      const swayZ = prefersReduced ? 0 : Math.sin(elapsed * 0.95) * 0.022;
-      const swayX = prefersReduced ? 0 : Math.cos(elapsed * 0.65) * 0.008;
+      const swayZ = prefersReduced ? 0 : Math.sin(elapsed * 0.9) * 0.025;
+      const swayX = prefersReduced ? 0 : Math.cos(elapsed * 0.62) * 0.009;
       pivotGroup.rotation.z = THREE.MathUtils.damp(
         pivotGroup.rotation.z,
         swayZ + targetTilt.z,
@@ -498,25 +628,29 @@ export function LampScene3D({ lampOn }: LampScene3DProps) {
 
       const flicker = prefersReduced
         ? 1
-        : 0.985 + Math.sin(elapsed * 7.3) * 0.01 + Math.sin(elapsed * 19.1) * 0.005;
+        : 0.985 + Math.sin(elapsed * 6.4) * 0.011 + Math.sin(elapsed * 16.7) * 0.006;
       const p = power * flicker;
 
-      emeraldShadeOuterMat.emissiveIntensity = 0.78 * p;
-      shadeInnerMat.emissiveIntensity = 2.4 * p;
-      bulbGlassMat.emissiveIntensity = 3.2 * p;
-      filamentMat.color.setHex(p > 0.25 ? 0xfff8df : 0x5c5240);
-      bulbPointLight.intensity = 10.5 * p;
-      spotLight.intensity = 16.0 * p;
-      coneUniforms.uIntensity.value = p;
-      moteMat.opacity = 0.72 * p;
+      emeraldShadeOuterMat.emissiveIntensity = 0.96 * p;
+      shadeInnerMat.emissiveIntensity = 2.6 * p;
+      bulbGlassMat.emissiveIntensity = 3.45 * p;
+      haloMat.opacity = 0.92 * p;
+      const haloScale = 1.48 + (prefersReduced ? 0 : Math.sin(elapsed * 2.2) * 0.08);
+      bulbHalo.scale.set(haloScale, haloScale, 1);
+      filamentMat.color.setHex(p > 0.25 ? 0xfffbe8 : 0x5c5240);
+      bulbPointLight.intensity = 12.5 * p;
+      spotLight.intensity = 18.0 * p;
+      coneUniformsOuter.uIntensity.value = p;
+      coneUniformsInner.uIntensity.value = p;
+      moteMat.opacity = 0.85 * p;
 
       if (!prefersReduced) {
         const attr = moteGeo.getAttribute('position') as THREE.BufferAttribute;
         const arr = attr.array as Float32Array;
         for (let i = 0; i < moteCount; i++) {
           const ph = motePhases[i];
-          arr[i * 3] = moteBase[i * 3] + Math.sin(elapsed * 0.55 + ph) * 0.14;
-          arr[i * 3 + 1] = moteBase[i * 3 + 1] + Math.cos(elapsed * 0.35 + ph) * 0.09;
+          arr[i * 3] = moteBase[i * 3] + Math.sin(elapsed * 0.6 + ph) * 0.16;
+          arr[i * 3 + 1] = moteBase[i * 3 + 1] + Math.cos(elapsed * 0.38 + ph) * 0.09;
         }
         attr.needsUpdate = true;
       }
@@ -554,22 +688,25 @@ export function LampScene3D({ lampOn }: LampScene3DProps) {
         className="w-full h-full flex flex-col items-center justify-start pt-0 pointer-events-none select-none"
         aria-hidden="true"
       >
-        <div className="w-[2px] h-16 bg-[#C8A14F]/80" />
-        <div className="w-40 h-16 rounded-t-full bg-gradient-to-b from-[#0F5C49] to-[#0A3C30] border-b-4 border-[#D4AD5A] shadow-lg" />
+        <div className="w-[3px] h-8 bg-gradient-to-b from-[#E5BC5E] to-[#9B7428]" />
+        <div className="w-8 h-3 rounded-t-md bg-[#D4AD5A]" />
+        <div className="w-40 h-14 rounded-t-full bg-gradient-to-b from-[#167B61] via-[#0F5C49] to-[#08382C] border-b-[3px] border-[#E5BC5E] shadow-[0_8px_24px_rgba(0,0,0,0.5)] relative overflow-hidden">
+          <div className="absolute inset-0 opacity-25 bg-[repeating-linear-gradient(45deg,#F6DF9C_0px,#F6DF9C_1px,transparent_1px,transparent_12px)]" />
+        </div>
         <div
           className={`w-10 h-10 -mt-5 rounded-full transition-opacity duration-500 ${
             lampOn
-              ? 'bg-[#FFE7A3] shadow-[0_0_55px_24px_rgba(255,204,102,0.55)] opacity-100'
+              ? 'bg-[#FFF3CC] shadow-[0_0_52px_22px_rgba(255,208,102,0.62)] opacity-100'
               : 'bg-[#454D49] opacity-40'
           }`}
         />
         <div
-          className={`w-72 h-44 -mt-3 transition-opacity duration-500 ${
+          className={`w-72 h-28 -mt-3 transition-opacity duration-500 ${
             lampOn ? 'opacity-100' : 'opacity-0'
           }`}
           style={{
             background:
-              'radial-gradient(ellipse at top, rgba(255,214,120,0.34) 0%, rgba(255,200,100,0.12) 45%, rgba(7,24,20,0) 78%)',
+              'radial-gradient(ellipse at top, rgba(255,220,130,0.4) 0%, rgba(255,200,100,0.14) 48%, rgba(7,24,20,0) 78%)',
           }}
         />
       </div>

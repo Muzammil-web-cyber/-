@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   createUserWithEmailAndPassword,
+  getAdditionalUserInfo,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
@@ -225,8 +226,9 @@ export function AuthView({
     }
     setLoading(true);
     try {
-      await signInWithPopup(auth, googleProvider);
-      onSuccess(false);
+      const cred = await signInWithPopup(auth, googleProvider);
+      const isNewGoogleUser = Boolean(getAdditionalUserInfo(cred)?.isNewUser);
+      onSuccess(isNewGoogleUser);
     } catch (err) {
       const msg = mapFirebaseAuthError(err);
       if (msg) setError(msg);
@@ -258,12 +260,12 @@ export function AuthView({
       }}
     >
       {/* Top Bar Controls */}
-      <div className="relative z-20 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-4 flex items-center justify-between gap-3">
+      <div className="relative z-20 w-full max-w-5xl mx-auto px-4 pt-2.5 flex items-center justify-between gap-3">
         {!hideBack ? (
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium text-[#E8E2D2] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-[#E8E2D2] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back</span>
@@ -278,7 +280,7 @@ export function AuthView({
           type="button"
           onClick={() => setLampOn((v) => !v)}
           aria-pressed={lampOn}
-          className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
             lampOn
               ? 'bg-[#D4AD5A]/20 border-[#D4AD5A]/55 text-[#F6DF9C] hover:bg-[#D4AD5A]/30'
               : 'bg-white/5 border-white/20 text-white/75 hover:bg-white/10'
@@ -286,47 +288,47 @@ export function AuthView({
         >
           {lampOn ? (
             <>
-              <Lightbulb className="w-4 h-4" />
+              <Lightbulb className="w-3.5 h-3.5" />
               <span>Lamp On</span>
             </>
           ) : (
             <>
-              <LightbulbOff className="w-4 h-4" />
+              <LightbulbOff className="w-3.5 h-3.5" />
               <span>Lamp Off</span>
             </>
           )}
         </button>
       </div>
 
-      {/* 3D Hanging Illuminated Lamp Directly Above the Login Card */}
-      <div className="relative z-10 w-full flex flex-col items-center justify-start px-4 sm:px-6 pb-8">
-        <div className="relative w-full max-w-2xl h-[200px] sm:h-[235px] -mt-6 pointer-events-none">
+      {/* Compact 3D Hanging Illuminated Lamp Directly Above the Login Card */}
+      <div className="relative z-10 w-full flex flex-col items-center justify-start px-3 sm:px-6 pb-3">
+        <div className="relative w-full max-w-xl h-[132px] sm:h-[152px] -mt-3 pointer-events-none">
           <LampScene3D lampOn={lampOn} />
         </div>
 
         {/* Soft warm pool of light under the lamp onto the form */}
         <div
           aria-hidden="true"
-          className={`w-[320px] sm:w-[460px] h-14 -mt-12 rounded-full transition-opacity duration-700 pointer-events-none ${
+          className={`w-[290px] sm:w-[440px] h-10 -mt-9 rounded-full transition-opacity duration-700 pointer-events-none ${
             lampOn ? 'opacity-100' : 'opacity-0'
           }`}
           style={{
             background:
-              'radial-gradient(ellipse at center, rgba(255,212,118,0.45) 0%, rgba(255,200,90,0.12) 55%, rgba(0,0,0,0) 78%)',
+              'radial-gradient(ellipse at center, rgba(255,216,122,0.52) 0%, rgba(255,200,90,0.14) 55%, rgba(0,0,0,0) 80%)',
           }}
         />
 
-        {/* Login / Sign Up Card bathed in warm lamp glow (no backdrop-blur over WebGL) */}
+        {/* Compact Login / Sign Up Card bathed in warm lamp glow */}
         <div
-          className={`relative z-20 w-full max-w-[460px] -mt-6 rounded-2xl border p-6 sm:p-8 transition-all duration-700 ${
+          className={`relative z-20 w-full max-w-[430px] -mt-4 rounded-2xl border p-4 sm:p-5 transition-all duration-700 ${
             lampOn
-              ? 'bg-[#FCFBF7] border-[#E4CE95]/75 shadow-[0_24px_70px_-15px_rgba(235,190,90,0.28),0_12px_32px_rgba(0,0,0,0.45)]'
-              : 'bg-[#12201C] border-white/12 text-[#DDE3E0] shadow-[0_20px_50px_rgba(0,0,0,0.65)]'
+              ? 'bg-[#FCFBF7] border-[#E4CE95]/80 shadow-[0_20px_58px_-14px_rgba(235,190,90,0.32),0_10px_28px_rgba(0,0,0,0.45)]'
+              : 'bg-[#12201C] border-white/12 text-[#DDE3E0] shadow-[0_18px_46px_rgba(0,0,0,0.65)]'
           }`}
         >
           {/* Tabs */}
           <div
-            className={`grid grid-cols-3 gap-1 p-1 rounded-xl mb-5 ${
+            className={`grid grid-cols-3 gap-1 p-1 rounded-xl mb-3 ${
               lampOn ? 'bg-[#EFECE4]' : 'bg-[#0A1411]'
             }`}
           >
@@ -341,7 +343,7 @@ export function AuthView({
                 key={k}
                 type="button"
                 onClick={() => switchTab(k)}
-                className={`py-2 px-3 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                className={`py-1.5 px-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                   tab === k
                     ? lampOn
                       ? 'bg-white text-[#0F3D34] shadow-xs'
@@ -356,9 +358,9 @@ export function AuthView({
             ))}
           </div>
 
-          <div className="space-y-1 mb-5">
+          <div className="space-y-0.5 mb-3">
             <h1
-              className={`font-ui text-2xl font-bold tracking-tight py-0 leading-snug ${
+              className={`font-ui text-lg sm:text-xl font-bold tracking-tight py-0 leading-snug ${
                 lampOn ? 'text-[#0F3D34]' : 'text-[#F0E6CA]'
               }`}
             >
@@ -369,15 +371,15 @@ export function AuthView({
                   : 'Reset your password'}
             </h1>
             <p
-              className={`text-xs sm:text-sm font-ui leading-relaxed ${
+              className={`text-[11px] sm:text-xs font-ui leading-snug ${
                 lampOn ? 'text-[#525E59]' : 'text-[#9FB0AA]'
               }`}
             >
               {tab === 'signin'
                 ? 'Enter your email and password, or continue with Google.'
                 : tab === 'signup'
-                  ? 'Choose a username, email, and strong password to begin.'
-                  : 'Enter your registered email address to receive a reset link.'}
+                  ? 'Quick signup — takes less than a minute.'
+                  : 'Enter your registered email to receive a reset link.'}
             </p>
           </div>
 
@@ -397,24 +399,24 @@ export function AuthView({
 
           {/* SIGN IN */}
           {tab === 'signin' && (
-            <form onSubmit={handleSignIn} className="space-y-4">
-              <div className="space-y-1.5">
+            <form onSubmit={handleSignIn} className="space-y-2.5">
+              <div className="space-y-1">
                 <label
-                  className={`block text-xs font-semibold font-ui ${
+                  className={`block text-[11px] font-semibold font-ui ${
                     lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
                   }`}
                 >
                   Email address
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-[#6B7672] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Mail className="w-3.5 h-3.5 text-[#6B7672] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="email"
                     required
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
                     placeholder="student@example.com"
-                    className={`w-full h-11 pl-10 pr-4 text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                    className={`w-full h-9 sm:h-10 pl-9 pr-3 text-xs sm:text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
                       lampOn
                         ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
                         : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
@@ -423,10 +425,10 @@ export function AuthView({
                 </div>
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <label
-                    className={`text-xs font-semibold font-ui ${
+                    className={`text-[11px] font-semibold font-ui ${
                       lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
                     }`}
                   >
@@ -435,7 +437,7 @@ export function AuthView({
                   <button
                     type="button"
                     onClick={() => switchTab('reset')}
-                    className={`text-xs font-semibold hover:underline cursor-pointer ${
+                    className={`text-[11px] font-semibold hover:underline cursor-pointer ${
                       lampOn ? 'text-[#0F3D34]' : 'text-[#E8C872]'
                     }`}
                   >
@@ -443,14 +445,14 @@ export function AuthView({
                   </button>
                 </div>
                 <div className="relative">
-                  <KeyRound className="w-4 h-4 text-[#6B7672] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <KeyRound className="w-3.5 h-3.5 text-[#6B7672] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="Enter password"
-                    className={`w-full h-11 pl-10 pr-12 text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                    className={`w-full h-9 sm:h-10 pl-9 pr-10 text-xs sm:text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
                       lampOn
                         ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
                         : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
@@ -459,10 +461,10 @@ export function AuthView({
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="w-10 h-10 text-[#6B7672] hover:text-[#1A211F] absolute right-1 top-1/2 -translate-y-1/2 cursor-pointer flex items-center justify-center"
+                    className="w-9 h-9 text-[#6B7672] hover:text-[#1A211F] absolute right-0.5 top-1/2 -translate-y-1/2 cursor-pointer flex items-center justify-center"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   </button>
                 </div>
               </div>
@@ -470,85 +472,87 @@ export function AuthView({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-11 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer"
+                className="w-full h-10 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer"
               >
                 {loading ? 'Signing in...' : 'Sign In'}
               </button>
             </form>
           )}
 
-          {/* SIGN UP (ENGLISH, NO CAPTCHA) */}
+          {/* SIGN UP (COMPACT, ENGLISH, NO CAPTCHA) */}
           {tab === 'signup' && (
-            <form onSubmit={handleSignUp} className="space-y-3.5">
-              <div className="space-y-1.5">
-                <label
-                  className={`block text-xs font-semibold font-ui ${
-                    lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
-                  }`}
-                >
-                  Username
-                </label>
-                <div className="relative">
-                  <UserIcon className="w-4 h-4 text-[#6B7672] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    required
-                    maxLength={40}
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="student_01"
-                    className={`w-full h-11 pl-10 pr-4 text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
-                      lampOn
-                        ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
-                        : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
-                    }`}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  className={`block text-xs font-semibold font-ui ${
-                    lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
-                  }`}
-                >
-                  Email address
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-[#6B7672] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="email"
-                    required
-                    value={signupEmail}
-                    onChange={(e) => setSignupEmail(e.target.value)}
-                    placeholder="student@example.com"
-                    className={`w-full h-11 pl-10 pr-4 text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
-                      lampOn
-                        ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
-                        : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
-                    }`}
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
+            <form onSubmit={handleSignUp} className="space-y-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="space-y-0.5">
                   <label
-                    className={`block text-xs font-semibold font-ui ${
+                    className={`block text-[11px] font-semibold font-ui ${
+                      lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
+                    }`}
+                  >
+                    Username
+                  </label>
+                  <div className="relative">
+                    <UserIcon className="w-3.5 h-3.5 text-[#6B7672] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      required
+                      maxLength={40}
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="student_01"
+                      className={`w-full h-9 pl-8 pr-2.5 text-xs sm:text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                        lampOn
+                          ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
+                          : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
+                      }`}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-0.5">
+                  <label
+                    className={`block text-[11px] font-semibold font-ui ${
+                      lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
+                    }`}
+                  >
+                    Email address
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-3.5 h-3.5 text-[#6B7672] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="email"
+                      required
+                      value={signupEmail}
+                      onChange={(e) => setSignupEmail(e.target.value)}
+                      placeholder="you@email.com"
+                      className={`w-full h-9 pl-8 pr-2.5 text-xs sm:text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                        lampOn
+                          ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
+                          : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
+                      }`}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="space-y-0.5">
+                  <label
+                    className={`block text-[11px] font-semibold font-ui ${
                       lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
                     }`}
                   >
                     Password
                   </label>
                   <div className="relative">
-                    <KeyRound className="w-4 h-4 text-[#6B7672] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <KeyRound className="w-3.5 h-3.5 text-[#6B7672] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type={showPassword ? 'text' : 'password'}
                       required
                       value={signupPassword}
                       onChange={(e) => setSignupPassword(e.target.value)}
                       placeholder="Strong password"
-                      className={`w-full h-11 pl-9 pr-11 text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                      className={`w-full h-9 pl-8 pr-9 text-xs sm:text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
                         lampOn
                           ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
                           : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
@@ -557,17 +561,17 @@ export function AuthView({
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      className="w-9 h-9 text-[#6B7672] hover:text-[#1A211F] absolute right-1 top-1/2 -translate-y-1/2 cursor-pointer flex items-center justify-center"
+                      className="w-8 h-8 text-[#6B7672] hover:text-[#1A211F] absolute right-0.5 top-1/2 -translate-y-1/2 cursor-pointer flex items-center justify-center"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                     </button>
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="space-y-0.5">
                   <label
-                    className={`block text-xs font-semibold font-ui ${
+                    className={`block text-[11px] font-semibold font-ui ${
                       lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
                     }`}
                   >
@@ -579,7 +583,7 @@ export function AuthView({
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter password"
-                    className={`w-full h-11 px-3.5 text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                    className={`w-full h-9 px-3 text-xs sm:text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
                       lampOn
                         ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
                         : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
@@ -588,11 +592,11 @@ export function AuthView({
                 </div>
               </div>
 
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px] pt-0.5">
+              <ul className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] pt-0.5">
                 {rulesCheck.map((item, i) => (
                   <li
                     key={i}
-                    className={`inline-flex items-center gap-1.5 font-ui leading-snug ${
+                    className={`inline-flex items-center gap-1 font-ui leading-tight truncate ${
                       item.ok
                         ? lampOn
                           ? 'text-[#0F3D34] font-semibold'
@@ -602,30 +606,30 @@ export function AuthView({
                           : 'text-[#7F8E88]'
                     }`}
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                    <span>{item.label}</span>
+                    <CheckCircle2 className="w-3 h-3 shrink-0" />
+                    <span className="truncate">{item.label}</span>
                   </li>
                 ))}
               </ul>
 
               {signupPassword.length > 0 && (
-                <div className="space-y-1">
-                  <div className="w-full h-1.5 bg-[#DED9CC]/60 rounded-full overflow-hidden">
+                <div className="flex items-center gap-2">
+                  <div className="flex-1 h-1.5 bg-[#DED9CC]/60 rounded-full overflow-hidden">
                     <div
                       className={`h-full transition-all ${strength.color}`}
                       style={{ width: `${strength.score}%` }}
                     />
                   </div>
-                  <p className={`text-[11px] font-ui ${lampOn ? 'text-[#525E59]' : 'text-[#9FB0AA]'}`}>
-                    Strength: <strong>{strength.label}</strong>
-                  </p>
+                  <span className={`text-[10px] font-ui ${lampOn ? 'text-[#525E59]' : 'text-[#9FB0AA]'}`}>
+                    {strength.label}
+                  </span>
                 </div>
               )}
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-11 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer"
+                className="w-full h-10 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer"
               >
                 {loading ? 'Creating account...' : 'Create Account'}
               </button>
@@ -671,8 +675,8 @@ export function AuthView({
           )}
 
           {tab !== 'reset' && (
-            <div className="space-y-3 pt-4 mt-4 border-t border-[#DED9CC]/50">
-              <div className="flex items-center gap-3 text-xs text-[#6B7672]">
+            <div className="space-y-2 pt-3 mt-3 border-t border-[#DED9CC]/50">
+              <div className="flex items-center gap-3 text-[11px] text-[#6B7672]">
                 <div className="flex-1 h-px bg-[#DED9CC]/60" />
                 <span>or</span>
                 <div className="flex-1 h-px bg-[#DED9CC]/60" />
@@ -682,13 +686,13 @@ export function AuthView({
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={loading}
-                className={`w-full h-11 px-4 border text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2.5 cursor-pointer ${
+                className={`w-full h-10 px-4 border text-xs sm:text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                   lampOn
                     ? 'border-[#DED9CC] bg-white hover:bg-[#F6F4EE] text-[#1A211F]'
                     : 'border-white/15 bg-white/5 hover:bg-white/10 text-white'
                 }`}
               >
-                <span className="font-bold text-[#0F3D34] bg-[#E7F0ED] w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">
+                <span className="font-bold text-[#0F3D34] bg-[#E7F0ED] w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px]">
                   G
                 </span>
                 <span>Continue with Google</span>
@@ -698,9 +702,9 @@ export function AuthView({
         </div>
       </div>
 
-      {/* Subtle Footer Credit */}
-      <footer className="relative z-10 pb-5 text-center">
-        <p className="text-[11px] sm:text-xs font-ui text-white/60">
+      {/* Compact Footer Credit */}
+      <footer className="relative z-10 pb-2.5 text-center">
+        <p className="text-[11px] font-ui text-white/65">
           Developed by{' '}
           <span className="font-semibold text-[#F2D58C]">Muhammad Muzammil Hussain</span>
         </p>

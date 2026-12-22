@@ -63,6 +63,14 @@ import type {
   WrittenSubmission,
 } from './types/sarf';
 
+function getTodayDateKey(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 function MainApp() {
   const { theme, toggleTheme } = useTheme();
   const [lang, setLang] = useState<AppLanguage>(getSavedLanguage);
@@ -83,6 +91,7 @@ function MainApp() {
   const justSignedUpRef = useRef<boolean>(false);
 
   const [welcomeOpen, setWelcomeOpen] = useState(false);
+  const [welcomeIsNew, setWelcomeIsNew] = useState(false);
   const [showFlowers, setShowFlowers] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -161,13 +170,37 @@ function MainApp() {
         setUserProfile(profile);
         setIsTeacher(teacherFlag);
 
-        // Trigger flower shower on first-time signup only (guaranteed on email or first Google signup)
+        // Guarantee flower shower on first-time signup (email or Google) and daily Sahih Hadith on every sign-in / new day
+        const flowersShownKey = `maktab_flowers_shown_${fbUser.uid}`;
+        const todayHadithKey = `maktab_hadith_seen_${fbUser.uid}_${getTodayDateKey()}`;
+        let hadithSeenToday = false;
+        let flowersAlreadyShown = false;
+        try {
+          hadithSeenToday = Boolean(localStorage.getItem(todayHadithKey));
+          flowersAlreadyShown = Boolean(localStorage.getItem(flowersShownKey));
+        } catch {
+          // ignore storage errors
+        }
+
         if (isNewUser || justSignedUpRef.current) {
           justSignedUpRef.current = false;
-          setShowFlowers(true);
+          shouldShowWelcomeRef.current = false;
+          setWelcomeIsNew(true);
+          if (!flowersAlreadyShown || isNewUser) {
+            setShowFlowers(true);
+            try {
+              localStorage.setItem(flowersShownKey, '1');
+            } catch {
+              // ignore storage errors
+            }
+          }
           setWelcomeOpen(true);
         } else if (shouldShowWelcomeRef.current) {
           shouldShowWelcomeRef.current = false;
+          setWelcomeIsNew(false);
+          setWelcomeOpen(true);
+        } else if (!hadithSeenToday) {
+          setWelcomeIsNew(false);
           setWelcomeOpen(true);
         }
 
@@ -220,6 +253,7 @@ function MainApp() {
 
   const handleAuthSuccess = (isNewSignup = false) => {
     shouldShowWelcomeRef.current = true;
+    setWelcomeIsNew(isNewSignup);
     if (isNewSignup) {
       justSignedUpRef.current = true;
       setShowFlowers(true);
@@ -229,10 +263,25 @@ function MainApp() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleCloseWelcome = () => {
+    setWelcomeOpen(false);
+    if (userProfile?.uid) {
+      try {
+        localStorage.setItem(
+          `maktab_hadith_seen_${userProfile.uid}_${getTodayDateKey()}`,
+          '1'
+        );
+      } catch {
+        // ignore storage errors
+      }
+    }
+  };
+
   const handleSignOut = async () => {
     try {
       await signOut(auth);
       setWelcomeOpen(false);
+      setWelcomeIsNew(false);
       setShowFlowers(false);
       setView('home');
     } catch {
@@ -438,8 +487,10 @@ function MainApp() {
       {welcomeOpen && userProfile && (
         <WelcomeModal
           name={userProfile.displayName}
+          lang={lang}
           t={t}
-          onClose={() => setWelcomeOpen(false)}
+          isNewSignup={welcomeIsNew}
+          onClose={handleCloseWelcome}
         />
       )}
 
@@ -466,6 +517,7 @@ function MainApp() {
             lang={lang}
             t={t}
             onNavigate={handleNavigate}
+            onOpenChapter={handleOpenChapter}
             onOpenAuth={handleOpenAuth}
           />
         )}
@@ -582,6 +634,7 @@ function MainApp() {
               lang={lang}
               t={t}
               onNavigate={handleNavigate}
+              onOpenChapter={handleOpenChapter}
               onOpenAuth={handleOpenAuth}
             />
           )

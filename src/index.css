@@ -426,13 +426,13 @@ html.dark .lock-badge-3d {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flower-petal {
-    display: none !important;
-  }
   .book-card-3d:hover {
     transform: none;
   }
-  * {
+  .flower-petal {
+    animation-duration: 5.5s !important;
+  }
+  *:not(.flower-petal) {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
