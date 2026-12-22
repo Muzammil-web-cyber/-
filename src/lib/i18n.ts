@@ -1,12 +1,35 @@
-export type AppLanguage = 'ur';
+export type AppLanguage = 'ur' | 'en';
+
+const LANG_STORAGE_KEY = 'maktab-sarf-lang';
+
+export function getSavedLanguage(): AppLanguage {
+  if (typeof window === 'undefined') return 'ur';
+  try {
+    const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === 'en' || saved === 'ur') return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  return 'ur';
+}
+
+export function saveLanguage(lang: AppLanguage): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(LANG_STORAGE_KEY, lang);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 export interface UIStrings {
-  dir: 'rtl';
+  dir: 'rtl' | 'ltr';
   brand: string;
   navGuide: string;
   navStages: string;
   navBooks: string;
   navConjugator: string;
+  navMistakes: string;
   navStandings: string;
   navCertificate: string;
   navTeacher: string;
@@ -54,6 +77,38 @@ export interface UIStrings {
   teacherBypassNote: string;
   faithDuaArabic: string;
   faithDuaMeaning: string;
+  darkModeLabel: string;
+  lightModeLabel: string;
+  langSwitchLabel: string;
+  dailyRuleTitle: string;
+  dailySeeghaTitle: string;
+  listenAudio: string;
+  enableDailyReminder: string;
+  dailyReminderOn: string;
+  dailyReminderUnsupported: string;
+  mistakesTitle: string;
+  mistakesSub: string;
+  mistakesEmpty: string;
+  hubLevelsTitle: string;
+  hubLevelsDesc: string;
+  hubConjTitle: string;
+  hubConjDesc: string;
+  hubBooksTitle: string;
+  hubBooksDesc: string;
+  hubGuideTitle: string;
+  hubGuideDesc: string;
+  hubMistakesTitle: string;
+  hubMistakesDesc: string;
+  hubStandingsTitle: string;
+  hubStandingsDesc: string;
+  hubCertTitle: string;
+  hubCertDesc: string;
+  hubTeacherTitle: string;
+  hubTeacherDesc: string;
+  weeklyTab: string;
+  allTimeTab: string;
+  weeklyChampion: string;
+  teacherMsgLabel: string;
 }
 
 export const TRANSLATIONS: Record<AppLanguage, UIStrings> = {
@@ -61,9 +116,10 @@ export const TRANSLATIONS: Record<AppLanguage, UIStrings> = {
     dir: 'rtl',
     brand: 'مکتبِ صرف',
     navGuide: 'تعارف و ہدایات',
-    navStages: '5 درجات',
+    navStages: '۵ درجات',
     navBooks: 'کتبِ صرف',
-    navConjugator: 'گردانی آلہ',
+    navConjugator: 'گردان و اجراء',
+    navMistakes: 'غلطیوں کی بیاض',
     navStandings: 'درجہ بندی',
     navCertificate: 'سند',
     navTeacher: 'استاد ڈیش بورڈ',
@@ -72,12 +128,12 @@ export const TRANSLATIONS: Record<AppLanguage, UIStrings> = {
     signOut: 'لاگ آؤٹ',
     homeTitle: 'علم الصرف آرام سے، ترتیب اور مشق کے ساتھ سیکھیں',
     homeDesc:
-      '5 تدریسی درجات میں ابتدا سے مہارت تک: بنیاد، بنیادی افعال و مشتقات، ابوابِ ثلاثی و رباعی، 81 صرفی قوانین (PDF کے ساتھ) اور آخر میں تعلیلات و غیرِ صحیح کا عملی اجراء۔',
+      '۵ تدریسی درجات میں ابتدا سے مہارت تک: بنیاد، افعال و مشتقات، ابواب، صرفی قوانین اور تعلیلات کا عملی اجراء۔',
     homeStartBtn: 'پڑھائی شروع کریں',
     homeBooksBtn: 'کتبِ صرف',
     homeGuideBtn: 'تعارف اور طریقہ کار',
-    homeStagesHeading: 'تدریسی درجات (5 مراحل)',
-    homeStagesSub: 'ہر اگلا درجہ پچھلے درجے کا امتحان 90% سے پاس کرنے پر کھلتا ہے',
+    homeStagesHeading: 'مکتب کے اہم صفحات',
+    homeStagesSub: 'ہر صفحے پر کلک کر کے اس کے متعلقہ اسباق اور آپشنز کھولیں',
     viewAllChapters: 'مکمل فہرست دیکھیں',
     openPage: 'کھولیں',
     submitAnswer: 'اپنا جواب جمع کروائیں',
@@ -108,12 +164,136 @@ export const TRANSLATIONS: Record<AppLanguage, UIStrings> = {
     backHome: 'صفحۂ اول پر واپس',
     profileBtn: 'پروفائل',
     teacherDashTitle: 'استاد کا ڈیش بورڈ',
-    lockedLabel: 'LOCK 🔒',
-    unlockedLabel: 'Unlock',
+    lockedLabel: 'بند ہے',
+    unlockedLabel: 'کھلا ہوا',
     passedLabel: 'پاس',
-    lockRequirementShort: 'پچھلا درجہ پاس کریں',
-    teacherBypassNote: 'بطور استاد آپ تمام 5 درجات اور 81 قوانین براہِ راست دیکھ سکتے ہیں۔',
+    lockRequirementShort: 'پچھلا درجہ مکمل کریں',
+    teacherBypassNote: 'بطور استاد آپ تمام درجات براہِ راست دیکھ سکتے ہیں۔',
     faithDuaArabic: 'رَبِّ زِدْنِي عِلْمًا',
     faithDuaMeaning: 'اے میرے رب! میرے علم میں اضافہ فرما۔ (سورہ طٰہٰ: 114)',
+    darkModeLabel: 'تاریک موڈ',
+    lightModeLabel: 'روشن موڈ',
+    langSwitchLabel: 'English',
+    dailyRuleTitle: 'آج کا صرفی قاعدہ',
+    dailySeeghaTitle: 'آج کا صیغہ',
+    listenAudio: 'سنیں',
+    enableDailyReminder: 'روزانہ یاد دہانی',
+    dailyReminderOn: 'یاد دہانی آن ہے',
+    dailyReminderUnsupported: 'اس براؤزر میں نوٹیفکیشن دستیاب نہیں۔',
+    mistakesTitle: 'غلطیوں کی بیاض',
+    mistakesSub: 'اسباق، صرفی قوانین اور گردان کے جن سوالات میں غلطی ہو، وہ یہاں دوبارہ مشق کے لیے محفوظ رہتے ہیں۔',
+    mistakesEmpty: 'ما شاء اللہ! فی الحال کوئی غلط سوال محفوظ نہیں۔',
+    hubLevelsTitle: '۵ تدریسی درجات',
+    hubLevelsDesc: 'درجہ ۱ سے درجہ ۵ تک تمام اسباق، صرفی قوانین اور ترتیب وار امتحانات۔',
+    hubConjTitle: 'گردان و اجراء',
+    hubConjDesc: 'ماضی کی ۶ اقسام، تمام ۲۲ ابواب کی گردانیں اور صیغے حل کرنے کی آواز و تحریری مشق۔',
+    hubBooksTitle: 'کتبِ صرف',
+    hubBooksDesc: 'علم الصرف کی بنیادی درسی و حوالہ جاتی کتب اور صرفی قوانین کی پی ڈی ایف۔',
+    hubGuideTitle: 'تعارف و ہدایات',
+    hubGuideDesc: 'مکتبِ صرف کے استعمال کا مکمل طریقہ، امتحان کے اصول اور رہنمائی۔',
+    hubMistakesTitle: 'غلطیوں کی بیاض',
+    hubMistakesDesc: 'غلط ہونے والے سوالات کو دوبارہ حل کریں اور اپنی کمزوریاں دور کریں۔',
+    hubStandingsTitle: 'درجہ بندی',
+    hubStandingsDesc: 'طلباء کی علمی ترقی، ہفتہ وار مقابلہ اور نمایاں کارکردگی کی فہرست۔',
+    hubCertTitle: 'اعزازی سند',
+    hubCertDesc: 'نصاب مکمل کرنے کے بعد خودکار سند اور استاد کی منظوری کا حصول۔',
+    hubTeacherTitle: 'استاد ڈیش بورڈ',
+    hubTeacherDesc: 'طلباء کے درجات، امتحانات، زیرِ جائزہ کاپیاں اور براہِ راست پیغام رسانی۔',
+    weeklyTab: 'ہفتہ وار مقابلہ',
+    allTimeTab: 'مجموعی درجہ بندی',
+    weeklyChampion: 'اس ہفتے کے سرفہرست طالب علم',
+    teacherMsgLabel: 'استاد کا پیغام',
+  },
+  en: {
+    dir: 'ltr',
+    brand: 'Maktab-e-Sarf',
+    navGuide: 'Guide',
+    navStages: '5 Levels',
+    navBooks: 'Books',
+    navConjugator: 'Conjugation',
+    navMistakes: 'Mistake Book',
+    navStandings: 'Leaderboard',
+    navCertificate: 'Certificate',
+    navTeacher: 'Teacher',
+    signIn: 'Sign In',
+    signUp: 'Sign Up',
+    signOut: 'Sign Out',
+    homeTitle: 'Learn Classical Arabic Morphology step by step',
+    homeDesc:
+      'Five sequential levels from foundations to mastery: verbs, derivatives, 22 Abwab, Sarfi rules, and applied morphology practice.',
+    homeStartBtn: 'Start Learning',
+    homeBooksBtn: 'Sarf Books',
+    homeGuideBtn: 'Academy Guide',
+    homeStagesHeading: 'Explore Maktab Pages',
+    homeStagesSub: 'Open any section below to view its lessons, drills, and tools',
+    viewAllChapters: 'View Full Syllabus',
+    openPage: 'Open',
+    submitAnswer: 'Submit Answer',
+    submitting: 'Submitting...',
+    welcomeTitle: 'Welcome',
+    welcomeNote:
+      'Welcome to Maktab-e-Sarf. Keep your intention sincere, review a small lesson daily, and practice the exercises consistently. May Allah bless your knowledge.',
+    welcomeContinue: 'Continue Learning',
+    duroodLine1: 'اَلصَّلٰوۃُ وَالسَّلَامُ عَلَیْکَ یَا رَسُوْلَ اللّٰہِ ﷺ',
+    duroodLine2:
+      'اَللّٰهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَّعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيْمَ وَعَلَى آلِ إِبْرَاهِيْمَ',
+    notificationsTitle: 'Teacher Messages & Certificates',
+    notificationsEmpty: 'No new messages right now.',
+    markAllRead: 'Mark all read',
+    booksTitle: 'Classical Sarf Books',
+    booksSub:
+      'Core textbooks and reference guides for Arabic Morphology along with the downloadable Sarfi rules PDF.',
+    booksSearchPlaceholder: 'Search by book or author...',
+    readOverview: 'Read Overview',
+    close: 'Close',
+    searchOnlineNote: 'Search this book online',
+    teacherScoreLabel: 'Score',
+    approvedLabel: 'Approved',
+    revisionLabel: 'Needs Revision',
+    pendingLabel: 'Pending Review',
+    stageWord: 'Level',
+    chapterWord: 'Lesson',
+    backHome: 'Back to Home',
+    profileBtn: 'Profile',
+    teacherDashTitle: 'Teacher Dashboard',
+    lockedLabel: 'Locked',
+    unlockedLabel: 'Unlocked',
+    passedLabel: 'Completed',
+    lockRequirementShort: 'Complete previous level',
+    teacherBypassNote: 'As a teacher, you can access all levels directly.',
+    faithDuaArabic: 'رَبِّ زِدْنِي عِلْمًا',
+    faithDuaMeaning: 'My Lord, increase me in knowledge. (Surah Ta-Ha: 114)',
+    darkModeLabel: 'Dark Mode',
+    lightModeLabel: 'Light Mode',
+    langSwitchLabel: 'اردو',
+    dailyRuleTitle: 'Daily Sarfi Rule',
+    dailySeeghaTitle: 'Daily Sigha',
+    listenAudio: 'Listen',
+    enableDailyReminder: 'Daily Reminder',
+    dailyReminderOn: 'Reminder On',
+    dailyReminderUnsupported: 'Notifications are not supported in this browser.',
+    mistakesTitle: 'Mistake Notebook',
+    mistakesSub: 'Questions you missed in lessons, rules, or conjugation drills are saved here for focused re-practice.',
+    mistakesEmpty: 'No saved mistakes right now. Keep up the great work!',
+    hubLevelsTitle: '5 Study Levels',
+    hubLevelsDesc: 'All lessons, Sarfi rules, and sequential exams from Level 1 through Level 5.',
+    hubConjTitle: 'Conjugation & Practice',
+    hubConjDesc: 'Six past tenses, all 22 Abwab tables, and voice or typed sigha identification drills.',
+    hubBooksTitle: 'Sarf Books',
+    hubBooksDesc: 'Essential classical Sarf textbooks and the downloadable Sarfi rules PDF.',
+    hubGuideTitle: 'Guide & Instructions',
+    hubGuideDesc: 'Step-by-step instructions on how to study, take exams, and use Maktab-e-Sarf.',
+    hubMistakesTitle: 'Mistake Notebook',
+    hubMistakesDesc: 'Review and re-practice questions you previously missed until mastered.',
+    hubStandingsTitle: 'Leaderboard',
+    hubStandingsDesc: 'Student progress, weekly competition standings, and top performers.',
+    hubCertTitle: 'Certificate',
+    hubCertDesc: 'Auto-generated completion certificate awaiting teacher approval and print.',
+    hubTeacherTitle: 'Teacher Dashboard',
+    hubTeacherDesc: 'Monitor student levels, exam attempts, pending notebooks, and send direct messages.',
+    weeklyTab: 'Weekly Competition',
+    allTimeTab: 'All-Time Standings',
+    weeklyChampion: 'Top Scholar This Week',
+    teacherMsgLabel: 'Teacher Message',
   },
 };

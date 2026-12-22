@@ -26,7 +26,8 @@ import {
 } from '../data/sarfiQawanin';
 import { OFFLINE_ERROR_URDU, isBrowserOnline } from '../hooks/usePWA';
 import { formatUrduFraction, formatUrduPercent, toUrduDigits } from '../lib/numerals';
-import { speakArabic } from '../lib/speech';
+import { speakArabic, speakUrdu } from '../lib/speech';
+import { addMistake } from '../lib/mistakeNotebook';
 
 interface RulesProgress {
   passedRuleIds: number[];
@@ -215,6 +216,19 @@ export function RulesLevelView({
         ...progress,
         passedRuleIds: [...progress.passedRuleIds, activeRule.id],
       });
+    } else if (!correct) {
+      addMistake(userId, {
+        id: `rule-${activeRule.id}`,
+        source: 'rules',
+        sourceTitle: `${activeBab.title} — قانون ${activeRule.id}`,
+        question: activeRule.quiz.question,
+        arabicPrompt: activeRule.example,
+        yourAnswer: activeRule.quiz.options[optIdx],
+        correctAnswer: activeRule.quiz.options[activeRule.quiz.correctIndex],
+        explanation: activeRule.quiz.explanation,
+        options: [...activeRule.quiz.options],
+        correctOptionIndex: activeRule.quiz.correctIndex,
+      });
     }
   };
 
@@ -240,6 +254,22 @@ export function RulesLevelView({
       (sum, q) => (babTestAnswers[q.ruleId] === q.correctIndex ? sum + 1 : sum),
       0
     );
+    combinedQuestions.forEach((q) => {
+      const picked = babTestAnswers[q.ruleId];
+      if (picked !== q.correctIndex) {
+        addMistake(userId, {
+          id: `rule-bab-${activeBab.id}-${q.ruleId}`,
+          source: 'rules',
+          sourceTitle: `${activeBab.title} (مشترکہ ٹیسٹ)`,
+          question: q.question,
+          yourAnswer: picked !== undefined ? q.options[picked] : 'خالی چھوڑا گیا',
+          correctAnswer: q.options[q.correctIndex],
+          explanation: q.explanation,
+          options: [...q.options],
+          correctOptionIndex: q.correctIndex,
+        });
+      }
+    });
     const percent = Math.round((score / total) * 100);
     const requiredScore = Math.ceil(total * 0.9);
     const passed = score >= requiredScore;
@@ -315,20 +345,12 @@ export function RulesLevelView({
       <div className="bg-white border border-[#DED9CC] rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 shadow-xs">
         <div className="space-y-2 flex-1">
           <h2 className="font-editorial text-[22px] sm:text-[26px] font-bold text-[#0F3D34]">
-            صرفی قوانین — {toUrduDigits(81)} قوانین، {toUrduDigits(8)} ابواب
+            صرفی قوانین
           </h2>
           <p className="text-[#525E59] leading-[2.2]">
-            ہر قانون ترتیب سے ایک ایک کر کے پڑھیں، مشق لکھیں اور چھوٹا امتحان پاس کر کے اگلا قانون
-            کھولیں۔ باب کے تمام قوانین مکمل ہونے پر مشترکہ امتحان ({formatUrduPercent(90)}) پاس کریں۔
+            ہر قاعدہ ترتیب سے پڑھیں، مشق کریں اور امتحان پاس کر کے اگلا باب کھولیں۔
           </p>
           <div className="flex flex-wrap items-center gap-4 pt-1 text-sm font-semibold text-[#1A211F] leading-[2.2]">
-            <span>
-              مکمل قوانین:{' '}
-              <span className="ltr-frac text-[#0F3D34]">
-                {formatUrduFraction(rulesPassedCount, ALL_SARFI_QAWANIN.length)}
-              </span>
-            </span>
-            <span aria-hidden="true" className="text-[#DED9CC]">|</span>
             <span>
               مکمل ابواب:{' '}
               <span className="ltr-frac text-[#0F3D34]">
@@ -371,7 +393,7 @@ export function RulesLevelView({
             <div className="space-y-1 flex-1">
               <p className="inline-flex items-center gap-2 font-bold text-[#0F3D34] text-lg">
                 <Award className="w-6 h-6 shrink-0" />
-                <span>ماشاءاللہ! درجہ 4 (تمام 81 قوانین و 8 ابواب) مکمل ہو گیا</span>
+                <span>ماشاءاللہ! درجہ ۴ مکمل ہو گیا</span>
               </p>
               <p className="text-[#1A211F] leading-[2.1]">{QAWANIN_CONCLUSION}</p>
             </div>
@@ -428,12 +450,6 @@ export function RulesLevelView({
                   ) : null}
                 </div>
                 <span className="font-bold leading-[1.9]">{bab.shortTitle}</span>
-                <span className={`text-sm leading-[2.1] ${active ? 'text-white/85' : 'text-[#525E59]'}`}>
-                  قوانین <span className="ltr-frac">{toUrduDigits(bab.ruleRange[0])}-{toUrduDigits(bab.ruleRange[1])}</span> ·{' '}
-                  <span className="ltr-frac">
-                    {formatUrduFraction(doneInBab, rulesInBab.length)}
-                  </span>
-                </span>
               </button>
             );
           })}
@@ -445,11 +461,11 @@ export function RulesLevelView({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#EFECE4] pb-4">
           <div className="space-y-1">
             <h3 className="font-editorial text-[20px] sm:text-[26px] font-bold text-[#0F3D34]">
-              {mode === 'teacher_preview' ? 'استاد کا جائزہ — تمام ۸۱ قوانین اور امتحانات' : activeBab.title}
+              {mode === 'teacher_preview' ? 'استاد کا جائزہ' : activeBab.title}
             </h3>
             <p className="text-[#525E59] leading-[2.2]">
               {mode === 'teacher_preview'
-                ? 'صرف استاد کے اکاؤنٹ کے لیے: ہر قانون کا نمبر، باب، اردو متن، عربی مثال مع اعراب، واجب / جائز کی نشان دہی، مشق و جواب، چھوٹے امتحان کے درست جوابات اور ہر باب کا مشترکہ ٹیسٹ۔ طلباء کی ترتیب اس سے متاثر نہیں ہوتی۔'
+                ? 'تمام ابواب کے قوانین، مثالیں، مشقیں اور امتحانات مع جوابات۔'
                 : activeBab.description}
             </p>
           </div>
@@ -554,9 +570,19 @@ export function RulesLevelView({
                 </span>
               </div>
 
-              <p className="text-[#1A211F] font-bold leading-[2.3] text-[20px]">
-                {activeRule.ruleText}
-              </p>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <p className="text-[#1A211F] dark:text-[#F0ECE1] font-bold leading-[2.3] text-[20px] flex-1 min-w-[220px]">
+                  {activeRule.ruleText}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => speakUrdu(`قانون ${activeRule.id}. ${activeRule.ruleText}`)}
+                  className="touch-btn inline-flex items-center gap-2 px-3.5 py-2 bg-[#0F3D34] hover:bg-[#175246] text-white text-xs sm:text-sm font-bold rounded-xl cursor-pointer shrink-0"
+                >
+                  <Volume2 className="w-4 h-4 shrink-0" />
+                  <span>قاعدہ سنیں</span>
+                </button>
+              </div>
 
               {/* Arabic Example */}
               <div className="bg-white border border-[#DED9CC] rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
@@ -676,9 +702,6 @@ export function RulesLevelView({
                     <p className="text-[#1A211F] leading-[2.1]">
                       <strong>وضاحت:</strong> {activeRule.quiz.explanation}
                     </p>
-                    <p className="text-sm text-[#525E59]">
-                      نوٹ: منتخب کردہ جواب لاک ہو چکا ہے — نئی کوشش کے لیے نیچے بٹن دبائیں۔
-                    </p>
                     {!ruleOptCorrect && (
                       <button
                         type="button"
@@ -783,8 +806,8 @@ export function RulesLevelView({
                   {babTestResult.passed
                     ? activeBab.id < QAWANIN_ABWAB.length
                       ? `ماشاءاللہ! آپ باب ${activeBab.id} کا مشترکہ ٹیسٹ پاس کر چکے ہیں۔ اب باب ${activeBab.id + 1} کھل گیا ہے۔`
-                      : 'ماشاءاللہ! آپ نے تمام 8 ابواب کے 81 قوانین مکمل کر لیے ہیں۔ اب درجہ 5 کھل گیا ہے!'
-                    : `ابھی 90% نمبر مکمل نہیں ہوئے۔ کم از کم ${combinedRequired} درست جوابات درکار ہیں۔ وضاحت پڑھیں اور دوبارہ کوشش کریں۔`}
+                      : 'ماشاءاللہ! آپ نے تمام ابواب مکمل کر لیے ہیں۔ اب درجہ ۵ کھل گیا ہے۔'
+                    : `ابھی ۹۰٪ نمبر مکمل نہیں ہوئے۔ کم از کم ${toUrduDigits(combinedRequired)} درست جوابات درکار ہیں۔ وضاحت پڑھیں اور دوبارہ کوشش کریں۔`}
                 </p>
                 <div className="flex flex-wrap gap-3">
                   {babTestResult.passed && activeBab.id < QAWANIN_ABWAB.length && (
@@ -917,10 +940,10 @@ export function RulesLevelView({
               <div className="space-y-1">
                 <p className="font-bold text-[#1E3A5F] inline-flex items-center gap-2">
                   <Eye className="w-5 h-5 shrink-0" />
-                  <span>استاد کا جائزہ — مکمل تصدیقی ویو ({toUrduDigits(ALL_SARFI_QAWANIN.length)} قوانین)</span>
+                  <span>استاد کا جائزہ</span>
                 </p>
                 <p className="text-sm text-[#394B61] leading-[2.2]">
-                  ہر قانون اپنی اصل ترتیب، واجب / جائز کے حکم، مشق کے جواب، چھوٹے امتحان اور باب کے مشترکہ ٹیسٹ کے درست جوابات کے ساتھ نیچے موجود ہے۔
+                  ہر باب کے تمام قواعد، مثالیں اور امتحانی جوابات ذیل میں موجود ہیں۔
                 </p>
               </div>
 
@@ -933,7 +956,7 @@ export function RulesLevelView({
                   }
                   className="min-h-[46px] px-4 py-2 rounded-xl border border-[#1E3A5F]/35 bg-white text-[#1E3A5F] font-bold text-sm"
                 >
-                  <option value="all">تمام {toUrduDigits(8)} ابواب ({toUrduDigits(81)} قوانین)</option>
+                  <option value="all">تمام ابواب</option>
                   {QAWANIN_ABWAB.map((b) => (
                     <option key={b.id} value={String(b.id)}>
                       باب {toUrduDigits(b.id)}: {b.shortTitle}

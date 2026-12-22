@@ -171,7 +171,12 @@ export interface TeacherNotification {
   chapterId: string;
   chapterTitle: string;
   questionIndex: number;
-  status: 'approved' | 'needs_revision' | 'certificate_approved' | 'certificate_rejected';
+  status:
+    | 'approved'
+    | 'needs_revision'
+    | 'certificate_approved'
+    | 'certificate_rejected'
+    | 'teacher_message';
   teacherScore: number;
   message: string;
   read: boolean;
@@ -181,11 +186,13 @@ export interface TeacherNotification {
 export type AppView =
   | 'home'
   | 'guide'
+  | 'levels'
   | 'stage'
   | 'books'
   | 'curriculum'
   | 'chapter'
   | 'conjugator'
+  | 'mistakes'
   | 'standings'
   | 'teacher'
   | 'certificate'

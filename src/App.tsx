@@ -10,11 +10,13 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
 import { HomeView } from './components/HomeView';
 import { GuideView } from './components/GuideView';
+import { LevelsHubView } from './components/LevelsHubView';
 import { StagePageView } from './components/StagePageView';
 import { BooksLibraryView } from './components/BooksLibraryView';
 import { CurriculumView } from './components/CurriculumView';
 import { ChapterView } from './components/ChapterView';
 import { ConjugatorView } from './components/ConjugatorView';
+import { MistakeNotebookView } from './components/MistakeNotebookView';
 import { TeacherDashboardView } from './components/TeacherDashboardView';
 import { CertificateView, StandingsView } from './components/StandingsAndCertificateView';
 import { AuthView } from './components/AuthView';
@@ -33,8 +35,14 @@ import {
   RULES_LEVEL_COMPLETE_ID,
   getChapterById,
 } from './data/curriculum';
+import { useTheme } from './hooks/useTheme';
 import { auth, db, handleFirestoreError, OperationType, testConnection } from './lib/firebase';
-import { TRANSLATIONS } from './lib/i18n';
+import {
+  TRANSLATIONS,
+  getSavedLanguage,
+  saveLanguage,
+  type AppLanguage,
+} from './lib/i18n';
 import { toUrduDigits } from './lib/numerals';
 import { isChapterUnlocked } from './lib/stageUnlock';
 import {
@@ -56,7 +64,15 @@ import type {
 } from './types/sarf';
 
 function MainApp() {
-  const t = TRANSLATIONS.ur;
+  const { theme, toggleTheme } = useTheme();
+  const [lang, setLang] = useState<AppLanguage>(getSavedLanguage);
+  const t = TRANSLATIONS[lang];
+
+  const handleToggleLang = () => {
+    const next: AppLanguage = lang === 'ur' ? 'en' : 'ur';
+    setLang(next);
+    saveLanguage(next);
+  };
 
   const [view, setView] = useState<AppView>('home');
   const [activeStageId, setActiveStageId] = useState<StageId>('foundation');
@@ -64,6 +80,7 @@ function MainApp() {
   const [authInitialTab, setAuthInitialTab] = useState<'signin' | 'signup' | 'reset'>('signin');
   const pendingUsernameRef = useRef<string | undefined>(undefined);
   const shouldShowWelcomeRef = useRef<boolean>(false);
+  const justSignedUpRef = useRef<boolean>(false);
 
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const [showFlowers, setShowFlowers] = useState(false);
@@ -84,10 +101,10 @@ function MainApp() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Always keep HTML lang="ur" dir="rtl" and sync canonical/og:url
+  // Sync HTML lang/dir with active language and keep canonical/og:url in sync
   useEffect(() => {
-    document.documentElement.lang = 'ur';
-    document.documentElement.dir = 'rtl';
+    document.documentElement.lang = lang;
+    document.documentElement.dir = t.dir;
 
     const pageUrl = `${window.location.origin}${window.location.pathname}`;
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -105,7 +122,7 @@ function MainApp() {
       document.head.appendChild(ogUrl);
     }
     ogUrl.setAttribute('content', pageUrl);
-  }, []);
+  }, [lang, t.dir]);
 
   // Initial Firestore connectivity verification
   useEffect(() => {
@@ -144,8 +161,9 @@ function MainApp() {
         setUserProfile(profile);
         setIsTeacher(teacherFlag);
 
-        // Trigger flower shower on first-time signup only
-        if (isNewUser) {
+        // Trigger flower shower on first-time signup only (guaranteed on email or first Google signup)
+        if (isNewUser || justSignedUpRef.current) {
+          justSignedUpRef.current = false;
           setShowFlowers(true);
           setWelcomeOpen(true);
         } else if (shouldShowWelcomeRef.current) {
@@ -200,8 +218,12 @@ function MainApp() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleAuthSuccess = () => {
+  const handleAuthSuccess = (isNewSignup = false) => {
     shouldShowWelcomeRef.current = true;
+    if (isNewSignup) {
+      justSignedUpRef.current = true;
+      setShowFlowers(true);
+    }
     setWelcomeOpen(true);
     setView('home');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -349,11 +371,11 @@ function MainApp() {
   // Mandatory Sign Up / Sign In gate for unauthenticated visitors
   if (!userProfile) {
     return (
-      <div className="min-h-screen bg-[#F4F3EF] flex flex-col">
+      <div className="min-h-screen bg-[#051310] flex flex-col">
         <OfflineStatusBanner />
         <PWAInstallBanner />
         <PWAUpdateBanner />
-        <div className="flex-1 flex flex-col justify-center">
+        <div className="flex-1 flex flex-col">
           {authError && (
             <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 w-full">
               <div className="bg-[#FAF0F0] border border-[#9A3434]/30 text-[#9A3434] text-sm px-4 py-3 rounded-xl flex items-center justify-between gap-4 leading-[2.2]">
@@ -383,29 +405,21 @@ function MainApp() {
     );
   }
 
-  const VIEW_BG_MAP: Record<AppView, string> = {
-    home: 'bg-[#F3F7F4]',
-    guide: 'bg-[#EEF6F6]',
-    stage: 'bg-[#F5F4EC]',
-    curriculum: 'bg-[#F4F6EF]',
-    books: 'bg-[#FAF2F3]',
-    conjugator: 'bg-[#EFF3FA]',
-    standings: 'bg-[#FAF5E6]',
-    certificate: 'bg-[#F9F6EE]',
-    chapter: 'bg-[#F7F5EF]',
-    teacher: 'bg-[#F1F4F8]',
-    auth: 'bg-[#F4F3EF]',
-    profile: 'bg-[#F4F3EF]',
-  };
-
   return (
-    <div className={`min-h-screen flex flex-col text-[#1A211F] transition-colors duration-300 ${VIEW_BG_MAP[view] || 'bg-[#F6F4EE]'}`}>
+    <div
+      dir={t.dir}
+      className="min-h-screen flex flex-col islamic-bg text-[#1A211F] dark:text-[#F0ECE1] transition-colors duration-300"
+    >
       <FlowerShower active={showFlowers} onComplete={() => setShowFlowers(false)} />
 
       <Header
         currentView={view}
         activeStageId={activeStageId}
         t={t}
+        lang={lang}
+        onToggleLang={handleToggleLang}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onNavigate={handleNavigate}
         onOpenStage={handleOpenStage}
         onOpenChapter={handleOpenChapter}
@@ -449,9 +463,9 @@ function MainApp() {
           <HomeView
             user={userProfile}
             isTeacher={isTeacher}
+            lang={lang}
             t={t}
             onNavigate={handleNavigate}
-            onOpenStage={handleOpenStage}
             onOpenAuth={handleOpenAuth}
           />
         )}
@@ -461,6 +475,17 @@ function MainApp() {
             t={t}
             onNavigate={handleNavigate}
             onOpenStage={handleOpenStage}
+          />
+        )}
+
+        {view === 'levels' && (
+          <LevelsHubView
+            user={userProfile}
+            isTeacher={isTeacher}
+            lang={lang}
+            t={t}
+            onOpenStage={handleOpenStage}
+            onNavigate={handleNavigate}
           />
         )}
 
@@ -476,7 +501,7 @@ function MainApp() {
             onOpenChapter={handleOpenChapter}
             onRulesLevelCompleted={handleRulesLevelCompleted}
             onOpenConjugator={() => handleNavigate('conjugator')}
-            onGoHome={() => handleNavigate('home')}
+            onGoHome={() => handleNavigate('levels')}
           />
         )}
 
@@ -515,8 +540,22 @@ function MainApp() {
           <ConjugatorView userId={userProfile?.uid} isTeacher={isTeacher} />
         )}
 
+        {view === 'mistakes' && (
+          <MistakeNotebookView
+            userId={userProfile?.uid}
+            lang={lang}
+            t={t}
+            onNavigate={handleNavigate}
+          />
+        )}
+
         {view === 'standings' && (
-          <StandingsView user={userProfile} onSignIn={() => handleOpenAuth('signin')} />
+          <StandingsView
+            user={userProfile}
+            lang={lang}
+            t={t}
+            onSignIn={() => handleOpenAuth('signin')}
+          />
         )}
 
         {view === 'certificate' && (
@@ -540,9 +579,9 @@ function MainApp() {
             <HomeView
               user={userProfile}
               isTeacher={false}
+              lang={lang}
               t={t}
               onNavigate={handleNavigate}
-              onOpenStage={handleOpenStage}
               onOpenAuth={handleOpenAuth}
             />
           )
@@ -573,16 +612,16 @@ function MainApp() {
         )}
       </main>
 
-      <footer className="border-t border-[#DED9CC] bg-[#EFECE4]/60 py-6 px-4 sm:px-6 no-print">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-[#525E59]">
-          <p className="font-editorial text-[20px] sm:text-[24px] font-bold text-[#0F3D34] py-1 overflow-visible">
+      <footer className="border-t border-[#DED9CC] dark:border-[#1E332E] bg-[#EFECE4]/70 dark:bg-[#0B1412]/80 backdrop-blur-sm py-6 px-4 sm:px-6 no-print transition-colors">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-[#525E59] dark:text-[#B5C4BE]">
+          <p className="font-editorial text-[20px] sm:text-[24px] font-bold text-[#0F3D34] dark:text-[#F2D58C] py-1 overflow-visible">
             {t.brand}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => handleNavigate('guide')}
-              className="touch-btn px-2 hover:text-[#0F3D34] cursor-pointer"
+              className="touch-btn px-2 hover:text-[#0F3D34] dark:hover:text-[#F2D58C] cursor-pointer"
             >
               {t.navGuide}
             </button>
@@ -591,39 +630,46 @@ function MainApp() {
                 key={st.id}
                 type="button"
                 onClick={() => handleOpenStage(st.id)}
-                className="touch-btn px-2 hover:text-[#0F3D34] cursor-pointer"
+                className="touch-btn px-2 hover:text-[#0F3D34] dark:hover:text-[#F2D58C] cursor-pointer"
               >
-                {t.stageWord} {toUrduDigits(idx + 1)}
+                {t.stageWord} {lang === 'ur' ? toUrduDigits(idx + 1) : idx + 1}
               </button>
             ))}
             <button
               type="button"
               onClick={() => handleNavigate('books')}
-              className="touch-btn px-2 hover:text-[#0F3D34] cursor-pointer"
+              className="touch-btn px-2 hover:text-[#0F3D34] dark:hover:text-[#F2D58C] cursor-pointer"
             >
               {t.navBooks}
             </button>
             <button
               type="button"
               onClick={() => handleNavigate('conjugator')}
-              className="touch-btn px-2 hover:text-[#0F3D34] cursor-pointer"
+              className="touch-btn px-2 hover:text-[#0F3D34] dark:hover:text-[#F2D58C] cursor-pointer"
             >
               {t.navConjugator}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNavigate('mistakes')}
+              className="touch-btn px-2 hover:text-[#0F3D34] dark:hover:text-[#F2D58C] cursor-pointer"
+            >
+              {t.navMistakes}
             </button>
             {isTeacher && (
               <button
                 type="button"
                 onClick={() => handleNavigate('teacher')}
-                className="touch-btn px-2 hover:text-[#0F3D34] cursor-pointer"
+                className="touch-btn px-2 hover:text-[#0F3D34] dark:hover:text-[#F2D58C] cursor-pointer"
               >
                 {t.navTeacher}
               </button>
             )}
-            <InlineWhatsAppLink label="رابطہ کریں" />
+            <InlineWhatsAppLink label={lang === 'ur' ? 'رابطہ کریں' : 'Contact'} />
           </div>
         </div>
-        <p dir="ltr" className="text-center text-[11px] sm:text-xs font-ui text-[#525E59] mt-4 pt-3 border-t border-[#DED9CC]/60">
-          Developed by <span className="font-semibold text-[#0F3D34]">Muhammad Muzammil Hussain</span>
+        <p dir="ltr" className="text-center text-[11px] sm:text-xs font-ui text-[#525E59] dark:text-[#A8B6B0] mt-4 pt-3 border-t border-[#DED9CC]/60 dark:border-[#1E332E]">
+          Developed by <span className="font-semibold text-[#0F3D34] dark:text-[#F2D58C]">Muhammad Muzammil Hussain</span>
         </p>
       </footer>
       <FloatingWhatsAppButton />

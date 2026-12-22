@@ -21,7 +21,8 @@ import { HARAKAAT_KEYS } from '../data/conjugatorData';
 import { CURRICULUM_STAGES } from '../data/curriculum';
 import { buildChapterExam20, EXAM_DURATION_SECONDS } from '../lib/examBuilder';
 import { compressDataUrl, compressNotebookImage, formatBytesUrdu } from '../lib/imageUtils';
-import { speakArabic, formatTimestampUrdu } from '../lib/speech';
+import { speakArabic, speakUrdu, formatTimestampUrdu } from '../lib/speech';
+import { addMistake } from '../lib/mistakeNotebook';
 import {
   addBookmark,
   fetchSubmissionPhoto,
@@ -153,6 +154,25 @@ export function ChapterView({
       );
       const objTotal = objQuestions.length;
       const objPassed = objScore >= exam.objectivePassScore; // 5/5 (90%+)
+
+      // Automatically save missed objective questions to Mistake Notebook
+      objQuestions.forEach((q, idx) => {
+        const picked = answerList[idx];
+        if (picked !== q.correctIndex) {
+          addMistake(user?.uid, {
+            id: `ch-${chapter.id}-${q.id}`,
+            source: 'chapter',
+            sourceTitle: chapter.title,
+            question: q.question,
+            arabicPrompt: q.arabicPrompt,
+            yourAnswer: picked >= 0 ? q.options[picked] : 'خالی چھوڑا گیا',
+            correctAnswer: q.options[q.correctIndex],
+            explanation: q.explanation,
+            options: [...q.options],
+            correctOptionIndex: q.correctIndex,
+          });
+        }
+      });
 
       setExamSaving(true);
       setExamSubmitted(true);
@@ -489,10 +509,22 @@ export function ChapterView({
           </div>
 
           <div className="space-y-4">
-            <h2 className="font-editorial text-2xl font-bold text-[#0F3D34]">
-              {activeLessonSection.heading}
-            </h2>
-            <p className="text-sm sm:text-base text-[#343E3B] leading-[2]">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <h2 className="font-editorial text-2xl font-bold text-[#0F3D34] dark:text-[#F2D58C]">
+                {activeLessonSection.heading}
+              </h2>
+              <button
+                type="button"
+                onClick={() =>
+                  speakUrdu(`${activeLessonSection.heading}. ${activeLessonSection.body}`)
+                }
+                className="touch-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#E7F0ED] dark:bg-[#193B33] hover:bg-[#d8e7e2] text-[#0F3D34] dark:text-[#A9DFCE] text-xs font-bold cursor-pointer shrink-0"
+              >
+                <Volume2 className="w-4 h-4 shrink-0" />
+                <span>سبق سنیں</span>
+              </button>
+            </div>
+            <p className="text-sm sm:text-base text-[#343E3B] dark:text-[#D9E0DC] leading-[2]">
               {activeLessonSection.body}
             </p>
 
@@ -812,7 +844,7 @@ export function ChapterView({
 
               {!examSubmitted && selectedAnswers[activeObjQ.id] !== undefined && (
                 <p className="text-xs text-[#6B4E16] bg-[#FAF6EA] border border-[#DEC98A] rounded-lg px-3 py-2">
-                  🔒 آپ کا جواب لاک ہو چکا ہے — معروضی جواب منتخب ہونے کے بعد تبدیل نہیں کیا جا سکتا۔
+                  آپ کا جواب محفوظ ہو چکا ہے — منتخب ہونے کے بعد تبدیل نہیں کیا جا سکتا۔
                 </p>
               )}
 

@@ -76,13 +76,12 @@ export function CurriculumView({
           />
         )}
         <div className="relative z-10 bg-gradient-to-l from-[#0F3D34]/92 via-[#0F3D34]/75 to-[#0F3D34]/45 flex flex-col justify-end p-6 sm:p-8 text-white space-y-2 min-h-[210px]">
-          <p className="text-sm text-white/90">5 درجات · ترتیب وار نصاب · 90% امتحان پر اگلا درجہ</p>
+          <p className="text-sm text-white/90">۵ درجات · ترتیب وار نصاب</p>
           <h1 className="font-editorial text-[26px] sm:text-[30px] font-bold text-white">
-            مکمل 12 اسباق اور 81 صرفی قوانین
+            مکمل نصاب اور اسباق
           </h1>
           <p className="text-white/90 max-w-2xl leading-[2.1]">
-            ہر سبق میں آسان تعریف، مثالیں، جدول، مشق اور 45 منٹ کا امتحان (5 معروضی + 15 مشقی) شامل
-            ہے۔ درجہ 4 میں 81 قوانین PDF کے ساتھ ایک ایک کر کے پڑھیں۔
+            ہر سبق میں آسان تعریف، مثالیں، جدول، مشق اور امتحان شامل ہے۔
           </p>
         </div>
       </div>
@@ -143,18 +142,17 @@ export function CurriculumView({
                 ) : !rulesLockInfo.unlocked ? (
                   <span className="inline-flex items-center gap-1 text-[#9A3434] font-bold">
                     <Lock className="w-4 h-4 shrink-0" />
-                    <span className="font-ui">LOCK 🔒</span>
+                    <span>بند ہے</span>
                   </span>
                 ) : null}
               </div>
 
               <h2 className="font-editorial text-[24px] font-bold text-[#2D171E] group-hover:text-[#5B2333] inline-flex items-center gap-2">
                 <BookOpen className="w-5 h-5 shrink-0" />
-                <span>81 صرفی قوانین (8 ابواب)</span>
+                <span>صرفی قوانین</span>
               </h2>
               <p className="text-sm text-[#525E59] leading-[2.1]">
-                صحیح، مہموز، مضاعف و ادغام، مثال، اجوف، ناقص، لفیف اور اسماء مشتقہ کے تمام 81 قوانین
-                — ہر قانون کے ساتھ واجب/جائز حکم، مشق اور امتحان۔
+                مہموز، مضاعف، مثال، اجوف، ناقص، لفیف اور اسماء مشتقہ کے قواعد، مشقیں اور امتحانات۔
               </p>
             </div>
 
@@ -213,7 +211,7 @@ export function CurriculumView({
                   ) : locked ? (
                     <span className="inline-flex items-center gap-1 text-[#9A3434] font-bold">
                       <Lock className="w-4 h-4 shrink-0" />
-                      <span className="font-ui">LOCK 🔒</span>
+                      <span>بند ہے</span>
                     </span>
                   ) : null}
                 </div>

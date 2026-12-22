@@ -30,7 +30,7 @@ const PALETTE: Array<{ color: string; secondary: string; variant: PetalSpec['var
 export function FlowerShower({ active, onComplete }: FlowerShowerProps) {
   const petals = useMemo<PetalSpec[]>(() => {
     const items: PetalSpec[] = [];
-    for (let i = 0; i < 56; i++) {
+    for (let i = 0; i < 64; i++) {
       const style = PALETTE[i % PALETTE.length];
       // Deterministic pseudo-random distribution across viewport
       const seed = Math.sin(i * 12.9898) * 43758.5453;
@@ -57,7 +57,7 @@ export function FlowerShower({ active, onComplete }: FlowerShowerProps) {
     if (!active) return;
     const timer = window.setTimeout(() => {
       onComplete?.();
-    }, 6800);
+    }, 7600);
     return () => window.clearTimeout(timer);
   }, [active, onComplete]);
 
@@ -65,7 +65,7 @@ export function FlowerShower({ active, onComplete }: FlowerShowerProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[70] pointer-events-none overflow-hidden no-print"
+      className="fixed inset-0 z-[90] pointer-events-none overflow-hidden no-print"
       aria-hidden="true"
     >
       {petals.map((p) => (

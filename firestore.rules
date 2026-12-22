@@ -436,7 +436,7 @@ service cloud.firestore {
       isSafeString(data.chapterId, 1, 40) &&
       isSafeString(data.chapterTitle, 1, 160) &&
       isValidIntRange(data.questionIndex, 0, 15) &&
-      data.status in ['approved', 'needs_revision', 'certificate_approved', 'certificate_rejected'] &&
+      data.status in ['approved', 'needs_revision', 'certificate_approved', 'certificate_rejected', 'teacher_message'] &&
       isValidIntRange(data.teacherScore, 0, 100) &&
       isSafeString(data.message, 1, 1500) &&
       data.read is bool &&

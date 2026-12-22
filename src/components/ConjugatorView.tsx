@@ -35,6 +35,8 @@ import {
   type MaadiTypeId,
 } from '../lib/maadiTypes';
 import { speakArabic } from '../lib/speech';
+import { addMistake } from '../lib/mistakeNotebook';
+import { formatUrduFraction, toUrduDigits } from '../lib/numerals';
 import { OFFLINE_ERROR_URDU, isBrowserOnline } from '../hooks/usePWA';
 import {
   isVoiceRecognitionSupported,
@@ -47,7 +49,7 @@ interface ConjugatorViewProps {
   isTeacher?: boolean;
 }
 
-type MainPage = 'maadi_lesson' | 'gardans' | 'seegha_exam';
+type MainPage = 'menu' | 'maadi_lesson' | 'gardans' | 'seegha_exam';
 type GardanTense = MaadiTypeId | 'mudari';
 type FieldKey = 'wazn' | 'seegha' | 'bahs' | 'shashAqsam' | 'haftAqsam' | 'bab';
 
@@ -126,7 +128,7 @@ function checkField(q: SeeghaQuestion, key: FieldKey, userVal: string): SarfMatc
 }
 
 export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProps) {
-  const [page, setPage] = useState<MainPage>('maadi_lesson');
+  const [page, setPage] = useState<MainPage>('menu');
   const [progress, setProgress] = useState<GardanProgress>(() => loadProgress(userId));
 
   // Page 1 (6 Maadi Types Lesson)
@@ -136,6 +138,11 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
   const [categoryFilter, setCategoryFilter] = useState<BabCategory>('thulathi_mujarrad');
   const [selectedId, setSelectedId] = useState(ALL_ABWAB_GARDAN[0].id);
   const [gardanTense, setGardanTense] = useState<GardanTense>('mutlaq');
+  const [selectedForm, setSelectedForm] = useState<{
+    index: number;
+    seegha: string;
+    label: string;
+  } | null>(null);
 
   // Page 3 (Seegha Exam - one question at a time + collapsible guide)
   const [guideOpen, setGuideOpen] = useState(false);
@@ -316,9 +323,22 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
     for (const q of bab.seeghaQuestions) {
       const qRes = {} as Record<FieldKey, SarfMatchResult>;
       for (const f of PARSE_FIELDS) {
-        const res = checkField(q, f.key, answers[q.id]?.[f.key] ?? '');
+        const userVal = answers[q.id]?.[f.key] ?? '';
+        const res = checkField(q, f.key, userVal);
         qRes[f.key] = res;
-        if (res.matched) correctFields += 1;
+        if (res.matched) {
+          correctFields += 1;
+        } else {
+          addMistake(userId, {
+            id: `conj-${bab.id}-${q.id}-${f.key}`,
+            source: 'conjugator',
+            sourceTitle: `${bab.babName} — ${f.label}`,
+            question: `صیغہ «${q.word}» کا ${f.label} بتائیں`,
+            arabicPrompt: q.word,
+            yourAnswer: userVal || 'خالی چھوڑا گیا',
+            correctAnswer: q[f.key],
+          });
+        }
       }
       details[q.id] = qRes;
     }
@@ -375,49 +395,112 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
   const activeQuestion = bab.seeghaQuestions[activeQIndex] ?? bab.seeghaQuestions[0];
   const passedCount = progress.passedIds.length;
 
+  const SUB_PAGE_TITLES: Record<Exclude<MainPage, 'menu'>, string> = {
+    maadi_lesson: 'ماضی کی ۶ اقسام',
+    gardans: 'گردانیں (۲۲ ابواب)',
+    seegha_exam: 'صیغے حل کریں',
+  };
+
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 pb-16 space-y-5 page-enter">
       {/* Compact Indigo-Slate Header Strip */}
       <div className="bg-gradient-to-l from-[#1E3A5F] via-[#274A78] to-[#162C49] text-white rounded-2xl px-6 py-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-white">
-            🔄 گردانیں، ماضی کی اقسام اور صیغہ پہچان
+            {page === 'menu' ? 'گردان و اجراء' : `گردان و اجراء — ${SUB_PAGE_TITLES[page]}`}
           </h1>
-          <p className="text-sm text-[#DCE7F5]">
-            تیسیر ابواب الصرف کے 22 ابواب · مکمل:{' '}
+          <p className="text-sm text-[#DCE7F5] leading-[2.1]">
+            تیسیر ابواب الصرف کے {toUrduDigits(22)} ابواب · مکمل:{' '}
             <strong className="text-[#E8C872] ltr-frac">
-              {passedCount}/{ALL_ABWAB_GARDAN.length}
+              {formatUrduFraction(passedCount, ALL_ABWAB_GARDAN.length)}
             </strong>{' '}
-            · 90% پر اگلی گردان Unlock
+            · {toUrduDigits(90)}٪ پر اگلی گردان کھلتی ہے
           </p>
         </div>
 
-        {/* 3 Separate Clean Sub-Page Tabs */}
-        <div className="flex flex-wrap gap-1.5 bg-white/10 p-1 rounded-xl shrink-0">
+        {page !== 'menu' && (
+          <button
+            type="button"
+            onClick={() => {
+              stopListening();
+              setPage('menu');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="touch-btn inline-flex items-center gap-2 px-4 py-2.5 bg-white/15 hover:bg-white/25 text-white text-sm font-bold rounded-xl transition-colors cursor-pointer shrink-0 self-start sm:self-center"
+          >
+            <ArrowRight className="w-4 h-4 shrink-0" />
+            <span>گردان و اجراء کے مینو پر واپس</span>
+          </button>
+        )}
+      </div>
+
+      {/* ──────────────────────────────────────────────
+          MENU HUB: گردان و اجراء کے ۳ صفحات
+          ────────────────────────────────────────────── */}
+      {page === 'menu' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 pt-1">
           {[
-            { id: 'maadi_lesson' as MainPage, label: '1. ماضی کی 6 اقسام', icon: BookOpen },
-            { id: 'gardans' as MainPage, label: '2. گردانیں (22 ابواب)', icon: BookOpenCheck },
-            { id: 'seegha_exam' as MainPage, label: '3. صیغے حل کریں', icon: PenTool },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = page === tab.id;
+            {
+              id: 'maadi_lesson' as const,
+              order: '۱',
+              title: 'ماضی کی ۶ اقسام',
+              desc: 'ماضی مطلق، قریب، بعید، استمراری، احتمالی اور تمنائی کے قواعد اور ۱۴ صیغوں کی مثالیں۔',
+              action: 'اسباق کھولیں',
+              icon: BookOpen,
+            },
+            {
+              id: 'gardans' as const,
+              order: '۲',
+              title: 'گردانیں (۲۲ ابواب)',
+              desc: 'ثلاثی مجرد، مزید فیہ، رباعی مجرد اور رباعی مزید فیہ کے تمام ۲۲ ابواب کی مکمل گردانیں۔',
+              action: 'گردانیں دیکھیں',
+              icon: BookOpenCheck,
+            },
+            {
+              id: 'seegha_exam' as const,
+              order: '۳',
+              title: 'صیغے حل کریں',
+              desc: 'بر وزن، صیغہ، بحث، شش اقسام، ہفت اقسام اور از باب کی تحریری و صوتی مشق اور امتحان۔',
+              action: 'مشق شروع کریں',
+              icon: PenTool,
+            },
+          ].map((item) => {
+            const Icon = item.icon;
             return (
               <button
-                key={tab.id}
-                onClick={() => setPage(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                  active
-                    ? 'bg-[#E8C872] text-[#162C49]'
-                    : 'text-white/90 hover:bg-white/15'
-                }`}
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setPage(item.id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="bg-white border border-[#C9D6E6] hover:border-[#1E3A5F] rounded-2xl p-6 text-start flex flex-col justify-between gap-5 transition-all hover:shadow-sm cursor-pointer group"
               >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="w-11 h-11 rounded-xl bg-[#EEF3FA] text-[#1E3A5F] flex items-center justify-center">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <span className="text-xs font-bold text-[#4A607A]">
+                      صفحہ {item.order}
+                    </span>
+                  </div>
+                  <h2 className="font-editorial text-[22px] font-bold text-[#162C49] group-hover:text-[#1E3A5F]">
+                    {item.title}
+                  </h2>
+                  <p className="text-sm text-[#394B61] leading-[2.2]">
+                    {item.desc}
+                  </p>
+                </div>
+                <div className="pt-3 border-t border-[#E3EAF3] flex items-center justify-between text-sm font-bold text-[#1E3A5F]">
+                  <span>{item.action}</span>
+                  <ArrowLeft className="w-4 h-4 shrink-0" />
+                </div>
               </button>
             );
           })}
         </div>
-      </div>
+      )}
 
       {/* ──────────────────────────────────────────────
           PAGE 1: ماضی کی ۶ اقسام (سبق اور بنانے کا طریقہ)
@@ -511,7 +594,7 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
                 onClick={() => setPage('seegha_exam')}
                 className="px-4 py-2 bg-[#1E3A5F] hover:bg-[#274A78] text-white text-xs sm:text-sm font-semibold rounded-lg cursor-pointer"
               >
-                ✍️ صیغے حل کریں پر جائیں
+                صیغے حل کریں پر جائیں
               </button>
             </div>
           </div>
@@ -561,7 +644,7 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
                   >
                     <span className="font-arabic text-sm">{item.babName}</span>
                     {passed ? (
-                      <span className="text-[10px]">✅</span>
+                      <span className="text-[10px]">مکمل</span>
                     ) : !unlocked ? (
                       <Lock className="w-3 h-3 text-[#9A3434]" />
                     ) : null}
@@ -638,24 +721,64 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
               {gardanRuleMeta ? gardanRuleMeta.formulaText : MUDARI_FORMATION_RULE}
             </div>
 
+            {/* Selected Sigha Meaning & Pronunciation Card */}
+            {selectedForm && (
+              <div className="bg-[#E7F0ED] dark:bg-[#17332C] border border-[#0F3D34]/25 dark:border-[#2C5C50] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 lesson-celebrate">
+                <div className="space-y-1">
+                  <p className="text-xs font-bold text-[#0F3D34] dark:text-[#A9DFCE]">
+                    {gardanRuleMeta ? gardanRuleMeta.title : 'فعل مضارع'} · {bab.babName}
+                  </p>
+                  <p className="font-arabic text-2xl font-bold text-[#0F3D34] dark:text-[#F2D58C]">
+                    {selectedForm.seegha}
+                  </p>
+                  <p className="text-xs sm:text-sm text-[#1A211F] dark:text-[#E5E2D8] leading-[2]">
+                    <strong>صیغہ:</strong> {selectedForm.label} · <strong>مادہ و معنی:</strong>{' '}
+                    {bab.root} ({bab.meaning})
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => speakArabic(selectedForm.seegha)}
+                  className="touch-btn inline-flex items-center gap-1.5 px-4 py-2 bg-[#0F3D34] hover:bg-[#175246] text-white text-xs font-bold rounded-xl cursor-pointer shrink-0"
+                >
+                  <Volume2 className="w-4 h-4 shrink-0" />
+                  <span>تلفظ سنیں</span>
+                </button>
+              </div>
+            )}
+
             {/* 14-Form Conjugation Table (horizontally scrollable on narrow screens) */}
             <div className="scroll-table-wrap">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 min-w-[280px]">
-              {gardanForms.map((item, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => speakArabic(item.seegha)}
-                  className="bg-[#F6F9FD] hover:bg-[#E7EEF8] border border-[#D5E0EE] rounded-lg px-3.5 py-2 flex items-center justify-between gap-2 transition-colors cursor-pointer"
-                >
-                  <span className="text-[11px] text-[#4A607A] truncate">
-                    <strong className="text-[#1E3A5F] me-1 tabular-nums">{idx + 1}.</strong>
-                    {item.label}
-                  </span>
-                  <span className="font-arabic text-lg text-[#1E3A5F] shrink-0">
-                    {item.seegha}
-                  </span>
-                </button>
-              ))}
+              {gardanForms.map((item, idx) => {
+                const isSelected =
+                  selectedForm?.index === idx && selectedForm?.seegha === item.seegha;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => {
+                      setSelectedForm({ index: idx, seegha: item.seegha, label: item.label });
+                      speakArabic(item.seegha);
+                    }}
+                    className={`border rounded-lg px-3.5 py-2 flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#E7F0ED] dark:bg-[#1B3D35] border-[#0F3D34] dark:border-[#E5BC5E]'
+                        : 'bg-[#F6F9FD] dark:bg-[#14221F] hover:bg-[#E7EEF8] dark:hover:bg-[#1A2F2A] border-[#D5E0EE] dark:border-[#243B35]'
+                    }`}
+                  >
+                    <span className="text-[11px] text-[#4A607A] dark:text-[#C5D1CC] truncate">
+                      <strong className="text-[#1E3A5F] dark:text-[#E5BC5E] me-1 tabular-nums">
+                        {idx + 1}.
+                      </strong>
+                      {item.label}
+                    </span>
+                    <span className="font-arabic text-lg text-[#1E3A5F] dark:text-[#F2D58C] shrink-0">
+                      {item.seegha}
+                    </span>
+                  </button>
+                );
+              })}
               </div>
             </div>
 
@@ -664,7 +787,7 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
                 onClick={() => setPage('seegha_exam')}
                 className="px-5 py-2 bg-[#1E3A5F] hover:bg-[#274A78] text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer"
               >
-                ✍️ اب اس باب کے ۵ صیغے حل کریں ←
+                اب اس باب کے ۵ صیغے حل کریں ←
               </button>
             </div>
           </div>
@@ -683,7 +806,7 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
               className="w-full px-5 py-3 bg-[#EEF3FA] hover:bg-[#E4ECF6] flex items-center justify-between text-start cursor-pointer"
             >
               <span className="text-sm font-bold text-[#1E3A5F]">
-                ℹ️ مقدمہ علم الصرف، ہدایات اور حل کرنے کا طریقہ ({bab.babName})
+                ہدایات اور حل کرنے کا طریقہ ({bab.babName})
               </span>
               {guideOpen ? (
                 <ChevronUp className="w-4 h-4 text-[#1E3A5F]" />
@@ -694,12 +817,10 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
             {guideOpen && (
               <div className="p-4 sm:p-5 space-y-3 text-xs sm:text-sm text-[#394B61] leading-[1.95]">
                 <p>
-                  <strong>ہدایت:</strong> ہر باب کے 5 صیغے حل کرنے کے لیے{' '}
+                  <strong>ہدایت:</strong> ہر باب کے ۵ صیغے حل کرنے کے لیے{' '}
                   <strong>صیغہ، شش اقسام، ہفت اقسام اور از باب</strong> فہرست سے منتخب کریں، اور{' '}
-                  <strong>بر وزن</strong> و <strong>بحث</strong> ٹائپ کریں (معمولی املا کے فرق پر
-                  نمبر نہیں کٹیں گے اور اعراب لکھنا ضروری نہیں)۔{' '}
-                  <strong className="ltr-frac">90% (27/30)</strong> خانے درست ہونے پر اگلی گردان{' '}
-                  <strong>Unlock</strong> ہو گی۔
+                  <strong>بر وزن</strong> و <strong>بحث</strong> ٹائپ کریں یا بول کر بتائیں (اعراب لکھنا ضروری نہیں)۔{' '}
+                  <strong className="ltr-frac">90% (27/30)</strong> خانے درست ہونے پر اگلی گردان کھل جائے گی۔
                 </p>
                 <div className="bg-[#FAF6EA] border border-[#DEC98A] rounded-xl p-3.5">
                   <p className="font-bold text-[#6B4E16] mb-2">
@@ -739,7 +860,7 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
                     const passed = progress.passedIds.includes(b.id);
                     return (
                       <option key={b.id} value={b.id} disabled={!unlocked}>
-                        {b.order}. {b.babName} ({b.maadi}) {passed ? '✅' : !unlocked ? '🔒 LOCK' : ''}
+                        {b.order}. {b.babName} ({b.maadi}) {passed ? '(مکمل)' : !unlocked ? '(بند ہے)' : ''}
                       </option>
                     );
                   })}
@@ -974,7 +1095,7 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
                     onClick={handleGradeExam}
                     className="px-5 py-2.5 bg-[#1E3A5F] hover:bg-[#274A78] text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer"
                   >
-                    ✅ جوابات چیک کریں
+                    جوابات چیک کریں
                   </button>
                 </div>
               </div>
@@ -991,8 +1112,8 @@ export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProp
                 <div>
                   <p className="font-bold text-sm sm:text-base">
                     {submittedResult.passed
-                      ? `🎉 ماشاءاللہ! آپ کامیاب ہو گئے (${submittedResult.percent}%)`
-                      : `ابھی ۹۰٪ مکمل نہیں ہوا (${submittedResult.percent}%)`}
+                      ? `ماشاءاللہ! آپ کامیاب ہو گئے (${toUrduDigits(submittedResult.percent)}٪)`
+                      : `ابھی ۹۰٪ مکمل نہیں ہوا (${toUrduDigits(submittedResult.percent)}٪)`}
                   </p>
                   <p className="text-sm">
                     درست خانے:{' '}

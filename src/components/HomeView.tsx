@@ -1,52 +1,67 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   Award,
+  BookMarked,
   BookOpen,
+  BookX,
   ChevronLeft,
   ChevronRight,
+  Compass,
   Flame,
-  Lock,
+  GraduationCap,
+  Layers,
   Pause,
   Play,
+  Repeat2,
+  ShieldCheck,
   Sun,
+  Trophy,
 } from 'lucide-react';
-import { ALL_CHAPTERS, CURRICULUM_STAGES, RULES_LEVEL_COMPLETE_ID } from '../data/curriculum';
+import { DailyCard } from './DailyCard';
+import { ALL_CHAPTERS, RULES_LEVEL_COMPLETE_ID } from '../data/curriculum';
 import { KNOWLEDGE_SLIDES } from '../data/knowledgeGallery';
-import { ALL_SARFI_QAWANIN } from '../data/sarfiQawanin';
-import type { UIStrings } from '../lib/i18n';
+import type { AppLanguage, UIStrings } from '../lib/i18n';
+import { loadMistakes } from '../lib/mistakeNotebook';
 import { getNextRank } from '../lib/ranks';
 import { formatUrduFraction, toUrduDigits } from '../lib/numerals';
-import { getStageLockInfo } from '../lib/stageUnlock';
-import type { AppView, StageId, UserProfile } from '../types/sarf';
+import type { AppView, UserProfile } from '../types/sarf';
 
 interface HomeViewProps {
   user: UserProfile | null;
   isTeacher: boolean;
+  lang: AppLanguage;
   t: UIStrings;
   onNavigate: (view: AppView) => void;
-  onOpenStage: (stageId: StageId) => void;
   onOpenAuth: (tab: 'signin' | 'signup') => void;
 }
 
 export function HomeView({
   user,
   isTeacher,
+  lang,
   t,
   onNavigate,
-  onOpenStage,
 }: HomeViewProps) {
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
   const [failedSlides, setFailedSlides] = useState<Record<number, boolean>>({});
+  const [mistakeCount, setMistakeCount] = useState<number>(() => loadMistakes(user?.uid).length);
+
+  useEffect(() => {
+    const refresh = () => setMistakeCount(loadMistakes(user?.uid).length);
+    refresh();
+    window.addEventListener('maktab-mistakes-updated', refresh);
+    return () => window.removeEventListener('maktab-mistakes-updated', refresh);
+  }, [user?.uid]);
 
   const rankInfo = getNextRank(user?.knowledgeLights ?? 0);
   const completed = user?.completedChapters ?? [];
   const totalSlides = KNOWLEDGE_SLIDES.length;
   const currentSlide = KNOWLEDGE_SLIDES[activeSlide];
 
-  // Auto-advance the 10-image gallery smoothly
   useEffect(() => {
     if (!isPlaying || isHovered) return;
     if (
@@ -61,41 +76,41 @@ export function HomeView({
     return () => window.clearInterval(timer);
   }, [isPlaying, isHovered, totalSlides]);
 
-  const goPrev = () => {
-    setActiveSlide((prev) => (prev - 1 + totalSlides) % totalSlides);
-  };
+  const goPrev = () => setActiveSlide((prev) => (prev - 1 + totalSlides) % totalSlides);
+  const goNext = () => setActiveSlide((prev) => (prev + 1) % totalSlides);
 
-  const goNext = () => {
-    setActiveSlide((prev) => (prev + 1) % totalSlides);
-  };
+  const ForwardIcon = t.dir === 'rtl' ? ArrowLeft : ArrowRight;
 
   return (
-    <div className="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-10 pb-16 space-y-8 sm:space-y-12 page-enter">
-      {/* Grounded Editorial Hero + 10-Image Auto-Sliding Knowledge Gallery */}
+    <div
+      dir={t.dir}
+      className="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-10 pb-16 space-y-8 sm:space-y-10 page-enter"
+    >
+      {/* Hero + 10-Image Auto-Sliding Knowledge Gallery */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-stretch">
-        <div className="lg:col-span-6 flex flex-col justify-center space-y-4 sm:space-y-5 bg-white/90 border border-[#CFE0D8] rounded-2xl p-4 sm:p-8 shadow-xs">
-          <h1 className="font-editorial text-[21px] sm:text-[28px] lg:text-[30px] font-bold text-[#0F3D34] leading-[1.95]">
+        <div className="lg:col-span-6 glass-card flex flex-col justify-center space-y-4 sm:space-y-5 border border-[#CFE0D8] dark:border-[#254039] rounded-2xl p-5 sm:p-8">
+          <h1 className="font-editorial text-[21px] sm:text-[28px] lg:text-[30px] font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[1.95]">
             {t.homeTitle}
           </h1>
 
-          <p className="text-[14px] sm:text-[16px] text-[#525E59] leading-[2.05] max-w-xl">
+          <p className="text-[14px] sm:text-[16px] text-[#525E59] dark:text-[#C5D1CC] leading-[2.05] max-w-xl">
             {t.homeDesc}
           </p>
 
           <div className="pt-1 flex flex-wrap items-center gap-2.5 sm:gap-3">
             <button
               type="button"
-              onClick={() => onOpenStage('foundation')}
-              className="touch-btn inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 bg-[#0F3D34] hover:bg-[#175246] text-white text-xs sm:text-sm font-bold rounded-xl transition-colors cursor-pointer"
+              onClick={() => onNavigate('levels')}
+              className="touch-btn inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 bg-[#0F3D34] hover:bg-[#175246] text-white text-xs sm:text-sm font-bold rounded-xl transition-all hover:-translate-y-0.5 shadow-sm cursor-pointer"
             >
               <span>{t.homeStartBtn}</span>
-              <ArrowLeft className="w-4 h-4 shrink-0" />
+              <ForwardIcon className="w-4 h-4 shrink-0" />
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('guide')}
-              className="touch-btn inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold text-[#0F3D34] bg-[#E7F0ED] hover:bg-[#d8e7e2] rounded-xl transition-colors cursor-pointer"
+              className="touch-btn inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold text-[#0F3D34] dark:text-[#D9ECE5] bg-[#E7F0ED] dark:bg-[#19332D] hover:bg-[#d8e7e2] dark:hover:bg-[#23453D] rounded-xl transition-colors cursor-pointer"
             >
               <span>{t.homeGuideBtn}</span>
             </button>
@@ -103,7 +118,7 @@ export function HomeView({
             <button
               type="button"
               onClick={() => onNavigate('books')}
-              className="touch-btn inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold text-[#0F3D34] bg-white border border-[#DED9CC] hover:border-[#0F3D34] rounded-xl transition-colors cursor-pointer"
+              className="touch-btn inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold text-[#0F3D34] dark:text-[#E5BC5E] bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#254039] hover:border-[#0F3D34] rounded-xl transition-colors cursor-pointer"
             >
               <BookOpen className="w-4 h-4 shrink-0" />
               <span>{t.homeBooksBtn}</span>
@@ -111,21 +126,29 @@ export function HomeView({
           </div>
 
           {user && (
-            <div className="pt-3.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-[#525E59] border-t border-[#DED9CC]/80 leading-[2.2]">
-              <span className="font-bold text-[#0F3D34]">
+            <div className="pt-3.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-[#525E59] dark:text-[#C5D1CC] border-t border-[#DED9CC]/80 dark:border-[#243B35] leading-[2.2]">
+              <span className="font-bold text-[#0F3D34] dark:text-[#A9DFCE]">
                 {rankInfo.current.title}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[#A67C2E] font-bold">
+              <span className="inline-flex items-center gap-1.5 text-[#A67C2E] dark:text-[#E5BC5E] font-bold">
                 <Sun className="w-4 h-4 shrink-0" />
-                <span>{toUrduDigits(user.knowledgeLights)}</span>
+                <span>{lang === 'ur' ? toUrduDigits(user.knowledgeLights) : user.knowledgeLights}</span>
               </span>
               <span className="inline-flex items-center gap-1.5 font-bold">
-                <Award className="w-4 h-4 text-[#0F3D34] shrink-0" />
-                <span>{toUrduDigits(user.earnedSeals?.length ?? 0)}</span>
+                <Award className="w-4 h-4 text-[#0F3D34] dark:text-[#A9DFCE] shrink-0" />
+                <span>
+                  {lang === 'ur'
+                    ? toUrduDigits(user.earnedSeals?.length ?? 0)
+                    : user.earnedSeals?.length ?? 0}
+                </span>
               </span>
               <span className="inline-flex items-center gap-1.5 font-bold">
-                <Flame className="w-4 h-4 text-[#1A211F] shrink-0" />
-                <span>{toUrduDigits(user.streakDays || 1)} دن</span>
+                <Flame className="w-4 h-4 text-[#1A211F] dark:text-[#F2D58C] shrink-0" />
+                <span>
+                  {lang === 'ur'
+                    ? `${toUrduDigits(user.streakDays || 1)} دن`
+                    : `${user.streakDays || 1}d`}
+                </span>
               </span>
             </div>
           )}
@@ -133,13 +156,12 @@ export function HomeView({
 
         {/* 10-Image Auto-Sliding Carousel with Quran & Hadith Below Each Image */}
         <div
-          className="lg:col-span-6 flex flex-col bg-white border border-[#DED9CC] rounded-2xl overflow-hidden shadow-xs"
+          className="lg:col-span-6 glass-card flex flex-col border border-[#DED9CC] dark:border-[#254039] rounded-2xl overflow-hidden"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
           onTouchStart={() => setIsHovered(true)}
           onTouchEnd={() => setIsHovered(false)}
         >
-          {/* Image Stage */}
           <div className="relative w-full aspect-[4/3] sm:aspect-[16/11] bg-[#0F3D34] overflow-hidden">
             {KNOWLEDGE_SLIDES.map((slide, idx) => {
               const isActive = idx === activeSlide;
@@ -173,11 +195,10 @@ export function HomeView({
               );
             })}
 
-            {/* Subtle Navigation Arrows on Edges */}
             <button
               type="button"
               onClick={goPrev}
-              aria-label="پچھلی تصویر"
+              aria-label="Previous slide"
               className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/45 hover:bg-black/65 text-white flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronRight className="w-5 h-5" />
@@ -185,18 +206,19 @@ export function HomeView({
             <button
               type="button"
               onClick={goNext}
-              aria-label="اگلی تصویر"
+              aria-label="Next slide"
               className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/45 hover:bg-black/65 text-white flex items-center justify-center transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
           </div>
 
-          {/* Quran / Hadith Caption Directly BELOW Each Image */}
-          <div className="flex-1 p-4 sm:p-5 bg-[#FAF8F2] border-t border-[#DED9CC] flex flex-col justify-between gap-3">
-            <div className="space-y-2 text-center">
-              <div className="flex items-center justify-center gap-2 text-[11px] sm:text-xs text-[#525E59] leading-[2.2]">
-                <span className="font-bold text-[#0F3D34]">{currentSlide.category}</span>
+          <div className="flex-1 p-4 sm:p-5 bg-[#FAF8F2]/90 dark:bg-[#101D1A] border-t border-[#DED9CC] dark:border-[#243B35] flex flex-col justify-between gap-3">
+            <div className="space-y-2 text-center" dir="rtl">
+              <div className="flex items-center justify-center gap-2 text-[11px] sm:text-xs text-[#525E59] dark:text-[#A9B8B2] leading-[2.2]">
+                <span className="font-bold text-[#0F3D34] dark:text-[#A9DFCE]">
+                  {currentSlide.category}
+                </span>
                 <span aria-hidden="true">·</span>
                 <span className="font-semibold ltr-frac">
                   {formatUrduFraction(activeSlide + 1, totalSlides)}
@@ -205,38 +227,36 @@ export function HomeView({
 
               <p
                 key={`ar-${currentSlide.id}`}
-                dir="rtl"
                 lang="ar"
-                className="font-arabic text-[18px] sm:text-[22px] font-bold text-[#0F3D34] leading-[2.05] page-enter"
+                className="font-arabic text-[18px] sm:text-[22px] font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[2.05] page-enter"
               >
                 {currentSlide.arabic}
               </p>
 
               <p
                 key={`ur-${currentSlide.id}`}
-                className="text-[13px] sm:text-[15px] text-[#2A3330] leading-[2] page-enter"
+                className="text-[13px] sm:text-[15px] text-[#2A3330] dark:text-[#D9E0DC] leading-[2] page-enter"
               >
                 {currentSlide.urdu}
               </p>
 
-              <p className="text-[11px] sm:text-xs text-[#A67C2E] font-bold">
+              <p className="text-[11px] sm:text-xs text-[#A67C2E] dark:text-[#E5BC5E] font-bold">
                 — {currentSlide.source}
               </p>
             </div>
 
-            {/* Slide Indicator Dots + Play/Pause */}
-            <div className="pt-2 border-t border-[#E6E0D3] flex items-center justify-between gap-3">
+            <div className="pt-2 border-t border-[#E6E0D3] dark:border-[#243B35] flex items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 flex-wrap justify-center flex-1">
                 {KNOWLEDGE_SLIDES.map((s, idx) => (
                   <button
                     key={s.id}
                     type="button"
                     onClick={() => setActiveSlide(idx)}
-                    aria-label={`تصویر ${idx + 1}`}
+                    aria-label={`Slide ${idx + 1}`}
                     className={`h-2 rounded-full transition-all cursor-pointer ${
                       idx === activeSlide
-                        ? 'w-5 bg-[#0F3D34]'
-                        : 'w-2 bg-[#C8C2B4] hover:bg-[#8B9892]'
+                        ? 'w-5 bg-[#0F3D34] dark:bg-[#E5BC5E]'
+                        : 'w-2 bg-[#C8C2B4] dark:bg-[#3A4F49] hover:bg-[#8B9892]'
                     }`}
                   />
                 ))}
@@ -244,8 +264,8 @@ export function HomeView({
               <button
                 type="button"
                 onClick={() => setIsPlaying((v) => !v)}
-                aria-label={isPlaying ? 'سلائیڈ روکیں' : 'سلائیڈ چلائیں'}
-                className="min-w-[36px] min-h-[36px] rounded-lg border border-[#DED9CC] bg-white hover:bg-[#EFECE4] text-[#0F3D34] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                aria-label={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
+                className="min-w-[36px] min-h-[36px] rounded-lg border border-[#DED9CC] dark:border-[#254039] bg-white dark:bg-[#14221F] hover:bg-[#EFECE4] dark:hover:bg-[#1D352F] text-[#0F3D34] dark:text-[#E5BC5E] flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
                 {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
               </button>
@@ -254,134 +274,173 @@ export function HomeView({
         </div>
       </section>
 
-      {/* 5 Separate Sequential Levels */}
-      <section className="space-y-4 sm:space-y-5 pt-4 border-t border-[#DED9CC]">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-xs sm:text-sm text-[#525E59]">{t.homeStagesSub}</p>
-            <h2 className="font-editorial text-[20px] sm:text-[26px] font-bold text-[#1A211F]">
-              {t.homeStagesHeading}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('curriculum')}
-            className="touch-btn text-xs sm:text-sm font-bold text-[#0F3D34] hover:underline cursor-pointer px-2"
-          >
-            {t.viewAllChapters}
-          </button>
+      {/* Daily Sarfi Rule or Daily Sigha */}
+      <DailyCard lang={lang} t={t} />
+
+      {/* One-Page-Per-Section Hub Cards */}
+      <section className="space-y-4 sm:space-y-5 pt-4 border-t border-[#DED9CC] dark:border-[#243B35]">
+        <div>
+          <p className="text-xs sm:text-sm text-[#525E59] dark:text-[#A8B6B0] leading-[2.1]">
+            {t.homeStagesSub}
+          </p>
+          <h2 className="font-editorial text-[20px] sm:text-[26px] font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+            {t.homeStagesHeading}
+          </h2>
         </div>
 
-        {isTeacher && (
-          <div className="bg-[#E7F0ED]/70 border border-[#0F3D34]/20 text-[#0F3D34] text-xs sm:text-sm px-4 py-3 rounded-xl">
-            {t.teacherBypassNote}
-          </div>
-        )}
+        {(() => {
+          const rulesDone = completed.includes(RULES_LEVEL_COMPLETE_ID) ? 1 : 0;
+          const totalChapters = ALL_CHAPTERS.length;
+          const doneChapters = ALL_CHAPTERS.filter((c) => completed.includes(c.id)).length;
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          {CURRICULUM_STAGES.map((stage, idx) => {
-            const isRules = Boolean(stage.isRulesLevel);
-            const chs = ALL_CHAPTERS.filter((c) => c.stage === stage.id);
-            const done = isRules
-              ? completed.includes(RULES_LEVEL_COMPLETE_ID)
-                ? 1
-                : 0
-              : chs.filter((c) => completed.includes(c.id)).length;
-            const total = isRules ? 1 : chs.length;
-            const stagePassed = done === total && total > 0;
-            const lockInfo = getStageLockInfo(stage.id, completed, isTeacher);
-            const locked = !lockInfo.unlocked;
+          const hubCards: {
+            view: AppView;
+            title: string;
+            desc: string;
+            meta: string;
+            accent: string;
+            titleHover: string;
+            iconBg: string;
+            borderHover: string;
+            icon: typeof Layers;
+          }[] = [
+            {
+              view: 'levels',
+              title: t.hubLevelsTitle,
+              desc: t.hubLevelsDesc,
+              meta:
+                lang === 'ur'
+                  ? `مکمل: ${formatUrduFraction(doneChapters + rulesDone, totalChapters + 1)}`
+                  : `Done: ${doneChapters + rulesDone}/${totalChapters + 1}`,
+              accent: 'text-[#0F3D34] dark:text-[#A9DFCE]',
+              titleHover: 'group-hover:text-[#0F3D34] dark:group-hover:text-[#F2D58C]',
+              iconBg: 'bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE]',
+              borderHover: 'hover:border-[#0F3D34] dark:hover:border-[#E5BC5E]',
+              icon: Layers,
+            },
+            {
+              view: 'conjugator',
+              title: t.hubConjTitle,
+              desc: t.hubConjDesc,
+              meta: lang === 'ur' ? '۳ ذیلی صفحات' : '3 Sub-pages',
+              accent: 'text-[#1E3A5F] dark:text-[#98C2F0]',
+              titleHover: 'group-hover:text-[#1E3A5F] dark:group-hover:text-[#98C2F0]',
+              iconBg: 'bg-[#EBF1FA] dark:bg-[#172C46] text-[#1E3A5F] dark:text-[#98C2F0]',
+              borderHover: 'hover:border-[#1E3A5F] dark:hover:border-[#6EA4DC]',
+              icon: Repeat2,
+            },
+            {
+              view: 'mistakes',
+              title: t.hubMistakesTitle,
+              desc: t.hubMistakesDesc,
+              meta:
+                lang === 'ur'
+                  ? `محفوظ: ${toUrduDigits(mistakeCount)}`
+                  : `Saved: ${mistakeCount}`,
+              accent: 'text-[#9A3434] dark:text-[#F09A9A]',
+              titleHover: 'group-hover:text-[#9A3434] dark:group-hover:text-[#F09A9A]',
+              iconBg: 'bg-[#FAF0F0] dark:bg-[#3A1E1E] text-[#9A3434] dark:text-[#F09A9A]',
+              borderHover: 'hover:border-[#9A3434] dark:hover:border-[#D97979]',
+              icon: BookX,
+            },
+            {
+              view: 'books',
+              title: t.hubBooksTitle,
+              desc: t.hubBooksDesc,
+              meta: lang === 'ur' ? 'مطالعہ و ڈاؤنلوڈ' : 'Read & PDF',
+              accent: 'text-[#5B2333] dark:text-[#E5A7B9]',
+              titleHover: 'group-hover:text-[#5B2333] dark:group-hover:text-[#E5A7B9]',
+              iconBg: 'bg-[#F8ECED] dark:bg-[#361B23] text-[#5B2333] dark:text-[#E5A7B9]',
+              borderHover: 'hover:border-[#5B2333] dark:hover:border-[#BA6D83]',
+              icon: BookMarked,
+            },
+            {
+              view: 'guide',
+              title: t.hubGuideTitle,
+              desc: t.hubGuideDesc,
+              meta: lang === 'ur' ? 'مرحلہ وار رہنمائی' : 'Step-by-step',
+              accent: 'text-[#145259] dark:text-[#8FD7DE]',
+              titleHover: 'group-hover:text-[#145259] dark:group-hover:text-[#8FD7DE]',
+              iconBg: 'bg-[#E6F3F4] dark:bg-[#14363A] text-[#145259] dark:text-[#8FD7DE]',
+              borderHover: 'hover:border-[#145259] dark:hover:border-[#5AAEB6]',
+              icon: Compass,
+            },
+            {
+              view: 'standings',
+              title: t.hubStandingsTitle,
+              desc: t.hubStandingsDesc,
+              meta: lang === 'ur' ? 'ہفتہ وار و مجموعی' : 'Weekly & All-Time',
+              accent: 'text-[#7A5917] dark:text-[#F2D58C]',
+              titleHover: 'group-hover:text-[#7A5917] dark:group-hover:text-[#F2D58C]',
+              iconBg: 'bg-[#FBF3E0] dark:bg-[#332712] text-[#7A5917] dark:text-[#F2D58C]',
+              borderHover: 'hover:border-[#A67C2E] dark:hover:border-[#E5BC5E]',
+              icon: Trophy,
+            },
+            {
+              view: 'certificate',
+              title: t.hubCertTitle,
+              desc: t.hubCertDesc,
+              meta: lang === 'ur' ? 'خودکار سند' : 'Auto-generated',
+              accent: 'text-[#3F4A23] dark:text-[#C5D98E]',
+              titleHover: 'group-hover:text-[#3F4A23] dark:group-hover:text-[#C5D98E]',
+              iconBg: 'bg-[#EFF3E4] dark:bg-[#232B14] text-[#3F4A23] dark:text-[#C5D98E]',
+              borderHover: 'hover:border-[#4F6128] dark:hover:border-[#8EAA4D]',
+              icon: GraduationCap,
+            },
+            ...(isTeacher
+              ? [
+                  {
+                    view: 'teacher' as AppView,
+                    title: t.hubTeacherTitle,
+                    desc: t.hubTeacherDesc,
+                    meta: lang === 'ur' ? 'صرف استاد کے لیے' : 'Teacher Only',
+                    accent: 'text-[#243B53] dark:text-[#A0C4E8]',
+                    titleHover: 'group-hover:text-[#243B53] dark:group-hover:text-[#A0C4E8]',
+                    iconBg: 'bg-[#E9EFF6] dark:bg-[#192838] text-[#243B53] dark:text-[#A0C4E8]',
+                    borderHover: 'hover:border-[#243B53] dark:hover:border-[#6C98C6]',
+                    icon: ShieldCheck,
+                  },
+                ]
+              : []),
+          ];
 
-            return (
-              <button
-                key={stage.id}
-                type="button"
-                onClick={() => onOpenStage(stage.id)}
-                className={`text-start rounded-2xl p-4 sm:p-6 flex flex-col justify-between transition-all cursor-pointer group border ${
-                  locked
-                    ? 'bg-[#F4F1E9] border-[#DED9CC] opacity-90 hover:border-[#A67C2E]/60'
-                    : isRules
-                      ? 'bg-[#FFFBF9] border-[#5B2333]/35 hover:border-[#5B2333] hover:shadow-sm'
-                      : 'bg-white border-[#DED9CC] hover:border-[#0F3D34] hover:shadow-sm'
-                }`}
-              >
-                <div className="space-y-2">
-                  <div className="text-xs sm:text-sm text-[#525E59] flex items-center justify-between gap-2">
-                    <span
-                      className={`font-bold ${
-                        locked ? 'text-[#525E59]' : isRules ? 'text-[#5B2333]' : 'text-[#0F3D34]'
-                      }`}
-                    >
-                      {t.stageWord} {toUrduDigits(idx + 1)}
-                    </span>
-                    <span
-                      className={
-                        stagePassed
-                          ? 'text-[#0F3D34] font-bold'
-                          : locked
-                            ? 'text-[#9A3434] font-bold'
-                            : 'font-bold text-[#0F3D34]'
-                      }
-                    >
-                      {stagePassed ? t.passedLabel : locked ? t.lockedLabel : t.unlockedLabel}
-                    </span>
-                  </div>
-                  <h3
-                    className={`font-editorial text-[18px] sm:text-[22px] font-bold transition-colors ${
-                      locked
-                        ? 'text-[#525E59]'
-                        : isRules
-                          ? 'text-[#2D171E] group-hover:text-[#5B2333]'
-                          : 'text-[#1A211F] group-hover:text-[#0F3D34]'
-                    }`}
+          return (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+              {hubCards.map((card) => {
+                const Icon = card.icon;
+                return (
+                  <button
+                    key={card.view}
+                    type="button"
+                    onClick={() => onNavigate(card.view)}
+                    className={`glass-card border border-[#DED9CC] dark:border-[#243B35] ${card.borderHover} rounded-2xl p-5 sm:p-6 text-start flex flex-col justify-between gap-4 transition-all hover:-translate-y-1 hover:shadow-md cursor-pointer group`}
                   >
-                    {stage.title.split(':')[1]?.trim() || stage.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#525E59] leading-[2.2]">
-                    {stage.subtitle}
-                  </p>
-                </div>
-
-                <div className="pt-3 mt-4 border-t border-[#EFECE4] flex items-center justify-between gap-2 text-xs sm:text-sm leading-[2.2]">
-                  {locked ? (
-                    <span className="text-[#9A3434] inline-flex items-center gap-1.5 font-bold">
-                      <Lock className="w-4 h-4 shrink-0" />
-                      <span>
-                        {t.stageWord} {toUrduDigits(lockInfo.prevStageNumber ?? 0)}:{' '}
-                        <span className="ltr-frac">
-                          {formatUrduFraction(lockInfo.passedCount, lockInfo.requiredCount)}
-                        </span>
+                    <div className="space-y-3">
+                      <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${card.iconBg}`}>
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <h3 className={`font-editorial text-[20px] sm:text-[23px] font-bold text-[#1A211F] dark:text-[#F0ECE1] ${card.titleHover} transition-colors`}>
+                        {card.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-[#525E59] dark:text-[#B5C4BE] leading-[2.2]">
+                        {card.desc}
+                      </p>
+                    </div>
+                    <div className="pt-3 border-t border-[#EFECE4] dark:border-[#243B35] flex items-center justify-between gap-2 text-xs sm:text-sm leading-[2.2]">
+                      <span className="text-[#525E59] dark:text-[#A8B6B0] font-bold">
+                        {card.meta}
                       </span>
-                    </span>
-                  ) : (
-                    <>
-                      <span className="text-[#525E59] font-bold">
-                        {isRules ? (
-                          <span>{toUrduDigits(ALL_SARFI_QAWANIN.length)} قوانین · پی ڈی ایف</span>
-                        ) : (
-                          <>
-                            <span className="ltr-frac">
-                              {formatUrduFraction(done, total)}
-                            </span>{' '}
-                            · {toUrduDigits(stage.chapterRange)}
-                          </>
-                        )}
-                      </span>
-                      <span
-                        className={`font-bold inline-flex items-center gap-1 ${
-                          isRules ? 'text-[#5B2333]' : 'text-[#0F3D34]'
-                        }`}
-                      >
+                      <span className={`font-bold inline-flex items-center gap-1 ${card.accent}`}>
                         <span>{t.openPage}</span>
-                        <ArrowLeft className="w-4 h-4 shrink-0" />
+                        <ForwardIcon className="w-4 h-4 shrink-0" />
                       </span>
-                    </>
-                  )}
-                </div>
-              </button>
-            );
-          })}
-        </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          );
+        })()}
       </section>
     </div>
   );

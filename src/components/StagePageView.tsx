@@ -120,7 +120,7 @@ export function StagePageView({
           className="touch-btn inline-flex items-center gap-2 px-2 text-sm font-bold text-[#0F3D34] hover:underline cursor-pointer"
         >
           <ArrowRight className="w-4 h-4 shrink-0" />
-          <span>تمام درجات ({t.backHome})</span>
+          <span>تمام درجات پر واپس</span>
         </button>
 
         <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#EFECE4] rounded-xl">
@@ -223,14 +223,14 @@ export function StagePageView({
             <Lock className="w-8 h-8" />
           </div>
           <h2 className="font-editorial text-[26px] font-bold text-[#1A211F]">
-            یہ درجہ ابھی <span className="font-ui">LOCK 🔒</span> ہے
+            یہ درجہ ابھی بند ہے
           </h2>
           <p className="text-[#525E59] max-w-xl mx-auto leading-[2.2]">
             {lockInfo.prevIsRulesLevel ? (
               <>
                 اگلا درجہ کھولنے کے لیے پہلے{' '}
                 <strong className="text-[#0F3D34]">{lockInfo.prevStageShortTitle}</strong> کے
-                تمام {toUrduDigits(8)} ابواب ({toUrduDigits(81)} قوانین) کے مشترکہ امتحانات (کم از کم{' '}
+                تمام {toUrduDigits(8)} ابواب کے امتحانات (کم از کم{' '}
                 <strong>{formatUrduPercent(90)}</strong>) پاس کرنا ضروری ہے۔
               </>
             ) : (
@@ -365,8 +365,8 @@ export function StagePageView({
                   <span>22 ابواب صیغہ پہچان کی عملی مشق</span>
                 </p>
                 <p className="text-[#394B61] leading-[2.1]">
-                  صرف باب نصر ہی نہیں بلکہ تمام 22 ابواب (6 ثلاثی مجرد، 12 مزید فیہ، 1 رباعی مجرد، 3
-                  رباعی مزید فیہ) کی مکمل گردانیں اور صیغہ پہچان کے امتحانات گردانی آلے میں حل کریں۔
+                  صرف باب نصر ہی نہیں بلکہ تمام ۲۲ ابواب (۶ ثلاثی مجرد، ۱۲ مزید فیہ، ۱ رباعی مجرد، ۳
+                  رباعی مزید فیہ) کی مکمل گردانیں اور صیغہ پہچان کے امتحانات گردان و اجراء میں حل کریں۔
                 </p>
               </div>
               <button
@@ -374,7 +374,7 @@ export function StagePageView({
                 onClick={onOpenConjugator}
                 className="touch-btn inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#1E3A5F] hover:bg-[#274A78] text-white font-bold rounded-xl cursor-pointer shrink-0"
               >
-                <span>صیغے حل کریں (22 ابواب)</span>
+                <span>گردان و اجراء کھولیں</span>
                 <ArrowLeft className="w-4 h-4 shrink-0" />
               </button>
             </div>
@@ -411,7 +411,7 @@ export function StagePageView({
             <span>
               {nextLockInfo?.unlocked
                 ? `اگلا درجہ: ${nextStage.title.split(':')[0]}`
-                : `${nextStage.title.split(':')[0]} (LOCK 🔒)`}
+                : `${nextStage.title.split(':')[0]} (بند ہے)`}
             </span>
             {nextLockInfo?.unlocked && <ArrowLeft className="w-4 h-4 shrink-0" />}
           </button>

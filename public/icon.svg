@@ -1,44 +1,71 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#145044"/>
-      <stop offset="100%" stop-color="#0B2E27"/>
+    <linearGradient id="bg3d" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#196152"/>
+      <stop offset="52%" stop-color="#0F3D34"/>
+      <stop offset="100%" stop-color="#07221D"/>
     </linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#F2D58C"/>
-      <stop offset="100%" stop-color="#C89B3C"/>
+    <radialGradient id="topGlow" cx="50%" cy="18%" r="65%">
+      <stop offset="0%" stop-color="#F6DE99" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0F3D34" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold3d" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF0C2"/>
+      <stop offset="40%" stop-color="#E5BC5E"/>
+      <stop offset="100%" stop-color="#9A6D1F"/>
     </linearGradient>
+    <linearGradient id="pageLeft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#EFE6CE"/>
+      <stop offset="100%" stop-color="#FFFDF8"/>
+    </linearGradient>
+    <linearGradient id="pageRight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#EBE1C7"/>
+    </linearGradient>
+    <filter id="softShadow" x="-18%" y="-18%" width="136%" height="145%">
+      <feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#041512" flood-opacity="0.58"/>
+    </filter>
+    <filter id="goldShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#061D18" flood-opacity="0.65"/>
+    </filter>
   </defs>
-  <!-- Full-bleed background -->
-  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
-  <!-- Outer subtle gold geometric border -->
-  <rect x="44" y="44" width="424" height="424" rx="72" fill="none" stroke="url(#gold)" stroke-width="6" stroke-opacity="0.72"/>
-  <!-- 8-point subtle Islamic star behind emblem -->
-  <g transform="translate(256 250)" opacity="0.18">
-    <rect x="-112" y="-112" width="224" height="224" rx="18" fill="none" stroke="#F2D58C" stroke-width="8"/>
-    <rect x="-112" y="-112" width="224" height="224" rx="18" fill="none" stroke="#F2D58C" stroke-width="8" transform="rotate(45)"/>
+
+  <!-- Full-bleed rounded 3D emerald medallion -->
+  <rect width="512" height="512" rx="104" fill="url(#bg3d)"/>
+  <rect width="512" height="512" rx="104" fill="url(#topGlow)"/>
+  <!-- Beveled inner edge -->
+  <rect x="20" y="20" width="472" height="472" rx="88" fill="none" stroke="url(#gold3d)" stroke-width="5" stroke-opacity="0.88"/>
+  <rect x="38" y="38" width="436" height="436" rx="74" fill="none" stroke="#F6DE99" stroke-width="2" stroke-opacity="0.28"/>
+
+  <!-- Subtle 8-point geometric star behind book -->
+  <g transform="translate(256 238)" opacity="0.16">
+    <rect x="-126" y="-126" width="252" height="252" rx="20" fill="none" stroke="#F6DE99" stroke-width="7"/>
+    <rect x="-126" y="-126" width="252" height="252" rx="20" fill="none" stroke="#F6DE99" stroke-width="7" transform="rotate(45)"/>
   </g>
-  <!-- Open classical book emblem -->
-  <g transform="translate(256 242)">
+
+  <!-- 3D open classical book emblem -->
+  <g transform="translate(256 226)" filter="url(#softShadow)">
+    <!-- Book thickness / cover base -->
+    <path d="M-156 68 Q-78 44 0 74 Q78 44 156 68 L156 84 Q78 60 0 92 Q-78 60 -156 84 Z" fill="url(#gold3d)"/>
     <!-- Left page -->
-    <path d="M-12 72 C-58 48 -108 50 -142 66 L-142 -64 C-104 -80 -54 -76 -12 -52 Z" fill="#FBF7EE" stroke="url(#gold)" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M-10 64 C-56 40 -106 42 -142 58 L-142 -66 C-102 -84 -54 -78 -10 -52 Z" fill="url(#pageLeft)" stroke="url(#gold3d)" stroke-width="6" stroke-linejoin="round"/>
     <!-- Right page -->
-    <path d="M12 72 C58 48 108 50 142 66 L142 -64 C104 -80 54 -76 12 -52 Z" fill="#FBF7EE" stroke="url(#gold)" stroke-width="6" stroke-linejoin="round"/>
-    <!-- Spine center -->
-    <path d="M-12 -52 Q0 -44 12 -52 L12 72 Q0 80 -12 72 Z" fill="url(#gold)"/>
-    <!-- Subtle script lines on left page -->
-    <line x1="-116" y1="-34" x2="-38" y2="-20" stroke="#0F3D34" stroke-width="8" stroke-linecap="round" opacity="0.78"/>
-    <line x1="-116" y1="-4" x2="-38" y2="10" stroke="#0F3D34" stroke-width="8" stroke-linecap="round" opacity="0.58"/>
-    <line x1="-116" y1="26" x2="-52" y2="37" stroke="#A67C2E" stroke-width="8" stroke-linecap="round" opacity="0.78"/>
-    <!-- Subtle script lines on right page -->
-    <line x1="38" y1="-20" x2="116" y2="-34" stroke="#0F3D34" stroke-width="8" stroke-linecap="round" opacity="0.78"/>
-    <line x1="38" y1="10" x2="116" y2="-4" stroke="#0F3D34" stroke-width="8" stroke-linecap="round" opacity="0.58"/>
-    <line x1="52" y1="37" x2="116" y2="26" stroke="#A67C2E" stroke-width="8" stroke-linecap="round" opacity="0.78"/>
-    <!-- Top bookmark star diamond -->
-    <polygon points="0,-116 14,-98 0,-80 -14,-98" fill="url(#gold)"/>
-    <!-- Bottom stand / base -->
-    <path d="M-156 84 C-92 64 -38 78 0 92 C38 78 92 64 156 84" fill="none" stroke="url(#gold)" stroke-width="10" stroke-linecap="round"/>
+    <path d="M10 64 C56 40 106 42 142 58 L142 -66 C102 -84 54 -78 10 -52 Z" fill="url(#pageRight)" stroke="url(#gold3d)" stroke-width="6" stroke-linejoin="round"/>
+    <!-- Center gold spine -->
+    <path d="M-11 -52 Q0 -42 11 -52 L11 66 Q0 76 -11 66 Z" fill="url(#gold3d)"/>
+    <!-- Calligraphy script strokes -->
+    <line x1="-114" y1="-34" x2="-38" y2="-20" stroke="#0F3D34" stroke-width="7.5" stroke-linecap="round" opacity="0.82"/>
+    <line x1="-114" y1="-5" x2="-38" y2="9" stroke="#0F3D34" stroke-width="7.5" stroke-linecap="round" opacity="0.62"/>
+    <line x1="-114" y1="24" x2="-52" y2="35" stroke="#A67C2E" stroke-width="7.5" stroke-linecap="round" opacity="0.88"/>
+    <line x1="38" y1="-20" x2="114" y2="-34" stroke="#0F3D34" stroke-width="7.5" stroke-linecap="round" opacity="0.82"/>
+    <line x1="38" y1="9" x2="114" y2="-5" stroke="#0F3D34" stroke-width="7.5" stroke-linecap="round" opacity="0.62"/>
+    <line x1="52" y1="35" x2="114" y2="24" stroke="#A67C2E" stroke-width="7.5" stroke-linecap="round" opacity="0.88"/>
+    <!-- Top floating 3D star gem -->
+    <polygon points="0,-122 15,-101 0,-80 -15,-101" fill="url(#gold3d)" stroke="#FFF7DF" stroke-width="2"/>
   </g>
-  <!-- Crisp Latin monogram MS below -->
-  <text x="256" y="420" text-anchor="middle" font-family="Georgia, serif" font-size="42" font-weight="700" letter-spacing="8" fill="#F2D58C">M·S</text>
+
+  <!-- 3D gold emblem monogram for crisp favicon legibility at small sizes -->
+  <g filter="url(#goldShadow)">
+    <text x="256" y="424" text-anchor="middle" font-family="Amiri, Georgia, serif" font-size="68" font-weight="700" fill="url(#gold3d)" direction="rtl">مکتبِ صرف</text>
+  </g>
 </svg>

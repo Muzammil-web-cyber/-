@@ -779,3 +779,34 @@ export async function markRulesLevelComplete(
     knowledgeLights: nextLights,
   };
 }
+
+export async function sendDirectTeacherMessage(params: {
+  studentId: string;
+  subject?: string;
+  message: string;
+}): Promise<void> {
+  const { studentId, subject, message } = params;
+  const cleanMessage = message.trim().slice(0, 1450);
+  const cleanSubject = (subject || 'استاد کا پیغام').trim().slice(0, 140);
+  if (!studentId || !cleanMessage) {
+    throw new Error('Student and message are required');
+  }
+  const notifId = makeSafeId('msg');
+  try {
+    await setDoc(doc(db, 'notifications', notifId), {
+      id: notifId,
+      studentId,
+      submissionId: notifId,
+      chapterId: 'teacher-message',
+      chapterTitle: cleanSubject,
+      questionIndex: 0,
+      status: 'teacher_message',
+      teacherScore: 0,
+      message: cleanMessage,
+      read: false,
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `notifications/${notifId}`);
+  }
+}

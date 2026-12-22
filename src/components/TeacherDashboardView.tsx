@@ -4,8 +4,10 @@ import {
   Camera,
   CheckCircle2,
   Eye,
+  MessageSquare,
   RefreshCw,
   Search,
+  Send,
   ShieldCheck,
   Users,
   X,
@@ -13,7 +15,7 @@ import {
   FileText,
   ZoomIn,
 } from 'lucide-react';
-import { ALL_CHAPTERS } from '../data/curriculum';
+import { ALL_CHAPTERS, CURRICULUM_STAGES, RULES_LEVEL_COMPLETE_ID } from '../data/curriculum';
 import {
   fetchAllCertificateRequests,
   fetchSubmissionPhoto,
@@ -22,6 +24,7 @@ import {
   fetchTeacherSubmissions,
   gradeSubmission,
   reviewCertificateRequest,
+  sendDirectTeacherMessage,
 } from '../lib/firestoreService';
 import { getRankForLights } from '../lib/ranks';
 import { formatTimestampUrdu } from '../lib/speech';
@@ -65,6 +68,49 @@ export function TeacherDashboardView({
   // Photo lightbox
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [lightboxCaption, setLightboxCaption] = useState<string>('');
+
+  // Direct message modal
+  const [msgTarget, setMsgTarget] = useState<UserProfile | null>(null);
+  const [msgSubject, setMsgSubject] = useState('استاد کا پیغام');
+  const [msgBody, setMsgBody] = useState('');
+  const [msgSending, setMsgSending] = useState(false);
+  const [msgStatus, setMsgStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const getStudentCurrentLevel = (completed: string[] = []): string => {
+    for (let i = 0; i < CURRICULUM_STAGES.length; i++) {
+      const stage = CURRICULUM_STAGES[i];
+      if (stage.isRulesLevel) {
+        if (!completed.includes(RULES_LEVEL_COMPLETE_ID)) {
+          return `درجہ ${i + 1}`;
+        }
+      } else {
+        const chs = ALL_CHAPTERS.filter((c) => c.stage === stage.id);
+        if (chs.some((c) => !completed.includes(c.id))) {
+          return `درجہ ${i + 1}`;
+        }
+      }
+    }
+    return 'مکمل (۵/۵)';
+  };
+
+  const handleSendDirectMessage = async () => {
+    if (!msgTarget || !msgBody.trim() || msgSending) return;
+    setMsgSending(true);
+    setMsgStatus(null);
+    try {
+      await sendDirectTeacherMessage({
+        studentId: msgTarget.uid,
+        subject: msgSubject.trim() || 'استاد کا پیغام',
+        message: msgBody.trim(),
+      });
+      setMsgStatus({ type: 'ok', text: `پیغام ${msgTarget.displayName} کو ارسال کر دیا گیا۔` });
+      setMsgBody('');
+    } catch {
+      setMsgStatus({ type: 'err', text: 'پیغام ارسال نہیں ہو سکا۔ دوبارہ کوشش کریں۔' });
+    } finally {
+      setMsgSending(false);
+    }
+  };
 
   const loadData = async () => {
     if (!user || !isTeacher) return;
@@ -551,50 +597,78 @@ export function TeacherDashboardView({
       )}
 
       {tab === 'students' && (
-        <div className="bg-white border border-[#DED9CC] rounded-xl overflow-hidden">
+        <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm min-w-[740px]">
+            <table className="w-full text-sm min-w-[880px]">
               <thead>
-                <tr className="bg-[#EFECE4] border-b border-[#DED9CC]">
+                <tr className="bg-[#EFECE4] dark:bg-[#192A26] border-b border-[#DED9CC] dark:border-[#243B35]">
                   <th className="py-3 px-4 text-right font-semibold">طالب علم</th>
-                  <th className="py-3 px-4 text-right font-semibold">ای میل</th>
-                  <th className="py-3 px-4 text-right font-semibold">درجہ</th>
-                  <th className="py-3 px-4 text-right font-semibold">معروضی</th>
-                  <th className="py-3 px-4 text-right font-semibold">تحریری</th>
+                  <th className="py-3 px-4 text-right font-semibold">موجودہ درجہ</th>
+                  <th className="py-3 px-4 text-right font-semibold">علمی مقام</th>
+                  <th className="py-3 px-4 text-right font-semibold">امتحانات</th>
+                  <th className="py-3 px-4 text-right font-semibold">زیرِ جائزہ کاپیاں</th>
                   <th className="py-3 px-4 text-right font-semibold">انوارِ علم</th>
-                  <th className="py-3 px-4 text-right font-semibold">مکمل ابواب</th>
-                  <th className="py-3 px-4 text-right font-semibold">مہریں</th>
+                  <th className="py-3 px-4 text-right font-semibold">مکمل اسباق</th>
+                  <th className="py-3 px-4 text-right font-semibold">پیغام</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EFECE4]">
+              <tbody className="divide-y divide-[#EFECE4] dark:divide-[#20332F]">
                 {students.map((st) => {
                   const objCount = objectiveAttempts.filter((a) => a.studentId === st.uid).length;
-                  const subCount = submissions.filter((s) => s.studentId === st.uid).length;
+                  const studentPending = submissions.filter(
+                    (s) => s.studentId === st.uid && s.status === 'pending'
+                  ).length;
+                  const levelLabel = getStudentCurrentLevel(st.completedChapters ?? []);
                   return (
-                    <tr key={st.uid} className="hover:bg-[#F6F4EE]/60">
-                      <td className="py-3 px-4 font-semibold text-[#1A211F]">
-                        {st.displayName}
+                    <tr key={st.uid} className="hover:bg-[#F6F4EE]/60 dark:hover:bg-[#192E29]/60">
+                      <td className="py-3 px-4">
+                        <p className="font-semibold text-[#1A211F] dark:text-[#F0ECE1]">
+                          {st.displayName}
+                        </p>
+                        <p className="text-[11px] text-[#525E59] dark:text-[#A8B6B0]" dir="ltr">
+                          {st.email}
+                        </p>
                       </td>
-                      <td className="py-3 px-4 text-xs text-[#525E59]" dir="ltr">
-                        {st.email}
+                      <td className="py-3 px-4">
+                        <span className="inline-flex px-2.5 py-0.5 rounded-lg bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE] text-xs font-bold">
+                          {levelLabel}
+                        </span>
                       </td>
-                      <td className="py-3 px-4 text-[#0F3D34] font-medium">
+                      <td className="py-3 px-4 text-[#0F3D34] dark:text-[#C5D1CC] font-medium">
                         {getRankForLights(st.knowledgeLights).title}
                       </td>
-                      <td className="py-3 px-4 tabular-nums text-[#1E3A5F] font-semibold">
+                      <td className="py-3 px-4 tabular-nums text-[#1E3A5F] dark:text-[#98C2F0] font-semibold">
                         {objCount}
                       </td>
-                      <td className="py-3 px-4 tabular-nums text-[#0F3D34] font-semibold">
-                        {subCount}
+                      <td className="py-3 px-4 tabular-nums font-semibold">
+                        {studentPending > 0 ? (
+                          <span className="text-[#9A3434] dark:text-[#F09A9A] font-bold">
+                            {studentPending} منتظر
+                          </span>
+                        ) : (
+                          <span className="text-[#0F3D34] dark:text-[#9CE0C9]">0</span>
+                        )}
                       </td>
-                      <td className="py-3 px-4 tabular-nums font-bold text-[#A67C2E]">
+                      <td className="py-3 px-4 tabular-nums font-bold text-[#A67C2E] dark:text-[#F2D58C]">
                         {st.knowledgeLights}
                       </td>
                       <td className="py-3 px-4 tabular-nums">
                         {st.completedChapters?.length ?? 0} / 12
                       </td>
-                      <td className="py-3 px-4 tabular-nums">
-                        {st.earnedSeals?.length ?? 0}
+                      <td className="py-3 px-4">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMsgTarget(st);
+                            setMsgSubject('استاد کا پیغام');
+                            setMsgBody('');
+                            setMsgStatus(null);
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F3D34] hover:bg-[#175246] text-white text-xs font-bold cursor-pointer"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          <span>پیغام</span>
+                        </button>
                       </td>
                     </tr>
                   );
@@ -656,6 +730,87 @@ export function TeacherDashboardView({
                 alt={lightboxCaption}
                 className="max-w-full max-h-[74vh] object-contain rounded"
               />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Direct Teacher Message Modal */}
+      {msgTarget && (
+        <div
+          className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4"
+          onClick={() => setMsgTarget(null)}
+        >
+          <div
+            className="w-full max-w-lg bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-3.5 bg-[#F6F4EE] dark:bg-[#0D1816] border-b border-[#DED9CC] dark:border-[#243B35] flex items-center justify-between gap-2">
+              <p className="font-bold text-[#0F3D34] dark:text-[#F2D58C] text-sm sm:text-base">
+                طالب علم کو پیغام: {msgTarget.displayName}
+              </p>
+              <button
+                type="button"
+                onClick={() => setMsgTarget(null)}
+                className="p-1.5 text-[#525E59] hover:text-[#1A211F] rounded cursor-pointer"
+                aria-label="بند کریں"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-5 space-y-4">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-[#525E59] dark:text-[#C5D1CC]">
+                  عنوان
+                </label>
+                <input
+                  type="text"
+                  value={msgSubject}
+                  onChange={(e) => setMsgSubject(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] text-sm text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34]"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-[#525E59] dark:text-[#C5D1CC]">
+                  پیغام / رہنمائی
+                </label>
+                <textarea
+                  rows={4}
+                  value={msgBody}
+                  onChange={(e) => setMsgBody(e.target.value)}
+                  placeholder="طالب علم کے لیے اپنا پیغام یا اصلاحی تبصرہ لکھیں..."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] text-sm text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34] leading-[2]"
+                />
+              </div>
+              {msgStatus && (
+                <p
+                  className={`text-xs sm:text-sm font-bold ${
+                    msgStatus.type === 'ok'
+                      ? 'text-[#0F3D34] dark:text-[#9CE0C9]'
+                      : 'text-[#9A3434] dark:text-[#F09A9A]'
+                  }`}
+                >
+                  {msgStatus.text}
+                </p>
+              )}
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setMsgTarget(null)}
+                  className="px-4 py-2 rounded-xl border border-[#DED9CC] dark:border-[#243B35] text-xs font-bold text-[#525E59] dark:text-[#C5D1CC] cursor-pointer"
+                >
+                  بند کریں
+                </button>
+                <button
+                  type="button"
+                  disabled={msgSending || !msgBody.trim()}
+                  onClick={handleSendDirectMessage}
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{msgSending ? 'بھیجا جا رہا ہے...' : 'پیغام ارسال کریں'}</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -957,7 +1112,7 @@ function CertificateRequestCard({
       onUpdated(updated);
       setStatusMsg(
         decision === 'approved'
-          ? '✅ سند منظور ہو کر طالب علم کے انباکس میں بھیج دی گئی ہے۔'
+          ? 'سند منظور ہو کر طالب علم کے انباکس میں بھیج دی گئی ہے۔'
           : 'درخواست نوٹ کے ساتھ واپس بھیج دی گئی۔'
       );
     } catch {
@@ -987,10 +1142,10 @@ function CertificateRequestCard({
           }`}
         >
           {request.status === 'approved'
-            ? `✅ جاری شدہ (${request.serialNumber})`
+            ? `جاری شدہ (${request.serialNumber})`
             : request.status === 'rejected'
               ? 'واپس بھیجی گئی'
-              : '⏳ منظوری کی منتظر'}
+              : 'منظوری کی منتظر'}
         </span>
       </div>
 
@@ -1052,7 +1207,7 @@ function CertificateRequestCard({
             disabled={saving}
             className="px-5 py-2 text-xs font-semibold text-white bg-[#0F3D34] hover:bg-[#175246] rounded-lg cursor-pointer"
           >
-            {saving ? 'جاری ہو رہی ہے...' : '✅ منظور کریں اور انباکس میں سند بھیجیں'}
+            {saving ? 'جاری ہو رہی ہے...' : 'منظور کریں اور انباکس میں سند بھیجیں'}
           </button>
         </div>
       </div>

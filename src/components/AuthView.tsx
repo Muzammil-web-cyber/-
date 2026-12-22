@@ -9,29 +9,32 @@ import {
 } from 'firebase/auth';
 import {
   AlertTriangle,
-  ArrowRight,
+  ArrowLeft,
   CheckCircle2,
   Eye,
   EyeOff,
   KeyRound,
+  Lightbulb,
+  LightbulbOff,
   Mail,
   User as UserIcon,
 } from 'lucide-react';
-import { OFFLINE_ERROR_URDU, isBrowserOnline } from '../hooks/usePWA';
+import { isBrowserOnline } from '../hooks/usePWA';
 import { auth, googleProvider } from '../lib/firebase';
-import { toUrduDigits } from '../lib/numerals';
-
-const HERO_IMG = '/src/assets/images/library_abwab_banner_1797782043563.jpg';
+import { LampScene3D } from './LampScene3D';
 
 type AuthTab = 'signin' | 'signup' | 'reset';
 
 interface AuthViewProps {
   initialTab?: AuthTab;
   hideBack?: boolean;
-  onSuccess: () => void;
+  onSuccess: (isNewSignup?: boolean) => void;
   onBack: () => void;
   onSignupMeta: (username: string) => void;
 }
+
+const OFFLINE_ERROR_EN =
+  'You are currently offline. Please connect to the internet to sign in or create an account.';
 
 function passwordStrength(pw: string): { label: string; score: number; color: string } {
   let score = 0;
@@ -39,10 +42,10 @@ function passwordStrength(pw: string): { label: string; score: number; color: st
   if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
   if (/[0-9]/.test(pw)) score++;
   if (/[^A-Za-z0-9]/.test(pw)) score++;
-  if (score <= 1) return { label: 'کمزور', score: 25, color: 'bg-[#9A3434]' };
-  if (score === 2) return { label: 'درمیانہ', score: 55, color: 'bg-[#A67C2E]' };
-  if (score === 3) return { label: 'اچھا', score: 80, color: 'bg-[#1f6b5a]' };
-  return { label: 'مضبوط', score: 100, color: 'bg-[#0F3D34]' };
+  if (score <= 1) return { label: 'Weak', score: 25, color: 'bg-[#A63A3A]' };
+  if (score === 2) return { label: 'Fair', score: 55, color: 'bg-[#B3862D]' };
+  if (score === 3) return { label: 'Good', score: 80, color: 'bg-[#1f6b5a]' };
+  return { label: 'Strong', score: 100, color: 'bg-[#0F3D34]' };
 }
 
 function mapFirebaseAuthError(err: unknown): string {
@@ -52,23 +55,23 @@ function mapFirebaseAuthError(err: unknown): string {
       : '';
   switch (code) {
     case 'auth/email-already-in-use':
-      return 'یہ ای میل پہلے سے رجسٹرڈ ہے۔ براہ کرم سائن ان کریں یا پاسورڈ ری سیٹ کریں۔';
+      return 'This email is already registered. Please sign in or reset your password.';
     case 'auth/invalid-email':
-      return 'براہ کرم درست ای میل ایڈریس درج کریں۔';
+      return 'Please enter a valid email address.';
     case 'auth/weak-password':
-      return `پاسورڈ کم از کم ${toUrduDigits(8)} حروف کا ہونا چاہیے۔`;
+      return 'Password must be at least 8 characters long.';
     case 'auth/user-not-found':
     case 'auth/wrong-password':
     case 'auth/invalid-credential':
-      return 'ای میل یا پاسورڈ درست نہیں ہے۔ براہ کرم دوبارہ چیک کریں۔';
+      return 'Incorrect email or password. Please check your details and try again.';
     case 'auth/too-many-requests':
-      return 'کئی بار غلط کوشش کی گئی۔ براہ کرم تھوڑی دیر بعد دوبارہ کوشش کریں۔';
+      return 'Too many failed attempts. Please wait a moment and try again.';
     case 'auth/operation-not-allowed':
-      return 'فائر بیس میں ای میل اور پاسورڈ لاگ ان ابھی فعال نہیں ہے۔ براہ کرم فی الحال گوگل اکاؤنٹ سے سائن ان کریں۔';
+      return 'Email/password sign-in is currently disabled. Please continue with Google.';
     case 'auth/popup-closed-by-user':
       return '';
     default:
-      return 'عمل مکمل نہیں ہو سکا۔ براہ کرم انٹرنیٹ کنکشن چیک کر کے دوبارہ کوشش کریں۔';
+      return 'Unable to complete the request. Please check your internet connection and try again.';
   }
 }
 
@@ -81,6 +84,7 @@ export function AuthView({
 }: AuthViewProps) {
   const [tab, setTab] = useState<AuthTab>(initialTab);
   const [showPassword, setShowPassword] = useState(false);
+  const [lampOn, setLampOn] = useState(true);
 
   // Sign In fields
   const [loginEmail, setLoginEmail] = useState('');
@@ -110,17 +114,17 @@ export function AuthView({
     setError(null);
     setSuccessMsg(null);
     if (!isBrowserOnline()) {
-      setError(OFFLINE_ERROR_URDU);
+      setError(OFFLINE_ERROR_EN);
       return;
     }
     if (!loginEmail.trim() || !loginPassword) {
-      setError('براہ کرم ای میل اور پاسورڈ دونوں درج کریں۔');
+      setError('Please enter both your email address and password.');
       return;
     }
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, loginEmail.trim(), loginPassword);
-      onSuccess();
+      onSuccess(false);
     } catch (err) {
       const msg = mapFirebaseAuthError(err);
       if (msg) setError(msg);
@@ -134,17 +138,17 @@ export function AuthView({
     setError(null);
     setSuccessMsg(null);
     if (!isBrowserOnline()) {
-      setError(OFFLINE_ERROR_URDU);
+      setError(OFFLINE_ERROR_EN);
       return;
     }
 
     const cleanUser = username.trim().replace(/[^a-zA-Z0-9_\-.]/g, '');
     if (cleanUser.length < 3) {
-      setError(`یوزر نیم کم از کم ${toUrduDigits(3)} انگریزی حروف یا نمبروں پر مشتمل ہونا چاہیے۔`);
+      setError('Username must contain at least 3 English letters or numbers.');
       return;
     }
     if (!signupEmail.trim() || !signupEmail.includes('@')) {
-      setError('براہ کرم درست ای میل ایڈریس درج کریں۔');
+      setError('Please enter a valid email address.');
       return;
     }
     const meetsLength = signupPassword.length >= 8;
@@ -154,12 +158,12 @@ export function AuthView({
     const meetsSymbol = /[^A-Za-z0-9]/.test(signupPassword);
     if (!meetsLength || !meetsUpper || !meetsLower || !meetsNumber || !meetsSymbol) {
       setError(
-        `مضبوط پاسورڈ کے لیے کم از کم ${toUrduDigits(8)} حروف، بڑا اور چھوٹا انگریزی حرف، ایک عدد اور ایک خاص علامت (@ # $ وغیرہ) ضروری ہے۔`
+        'Password must be at least 8 characters and include uppercase, lowercase, a number, and a symbol.'
       );
       return;
     }
     if (signupPassword !== confirmPassword) {
-      setError('پاسورڈ اور تصدیقی پاسورڈ آپس میں نہیں ملتے۔');
+      setError('Passwords do not match.');
       return;
     }
 
@@ -177,10 +181,8 @@ export function AuthView({
       } catch {
         // Non-fatal if throttled
       }
-      setSuccessMsg(
-        'اکاؤنٹ کامیابی سے بن گیا! تصدیق کا لنک آپ کی ای میل پر بھیج دیا گیا ہے۔'
-      );
-      onSuccess();
+      setSuccessMsg('Account created! A verification link has been sent to your email.');
+      onSuccess(true);
     } catch (err) {
       const msg = mapFirebaseAuthError(err);
       if (msg) setError(msg);
@@ -194,20 +196,18 @@ export function AuthView({
     setError(null);
     setSuccessMsg(null);
     if (!isBrowserOnline()) {
-      setError(OFFLINE_ERROR_URDU);
+      setError(OFFLINE_ERROR_EN);
       return;
     }
-
     if (!resetEmail.trim() || !resetEmail.includes('@')) {
-      setError('براہ کرم اپنا رجسٹرڈ ای میل ایڈریس درج کریں۔');
+      setError('Please enter your registered email address.');
       return;
     }
-
     setLoading(true);
     try {
       await sendPasswordResetEmail(auth, resetEmail.trim());
       setSuccessMsg(
-        'پاسورڈ تبدیل کرنے کا لنک آپ کی ای میل پر بھیج دیا گیا ہے۔ (نہ ملے تو اسپیم فولڈر چیک کریں۔)'
+        'A password reset link has been sent to your email. Please check your inbox or spam folder.'
       );
     } catch (err) {
       const msg = mapFirebaseAuthError(err);
@@ -220,13 +220,13 @@ export function AuthView({
   const handleGoogleSignIn = async () => {
     setError(null);
     if (!isBrowserOnline()) {
-      setError(OFFLINE_ERROR_URDU);
+      setError(OFFLINE_ERROR_EN);
       return;
     }
     setLoading(true);
     try {
       await signInWithPopup(auth, googleProvider);
-      onSuccess();
+      onSuccess(false);
     } catch (err) {
       const msg = mapFirebaseAuthError(err);
       if (msg) setError(msg);
@@ -237,88 +237,118 @@ export function AuthView({
 
   const strength = passwordStrength(signupPassword);
   const rulesCheck = [
-    { label: `کم از کم ${toUrduDigits(8)} حروف`, ok: signupPassword.length >= 8 },
+    { label: 'At least 8 characters', ok: signupPassword.length >= 8 },
     {
-      label: 'ایک بڑا (A-Z) اور ایک چھوٹا (a-z) حرف',
+      label: 'Uppercase (A-Z) & lowercase (a-z)',
       ok: /[A-Z]/.test(signupPassword) && /[a-z]/.test(signupPassword),
     },
-    { label: `کم از کم ایک عدد (${toUrduDigits(0)}-${toUrduDigits(9)})`, ok: /[0-9]/.test(signupPassword) },
-    { label: 'کم از کم ایک علامت (@ # $ ! وغیرہ)', ok: /[^A-Za-z0-9]/.test(signupPassword) },
+    { label: 'At least one number (0-9)', ok: /[0-9]/.test(signupPassword) },
+    { label: 'At least one symbol (@ # $ !)', ok: /[^A-Za-z0-9]/.test(signupPassword) },
   ];
 
   return (
-    <div dir="rtl" lang="ur" className="max-w-5xl mx-auto px-3 sm:px-6 py-6 sm:py-10 pb-16 page-enter">
-      {!hideBack && (
+    <div
+      dir="ltr"
+      lang="en"
+      className="relative min-h-screen w-full overflow-hidden font-ui text-[#1A211F] flex flex-col justify-between transition-colors duration-700"
+      style={{
+        background: lampOn
+          ? 'radial-gradient(ellipse 75% 58% at 50% 18%, #164438 0%, #09211B 52%, #051310 100%)'
+          : 'radial-gradient(ellipse 75% 58% at 50% 18%, #0B201B 0%, #06120F 55%, #030908 100%)',
+      }}
+    >
+      {/* Top Bar Controls */}
+      <div className="relative z-20 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-4 flex items-center justify-between gap-3">
+        {!hideBack ? (
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium text-[#E8E2D2] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back</span>
+          </button>
+        ) : (
+          <span className="text-sm font-semibold tracking-wide text-[#E8C872]">
+            Maktab-e-Sarf
+          </span>
+        )}
+
         <button
           type="button"
-          onClick={onBack}
-          className="touch-btn inline-flex items-center gap-2 text-sm font-bold text-[#0F3D34] hover:underline mb-5 cursor-pointer"
+          onClick={() => setLampOn((v) => !v)}
+          aria-pressed={lampOn}
+          className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
+            lampOn
+              ? 'bg-[#D4AD5A]/20 border-[#D4AD5A]/55 text-[#F6DF9C] hover:bg-[#D4AD5A]/30'
+              : 'bg-white/5 border-white/20 text-white/75 hover:bg-white/10'
+          }`}
         >
-          <ArrowRight className="w-4 h-4 shrink-0" />
-          <span>صفحۂ اول پر واپس</span>
+          {lampOn ? (
+            <>
+              <Lightbulb className="w-4 h-4" />
+              <span>Lamp On</span>
+            </>
+          ) : (
+            <>
+              <LightbulbOff className="w-4 h-4" />
+              <span>Lamp Off</span>
+            </>
+          )}
         </button>
-      )}
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 bg-white border border-[#DED9CC] rounded-2xl overflow-hidden shadow-sm">
-        {/* Side Panel */}
-        <div className="hidden lg:flex lg:col-span-5 relative bg-[#0F3D34] text-white flex-col justify-between p-10">
-          <img
-            src={HERO_IMG}
-            alt="مکتبِ صرف"
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
-            className="absolute inset-0 w-full h-full object-cover opacity-35"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0F3D34] via-[#0F3D34]/75 to-[#0F3D34]/55" />
-
-          <div className="relative z-10 space-y-3">
-            <p className="font-editorial text-[32px] font-bold leading-[2] py-2 overflow-visible">
-              مکتبِ صرف
-            </p>
-            <p className="text-white/90 leading-[2.2]">
-              علم الصرف کی ترتیب وار، آسان اور مشق پر مبنی درسگاہ
-            </p>
-          </div>
-
-          <div className="relative z-10 space-y-4">
-            <p dir="rtl" lang="ar" className="font-arabic text-2xl leading-[2.2]">
-              رَبِّ زِدْنِي عِلْمًا
-            </p>
-            <div className="text-sm text-white/90 space-y-2 border-t border-white/20 pt-4 leading-[2.2]">
-              <p>• {toUrduDigits(5)} تدریسی درجات اور {toUrduDigits(90)}% امتحان پر اگلا درجہ</p>
-              <p>• {toUrduDigits(81)} صرفی قوانین مع ڈاؤنلوڈ پی ڈی ایف</p>
-              <p>• تحریری جواب، کاپی کی تصویر اور اعزازی سند</p>
-            </div>
-          </div>
+      {/* 3D Hanging Illuminated Lamp Directly Above the Login Card */}
+      <div className="relative z-10 w-full flex flex-col items-center justify-start px-4 sm:px-6 pb-8">
+        <div className="relative w-full max-w-2xl h-[200px] sm:h-[235px] -mt-6 pointer-events-none">
+          <LampScene3D lampOn={lampOn} />
         </div>
 
-        {/* Form Area */}
-        <div className="lg:col-span-7 p-5 sm:p-9 space-y-5">
-          {/* Mobile Brand Header */}
-          <div className="lg:hidden text-center pb-2 border-b border-[#EFECE4]">
-            <p className="font-editorial text-[26px] font-bold text-[#0F3D34] leading-[2] py-1">
-              مکتبِ صرف
-            </p>
-          </div>
+        {/* Soft warm pool of light under the lamp onto the form */}
+        <div
+          aria-hidden="true"
+          className={`w-[320px] sm:w-[460px] h-14 -mt-12 rounded-full transition-opacity duration-700 pointer-events-none ${
+            lampOn ? 'opacity-100' : 'opacity-0'
+          }`}
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgba(255,212,118,0.45) 0%, rgba(255,200,90,0.12) 55%, rgba(0,0,0,0) 78%)',
+          }}
+        />
 
+        {/* Login / Sign Up Card bathed in warm lamp glow (no backdrop-blur over WebGL) */}
+        <div
+          className={`relative z-20 w-full max-w-[460px] -mt-6 rounded-2xl border p-6 sm:p-8 transition-all duration-700 ${
+            lampOn
+              ? 'bg-[#FCFBF7] border-[#E4CE95]/75 shadow-[0_24px_70px_-15px_rgba(235,190,90,0.28),0_12px_32px_rgba(0,0,0,0.45)]'
+              : 'bg-[#12201C] border-white/12 text-[#DDE3E0] shadow-[0_20px_50px_rgba(0,0,0,0.65)]'
+          }`}
+        >
           {/* Tabs */}
-          <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#EFECE4] rounded-xl w-full sm:w-fit">
+          <div
+            className={`grid grid-cols-3 gap-1 p-1 rounded-xl mb-5 ${
+              lampOn ? 'bg-[#EFECE4]' : 'bg-[#0A1411]'
+            }`}
+          >
             {(
               [
-                ['signin', 'سائن ان'],
-                ['signup', 'سائن اپ'],
-                ['reset', 'پاسورڈ ری سیٹ'],
+                ['signin', 'Sign In'],
+                ['signup', 'Sign Up'],
+                ['reset', 'Reset'],
               ] as [AuthTab, string][]
             ).map(([k, label]) => (
               <button
                 key={k}
                 type="button"
                 onClick={() => switchTab(k)}
-                className={`touch-btn flex-1 sm:flex-initial px-4 py-2 text-xs sm:text-sm font-bold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`py-2 px-3 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                   tab === k
-                    ? 'bg-white text-[#0F3D34] shadow-sm'
-                    : 'text-[#525E59] hover:text-[#1A211F]'
+                    ? lampOn
+                      ? 'bg-white text-[#0F3D34] shadow-xs'
+                      : 'bg-[#1F3A33] text-[#F2D58C]'
+                    : lampOn
+                      ? 'text-[#525E59] hover:text-[#1A211F]'
+                      : 'text-[#8FA09A] hover:text-white'
                 }`}
               >
                 {label}
@@ -326,33 +356,41 @@ export function AuthView({
             ))}
           </div>
 
-          <div className="space-y-1.5">
-            <h1 className="font-editorial text-[22px] sm:text-[28px] font-bold text-[#1A211F] leading-[2]">
+          <div className="space-y-1 mb-5">
+            <h1
+              className={`font-ui text-2xl font-bold tracking-tight py-0 leading-snug ${
+                lampOn ? 'text-[#0F3D34]' : 'text-[#F0E6CA]'
+              }`}
+            >
               {tab === 'signin'
-                ? 'اپنے اکاؤنٹ میں داخل ہوں'
+                ? 'Sign in to Maktab-e-Sarf'
                 : tab === 'signup'
-                  ? 'نیا طالب علم اکاؤنٹ بنائیں'
-                  : 'پاسورڈ دوبارہ ترتیب دیں'}
+                  ? 'Create your student account'
+                  : 'Reset your password'}
             </h1>
-            <p className="text-xs sm:text-sm text-[#525E59] leading-[2.2]">
+            <p
+              className={`text-xs sm:text-sm font-ui leading-relaxed ${
+                lampOn ? 'text-[#525E59]' : 'text-[#9FB0AA]'
+              }`}
+            >
               {tab === 'signin'
-                ? 'اپنا ای میل اور پاسورڈ درج کریں، یا گوگل اکاؤنٹ سے جاری رکھیں۔'
+                ? 'Enter your email and password, or continue with Google.'
                 : tab === 'signup'
-                  ? 'یوزر نیم، ای میل اور مضبوط پاسورڈ کے ساتھ رجسٹریشن مکمل کریں۔'
-                  : 'پاسورڈ ری سیٹ لنک حاصل کرنے کے لیے اپنا رجسٹرڈ ای میل درج کریں۔'}
+                  ? 'Choose a username, email, and strong password to begin.'
+                  : 'Enter your registered email address to receive a reset link.'}
             </p>
           </div>
 
           {error && (
-            <div className="p-4 bg-[#FAF0F0] border border-[#9A3434]/30 rounded-xl text-xs sm:text-sm text-[#9A3434] flex items-start gap-2.5 leading-[2.2]">
-              <AlertTriangle className="w-5 h-5 shrink-0 mt-1" />
+            <div className="mb-4 p-3 bg-[#FAF0F0] border border-[#9A3434]/30 rounded-xl text-xs sm:text-sm text-[#8F2727] flex items-start gap-2 font-ui leading-snug">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
           {successMsg && (
-            <div className="p-4 bg-[#E7F0ED] border border-[#0F3D34]/30 rounded-xl text-xs sm:text-sm text-[#0F3D34] flex items-start gap-2.5 leading-[2.2]">
-              <CheckCircle2 className="w-5 h-5 shrink-0 mt-1" />
+            <div className="mb-4 p-3 bg-[#E7F0ED] border border-[#0F3D34]/30 rounded-xl text-xs sm:text-sm text-[#0F3D34] flex items-start gap-2 font-ui leading-snug">
+              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{successMsg}</span>
             </div>
           )}
@@ -361,50 +399,68 @@ export function AuthView({
           {tab === 'signin' && (
             <form onSubmit={handleSignIn} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block text-sm font-bold text-[#1A211F] leading-[2.2]">
-                  ای میل ایڈریس
+                <label
+                  className={`block text-xs font-semibold font-ui ${
+                    lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
+                  }`}
+                >
+                  Email address
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-[#525E59] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Mail className="w-4 h-4 text-[#6B7672] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
-                    dir="ltr"
                     type="email"
                     required
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
                     placeholder="student@example.com"
-                    className="w-full min-h-[48px] ps-11 pe-4 py-2.5 text-base font-ui border border-[#DED9CC] rounded-xl bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34] text-left"
+                    className={`w-full h-11 pl-10 pr-4 text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                      lampOn
+                        ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
+                        : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
+                    }`}
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-sm font-bold text-[#1A211F] leading-[2.2]">پاسورڈ</label>
+                  <label
+                    className={`text-xs font-semibold font-ui ${
+                      lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
+                    }`}
+                  >
+                    Password
+                  </label>
                   <button
                     type="button"
                     onClick={() => switchTab('reset')}
-                    className="text-xs sm:text-sm font-bold text-[#0F3D34] hover:underline cursor-pointer min-h-[40px] px-1 leading-[2.2]"
+                    className={`text-xs font-semibold hover:underline cursor-pointer ${
+                      lampOn ? 'text-[#0F3D34]' : 'text-[#E8C872]'
+                    }`}
                   >
-                    پاسورڈ بھول گئے؟
+                    Forgot password?
                   </button>
                 </div>
                 <div className="relative">
-                  <KeyRound className="w-4 h-4 text-[#525E59] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <KeyRound className="w-4 h-4 text-[#6B7672] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
-                    dir="ltr"
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
-                    placeholder="پاسورڈ لکھیں"
-                    className="w-full min-h-[48px] pl-11 pr-14 py-2.5 text-base font-ui border border-[#DED9CC] rounded-xl bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
+                    placeholder="Enter password"
+                    className={`w-full h-11 pl-10 pr-12 text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                      lampOn
+                        ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
+                        : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
+                    }`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="min-w-[44px] min-h-[44px] p-1.5 text-[#525E59] hover:text-[#1A211F] absolute right-1 top-1/2 -translate-y-1/2 cursor-pointer flex items-center justify-center"
-                    aria-label={showPassword ? 'پاسورڈ چھپائیں' : 'پاسورڈ دکھائیں'}
+                    className="w-10 h-10 text-[#6B7672] hover:text-[#1A211F] absolute right-1 top-1/2 -translate-y-1/2 cursor-pointer flex items-center justify-center"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -414,79 +470,95 @@ export function AuthView({
               <button
                 type="submit"
                 disabled={loading}
-                className="touch-btn w-full py-3 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white font-bold rounded-xl transition-colors cursor-pointer"
+                className="w-full h-11 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer"
               >
-                {loading ? 'داخل ہو رہے ہیں...' : 'سائن ان کریں'}
+                {loading ? 'Signing in...' : 'Sign In'}
               </button>
             </form>
           )}
 
-          {/* SIGN UP (NO CAPTCHA) */}
+          {/* SIGN UP (ENGLISH, NO CAPTCHA) */}
           {tab === 'signup' && (
-            <form onSubmit={handleSignUp} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="block text-sm font-bold text-[#1A211F] leading-[2.2]">
-                    یوزر نیم
-                  </label>
-                  <div className="relative">
-                    <UserIcon className="w-4 h-4 text-[#525E59] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      dir="ltr"
-                      type="text"
-                      required
-                      maxLength={40}
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      placeholder="student_01"
-                      className="w-full min-h-[48px] pl-10 pr-3.5 py-2.5 text-base font-ui border border-[#DED9CC] rounded-xl bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
-                    />
-                  </div>
-                  <p className="text-xs text-[#525E59] leading-[2.2]">
-                    کم از کم {toUrduDigits(3)} انگریزی حروف یا نمبر
-                  </p>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="block text-sm font-bold text-[#1A211F] leading-[2.2]">
-                    ای میل ایڈریس
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-4 h-4 text-[#525E59] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      dir="ltr"
-                      type="email"
-                      required
-                      value={signupEmail}
-                      onChange={(e) => setSignupEmail(e.target.value)}
-                      placeholder="student@example.com"
-                      className="w-full min-h-[48px] pl-10 pr-3.5 py-2.5 text-base font-ui border border-[#DED9CC] rounded-xl bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
-                    />
-                  </div>
+            <form onSubmit={handleSignUp} className="space-y-3.5">
+              <div className="space-y-1.5">
+                <label
+                  className={`block text-xs font-semibold font-ui ${
+                    lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
+                  }`}
+                >
+                  Username
+                </label>
+                <div className="relative">
+                  <UserIcon className="w-4 h-4 text-[#6B7672] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    required
+                    maxLength={40}
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="student_01"
+                    className={`w-full h-11 pl-10 pr-4 text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                      lampOn
+                        ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
+                        : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
+                    }`}
+                  />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label
+                  className={`block text-xs font-semibold font-ui ${
+                    lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
+                  }`}
+                >
+                  Email address
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-[#6B7672] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="email"
+                    required
+                    value={signupEmail}
+                    onChange={(e) => setSignupEmail(e.target.value)}
+                    placeholder="student@example.com"
+                    className={`w-full h-11 pl-10 pr-4 text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                      lampOn
+                        ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
+                        : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
+                    }`}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="block text-sm font-bold text-[#1A211F] leading-[2.2]">
-                    پاسورڈ
+                  <label
+                    className={`block text-xs font-semibold font-ui ${
+                      lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
+                    }`}
+                  >
+                    Password
                   </label>
                   <div className="relative">
-                    <KeyRound className="w-4 h-4 text-[#525E59] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <KeyRound className="w-4 h-4 text-[#6B7672] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
-                      dir="ltr"
                       type={showPassword ? 'text' : 'password'}
                       required
                       value={signupPassword}
                       onChange={(e) => setSignupPassword(e.target.value)}
-                      placeholder="مضبوط پاسورڈ"
-                      className="w-full min-h-[48px] pl-11 pr-14 py-2.5 text-base font-ui border border-[#DED9CC] rounded-xl bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
+                      placeholder="Strong password"
+                      className={`w-full h-11 pl-9 pr-11 text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                        lampOn
+                          ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
+                          : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
+                      }`}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      className="min-w-[44px] min-h-[44px] p-1.5 text-[#525E59] hover:text-[#1A211F] absolute right-1 top-1/2 -translate-y-1/2 cursor-pointer flex items-center justify-center"
-                      aria-label={showPassword ? 'پاسورڈ چھپائیں' : 'پاسورڈ دکھائیں'}
+                      className="w-9 h-9 text-[#6B7672] hover:text-[#1A211F] absolute right-1 top-1/2 -translate-y-1/2 cursor-pointer flex items-center justify-center"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -494,53 +566,58 @@ export function AuthView({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-sm font-bold text-[#1A211F] leading-[2.2]">
-                    پاسورڈ کی تصدیق
+                  <label
+                    className={`block text-xs font-semibold font-ui ${
+                      lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
+                    }`}
+                  >
+                    Confirm password
                   </label>
                   <input
-                    dir="ltr"
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="دوبارہ لکھیں"
-                    className="w-full min-h-[48px] px-4 py-2.5 text-base font-ui border border-[#DED9CC] rounded-xl bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
+                    placeholder="Re-enter password"
+                    className={`w-full h-11 px-3.5 text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                      lampOn
+                        ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
+                        : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
+                    }`}
                   />
                 </div>
               </div>
 
-              {/* Password Rules Box */}
-              <div className="bg-[#F6F4EE] border border-[#DED9CC] rounded-xl p-4 space-y-2">
-                <p className="text-xs sm:text-sm font-bold text-[#1A211F] leading-[2.2]">
-                  پاسورڈ کے قواعد:
-                </p>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
-                  {rulesCheck.map((item, i) => (
-                    <li
-                      key={i}
-                      className={`inline-flex items-center gap-1.5 leading-[2.2] ${
-                        item.ok ? 'text-[#0F3D34] font-bold' : 'text-[#525E59]'
-                      }`}
-                    >
-                      <CheckCircle2
-                        className={`w-3.5 h-3.5 shrink-0 ${item.ok ? 'text-[#0F3D34]' : 'text-[#B2B7B4]'}`}
-                      />
-                      <span>{item.label}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px] pt-0.5">
+                {rulesCheck.map((item, i) => (
+                  <li
+                    key={i}
+                    className={`inline-flex items-center gap-1.5 font-ui leading-snug ${
+                      item.ok
+                        ? lampOn
+                          ? 'text-[#0F3D34] font-semibold'
+                          : 'text-[#84D1B8] font-semibold'
+                        : lampOn
+                          ? 'text-[#66726E]'
+                          : 'text-[#7F8E88]'
+                    }`}
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>{item.label}</span>
+                  </li>
+                ))}
+              </ul>
 
               {signupPassword.length > 0 && (
                 <div className="space-y-1">
-                  <div className="w-full h-2 bg-[#EFECE4] rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-[#DED9CC]/60 rounded-full overflow-hidden">
                     <div
                       className={`h-full transition-all ${strength.color}`}
                       style={{ width: `${strength.score}%` }}
                     />
                   </div>
-                  <p className="text-xs text-[#525E59] leading-[2.2]">
-                    پاسورڈ کی مضبوطی: <strong>{strength.label}</strong>
+                  <p className={`text-[11px] font-ui ${lampOn ? 'text-[#525E59]' : 'text-[#9FB0AA]'}`}>
+                    Strength: <strong>{strength.label}</strong>
                   </p>
                 </div>
               )}
@@ -548,9 +625,9 @@ export function AuthView({
               <button
                 type="submit"
                 disabled={loading}
-                className="touch-btn w-full py-3 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white font-bold rounded-xl transition-colors cursor-pointer"
+                className="w-full h-11 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer"
               >
-                {loading ? 'اکاؤنٹ بن رہا ہے...' : 'اکاؤنٹ بنائیں'}
+                {loading ? 'Creating account...' : 'Create Account'}
               </button>
             </form>
           )}
@@ -559,19 +636,26 @@ export function AuthView({
           {tab === 'reset' && (
             <form onSubmit={handlePasswordReset} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block text-sm font-bold text-[#1A211F] leading-[2.2]">
-                  رجسٹرڈ ای میل ایڈریس
+                <label
+                  className={`block text-xs font-semibold font-ui ${
+                    lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
+                  }`}
+                >
+                  Registered email address
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-[#525E59] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Mail className="w-4 h-4 text-[#6B7672] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
-                    dir="ltr"
                     type="email"
                     required
                     value={resetEmail}
                     onChange={(e) => setResetEmail(e.target.value)}
                     placeholder="student@example.com"
-                    className="w-full min-h-[48px] pl-10 pr-4 py-2.5 text-base font-ui border border-[#DED9CC] rounded-xl bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
+                    className={`w-full h-11 pl-10 pr-4 text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                      lampOn
+                        ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
+                        : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
+                    }`}
                   />
                 </div>
               </div>
@@ -579,38 +663,48 @@ export function AuthView({
               <button
                 type="submit"
                 disabled={loading}
-                className="touch-btn w-full py-3 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white font-bold rounded-xl transition-colors cursor-pointer"
+                className="w-full h-11 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer"
               >
-                {loading ? 'لنک بھیجا جا رہا ہے...' : 'پاسورڈ ری سیٹ لنک بھیجیں'}
+                {loading ? 'Sending link...' : 'Send Reset Link'}
               </button>
             </form>
           )}
 
           {tab !== 'reset' && (
-            <div className="space-y-4 pt-2">
-              <div className="flex items-center gap-3 text-sm text-[#525E59] leading-[2.2]">
-                <div className="flex-1 h-px bg-[#DED9CC]" />
-                <span>یا</span>
-                <div className="flex-1 h-px bg-[#DED9CC]" />
+            <div className="space-y-3 pt-4 mt-4 border-t border-[#DED9CC]/50">
+              <div className="flex items-center gap-3 text-xs text-[#6B7672]">
+                <div className="flex-1 h-px bg-[#DED9CC]/60" />
+                <span>or</span>
+                <div className="flex-1 h-px bg-[#DED9CC]/60" />
               </div>
 
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={loading}
-                className="touch-btn w-full py-3 px-4 border border-[#DED9CC] bg-white hover:bg-[#F6F4EE] text-[#1A211F] font-bold rounded-xl transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
+                className={`w-full h-11 px-4 border text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2.5 cursor-pointer ${
+                  lampOn
+                    ? 'border-[#DED9CC] bg-white hover:bg-[#F6F4EE] text-[#1A211F]'
+                    : 'border-white/15 bg-white/5 hover:bg-white/10 text-white'
+                }`}
               >
-                <span className="font-ui font-bold text-[#0F3D34]">G</span>
-                <span>گوگل اکاؤنٹ کے ساتھ جاری رکھیں</span>
+                <span className="font-bold text-[#0F3D34] bg-[#E7F0ED] w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">
+                  G
+                </span>
+                <span>Continue with Google</span>
               </button>
             </div>
           )}
         </div>
       </div>
 
-      <p dir="ltr" className="text-center text-xs font-ui text-[#525E59] mt-6">
-        Developed by <span className="font-semibold text-[#0F3D34]">Muhammad Muzammil Hussain</span>
-      </p>
+      {/* Subtle Footer Credit */}
+      <footer className="relative z-10 pb-5 text-center">
+        <p className="text-[11px] sm:text-xs font-ui text-white/60">
+          Developed by{' '}
+          <span className="font-semibold text-[#F2D58C]">Muhammad Muzammil Hussain</span>
+        </p>
+      </footer>
     </div>
   );
 }

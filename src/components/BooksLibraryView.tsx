@@ -52,14 +52,13 @@ export function BooksLibraryView({ t }: BooksLibraryViewProps) {
       <div className="bg-white border-2 border-[#0F3D34]/35 rounded-2xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-xs">
         <div className="space-y-2 flex-1">
           <span className="inline-block text-sm font-bold text-[#0F3D34]">
-            درجہ 4 کا مکمل نصابی رسالہ (PDF)
+            درجہ ۴ کا نصابی رسالہ
           </span>
           <h2 className="font-editorial text-[24px] sm:text-[26px] font-bold text-[#1A211F]">
-            صرفی قوانین — 81 قوانین (8 ابواب)
+            صرفی قوانین
           </h2>
           <p className="text-[#525E59] leading-[2.1]">
-            صحیح، مہموز، مضاعف و ادغام، مثال، اجوف، ناقص، لفیف اور اسماء مشتقہ کے تمام 81 قوانین مع
-            اعراب والی عربی مثالوں اور واجب/جائز کے واضح احکام کے ساتھ۔
+            اہم صرفی قواعد، عربی مثالیں اور واجب و جائز کے احکام ایک ہی کتابچے میں۔
           </p>
         </div>
         <a
