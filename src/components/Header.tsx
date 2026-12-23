@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Bell, CheckCheck, Globe, Menu, Moon, Sun, X } from 'lucide-react';
+import { Bell, CheckCheck, Globe, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { BrandLogo3D } from './BrandLogo3D';
 import type { ThemeMode } from '../hooks/useTheme';
 import type { AppLanguage, UIStrings } from '../lib/i18n';
@@ -28,6 +28,7 @@ interface HeaderProps {
   notifications: TeacherNotification[];
   onMarkNotificationRead: (id: string) => void;
   onMarkAllRead: () => void;
+  onOpenSearch?: () => void;
 }
 
 export function Header({
@@ -45,6 +46,7 @@ export function Header({
   notifications,
   onMarkNotificationRead,
   onMarkAllRead,
+  onOpenSearch,
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -119,8 +121,23 @@ export function Header({
           })}
         </nav>
 
-        {/* Zone 3: Language + Theme + Bell + Account + Mobile Menu */}
+        {/* Zone 3: Search + Language + Theme + Bell + Account + Mobile Menu */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          {onOpenSearch && (
+            <button
+              type="button"
+              onClick={() => {
+                onOpenSearch();
+                setMobileOpen(false);
+                setNotifOpen(false);
+              }}
+              aria-label={lang === 'ur' ? 'تلاش کریں' : 'Search'}
+              title={lang === 'ur' ? 'تلاش کریں' : 'Search'}
+              className="min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 rounded-xl border border-[#DED9CC] dark:border-[#243B35] bg-white/80 dark:bg-[#13221F] text-[#0F3D34] dark:text-[#E5BC5E] hover:bg-[#E7F0ED] dark:hover:bg-[#1B332E] transition-colors cursor-pointer inline-flex items-center justify-center shrink-0"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+          )}
           <button
             type="button"
             onClick={onToggleLang}

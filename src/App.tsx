@@ -16,6 +16,9 @@ import { BooksLibraryView } from './components/BooksLibraryView';
 import { CurriculumView } from './components/CurriculumView';
 import { ChapterView } from './components/ChapterView';
 import { ConjugatorView } from './components/ConjugatorView';
+import { TayseerGardanView } from './components/TayseerGardanView';
+import { QuizView } from './components/QuizView';
+import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { MistakeNotebookView } from './components/MistakeNotebookView';
 import { TeacherDashboardView } from './components/TeacherDashboardView';
 import { CertificateView, StandingsView } from './components/StandingsAndCertificateView';
@@ -93,6 +96,8 @@ function MainApp() {
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const [welcomeIsNew, setWelcomeIsNew] = useState(false);
   const [showFlowers, setShowFlowers] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [selectedGardanVerbId, setSelectedGardanVerbId] = useState<string | undefined>(undefined);
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -329,6 +334,9 @@ function MainApp() {
       setView('home');
       return;
     }
+    if (nextView === 'gardans') {
+      setSelectedGardanVerbId(undefined);
+    }
     setAuthError(null);
     setView(nextView);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -459,7 +467,24 @@ function MainApp() {
       dir={t.dir}
       className="min-h-screen flex flex-col islamic-bg text-[#1A211F] dark:text-[#F0ECE1] transition-colors duration-300"
     >
-      <FlowerShower active={showFlowers} onComplete={() => setShowFlowers(false)} />
+      <FlowerShower
+        active={showFlowers}
+        welcomeName={welcomeIsNew ? userProfile?.displayName : undefined}
+        onComplete={() => setShowFlowers(false)}
+      />
+
+      <GlobalSearchModal
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onNavigate={handleNavigate}
+        onOpenChapter={handleOpenChapter}
+        onOpenGardanVerb={(verbId) => {
+          setAuthError(null);
+          setSelectedGardanVerbId(verbId);
+          setView('gardans');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
 
       <Header
         currentView={view}
@@ -478,6 +503,7 @@ function MainApp() {
         notifications={notifications}
         onMarkNotificationRead={handleMarkNotificationRead}
         onMarkAllRead={handleMarkAllRead}
+        onOpenSearch={() => setSearchOpen(true)}
       />
 
       <OfflineStatusBanner />
@@ -593,6 +619,23 @@ function MainApp() {
         {view === 'conjugator' && (
           <ConjugatorView userId={userProfile?.uid} isTeacher={isTeacher} />
         )}
+
+        {view === 'gardans' && (
+          <TayseerGardanView
+            initialVerbId={selectedGardanVerbId}
+            onOpenIjra={() => handleNavigate('ijra')}
+          />
+        )}
+
+        {view === 'ijra' && (
+          <ConjugatorView
+            userId={userProfile?.uid}
+            isTeacher={isTeacher}
+            initialPage="seegha_exam"
+          />
+        )}
+
+        {view === 'quiz' && <QuizView userId={userProfile?.uid} />}
 
         {view === 'mistakes' && (
           <MistakeNotebookView

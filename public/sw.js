@@ -1,5 +1,5 @@
 /* Maktab-e-Sarf Service Worker — Offline Reading + Safe Online-Only Guards */
-const CACHE_VERSION = 'maktab-sarf-v5';
+const CACHE_VERSION = 'maktab-sarf-v6';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const FONT_CACHE = `${CACHE_VERSION}-fonts`;
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;

@@ -1,0 +1,396 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  BookOpen,
+  Search,
+  Volume2,
+  X,
+} from 'lucide-react';
+import { ALL_TAYSEER_VERBS, TAYSEER_CATEGORIES } from '../data/tayseerAbwab';
+import {
+  buildTayseerTables,
+  type TayseerCategoryId,
+  type TayseerForm,
+  type TayseerTable,
+  type TayseerVerbSpec,
+} from '../lib/tayseerEngine';
+import { toUrduDigits } from '../lib/numerals';
+import { speakArabic } from '../lib/speech';
+
+interface TayseerGardanViewProps {
+  initialVerbId?: string;
+  onOpenIjra?: () => void;
+}
+
+type GroupFilter = 'all' | 'maadi' | 'mudari' | 'amr_nahi' | 'mushtaq';
+
+const GROUP_TABS: { id: GroupFilter; label: string }[] = [
+  { id: 'all', label: 'تمام گردانیں' },
+  { id: 'maadi', label: 'ماضی' },
+  { id: 'mudari', label: 'مضارع' },
+  { id: 'amr_nahi', label: 'امر و نہی' },
+  { id: 'mushtaq', label: 'اسماء مشتقہ' },
+];
+
+export function TayseerGardanView({
+  initialVerbId,
+  onOpenIjra,
+}: TayseerGardanViewProps) {
+  const [selectedVerbId, setSelectedVerbId] = useState<string | null>(
+    initialVerbId ?? null
+  );
+
+  useEffect(() => {
+    setSelectedVerbId(initialVerbId ?? null);
+  }, [initialVerbId]);
+  const [categoryFilter, setCategoryFilter] = useState<TayseerCategoryId | 'all'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [groupFilter, setGroupFilter] = useState<GroupFilter>('all');
+  const [activeSeegha, setActiveSeegha] = useState<{
+    tableTitle: string;
+    form: TayseerForm;
+  } | null>(null);
+
+  const selectedVerb: TayseerVerbSpec | null = useMemo(() => {
+    if (!selectedVerbId) return null;
+    return ALL_TAYSEER_VERBS.find((v) => v.id === selectedVerbId) ?? null;
+  }, [selectedVerbId]);
+
+  const filteredVerbs = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return ALL_TAYSEER_VERBS.filter((v) => {
+      if (categoryFilter !== 'all' && v.category !== categoryFilter) return false;
+      if (!q) return true;
+      return (
+        v.babName.toLowerCase().includes(q) ||
+        v.verbTitle.toLowerCase().includes(q) ||
+        v.root.toLowerCase().includes(q) ||
+        v.wazn.toLowerCase().includes(q) ||
+        v.meaning.toLowerCase().includes(q) ||
+        v.categoryTitle.toLowerCase().includes(q)
+      );
+    });
+  }, [categoryFilter, searchQuery]);
+
+  const tables: TayseerTable[] = useMemo(() => {
+    if (!selectedVerb) return [];
+    const all = buildTayseerTables(selectedVerb);
+    if (groupFilter === 'all') return all;
+    return all.filter((tb) => tb.group === groupFilter);
+  }, [selectedVerb, groupFilter]);
+
+  const handleTapSeegha = (tableTitle: string, form: TayseerForm) => {
+    setActiveSeegha({ tableTitle, form });
+    // Only play pronunciation from fully voweled Arabic
+    if (form.arabic && /[\u064B-\u0652]/.test(form.arabic)) {
+      speakArabic(form.arabic);
+    }
+  };
+
+  // ——— Dedicated Bab Page ———
+  if (selectedVerb) {
+    return (
+      <div
+        dir="rtl"
+        className="max-w-5xl mx-auto px-2.5 sm:px-5 py-4 sm:py-6 pb-16 space-y-4 page-enter"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedVerbId(null);
+              setGroupFilter('all');
+              setActiveSeegha(null);
+            }}
+            className="touch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#DED9CC] dark:border-[#254039] bg-white dark:bg-[#13221F] text-[#0F3D34] dark:text-[#F2D58C] text-xs font-bold cursor-pointer hover:border-[#0F3D34]"
+          >
+            <ArrowRight className="w-4 h-4 shrink-0" />
+            <span>تمام ابواب پر واپس</span>
+          </button>
+
+          {onOpenIjra && (
+            <button
+              type="button"
+              onClick={onOpenIjra}
+              className="touch-btn px-3 py-1.5 rounded-xl bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE] text-xs font-bold cursor-pointer"
+            >
+              اجراء کی مشق کھولیں
+            </button>
+          )}
+        </div>
+
+        {/* Bab Header Card */}
+        <section className="glass-card border border-[#D4AF5A]/55 dark:border-[#E5BC5E]/35 rounded-2xl p-4 sm:p-5 space-y-2.5">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="space-y-1">
+              <span className="text-[11px] font-bold text-[#A67C2E] dark:text-[#E5BC5E]">
+                {selectedVerb.categoryTitle} · مادہ: {selectedVerb.root}
+              </span>
+              <h1 className="font-editorial text-[19px] sm:text-[23px] font-bold text-[#0F3D34] dark:text-[#F2D58C] py-0">
+                {selectedVerb.babName}
+              </h1>
+            </div>
+            <div className="text-end bg-[#FAF8F2] dark:bg-[#0E1A17] border border-[#E5DEC9] dark:border-[#243B35] rounded-xl px-3 py-2">
+              <p lang="ar" className="font-arabic text-[18px] sm:text-[21px] font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[1.7]">
+                {selectedVerb.verbTitle}
+              </p>
+              <p lang="ar" className="font-arabic text-[13px] text-[#525E59] dark:text-[#B5C4BE] leading-[1.5]">
+                وزن: {selectedVerb.wazn}
+              </p>
+            </div>
+          </div>
+
+          <p className="text-xs sm:text-sm text-[#2A3330] dark:text-[#DCE3E0] leading-[2]">
+            <strong className="text-[#0F3D34] dark:text-[#A9DFCE]">معنی:</strong>{' '}
+            {selectedVerb.meaning} &nbsp;|&nbsp;{' '}
+            <strong className="text-[#0F3D34] dark:text-[#A9DFCE]">مصدر:</strong>{' '}
+            <span lang="ar" className="font-arabic text-[16px] font-bold">
+              {selectedVerb.masdar}
+            </span>
+          </p>
+
+          <p className="text-xs text-[#525E59] dark:text-[#B5C4BE] leading-[2] pt-1 border-t border-[#E6E0D3] dark:border-[#243B35]">
+            <strong className="text-[#A67C2E] dark:text-[#E5BC5E]">خاصیت:</strong>{' '}
+            {selectedVerb.khasiyatUr}
+          </p>
+        </section>
+
+        {/* Tense Group Filter Tabs */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {GROUP_TABS.map((gt) => (
+            <button
+              key={gt.id}
+              type="button"
+              onClick={() => setGroupFilter(gt.id)}
+              className={`touch-btn px-3 py-1 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                groupFilter === gt.id
+                  ? 'bg-[#0F3D34] text-white border-[#0F3D34]'
+                  : 'bg-white dark:bg-[#13221F] text-[#525E59] dark:text-[#B5C4BE] border-[#DED9CC] dark:border-[#254039] hover:border-[#0F3D34]'
+              }`}
+            >
+              {gt.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Selected Seegha Meaning & Audio Strip */}
+        {activeSeegha && (
+          <div className="sticky top-[56px] z-30 bg-[#0F3D34] text-white border border-[#D4AF5A]/60 rounded-xl px-3.5 py-2.5 shadow-lg flex items-center justify-between gap-3">
+            <div className="min-w-0 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+              <span
+                lang="ar"
+                className="font-arabic text-[19px] font-bold text-[#F8E2A6] leading-[1.6]"
+              >
+                {activeSeegha.form.arabic}
+              </span>
+              <span className="text-xs font-bold text-[#E7F0ED]">
+                {activeSeegha.form.label}
+              </span>
+              {activeSeegha.form.meaningHint && (
+                <span className="text-[11px] text-[#CFE0D8]">
+                  ({activeSeegha.form.meaningHint})
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => speakArabic(activeSeegha.form.arabic)}
+                aria-label="سنیں"
+                className="w-8 h-8 rounded-lg bg-[#D4AF5A] text-[#0F3D34] flex items-center justify-center cursor-pointer"
+              >
+                <Volume2 className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveSeegha(null)}
+                aria-label="بند کریں"
+                className="w-8 h-8 rounded-lg bg-white/10 text-white flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* All Verified Tables in تيسير أبواب الصرف Order */}
+        <div className="space-y-4">
+          {tables.map((tb) => (
+            <div
+              key={tb.id}
+              className="glass-card border border-[#DED9CC] dark:border-[#243B35] rounded-2xl overflow-hidden"
+            >
+              <div className="px-3.5 py-2.5 bg-[#E7F0ED]/75 dark:bg-[#162E28] border-b border-[#D2DFDA] dark:border-[#243B35] flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-editorial text-[15px] sm:text-[17px] font-bold text-[#0F3D34] dark:text-[#F2D58C] py-0">
+                  {tb.number}. {tb.title}
+                </h2>
+                {tb.forms.length > 0 && (
+                  <span className="text-[10.5px] font-bold text-[#525E59] dark:text-[#B5C4BE]">
+                    {toUrduDigits(tb.forms.length)} صیغے — ٹیپ کر کے آواز سنیں
+                  </span>
+                )}
+              </div>
+
+              {tb.note && (
+                <p className="px-3.5 py-2 bg-[#FAF8F2] dark:bg-[#101D1A] border-b border-[#E6E0D3] dark:border-[#243B35] text-[11px] sm:text-xs text-[#7A5917] dark:text-[#E5BC5E] leading-[1.9]">
+                  {tb.note}
+                </p>
+              )}
+
+              {tb.forms.length > 0 && (
+                <div className="scroll-table-wrap">
+                  <table className="w-full min-w-[420px] text-right">
+                    <thead>
+                      <tr className="border-b border-[#EFECE4] dark:border-[#243B35] text-[11px] text-[#525E59] dark:text-[#A9B8B2] bg-[#FCFBF7] dark:bg-[#0D1816]">
+                        <th className="py-1.5 px-3 font-bold w-10">#</th>
+                        <th className="py-1.5 px-3 font-bold">عربی صیغہ</th>
+                        <th className="py-1.5 px-3 font-bold">نام صیغہ</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EFECE4] dark:divide-[#20332F]">
+                      {tb.forms.map((form, idx) => (
+                        <tr
+                          key={`${tb.id}-${idx}`}
+                          onClick={() => handleTapSeegha(tb.title, form)}
+                          className="hover:bg-[#E7F0ED]/50 dark:hover:bg-[#1A332D] transition-colors cursor-pointer"
+                        >
+                          <td className="py-1.5 px-3 text-[11px] text-[#525E59] dark:text-[#A9B8B2] font-bold">
+                            {toUrduDigits(idx + 1)}
+                          </td>
+                          <td
+                            lang="ar"
+                            className="py-1.5 px-3 font-arabic text-[18px] sm:text-[21px] font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[1.85]"
+                          >
+                            {form.arabic}
+                          </td>
+                          <td className="py-1.5 px-3 text-[11.5px] sm:text-xs text-[#2A3330] dark:text-[#DCE3E0] leading-[1.9]">
+                            {form.label}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // ——— Main Abwab Directory Page ———
+  return (
+    <div
+      dir="rtl"
+      className="max-w-5xl mx-auto px-2.5 sm:px-5 py-4 sm:py-6 pb-16 space-y-4 page-enter"
+    >
+      <div className="glass-card border border-[#CFE0D8] dark:border-[#254039] rounded-2xl p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 className="font-editorial text-[19px] sm:text-[23px] font-bold text-[#0F3D34] dark:text-[#F2D58C] py-0">
+              گردانیں (تيسير أبواب الصرف)
+            </h1>
+            <p className="text-xs text-[#525E59] dark:text-[#B5C4BE] leading-[1.9]">
+              ثلاثی مجرد، مزید فیہ، رباعی، ملحق برباعی اور غیر صحیح ابواب کی مکمل مستند ۳۷ گردانیں بمع مکمل اعراب۔
+            </p>
+          </div>
+          {onOpenIjra && (
+            <button
+              type="button"
+              onClick={onOpenIjra}
+              className="touch-btn px-3.5 py-1.5 rounded-xl bg-[#0F3D34] hover:bg-[#175246] text-white text-xs font-bold cursor-pointer shrink-0"
+            >
+              اجراء والے فولڈر پر جائیں
+            </button>
+          )}
+        </div>
+
+        {/* Search Input */}
+        <div className="relative">
+          <Search className="w-4 h-4 text-[#6B7672] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="باب، فعل، مادہ یا معنی تلاش کریں (مثلاً: نصر، اکرم، قال، اجوف)..."
+            className="w-full h-10 pr-9 pl-3 rounded-xl border border-[#DED9CC] dark:border-[#2A423C] bg-white dark:bg-[#0D1816] text-xs sm:text-sm text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34]"
+          />
+        </div>
+
+        {/* Category Filter Tabs */}
+        <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => setCategoryFilter('all')}
+            className={`px-3 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${
+              categoryFilter === 'all'
+                ? 'bg-[#0F3D34] text-white border-[#0F3D34]'
+                : 'bg-white dark:bg-[#101D1A] text-[#525E59] dark:text-[#B5C4BE] border-[#DED9CC] dark:border-[#243B35]'
+            }`}
+          >
+            سب ({toUrduDigits(ALL_TAYSEER_VERBS.length)})
+          </button>
+          {TAYSEER_CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setCategoryFilter(cat.id)}
+              className={`px-3 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${
+                categoryFilter === cat.id
+                  ? 'bg-[#0F3D34] text-white border-[#0F3D34]'
+                  : 'bg-white dark:bg-[#101D1A] text-[#525E59] dark:text-[#B5C4BE] border-[#DED9CC] dark:border-[#243B35]'
+              }`}
+            >
+              {cat.title}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Abwab Cards Grid */}
+      {filteredVerbs.length === 0 ? (
+        <div className="glass-card border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-8 text-center text-xs sm:text-sm text-[#525E59] dark:text-[#B5C4BE]">
+          کوئی باب یا فعل نہیں ملا۔ دوسرا لفظ آزمائیں۔
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+          {filteredVerbs.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              onClick={() => setSelectedVerbId(v.id)}
+              className="glass-card border border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34] dark:hover:border-[#E5BC5E] rounded-xl p-3.5 text-start flex flex-col justify-between gap-2 transition-all hover:-translate-y-0.5 cursor-pointer group"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold text-[#A67C2E] dark:text-[#E5BC5E]">
+                    {v.categoryTitle}
+                  </span>
+                  <h3 className="font-editorial text-[14.5px] sm:text-[16px] font-bold text-[#1A211F] dark:text-[#F0ECE1] group-hover:text-[#0F3D34] dark:group-hover:text-[#F2D58C] py-0 leading-[1.8]">
+                    {v.babName}
+                  </h3>
+                </div>
+                <span className="w-8 h-8 rounded-lg bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE] flex items-center justify-center shrink-0">
+                  <BookOpen className="w-4 h-4" />
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#EFECE4] dark:border-[#20332F]">
+                <span
+                  lang="ar"
+                  className="font-arabic text-[16px] sm:text-[18px] font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[1.6]"
+                >
+                  {v.verbTitle}
+                </span>
+                <span className="text-[11px] font-bold text-[#525E59] dark:text-[#B5C4BE]">
+                  {v.meaning}
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

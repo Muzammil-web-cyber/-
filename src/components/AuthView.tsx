@@ -255,10 +255,21 @@ export function AuthView({
       className="relative min-h-screen w-full overflow-hidden font-ui text-[#1A211F] flex flex-col justify-between transition-colors duration-700"
       style={{
         background: lampOn
-          ? 'radial-gradient(ellipse 75% 58% at 50% 18%, #164438 0%, #09211B 52%, #051310 100%)'
+          ? 'radial-gradient(ellipse 135% 110% at 50% 8%, rgba(255,216,120,0.38) 0%, #245c4b 30%, #10352b 65%, #071915 100%)'
           : 'radial-gradient(ellipse 75% 58% at 50% 18%, #0B201B 0%, #06120F 55%, #030908 100%)',
       }}
     >
+      {/* Full-viewport warm golden lamp wash reaching behind the card and footer */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-0 transition-opacity duration-700 ${
+          lampOn ? 'opacity-100' : 'opacity-0'
+        }`}
+        style={{
+          background:
+            'radial-gradient(ellipse 120% 90% at 50% 14%, rgba(255,228,150,0.28) 0%, rgba(255,204,102,0.14) 42%, rgba(212,173,90,0.06) 72%, rgba(0,0,0,0) 100%), linear-gradient(180deg, rgba(255,220,130,0.16) 0%, rgba(255,205,110,0.08) 55%, rgba(255,195,90,0.03) 100%)',
+        }}
+      />
       {/* Top Bar Controls */}
       <div className="relative z-20 w-full max-w-5xl mx-auto px-4 pt-2.5 flex items-center justify-between gap-3">
         {!hideBack ? (

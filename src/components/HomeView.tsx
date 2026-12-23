@@ -7,12 +7,14 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Coins,
   Compass,
   Download,
   Flame,
   GraduationCap,
   Layers,
   Pause,
+  PenTool,
   Play,
   Repeat2,
   ShieldCheck,
@@ -23,6 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { DailyCard } from './DailyCard';
+import { loadQuizWallet } from './QuizView';
 import { ALL_CHAPTERS, RULES_LEVEL_COMPLETE_ID } from '../data/curriculum';
 import { KNOWLEDGE_SLIDES } from '../data/knowledgeGallery';
 import { usePWAInstall } from '../hooks/usePWA';
@@ -55,6 +58,7 @@ export function HomeView({
   const [isHovered, setIsHovered] = useState(false);
   const [failedSlides, setFailedSlides] = useState<Record<number, boolean>>({});
   const [mistakeCount, setMistakeCount] = useState<number>(() => loadMistakes(user?.uid).length);
+  const [quizCoins, setQuizCoins] = useState<number>(() => loadQuizWallet(user?.uid).coins);
   const [installGuideOpen, setInstallGuideOpen] = useState(false);
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
 
@@ -78,6 +82,13 @@ export function HomeView({
     refresh();
     window.addEventListener('maktab-mistakes-updated', refresh);
     return () => window.removeEventListener('maktab-mistakes-updated', refresh);
+  }, [user?.uid]);
+
+  useEffect(() => {
+    const refreshCoins = () => setQuizCoins(loadQuizWallet(user?.uid).coins);
+    refreshCoins();
+    window.addEventListener('maktab-quiz-wallet-updated', refreshCoins);
+    return () => window.removeEventListener('maktab-quiz-wallet-updated', refreshCoins);
   }, [user?.uid]);
 
   const rankInfo = getNextRank(user?.knowledgeLights ?? 0);
@@ -145,15 +156,40 @@ export function HomeView({
       icon: Layers,
     },
     {
-      key: 'conjugator',
-      onClick: () => onNavigate('conjugator'),
-      title: lang === 'ur' ? 'گردان و اجراء' : 'Conjugation',
-      meta: lang === 'ur' ? '۲۲ ابواب' : '22 Abwab',
+      key: 'gardans',
+      onClick: () => onNavigate('gardans'),
+      title: lang === 'ur' ? 'گردانیں' : 'Gardans',
+      meta: lang === 'ur' ? '۳۱ ابواب' : '31 Abwab',
       accentBar: 'bg-[#1E3A5F] dark:bg-[#6EA4DC]',
       iconBg: 'bg-[#EBF1FA] dark:bg-[#172C46] text-[#1E3A5F] dark:text-[#98C2F0]',
       borderHover: 'hover:border-[#1E3A5F] dark:hover:border-[#6EA4DC]',
       metaColor: 'text-[#1E3A5F] dark:text-[#98C2F0]',
       icon: Repeat2,
+    },
+    {
+      key: 'ijra',
+      onClick: () => onNavigate('ijra'),
+      title: lang === 'ur' ? 'اجراء' : 'Ijra',
+      meta: lang === 'ur' ? 'صیغہ مشق' : 'Practice',
+      accentBar: 'bg-[#3D405B] dark:bg-[#9FA4C4]',
+      iconBg: 'bg-[#EFEFF5] dark:bg-[#232538] text-[#3D405B] dark:text-[#C5C9E3]',
+      borderHover: 'hover:border-[#3D405B] dark:hover:border-[#9FA4C4]',
+      metaColor: 'text-[#3D405B] dark:text-[#C5C9E3]',
+      icon: PenTool,
+    },
+    {
+      key: 'quiz',
+      onClick: () => onNavigate('quiz'),
+      title: lang === 'ur' ? 'کوئز' : 'Quiz',
+      meta:
+        lang === 'ur'
+          ? `${toUrduDigits(quizCoins)} کوائن`
+          : `${quizCoins} Coins`,
+      accentBar: 'bg-[#B45309] dark:bg-[#F59E0B]',
+      iconBg: 'bg-[#FEF3C7] dark:bg-[#3A280A] text-[#B45309] dark:text-[#FCD34D]',
+      borderHover: 'hover:border-[#B45309] dark:hover:border-[#F59E0B]',
+      metaColor: 'text-[#B45309] dark:text-[#FCD34D]',
+      icon: Coins,
     },
     {
       key: 'books',
@@ -401,8 +437,8 @@ export function HomeView({
           )}
         </div>
 
-        {/* 3×3 Compact Small Folder Boxes */}
-        <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+        {/* 12 Compact Small Folder Boxes (3×4 on mobile, 4×3 on desktop) */}
+        <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5 sm:gap-2">
           {folderBoxes.map((folder) => {
             const Icon = folder.icon;
             return (
@@ -410,23 +446,23 @@ export function HomeView({
                 key={folder.key}
                 type="button"
                 onClick={folder.onClick}
-                className={`relative bg-white/95 dark:bg-[#101D1A] border border-[#DED9CC] dark:border-[#243B35] ${folder.borderHover} rounded-xl px-1.5 pt-2.5 pb-2 sm:px-3 sm:py-2.5 text-center sm:text-start flex flex-col sm:flex-row items-center sm:justify-start justify-center gap-1 sm:gap-2.5 shadow-xs hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] transition-all cursor-pointer group overflow-visible`}
+                className={`relative bg-white/95 dark:bg-[#101D1A] border border-[#DED9CC] dark:border-[#243B35] ${folder.borderHover} rounded-xl px-1.5 pt-2 pb-1.5 sm:px-2.5 sm:py-2 text-center sm:text-start flex flex-col sm:flex-row items-center sm:justify-start justify-center gap-1 sm:gap-2 shadow-xs hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] transition-all cursor-pointer group overflow-visible`}
               >
                 <span
                   aria-hidden="true"
                   className={`absolute top-0 inset-x-2.5 h-[2px] rounded-b-full ${folder.accentBar} opacity-85`}
                 />
                 <span
-                  className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center shrink-0 ${folder.iconBg}`}
+                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 ${folder.iconBg}`}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </span>
                 <span className="min-w-0 flex flex-col sm:items-start items-center overflow-visible">
-                  <span className="font-editorial text-[11.5px] sm:text-[13.5px] font-bold text-[#1A211F] dark:text-[#F0ECE1] leading-[1.75] overflow-visible">
+                  <span className="font-editorial text-[11px] sm:text-[12.5px] font-bold text-[#1A211F] dark:text-[#F0ECE1] leading-[1.7] overflow-visible">
                     {folder.title}
                   </span>
                   <span
-                    className={`text-[9.5px] sm:text-[10.5px] font-bold ${folder.metaColor} opacity-90 leading-[1.55]`}
+                    className={`text-[9px] sm:text-[10px] font-bold ${folder.metaColor} opacity-90 leading-[1.5]`}
                   >
                     {folder.meta}
                   </span>
@@ -434,52 +470,46 @@ export function HomeView({
               </button>
             );
           })}
-        </div>
-        {/* 10th Folder Bar: Install App (keeps 3x3 symmetrical & always visible) */}
-        <button
-          type="button"
-          onClick={handleInstallAppClick}
-          className="relative w-full bg-gradient-to-l from-[#0F3D34] via-[#155246] to-[#0D352D] hover:from-[#155246] hover:to-[#0F3D34] text-white border border-[#D4AF5A]/55 rounded-xl px-3 py-2 sm:py-2.5 flex items-center justify-between gap-2.5 shadow-sm active:scale-[0.99] transition-all cursor-pointer"
-        >
-          <span className="flex items-center gap-2.5 min-w-0">
-            <span className="w-8 h-8 rounded-lg bg-[#D4AF5A]/20 border border-[#D4AF5A]/45 text-[#F2D58C] flex items-center justify-center shrink-0">
+
+          {/* 12th Folder Box: Install App */}
+          <button
+            type="button"
+            onClick={handleInstallAppClick}
+            className="relative bg-gradient-to-br from-[#0F3D34] via-[#155246] to-[#0D352D] hover:from-[#155246] hover:to-[#0F3D34] text-white border border-[#D4AF5A]/65 rounded-xl px-1.5 pt-2 pb-1.5 sm:px-2.5 sm:py-2 text-center sm:text-start flex flex-col sm:flex-row items-center sm:justify-start justify-center gap-1 sm:gap-2 shadow-xs hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] transition-all cursor-pointer overflow-visible"
+          >
+            <span
+              aria-hidden="true"
+              className="absolute top-0 inset-x-2.5 h-[2px] rounded-b-full bg-[#E5BC5E]"
+            />
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#D4AF5A]/22 border border-[#D4AF5A]/50 text-[#F2D58C] flex items-center justify-center shrink-0">
               {isInstalled ? (
-                <CheckCircle2 className="w-4 h-4" />
+                <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               ) : (
-                <Download className="w-4 h-4" />
+                <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               )}
             </span>
-            <span className="flex flex-col items-start text-start overflow-visible">
-              <span className="font-editorial text-[12.5px] sm:text-[14px] font-bold text-[#FFF4CE] leading-[1.7] overflow-visible">
+            <span className="min-w-0 flex flex-col sm:items-start items-center overflow-visible">
+              <span className="font-editorial text-[11px] sm:text-[12.5px] font-bold text-[#FFF4CE] leading-[1.7] overflow-visible">
                 {isInstalled
                   ? lang === 'ur'
-                    ? 'ایپ انسٹال ہو چکی ہے'
-                    : 'App Installed'
+                    ? 'انسٹال شدہ'
+                    : 'Installed'
                   : lang === 'ur'
-                    ? 'ایپ انسٹال کریں'
+                    ? 'ایپ انسٹال'
                     : 'Install App'}
               </span>
-              <span className="text-[10px] sm:text-[11px] text-[#CFE0D8] leading-[1.5]">
+              <span className="text-[9px] sm:text-[10px] font-bold text-[#F2D58C] leading-[1.5]">
                 {isInstalled
                   ? lang === 'ur'
-                    ? 'مکتبِ صرف آپ کے موبائل میں محفوظ ہے'
-                    : 'Maktab-e-Sarf is installed on your device'
+                    ? 'آف لائن تیار'
+                    : 'Offline Ready'
                   : lang === 'ur'
-                    ? 'موبائل پر ایپ انسٹال کر کے آف لائن پڑھیں'
-                    : 'Install on mobile & read lessons offline'}
+                    ? 'موبائل ایپ'
+                    : 'Get App'}
               </span>
             </span>
-          </span>
-          <span className="px-2.5 py-1 rounded-lg bg-[#D4AF5A] text-[#0F3D34] text-[10.5px] sm:text-xs font-bold shrink-0">
-            {isInstalled
-              ? lang === 'ur'
-                ? 'انسٹال شدہ'
-                : 'Done'
-              : lang === 'ur'
-                ? 'انسٹال'
-                : 'Install'}
-          </span>
-        </button>
+          </button>
+        </div>
       </section>
 
       {/* 3. Daily Sarfi Rule or Daily Sigha */}

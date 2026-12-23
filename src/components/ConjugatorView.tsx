@@ -47,6 +47,7 @@ import {
 interface ConjugatorViewProps {
   userId?: string;
   isTeacher?: boolean;
+  initialPage?: MainPage;
 }
 
 type MainPage = 'menu' | 'maadi_lesson' | 'gardans' | 'seegha_exam';
@@ -127,9 +128,17 @@ function checkField(q: SeeghaQuestion, key: FieldKey, userVal: string): SarfMatc
   return evaluateSarfAnswer(userVal, [q[key]]);
 }
 
-export function ConjugatorView({ userId, isTeacher = false }: ConjugatorViewProps) {
-  const [page, setPage] = useState<MainPage>('menu');
+export function ConjugatorView({
+  userId,
+  isTeacher = false,
+  initialPage,
+}: ConjugatorViewProps) {
+  const [page, setPage] = useState<MainPage>(initialPage ?? 'menu');
   const [progress, setProgress] = useState<GardanProgress>(() => loadProgress(userId));
+
+  useEffect(() => {
+    if (initialPage) setPage(initialPage);
+  }, [initialPage]);
 
   // Page 1 (6 Maadi Types Lesson)
   const [lessonMaadiId, setLessonMaadiId] = useState<MaadiTypeId>('mutlaq');

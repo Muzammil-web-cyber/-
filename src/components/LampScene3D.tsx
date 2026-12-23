@@ -611,38 +611,38 @@ export function LampScene3D({ lampOn }: LampScene3DProps) {
       const targetPower = lampOnRef.current ? 1 : 0;
       power = THREE.MathUtils.damp(power, targetPower, 5.5, dt);
 
-      const swayZ = prefersReduced ? 0 : Math.sin(elapsed * 0.9) * 0.025;
-      const swayX = prefersReduced ? 0 : Math.cos(elapsed * 0.62) * 0.009;
+      const swayZ = prefersReduced ? 0 : Math.sin(elapsed * 2.25) * 0.072;
+      const swayX = prefersReduced ? 0 : Math.cos(elapsed * 1.55) * 0.024;
       pivotGroup.rotation.z = THREE.MathUtils.damp(
         pivotGroup.rotation.z,
         swayZ + targetTilt.z,
-        3.2,
+        5.2,
         dt
       );
       pivotGroup.rotation.x = THREE.MathUtils.damp(
         pivotGroup.rotation.x,
         swayX + targetTilt.x,
-        3.2,
+        5.2,
         dt
       );
 
       const flicker = prefersReduced
         ? 1
-        : 0.985 + Math.sin(elapsed * 6.4) * 0.011 + Math.sin(elapsed * 16.7) * 0.006;
+        : 0.985 + Math.sin(elapsed * 7.2) * 0.012 + Math.sin(elapsed * 17.5) * 0.007;
       const p = power * flicker;
 
-      emeraldShadeOuterMat.emissiveIntensity = 0.96 * p;
-      shadeInnerMat.emissiveIntensity = 2.6 * p;
-      bulbGlassMat.emissiveIntensity = 3.45 * p;
-      haloMat.opacity = 0.92 * p;
-      const haloScale = 1.48 + (prefersReduced ? 0 : Math.sin(elapsed * 2.2) * 0.08);
+      emeraldShadeOuterMat.emissiveIntensity = 1.15 * p;
+      shadeInnerMat.emissiveIntensity = 3.0 * p;
+      bulbGlassMat.emissiveIntensity = 3.9 * p;
+      haloMat.opacity = 0.98 * p;
+      const haloScale = 1.72 + (prefersReduced ? 0 : Math.sin(elapsed * 3.0) * 0.11);
       bulbHalo.scale.set(haloScale, haloScale, 1);
       filamentMat.color.setHex(p > 0.25 ? 0xfffbe8 : 0x5c5240);
-      bulbPointLight.intensity = 12.5 * p;
-      spotLight.intensity = 18.0 * p;
+      bulbPointLight.intensity = 18.5 * p;
+      spotLight.intensity = 26.5 * p;
       coneUniformsOuter.uIntensity.value = p;
       coneUniformsInner.uIntensity.value = p;
-      moteMat.opacity = 0.85 * p;
+      moteMat.opacity = 0.92 * p;
 
       if (!prefersReduced) {
         const attr = moteGeo.getAttribute('position') as THREE.BufferAttribute;
