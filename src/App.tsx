@@ -115,6 +115,43 @@ function MainApp() {
     return () => window.clearTimeout(timer);
   }, []);
 
+  // Keep browser/mobile Back button inside Maktab-e-Sarf (returns to Main Menu instead of exiting)
+  const historyInitializedRef = useRef(false);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!historyInitializedRef.current) {
+      historyInitializedRef.current = true;
+      window.history.replaceState({ maktabView: 'home' }, '');
+    }
+    const onPopState = (e: PopStateEvent) => {
+      const state = e.state as { maktabView?: AppView; stageId?: StageId; chapterId?: string } | null;
+      if (state?.maktabView) {
+        if (state.stageId) setActiveStageId(state.stageId);
+        if (state.chapterId) setSelectedChapterId(state.chapterId);
+        setAuthError(null);
+        setView(state.maktabView);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        // Re-anchor at home so pressing Back never abruptly closes the web app
+        setAuthError(null);
+        setView('home');
+        window.history.pushState({ maktabView: 'home' }, '');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const pushHistory = (nextView: AppView, extra?: { stageId?: StageId; chapterId?: string }) => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.history.pushState({ maktabView: nextView, ...extra }, '');
+    } catch {
+      // ignore history errors
+    }
+  };
+
   // Sync HTML lang/dir with active language and keep canonical/og:url in sync
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -298,6 +335,7 @@ function MainApp() {
     setAuthError(null);
     setActiveStageId(stageId);
     setView('stage');
+    pushHistory('stage', { stageId });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -309,6 +347,7 @@ function MainApp() {
       setAuthError(null);
       setActiveStageId(ch.stage);
       setView('stage');
+      pushHistory('stage', { stageId: ch.stage });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -316,6 +355,7 @@ function MainApp() {
     setActiveStageId(ch.stage);
     setSelectedChapterId(chapterId);
     setView('chapter');
+    pushHistory('chapter', { stageId: ch.stage, chapterId });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -339,6 +379,25 @@ function MainApp() {
     }
     setAuthError(null);
     setView(nextView);
+    pushHistory(nextView);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleGoBack = () => {
+    setAuthError(null);
+    if (view === 'chapter') {
+      setView('stage');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (view === 'stage') {
+      setView('levels');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setSelectedGardanVerbId(undefined);
+    setView('home');
+    pushHistory('home');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -385,39 +444,39 @@ function MainApp() {
 
   const activeChapter = getChapterById(selectedChapterId) ?? ALL_CHAPTERS[0];
 
-  // Fast opening loading screen — dismissed immediately as soon as auth is ready
+  // Fast opening loading screen — compact viewport fit so footer shows without scrolling
   if (!authReady) {
     return (
       <div
         dir="ltr"
         lang="en"
-        className="min-h-screen bg-[#0F3D34] text-white flex flex-col items-center justify-between px-6 py-12 text-center font-ui"
+        className="h-dvh overflow-hidden bg-[#0F3D34] text-white flex flex-col items-center justify-between px-4 py-6 text-center font-ui"
       >
-        <div className="h-6" aria-hidden="true" />
+        <div className="h-2" aria-hidden="true" />
 
-        <div className="space-y-6 max-w-sm w-full">
-          <div className="space-y-2">
-            <h1 className="font-ui text-4xl sm:text-5xl font-bold tracking-tight text-white py-0">
+        <div className="space-y-4 max-w-xs w-full">
+          <div className="space-y-1.5">
+            <h1 className="font-ui text-2xl sm:text-4xl font-bold tracking-tight text-white py-0 leading-tight">
               Maktab-e-Sarf
             </h1>
-            <div className="w-16 h-[2px] bg-[#D4AF5A] mx-auto rounded-full" />
+            <div className="w-14 h-[2px] bg-[#D4AF5A] mx-auto rounded-full" />
           </div>
 
-          <div className="space-y-3 pt-2">
-            <div className="w-48 h-1 bg-white/20 rounded-full mx-auto overflow-hidden">
-              <div className="w-20 h-full bg-[#D4AF5A] rounded-full splash-bar" />
+          <div className="space-y-2">
+            <div className="w-40 h-1 bg-white/20 rounded-full mx-auto overflow-hidden">
+              <div className="w-16 h-full bg-[#D4AF5A] rounded-full splash-bar" />
             </div>
-            <p className="text-sm font-medium text-white/85 tracking-wide">
+            <p className="text-xs sm:text-sm font-medium text-white/85 tracking-wide">
               Loading...
             </p>
           </div>
         </div>
 
-        <footer className="space-y-1">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-white/55">
+        <footer className="space-y-0.5 pb-1">
+          <p className="text-[10px] uppercase tracking-[0.18em] text-white/60">
             Developed by
           </p>
-          <p className="text-sm sm:text-base font-semibold text-[#F2D58C]">
+          <p className="text-xs sm:text-sm font-semibold text-[#F2D58C]">
             Muhammad Muzammil Hussain
           </p>
         </footer>
@@ -504,6 +563,8 @@ function MainApp() {
         onMarkNotificationRead={handleMarkNotificationRead}
         onMarkAllRead={handleMarkAllRead}
         onOpenSearch={() => setSearchOpen(true)}
+        canGoBack={view !== 'home'}
+        onBack={handleGoBack}
       />
 
       <OfflineStatusBanner />

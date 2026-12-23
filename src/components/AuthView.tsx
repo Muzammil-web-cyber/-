@@ -38,14 +38,8 @@ const OFFLINE_ERROR_EN =
   'You are currently offline. Please connect to the internet to sign in or create an account.';
 
 function passwordStrength(pw: string): { label: string; score: number; color: string } {
-  let score = 0;
-  if (pw.length >= 8) score++;
-  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
-  if (/[0-9]/.test(pw)) score++;
-  if (/[^A-Za-z0-9]/.test(pw)) score++;
-  if (score <= 1) return { label: 'Weak', score: 25, color: 'bg-[#A63A3A]' };
-  if (score === 2) return { label: 'Fair', score: 55, color: 'bg-[#B3862D]' };
-  if (score === 3) return { label: 'Good', score: 80, color: 'bg-[#1f6b5a]' };
+  if (pw.length < 6) return { label: 'Too short', score: 30, color: 'bg-[#A63A3A]' };
+  if (pw.length < 8) return { label: 'Good', score: 70, color: 'bg-[#1f6b5a]' };
   return { label: 'Strong', score: 100, color: 'bg-[#0F3D34]' };
 }
 
@@ -60,7 +54,7 @@ function mapFirebaseAuthError(err: unknown): string {
     case 'auth/invalid-email':
       return 'Please enter a valid email address.';
     case 'auth/weak-password':
-      return 'Password must be at least 8 characters long.';
+      return 'Password must be at least 6 characters long.';
     case 'auth/user-not-found':
     case 'auth/wrong-password':
     case 'auth/invalid-credential':
@@ -152,15 +146,8 @@ export function AuthView({
       setError('Please enter a valid email address.');
       return;
     }
-    const meetsLength = signupPassword.length >= 8;
-    const meetsUpper = /[A-Z]/.test(signupPassword);
-    const meetsLower = /[a-z]/.test(signupPassword);
-    const meetsNumber = /[0-9]/.test(signupPassword);
-    const meetsSymbol = /[^A-Za-z0-9]/.test(signupPassword);
-    if (!meetsLength || !meetsUpper || !meetsLower || !meetsNumber || !meetsSymbol) {
-      setError(
-        'Password must be at least 8 characters and include uppercase, lowercase, a number, and a symbol.'
-      );
+    if (signupPassword.length < 6) {
+      setError('Password must be at least 6 characters (any letters or numbers).');
       return;
     }
     if (signupPassword !== confirmPassword) {
@@ -239,13 +226,7 @@ export function AuthView({
 
   const strength = passwordStrength(signupPassword);
   const rulesCheck = [
-    { label: 'At least 8 characters', ok: signupPassword.length >= 8 },
-    {
-      label: 'Uppercase (A-Z) & lowercase (a-z)',
-      ok: /[A-Z]/.test(signupPassword) && /[a-z]/.test(signupPassword),
-    },
-    { label: 'At least one number (0-9)', ok: /[0-9]/.test(signupPassword) },
-    { label: 'At least one symbol (@ # $ !)', ok: /[^A-Za-z0-9]/.test(signupPassword) },
+    { label: 'At least 6 characters (letters or numbers)', ok: signupPassword.length >= 6 },
   ];
 
   return (
@@ -562,7 +543,7 @@ export function AuthView({
                       required
                       value={signupPassword}
                       onChange={(e) => setSignupPassword(e.target.value)}
-                      placeholder="Strong password"
+                      placeholder="6+ chars (e.g. 123456)"
                       className={`w-full h-9 pl-8 pr-9 text-xs sm:text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
                         lampOn
                           ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
@@ -603,11 +584,11 @@ export function AuthView({
                 </div>
               </div>
 
-              <ul className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] pt-0.5">
+              <ul className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] pt-0.5">
                 {rulesCheck.map((item, i) => (
                   <li
                     key={i}
-                    className={`inline-flex items-center gap-1 font-ui leading-tight truncate ${
+                    className={`inline-flex items-center gap-1 font-ui leading-tight ${
                       item.ok
                         ? lampOn
                           ? 'text-[#0F3D34] font-semibold'
@@ -618,7 +599,7 @@ export function AuthView({
                     }`}
                   >
                     <CheckCircle2 className="w-3 h-3 shrink-0" />
-                    <span className="truncate">{item.label}</span>
+                    <span>{item.label}</span>
                   </li>
                 ))}
               </ul>

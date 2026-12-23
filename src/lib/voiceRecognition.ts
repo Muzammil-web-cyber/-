@@ -4,6 +4,7 @@ export interface VoiceRecognitionResult {
 }
 
 export interface SpeechRecognitionEventLike {
+  resultIndex?: number;
   results: {
     length: number;
     [index: number]: {
@@ -30,6 +31,7 @@ export interface SpeechRecognitionInstance {
   start: () => void;
   stop: () => void;
   abort: () => void;
+  onstart: (() => void) | null;
   onresult: ((event: SpeechRecognitionEventLike) => void) | null;
   onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
   onend: (() => void) | null;
@@ -56,46 +58,94 @@ export function mapVoiceErrorUrdu(errorCode: string): string {
   switch (errorCode) {
     case 'not-allowed':
     case 'service-not-allowed':
-      return 'مائیکروفون کی اجازت نہیں ملی۔ براہ کرم براؤزر کی سیٹنگ سے اجازت دیں، یا فہرست / ٹائپنگ کے ذریعے جواب دیں۔';
+      return 'مائیکروفون کی اجازت نہیں ملی۔ براہ کرم براؤزر کی سیٹنگ سے مائیک کی اجازت دیں، یا ٹائپ / فہرست کے ذریعے جواب دیں۔';
     case 'audio-capture':
-      return 'مائیکروفون دستیاب نہیں ہے۔ براہ کرم فہرست یا ٹائپنگ کے ذریعے جواب دیں۔';
+      return 'مائیکروفون دستیاب نہیں ہے۔ براہ کرم ٹائپنگ یا فہرست کے ذریعے جواب دیں۔';
     case 'no-speech':
-      return 'کوئی آواز سنائی نہیں دی۔ براہ کرم دوبارہ مائیک دبا کر بولیں۔';
+      return 'کوئی آواز سنائی نہیں دی۔ براہ کرم مائیک دبا کر صاف اور واضح بولیں۔';
     case 'network':
-      return 'انٹرنیٹ یا آواز کی سروس میں رکاوٹ ہے۔ براہ کرم ٹائپنگ یا فہرست استعمال کریں۔';
+      return 'آواز کی سروس کے لیے انٹرنیٹ ضروری ہے۔ براہ کرم ٹائپنگ یا فہرست استعمال کریں۔';
     case 'aborted':
       return '';
+    case 'language-not-supported':
+      return 'آپ کے براؤزر میں یہ زبان سپورٹ نہیں۔ براہ کرم دوسری زبان (عربی/اردو) منتخب کریں یا ٹائپ کریں۔';
     default:
       return 'آواز شناخت نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں یا ٹائپنگ / فہرست استعمال کریں۔';
   }
 }
 
-/** Starts a single-utterance Urdu (`ur-PK`) speech recognition session. */
+/** Starts a live speech recognition session (Urdu `ur-PK` or Arabic `ar-SA`). */
 export function startUrduVoiceRecognition(callbacks: {
+  lang?: 'ur-PK' | 'ar-SA';
+  onStart?: () => void;
+  onInterim?: (text: string) => void;
   onResult: (result: VoiceRecognitionResult) => void;
   onError: (urduMessage: string) => void;
   onEnd: () => void;
 }): SpeechRecognitionInstance | null {
   const Ctor = getSpeechRecognitionCtor();
-  if (!Ctor) return null;
+  if (!Ctor) {
+    callbacks.onError(
+      'آپ کے براؤزر میں آواز سے لکھنے کی سہولت دستیاب نہیں۔ براہ کرم Chrome براؤزر استعمال کریں یا ٹائپنگ / فہرست سے جواب دیں۔'
+    );
+    callbacks.onEnd();
+    return null;
+  }
 
   const recognition = new Ctor();
-  recognition.lang = 'ur-PK';
-  recognition.continuous = false; // stop automatically when student stops speaking
-  recognition.interimResults = false;
+  recognition.lang = callbacks.lang ?? 'ur-PK';
+  recognition.continuous = false;
+  recognition.interimResults = true;
   recognition.maxAlternatives = 3;
 
+  let finalParts: string[] = [];
+  let lastInterim = '';
+  let emittedFinal = false;
+
+  recognition.onstart = () => {
+    callbacks.onStart?.();
+  };
+
   recognition.onresult = (event) => {
-    const firstResult = event.results?.[0];
-    if (!firstResult || firstResult.length === 0) return;
-    const transcript = (firstResult[0]?.transcript ?? '').trim();
+    const results = event.results;
+    if (!results || results.length === 0) return;
+
+    const currentFinal: string[] = [];
+    const currentInterim: string[] = [];
     const alternatives: string[] = [];
-    for (let i = 0; i < firstResult.length; i++) {
-      const alt = (firstResult[i]?.transcript ?? '').trim();
-      if (alt) alternatives.push(alt);
+
+    for (let i = 0; i < results.length; i++) {
+      const res = results[i];
+      if (!res || res.length === 0) continue;
+      const topText = (res[0]?.transcript ?? '').trim();
+      if (!topText) continue;
+
+      if (res.isFinal) {
+        currentFinal.push(topText);
+        for (let a = 0; a < res.length; a++) {
+          const alt = (res[a]?.transcript ?? '').trim();
+          if (alt) alternatives.push(alt);
+        }
+      } else {
+        currentInterim.push(topText);
+      }
     }
-    if (transcript) {
-      callbacks.onResult({ transcript, alternatives });
+
+    if (currentFinal.length > 0) {
+      finalParts = currentFinal;
+      const transcript = currentFinal.join(' ').trim();
+      if (transcript) {
+        emittedFinal = true;
+        callbacks.onResult({
+          transcript,
+          alternatives: alternatives.length > 0 ? alternatives : [transcript],
+        });
+      }
+    } else if (currentInterim.length > 0) {
+      lastInterim = currentInterim.join(' ').trim();
+      if (lastInterim) {
+        callbacks.onInterim?.(lastInterim);
+      }
     }
   };
 
@@ -105,6 +155,16 @@ export function startUrduVoiceRecognition(callbacks: {
   };
 
   recognition.onend = () => {
+    // Flush last interim speech so spoken words are never lost on early stop
+    if (!emittedFinal && (finalParts.length > 0 || lastInterim)) {
+      const fallbackText = (finalParts.join(' ') || lastInterim).trim();
+      if (fallbackText) {
+        callbacks.onResult({
+          transcript: fallbackText,
+          alternatives: [fallbackText],
+        });
+      }
+    }
     callbacks.onEnd();
   };
 

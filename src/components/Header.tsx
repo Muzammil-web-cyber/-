@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Bell, CheckCheck, Globe, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bell, CheckCheck, Globe, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { BrandLogo3D } from './BrandLogo3D';
 import type { ThemeMode } from '../hooks/useTheme';
 import type { AppLanguage, UIStrings } from '../lib/i18n';
@@ -29,6 +29,8 @@ interface HeaderProps {
   onMarkNotificationRead: (id: string) => void;
   onMarkAllRead: () => void;
   onOpenSearch?: () => void;
+  canGoBack?: boolean;
+  onBack?: () => void;
 }
 
 export function Header({
@@ -47,6 +49,8 @@ export function Header({
   onMarkNotificationRead,
   onMarkAllRead,
   onOpenSearch,
+  canGoBack,
+  onBack,
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -82,18 +86,42 @@ export function Header({
   return (
     <header className="sticky top-0 z-40 bg-[#F6F4EE]/92 dark:bg-[#0B1412]/92 backdrop-blur-md border-b border-[#DED9CC] dark:border-[#1E332E] transition-colors no-print">
       <div className="max-w-6xl mx-auto px-3 sm:px-5 min-h-[52px] sm:min-h-[62px] py-1 flex items-center justify-between gap-2 sm:gap-3">
-        {/* Zone 1: 3D Brand Logo */}
-        <button
-          type="button"
-          onClick={() => {
-            onNavigate('home');
-            setMobileOpen(false);
-            setNotifOpen(false);
-          }}
-          className="shrink-0 cursor-pointer hover:opacity-90 transition-opacity py-1 px-0.5 min-h-[44px] inline-flex items-center"
-        >
-          <BrandLogo3D compact={lang === 'en'} label={t.brand} />
-        </button>
+        {/* Zone 1: Back Arrow (when inside sub-page) + 3D Brand Logo */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
+          {canGoBack && onBack && (
+            <button
+              type="button"
+              onClick={() => {
+                onBack();
+                setMobileOpen(false);
+                setNotifOpen(false);
+              }}
+              aria-label={lang === 'ur' ? 'واپس مین مینو' : 'Back'}
+              title={lang === 'ur' ? 'واپس مین مینو' : 'Back'}
+              className="min-h-[38px] sm:min-h-[42px] px-2 sm:px-2.5 rounded-xl border border-[#0F3D34]/25 dark:border-[#E5BC5E]/40 bg-[#E7F0ED] dark:bg-[#19332D] text-[#0F3D34] dark:text-[#F2D58C] hover:bg-[#d8e7e2] dark:hover:bg-[#23453D] text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+            >
+              {t.dir === 'rtl' ? (
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              ) : (
+                <ArrowLeft className="w-4 h-4 shrink-0" />
+              )}
+              <span className="hidden sm:inline">
+                {lang === 'ur' ? 'واپس' : 'Back'}
+              </span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              onNavigate('home');
+              setMobileOpen(false);
+              setNotifOpen(false);
+            }}
+            className="shrink-0 cursor-pointer hover:opacity-90 transition-opacity py-1 px-0.5 min-h-[44px] inline-flex items-center"
+          >
+            <BrandLogo3D compact={lang === 'en'} label={t.brand} />
+          </button>
+        </div>
 
         {/* Zone 2: Clean single-line nav links */}
         <nav className="hidden xl:flex items-center gap-2.5 text-[14px] font-bold overflow-visible">

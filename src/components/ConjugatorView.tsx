@@ -52,18 +52,37 @@ interface ConjugatorViewProps {
 
 type MainPage = 'menu' | 'maadi_lesson' | 'gardans' | 'seegha_exam';
 type GardanTense = MaadiTypeId | 'mudari';
-type FieldKey = 'wazn' | 'seegha' | 'bahs' | 'shashAqsam' | 'haftAqsam' | 'bab';
+type FieldKey =
+  | 'wazn'
+  | 'seegha'
+  | 'bahs'
+  | 'shashAqsam'
+  | 'haftAqsam'
+  | 'bab'
+  | 'hurufAsliyah'
+  | 'muallalStatus';
 
-const PARSE_FIELDS: { key: FieldKey; label: string; options?: string[]; voice?: boolean }[] = [
-  { key: 'wazn', label: 'بر وزن', voice: true },
+const MUALLAL_OPTIONS = ['غیر معلل', 'معلل'];
+
+const PARSE_FIELDS: {
+  key: FieldKey;
+  label: string;
+  options?: string[];
+  voice?: boolean;
+  placeholder?: string;
+}[] = [
+  { key: 'wazn', label: 'بر وزن', voice: true, placeholder: 'مثلاً: فَعَلَ' },
   { key: 'seegha', label: 'صیغہ', options: SEEGHA_OPTIONS, voice: true },
-  { key: 'bahs', label: 'بحث', voice: true },
+  { key: 'bahs', label: 'بحث', voice: true, placeholder: 'مثلاً: فعل ماضی مثبت معروف' },
   { key: 'shashAqsam', label: 'شش اقسام', options: SHASH_AQSAM_OPTIONS, voice: true },
   { key: 'haftAqsam', label: 'ہفت اقسام', options: HAFT_AQSAM_OPTIONS, voice: true },
   { key: 'bab', label: 'از باب', options: BAB_OPTIONS, voice: true },
+  { key: 'hurufAsliyah', label: 'حروف اصلیہ', voice: true, placeholder: 'مثلاً: ن - ص - ر' },
+  { key: 'muallalStatus', label: 'معلل / غیر معلل', options: MUALLAL_OPTIONS, voice: true },
 ];
 
 type AnswerMap = Record<string, Record<FieldKey, string>>;
+type TaleelNotesMap = Record<string, string>;
 
 interface GardanProgress {
   passedIds: string[];
@@ -111,12 +130,31 @@ function emptyAnswersFor(questions: SeeghaQuestion[]): AnswerMap {
       shashAqsam: '',
       haftAqsam: '',
       bab: '',
+      hurufAsliyah: '',
+      muallalStatus: '',
     };
   }
   return map;
 }
 
-function checkField(q: SeeghaQuestion, key: FieldKey, userVal: string): SarfMatchResult {
+function getExpectedMuallalStatus(q: SeeghaQuestion): 'معلل' | 'غیر معلل' {
+  const h = q.haftAqsam.trim();
+  if (h === 'مثال' || h === 'اجوف' || h === 'ناقص' || h === 'لفیف') return 'معلل';
+  return 'غیر معلل';
+}
+
+function getExpectedFieldValue(q: SeeghaQuestion, key: FieldKey, babRoot: string): string {
+  if (key === 'hurufAsliyah') return babRoot;
+  if (key === 'muallalStatus') return getExpectedMuallalStatus(q);
+  return q[key];
+}
+
+function checkField(
+  q: SeeghaQuestion,
+  key: FieldKey,
+  userVal: string,
+  babRoot: string
+): SarfMatchResult {
   if (key === 'wazn') {
     const accepted = [q.wazn, ...(q.acceptedWazn ?? [])];
     return evaluateSarfAnswer(userVal, accepted);
@@ -124,6 +162,14 @@ function checkField(q: SeeghaQuestion, key: FieldKey, userVal: string): SarfMatc
   if (key === 'bab') {
     const accepted = [q.bab, ...(q.acceptedBab ?? [])];
     return evaluateSarfAnswer(userVal, accepted, { allowBabSubstring: true });
+  }
+  if (key === 'hurufAsliyah') {
+    const compact = babRoot.replace(/[\s\-—]/g, '');
+    return evaluateSarfAnswer(userVal, [babRoot, compact]);
+  }
+  if (key === 'muallalStatus') {
+    const expected = getExpectedMuallalStatus(q);
+    return evaluateSarfAnswer(userVal, [expected]);
   }
   return evaluateSarfAnswer(userVal, [q[key]]);
 }
@@ -167,8 +213,11 @@ export function ConjugatorView({
     details: Record<string, Record<FieldKey, SarfMatchResult>>;
   } | null>(null);
 
-  // Voice answer state (built-in browser Speech Recognition, lang="ur-PK")
+  const [taleelNotes, setTaleelNotes] = useState<TaleelNotesMap>({});
+
+  // Voice answer state (built-in browser Speech Recognition, ur-PK or ar-SA)
   const [voiceSupported, setVoiceSupported] = useState(false);
+  const [voiceLang, setVoiceLang] = useState<'ur-PK' | 'ar-SA'>('ur-PK');
   const [listeningFieldId, setListeningFieldId] = useState<string | null>(null);
   const [voiceNotices, setVoiceNotices] = useState<Record<string, { type: 'ok' | 'err'; text: string }>>({});
   const [manualVoiceFields, setManualVoiceFields] = useState<Record<string, boolean>>({});
@@ -199,14 +248,29 @@ export function ConjugatorView({
     setListeningFieldId(null);
   };
 
-  const handleToggleVoice = (qId: string, fieldKey: FieldKey, options?: string[]) => {
-    const fieldDomId = `${qId}-${fieldKey}`;
+  const handleToggleVoiceTarget = (
+    fieldDomId: string,
+    options: string[] | undefined,
+    applyValue: (text: string) => void,
+    fieldKey?: FieldKey
+  ) => {
     if (listeningFieldId === fieldDomId) {
       stopListening();
       return;
     }
 
     stopListening();
+    if (!voiceSupported) {
+      setVoiceNotices((prev) => ({
+        ...prev,
+        [fieldDomId]: {
+          type: 'err',
+          text: 'آپ کے براؤزر میں آواز سے لکھنے کی سہولت دستیاب نہیں۔ براہ کرم Chrome براؤزر استعمال کریں یا ٹائپ / فہرست کے ذریعے جواب دیں۔',
+        },
+      }));
+      return;
+    }
+
     setVoiceNotices((prev) => {
       const next = { ...prev };
       delete next[fieldDomId];
@@ -215,8 +279,21 @@ export function ConjugatorView({
     setListeningFieldId(fieldDomId);
 
     const instance = startUrduVoiceRecognition({
+      lang: voiceLang,
+      onInterim: (liveText) => {
+        if (options && options.length > 0) {
+          setManualVoiceFields((prev) => ({ ...prev, [fieldDomId]: true }));
+        }
+        applyValue(liveText);
+        setVoiceNotices((prev) => ({
+          ...prev,
+          [fieldDomId]: {
+            type: 'ok',
+            text: `لکھا جا رہا ہے: «${liveText}»`,
+          },
+        }));
+      },
       onResult: ({ transcript, alternatives }) => {
-        // First check if any recognized alternative exactly matches a canonical option
         let exactOption: string | null = null;
         if (options && options.length > 0) {
           for (const candidate of [transcript, ...alternatives]) {
@@ -234,7 +311,7 @@ export function ConjugatorView({
         }
 
         if (exactOption) {
-          handleFieldChange(qId, fieldKey, exactOption);
+          applyValue(exactOption);
           setManualVoiceFields((prev) => ({ ...prev, [fieldDomId]: false }));
           setVoiceNotices((prev) => ({
             ...prev,
@@ -244,9 +321,10 @@ export function ConjugatorView({
             },
           }));
         } else {
-          // Put raw spoken words into an editable input so student can see & fix them before checking
-          handleFieldChange(qId, fieldKey, transcript);
-          setManualVoiceFields((prev) => ({ ...prev, [fieldDomId]: true }));
+          applyValue(transcript);
+          if (options && options.length > 0) {
+            setManualVoiceFields((prev) => ({ ...prev, [fieldDomId]: true }));
+          }
           setVoiceNotices((prev) => ({
             ...prev,
             [fieldDomId]: {
@@ -275,6 +353,16 @@ export function ConjugatorView({
     recognitionRef.current = instance;
   };
 
+  const handleToggleVoice = (qId: string, fieldKey: FieldKey, options?: string[]) => {
+    const fieldDomId = `${qId}-${fieldKey}`;
+    handleToggleVoiceTarget(
+      fieldDomId,
+      options,
+      (val) => handleFieldChange(qId, fieldKey, val),
+      fieldKey
+    );
+  };
+
   const babIndex = useMemo(
     () => ALL_ABWAB_GARDAN.findIndex((b) => b.id === selectedId),
     [selectedId]
@@ -297,6 +385,7 @@ export function ConjugatorView({
     setManualVoiceFields({});
     setVoiceNotices({});
     setAnswers(emptyAnswersFor(target.seeghaQuestions));
+    setTaleelNotes({});
     setSubmittedResult(null);
     setActiveQIndex(0);
   };
@@ -312,6 +401,8 @@ export function ConjugatorView({
           shashAqsam: '',
           haftAqsam: '',
           bab: '',
+          hurufAsliyah: '',
+          muallalStatus: '',
         }),
         [key]: value,
       },
@@ -333,7 +424,7 @@ export function ConjugatorView({
       const qRes = {} as Record<FieldKey, SarfMatchResult>;
       for (const f of PARSE_FIELDS) {
         const userVal = answers[q.id]?.[f.key] ?? '';
-        const res = checkField(q, f.key, userVal);
+        const res = checkField(q, f.key, userVal, bab.root);
         qRes[f.key] = res;
         if (res.matched) {
           correctFields += 1;
@@ -345,7 +436,7 @@ export function ConjugatorView({
             question: `صیغہ «${q.word}» کا ${f.label} بتائیں`,
             arabicPrompt: q.word,
             yourAnswer: userVal || 'خالی چھوڑا گیا',
-            correctAnswer: q[f.key],
+            correctAnswer: getExpectedFieldValue(q, f.key, bab.root),
           });
         }
       }
@@ -378,6 +469,7 @@ export function ConjugatorView({
     setVoiceNotices({});
     setManualVoiceFields({});
     setAnswers(emptyAnswersFor(bab.seeghaQuestions));
+    setTaleelNotes({});
     setSubmittedResult(null);
     setActiveQIndex(0);
   };
@@ -835,13 +927,15 @@ export function ConjugatorView({
                   <p className="font-bold text-[#6B4E16] mb-2">
                     نمونہ: <span className="font-arabic text-xl text-[#1E3A5F]">ضَرَبَ</span>
                   </p>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                     <span>۱۔ بر وزن: <strong>فَعَلَ</strong></span>
                     <span>۲۔ صیغہ: <strong>واحد مذکر غائب</strong></span>
                     <span>۳۔ بحث: <strong>فعل ماضی مثبت معروف</strong></span>
                     <span>۴۔ شش اقسام: <strong>ثلاثی مجرد</strong></span>
                     <span>۵۔ ہفت اقسام: <strong>صحیح</strong></span>
                     <span>۶۔ از باب: <strong>ضرب یضرب</strong></span>
+                    <span>۷۔ حروف اصلیہ: <strong>ض - ر - ب</strong></span>
+                    <span>۸۔ معلل: <strong>غیر معلل</strong></span>
                   </div>
                 </div>
               </div>
@@ -890,7 +984,7 @@ export function ConjugatorView({
                       className={`w-9 h-9 rounded-lg text-xs font-bold tabular-nums transition-colors cursor-pointer border ${
                         active
                           ? 'bg-[#1E3A5F] border-[#1E3A5F] text-white'
-                          : filledCount === 6
+                          : filledCount === PARSE_FIELDS.length
                             ? 'bg-[#EDF9F1] border-[#1F7A4C]/40 text-[#145333]'
                             : 'bg-[#F4F7FC] border-[#D5E0EE] text-[#394B61]'
                       }`}
@@ -928,7 +1022,39 @@ export function ConjugatorView({
                 </div>
               )}
 
-              {/* Selectable dropdowns + Voice mic button on ALL 6 fields (بر وزن، صیغہ، بحث، شش اقسام، ہفت اقسام، از باب) */}
+              {/* Voice dictation language toggle (Urdu / Arabic) */}
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F4F7FC] border border-[#D5E0EE] rounded-xl px-3 py-2 text-xs">
+                <span className="font-bold text-[#1E3A5F] inline-flex items-center gap-1.5">
+                  <Mic className="w-3.5 h-3.5 shrink-0" />
+                  <span>بول کر جواب لکھنے کی زبان:</span>
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setVoiceLang('ur-PK')}
+                    className={`px-2.5 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
+                      voiceLang === 'ur-PK'
+                        ? 'bg-[#1E3A5F] text-white'
+                        : 'bg-white border border-[#C9D6E6] text-[#1E3A5F] hover:bg-[#E7EEF8]'
+                    }`}
+                  >
+                    اردو
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVoiceLang('ar-SA')}
+                    className={`px-2.5 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
+                      voiceLang === 'ar-SA'
+                        ? 'bg-[#1E3A5F] text-white'
+                        : 'bg-white border border-[#C9D6E6] text-[#1E3A5F] hover:bg-[#E7EEF8]'
+                    }`}
+                  >
+                    العربية
+                  </button>
+                </div>
+              </div>
+
+              {/* All 8 parsing fields (incl. حروف اصلیہ and معلل / غیر معلل) + live Voice Mic button */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {PARSE_FIELDS.map((field) => {
                   const fieldDomId = `${activeQuestion.id}-${field.key}`;
@@ -999,6 +1125,7 @@ export function ConjugatorView({
                               id={fieldDomId}
                               type="text"
                               value={val}
+                              placeholder={field.placeholder}
                               onChange={(e) =>
                                 handleFieldChange(activeQuestion.id, field.key, e.target.value)
                               }
@@ -1016,7 +1143,7 @@ export function ConjugatorView({
                           )}
                         </div>
 
-                        {field.voice && voiceSupported && (
+                        {field.voice && (
                           <button
                             type="button"
                             onClick={() =>
@@ -1024,7 +1151,7 @@ export function ConjugatorView({
                             }
                             aria-label={isListening ? 'سننا بند کریں' : `${field.label} بول کر بتائیں`}
                             title={isListening ? 'سننا بند کریں' : 'بول کر جواب بتائیں'}
-                            className={`min-w-[48px] min-h-[48px] rounded-xl border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                            className={`min-w-[46px] min-h-[46px] rounded-xl border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
                               isListening
                                 ? 'bg-[#9A3434] border-[#9A3434] text-white animate-pulse'
                                 : 'bg-[#EEF3FA] border-[#C9D6E6] text-[#1E3A5F] hover:bg-[#DCE7F5]'
@@ -1040,13 +1167,13 @@ export function ConjugatorView({
                       </div>
 
                       {isListening && (
-                        <p className="text-sm font-bold text-[#1E3A5F] leading-[2]">
-                          بولیں، سن رہا ہوں...
+                        <p className="text-xs font-bold text-[#1E3A5F] leading-[1.9]">
+                          بولیں، سن رہا ہوں ({voiceLang === 'ar-SA' ? 'عربی' : 'اردو'})...
                         </p>
                       )}
                       {!isListening && vNotice && (
                         <p
-                          className={`text-sm leading-[2] ${
+                          className={`text-xs leading-[1.9] ${
                             vNotice.type === 'err' ? 'text-[#9A3434]' : 'text-[#1E3A5F]'
                           }`}
                         >
@@ -1054,20 +1181,91 @@ export function ConjugatorView({
                         </p>
                       )}
                       {isFuzzy && (
-                        <p className="text-sm text-[#6B4E16] leading-[2]">
-                          صیغہ درست ہے، املا درست کر لیں — درست املا:{' '}
-                          <strong>{activeQuestion[field.key]}</strong>
+                        <p className="text-xs text-[#6B4E16] leading-[1.9]">
+                          جواب درست ہے، املا درست کر لیں — درست املا:{' '}
+                          <strong>{getExpectedFieldValue(activeQuestion, field.key, bab.root)}</strong>
                         </p>
                       )}
                       {isWrong && (
-                        <p className="text-sm text-[#9A3434] leading-[2]">
-                          درست جواب: <strong>{activeQuestion[field.key]}</strong>
+                        <p className="text-xs text-[#9A3434] leading-[1.9]">
+                          درست جواب:{' '}
+                          <strong>{getExpectedFieldValue(activeQuestion, field.key, bab.root)}</strong>
                         </p>
                       )}
                     </div>
                   );
                 })}
               </div>
+
+              {/* Conditional Ta'leel Rule box shown ONLY when student selects «معلل» */}
+              {(answers[activeQuestion.id]?.muallalStatus ?? '').trim() === 'معلل' && (() => {
+                const taleelDomId = `${activeQuestion.id}-taleelRule`;
+                const taleelListening = listeningFieldId === taleelDomId;
+                const taleelNotice = voiceNotices[taleelDomId];
+                return (
+                  <div className="bg-[#FAF6EA] border border-[#DEC98A] rounded-xl p-3.5 space-y-2 page-enter">
+                    <label
+                      htmlFor={taleelDomId}
+                      className="block text-sm font-bold text-[#6B4E16]"
+                    >
+                      تعلیل / قاعدہ لکھیں (اس صیغہ میں کیا تعلیل ہوئی؟):
+                    </label>
+                    <div className="flex items-start gap-2">
+                      <textarea
+                        id={taleelDomId}
+                        rows={2}
+                        value={taleelNotes[activeQuestion.id] ?? ''}
+                        onChange={(e) =>
+                          setTaleelNotes((prev) => ({
+                            ...prev,
+                            [activeQuestion.id]: e.target.value,
+                          }))
+                        }
+                        placeholder="مثلاً: واوِ متحرک ماقبل مفتوح کو الف سے بدل دیا گیا..."
+                        className="flex-1 min-w-0 w-full px-3 py-2 text-sm rounded-xl border border-[#D4B86A] bg-white text-[#1A211F] focus:outline-none focus:border-[#8C6818] leading-[1.95]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleToggleVoiceTarget(taleelDomId, undefined, (text) =>
+                            setTaleelNotes((prev) => ({
+                              ...prev,
+                              [activeQuestion.id]: text,
+                            }))
+                          )
+                        }
+                        aria-label={taleelListening ? 'سننا بند کریں' : 'تعلیل بول کر لکھیں'}
+                        title={taleelListening ? 'سننا بند کریں' : 'بول کر لکھیں'}
+                        className={`min-w-[46px] min-h-[46px] rounded-xl border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                          taleelListening
+                            ? 'bg-[#9A3434] border-[#9A3434] text-white animate-pulse'
+                            : 'bg-white border-[#D4B86A] text-[#6B4E16] hover:bg-[#F5E9C4]'
+                        }`}
+                      >
+                        {taleelListening ? (
+                          <MicOff className="w-5 h-5" />
+                        ) : (
+                          <Mic className="w-5 h-5" />
+                        )}
+                      </button>
+                    </div>
+                    {taleelListening && (
+                      <p className="text-xs font-bold text-[#6B4E16] leading-[1.9]">
+                        بولیں، سن رہا ہوں ({voiceLang === 'ar-SA' ? 'عربی' : 'اردو'})...
+                      </p>
+                    )}
+                    {!taleelListening && taleelNotice && (
+                      <p
+                        className={`text-xs leading-[1.9] ${
+                          taleelNotice.type === 'err' ? 'text-[#9A3434]' : 'text-[#6B4E16]'
+                        }`}
+                      >
+                        {taleelNotice.text}
+                      </p>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* Navigation & Grade Footer */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E3EAF3]">
