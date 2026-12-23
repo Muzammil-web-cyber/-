@@ -23,6 +23,38 @@
   --color-crimson-soft: #FAF0F0;
 }
 
+html[data-font="nastaliq"] {
+  font-family: "Noto Nastaliq Urdu", serif;
+}
+html[data-font="amiri"] {
+  font-family: "Amiri", serif;
+}
+html[data-font="naskh"] {
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+}
+html[data-font="cairo"] {
+  font-family: "Cairo", system-ui, sans-serif;
+}
+html[data-font="system"] {
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+html[data-font="nastaliq"] body, html[data-font="nastaliq"] h1, html[data-font="nastaliq"] h2, html[data-font="nastaliq"] h3, html[data-font="nastaliq"] button, html[data-font="nastaliq"] p {
+  font-family: "Noto Nastaliq Urdu", serif;
+}
+html[data-font="amiri"] body, html[data-font="amiri"] h1, html[data-font="amiri"] h2, html[data-font="amiri"] h3, html[data-font="amiri"] button, html[data-font="amiri"] p {
+  font-family: "Amiri", serif;
+}
+html[data-font="naskh"] body, html[data-font="naskh"] h1, html[data-font="naskh"] h2, html[data-font="naskh"] h3, html[data-font="naskh"] button, html[data-font="naskh"] p {
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+}
+html[data-font="cairo"] body, html[data-font="cairo"] h1, html[data-font="cairo"] h2, html[data-font="cairo"] h3, html[data-font="cairo"] button, html[data-font="cairo"] p {
+  font-family: "Cairo", system-ui, sans-serif;
+}
+html[data-font="system"] body, html[data-font="system"] h1, html[data-font="system"] h2, html[data-font="system"] h3, html[data-font="system"] button, html[data-font="system"] p {
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
 @layer base {
   html {
     font-family: "Noto Nastaliq Urdu", serif;
@@ -285,7 +317,7 @@
   }
 }
 
-/* Subtle Islamic geometric pattern background — light & dark variants */
+/* Islamic geometric pattern background — light & dark variants with custom accent themes */
 .islamic-bg {
   background-color: #F6F4EE;
   background-image:
@@ -295,13 +327,28 @@
   background-size: auto, auto, 96px 96px;
 }
 
-html.dark .islamic-bg {
-  background-color: #0D1715;
+html[data-accent="emerald"] .islamic-bg {
+  background-color: #ECF7F3;
   background-image:
-    radial-gradient(circle at 20% 8%, rgba(28, 114, 96, 0.16), transparent 46%),
-    radial-gradient(circle at 84% 22%, rgba(212, 168, 79, 0.09), transparent 44%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23E5BC5E' stroke-width='0.7' stroke-opacity='0.065'%3E%3Cpath d='M48 8 L60 36 L88 48 L60 60 L48 88 L36 60 L8 48 L36 36 Z'/%3E%3Crect x='26' y='26' width='44' height='44' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='10'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: auto, auto, 96px 96px;
+    radial-gradient(circle at 18% 8%, rgba(5, 75, 60, 0.06), transparent 44%),
+    radial-gradient(circle at 86% 24%, rgba(14, 116, 94, 0.06), transparent 42%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23054B3C' stroke-width='0.8' stroke-opacity='0.07'%3E%3Cpath d='M48 8 L60 36 L88 48 L60 60 L48 88 L36 60 L8 48 L36 36 Z'/%3E%3Crect x='26' y='26' width='44' height='44' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='10'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+html[data-accent="gold"] .islamic-bg {
+  background-color: #FAF6EA;
+  background-image:
+    radial-gradient(circle at 18% 8%, rgba(180, 130, 20, 0.06), transparent 44%),
+    radial-gradient(circle at 86% 24%, rgba(212, 175, 55, 0.08), transparent 42%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23A67C2E' stroke-width='0.8' stroke-opacity='0.07'%3E%3Cpath d='M48 8 L60 36 L88 48 L60 60 L48 88 L36 60 L8 48 L36 36 Z'/%3E%3Crect x='26' y='26' width='44' height='44' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='10'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+html.dark[data-accent="emerald"] .islamic-bg {
+  background-color: #081C17;
+}
+
+html.dark[data-accent="gold"] .islamic-bg {
+  background-color: #161309;
 }
 
 /* Lightweight glass-like card surface */

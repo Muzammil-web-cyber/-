@@ -319,7 +319,7 @@ export function HomeView({
                       onError={() =>
                         setFailedSlides((prev) => ({ ...prev, [slide.id]: true }))
                       }
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain bg-[#0C3028]"
                     />
                   ) : (
                     <div className="w-full h-full bg-gradient-to-br from-[#0F3D34] via-[#175246] to-[#234d42] flex items-center justify-center text-white">

@@ -26,6 +26,7 @@ import { AuthView } from './components/AuthView';
 import { ProfileView } from './components/ProfileView';
 import { WelcomeModal } from './components/WelcomeModal';
 import { FlowerShower } from './components/FlowerShower';
+import { AIChatModal, AIChatFloatingButton } from './components/AIChatModal';
 import {
   OfflineStatusBanner,
   PWAInstallBanner,
@@ -75,7 +76,7 @@ function getTodayDateKey(): string {
 }
 
 function MainApp() {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, fontFamily, setFontFamily } = useTheme();
   const [lang, setLang] = useState<AppLanguage>(getSavedLanguage);
   const t = TRANSLATIONS[lang];
 
@@ -97,6 +98,7 @@ function MainApp() {
   const [welcomeIsNew, setWelcomeIsNew] = useState(false);
   const [showFlowers, setShowFlowers] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [aiChatOpen, setAiChatOpen] = useState(false);
   const [selectedGardanVerbId, setSelectedGardanVerbId] = useState<string | undefined>(undefined);
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -532,6 +534,9 @@ function MainApp() {
         onComplete={() => setShowFlowers(false)}
       />
 
+      <AIChatModal open={aiChatOpen} onClose={() => setAiChatOpen(false)} lang={lang} t={t} />
+      <AIChatFloatingButton onClick={() => setAiChatOpen(true)} lang={lang} />
+
       <GlobalSearchModal
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
@@ -565,6 +570,8 @@ function MainApp() {
         onOpenSearch={() => setSearchOpen(true)}
         canGoBack={view !== 'home'}
         onBack={handleGoBack}
+        fontFamily={fontFamily}
+        setFontFamily={setFontFamily}
       />
 
       <OfflineStatusBanner />

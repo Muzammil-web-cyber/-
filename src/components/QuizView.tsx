@@ -81,13 +81,13 @@ export function QuizView({ userId }: QuizViewProps) {
     const isCorrect = optIndex === currentQ.correctIndex;
 
     const updated: QuizWalletState = {
-      coins: wallet.coins + 5,
+      coins: wallet.coins + (isCorrect ? 5 : 0),
       answeredCount: wallet.answeredCount + 1,
       correctCount: wallet.correctCount + (isCorrect ? 1 : 0),
     };
     setWallet(updated);
     saveQuizWallet(userId, updated);
-    setJustAwarded(true);
+    setJustAwarded(isCorrect);
 
     if (!isCorrect) {
       addMistake(userId, {

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { ArrowLeft, ArrowRight, Bell, CheckCheck, Globe, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bell, CheckCheck, Globe, Menu, Moon, Search, Sun, Type, X } from 'lucide-react';
 import { BrandLogo3D } from './BrandLogo3D';
 import type { ThemeMode } from '../hooks/useTheme';
 import type { AppLanguage, UIStrings } from '../lib/i18n';
@@ -31,6 +31,8 @@ interface HeaderProps {
   onOpenSearch?: () => void;
   canGoBack?: boolean;
   onBack?: () => void;
+  fontFamily: 'nastaliq' | 'amiri' | 'naskh' | 'cairo' | 'system';
+  setFontFamily: (font: 'nastaliq' | 'amiri' | 'naskh' | 'cairo' | 'system') => void;
 }
 
 export function Header({
@@ -51,6 +53,8 @@ export function Header({
   onOpenSearch,
   canGoBack,
   onBack,
+  fontFamily,
+  setFontFamily,
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -84,8 +88,8 @@ export function Header({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#F6F4EE]/92 dark:bg-[#0B1412]/92 backdrop-blur-md border-b border-[#DED9CC] dark:border-[#1E332E] transition-colors no-print">
-      <div className="max-w-6xl mx-auto px-3 sm:px-5 min-h-[52px] sm:min-h-[62px] py-1 flex items-center justify-between gap-2 sm:gap-3">
+    <header className="sticky top-0 z-40 bg-[#F6F4EE]/92 dark:bg-[#0B1412]/92 backdrop-blur-md border-b border-[#DED9CC] dark:border-[#1E332E] transition-colors no-print overflow-visible">
+      <div className="max-w-6xl mx-auto px-3 sm:px-5 min-h-[58px] sm:min-h-[66px] py-1.5 flex items-center justify-between gap-2 sm:gap-3 overflow-visible">
         {/* Zone 1: Back Arrow (when inside sub-page) + 3D Brand Logo */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
           {canGoBack && onBack && (
@@ -187,6 +191,24 @@ export function Header({
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
+
+          {/* Font Family Selector Dropdown */}
+          <div className="relative group">
+            <select
+              value={fontFamily}
+              onChange={(e) => setFontFamily(e.target.value as any)}
+              aria-label="Select Font Family"
+              title="خط کا انتخاب کریں (Font Selector)"
+              className="appearance-none min-h-[38px] sm:min-h-[42px] ps-2.5 pe-7 py-1 rounded-xl border border-[#DED9CC] dark:border-[#243B35] bg-white/90 dark:bg-[#13221F] text-[#0F3D34] dark:text-[#E5BC5E] hover:bg-[#E7F0ED] dark:hover:bg-[#1B332E] text-[11px] sm:text-xs font-bold cursor-pointer transition-colors"
+            >
+              <option value="nastaliq">نستعلیق</option>
+              <option value="amiri">اميري (Arabic)</option>
+              <option value="naskh">نسخ</option>
+              <option value="cairo">قاہرہ (Cairo)</option>
+              <option value="system">سسٹم (System)</option>
+            </select>
+            <Type className="w-3.5 h-3.5 absolute end-2 top-1/2 -translate-y-1/2 pointer-events-none text-[#0F3D34] dark:text-[#E5BC5E]" />
+          </div>
 
           {user && (
             <div className="relative" ref={notifRef}>
@@ -329,7 +351,7 @@ export function Header({
                 setMobileOpen(false);
                 setNotifOpen(false);
               }}
-              className={`min-h-[38px] sm:min-h-[42px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-ui font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer max-w-[104px] sm:max-w-[150px] ${
+              className={`min-h-[38px] sm:min-h-[42px] inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 text-xs font-ui font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer max-w-[130px] sm:max-w-[210px] ${
                 currentView === 'profile'
                   ? 'bg-[#0F3D34] text-white'
                   : 'text-[#0F3D34] dark:text-[#D9ECE5] bg-[#E7F0ED] dark:bg-[#19332D] hover:bg-[#d8e7e2] dark:hover:bg-[#23453D]'

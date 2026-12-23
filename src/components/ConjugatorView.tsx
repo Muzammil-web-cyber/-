@@ -289,47 +289,81 @@ export function ConjugatorView({
           ...prev,
           [fieldDomId]: {
             type: 'ok',
-            text: `لکھا جا رہا ہے: «${liveText}»`,
+            text: `سن رہا ہوں: «${liveText}»`,
           },
         }));
       },
       onResult: ({ transcript, alternatives }) => {
-        let exactOption: string | null = null;
+        // Clean and normalize recognized phrases
+        const candidates = [transcript, ...alternatives].map((c) => c.trim()).filter(Boolean);
+
+        let bestMatch: string | null = null;
+
+        // 1. If options exist, check exact or fuzzy match against known options
         if (options && options.length > 0) {
-          for (const candidate of [transcript, ...alternatives]) {
+          let highestSim = 0;
+          for (const cand of candidates) {
             for (const opt of options) {
-              const res = evaluateSarfAnswer(candidate, [opt], {
+              const res = evaluateSarfAnswer(cand, [opt], {
                 allowBabSubstring: fieldKey === 'bab',
               });
-              if (res.matched && res.exact) {
-                exactOption = opt;
-                break;
+              if (res.matched) {
+                if (res.exact) {
+                  bestMatch = opt;
+                  break;
+                }
+                if (res.similarity > highestSim) {
+                  highestSim = res.similarity;
+                  if (res.similarity >= 0.65) {
+                    bestMatch = opt;
+                  }
+                }
               }
             }
-            if (exactOption) break;
+            if (bestMatch) break;
           }
+        } else if (fieldKey === 'wazn') {
+          // Common Sarf wazn normalization / auto-correction
+          const cleanWazn = transcript
+            .replace(/فعل/gi, 'فَعَلَ')
+            .replace(/افعال/gi, 'إِفْعَال')
+            .replace(/تفعیل/gi, 'تَفْعِیل')
+            .replace(/فاعل/gi, 'فَاعَلَ')
+            .replace(/تفعل/gi, 'تَفَعَّلَ')
+            .replace(/تفاعل/gi, 'تَفَاعَلَ')
+            .replace(/افتعل/gi, 'اِفْتَعَلَ')
+            .replace(/انفعل/gi, 'اِنْفَعَلَ')
+            .replace(/استفعل/gi, 'اِسْتَفْعَلَ');
+          bestMatch = cleanWazn;
+        } else if (fieldKey === 'hurufAsliyah') {
+          // Normalize root letters like "ن ص ر" or "نون صاد راء"
+          const cleanRoot = transcript
+            .replace(/[اورپتثجحخدذرزسشصضطظعغفقكلمنهويءؤإأآ]/g, (ch) => ch)
+            .replace(/\s+/g, ' - ');
+          bestMatch = cleanRoot.length >= 3 ? cleanRoot : transcript;
+        } else {
+          bestMatch = transcript;
         }
 
-        if (exactOption) {
-          applyValue(exactOption);
-          setManualVoiceFields((prev) => ({ ...prev, [fieldDomId]: false }));
+        const resolved = bestMatch || transcript;
+        applyValue(resolved);
+
+        if (options && options.length > 0) {
+          const isKnownOption = options.includes(resolved);
+          setManualVoiceFields((prev) => ({ ...prev, [fieldDomId]: !isKnownOption }));
           setVoiceNotices((prev) => ({
             ...prev,
             [fieldDomId]: {
               type: 'ok',
-              text: `آپ کی آواز سے درج ہوا: «${exactOption}»`,
+              text: `آواز سے درج ہوا: «${resolved}» ${isKnownOption ? '✓' : '(تصدیق کر لیں)'}`,
             },
           }));
         } else {
-          applyValue(transcript);
-          if (options && options.length > 0) {
-            setManualVoiceFields((prev) => ({ ...prev, [fieldDomId]: true }));
-          }
           setVoiceNotices((prev) => ({
             ...prev,
             [fieldDomId]: {
               type: 'ok',
-              text: `آپ کی آواز سے درج ہوا: «${transcript}» — ضرورت ہو تو درست کر لیں۔`,
+              text: `آواز سے درج ہوا: «${resolved}»`,
             },
           }));
         }
