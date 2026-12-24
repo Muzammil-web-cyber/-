@@ -1,5 +1,5 @@
 /* Maktab-e-Sarf Service Worker — Offline Reading + Safe Online-Only Guards */
-const CACHE_VERSION = 'maktab-sarf-v10';
+const CACHE_VERSION = 'maktab-sarf-v11';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const FONT_CACHE = `${CACHE_VERSION}-fonts`;
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
@@ -42,7 +42,8 @@ self.addEventListener('install', (event) => {
       )
     )
   );
-  // Note: do NOT auto-skipWaiting so users can accept the Urdu update prompt cleanly
+  // Activate updated service worker immediately so stale JS/CSS caches are cleared
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
@@ -83,7 +84,8 @@ self.addEventListener('fetch', (event) => {
   // Never cache Firebase Auth, Firestore, or dynamic API calls
   if (
     NEVER_CACHE_HOSTS.some((h) => url.hostname.endsWith(h)) ||
-    url.pathname.startsWith('/__/')
+    url.pathname.startsWith('/__/') ||
+    url.pathname.startsWith('/api/')
   ) {
     return;
   }
@@ -119,7 +121,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       (async () => {
         try {
-          const response = await fetch(request);
+          const response = await fetch(request, { cache: 'no-store' });
           if (response && response.ok) {
             const cache = await caches.open(SHELL_CACHE);
             cache.put('/index.html', response.clone());
@@ -141,11 +143,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Static PDF, JS, CSS, images, manifest (StaleWhileRevalidate / CacheFirst for fast load + offline reading)
+  // 3. JS / CSS bundles: NetworkFirst so updates appear immediately while keeping offline fallback
+  if (url.pathname.endsWith('.js') || url.pathname.endsWith('.css')) {
+    event.respondWith(
+      caches.open(ASSET_CACHE).then(async (cache) => {
+        try {
+          const response = await fetch(request);
+          if (response && response.ok) {
+            cache.put(request, response.clone());
+          }
+          return response;
+        } catch {
+          const cached = await cache.match(request);
+          return cached || Response.error();
+        }
+      })
+    );
+    return;
+  }
+
+  // 4. Static PDF, images, fonts, manifest (StaleWhileRevalidate for fast load + offline reading)
   if (
     url.pathname.endsWith('.pdf') ||
-    url.pathname.endsWith('.js') ||
-    url.pathname.endsWith('.css') ||
     url.pathname.endsWith('.png') ||
     url.pathname.endsWith('.jpg') ||
     url.pathname.endsWith('.jpeg') ||
@@ -167,7 +186,6 @@ self.addEventListener('fetch', (event) => {
           .catch(() => undefined);
 
         if (cached) {
-          // Serve cached instantly for speed, refresh in background
           event.waitUntil(networkPromise);
           return cached;
         }
