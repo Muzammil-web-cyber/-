@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
+  FolderOpen,
   Search,
   Volume2,
   X,
@@ -43,7 +44,7 @@ export function TayseerGardanView({
   useEffect(() => {
     setSelectedVerbId(initialVerbId ?? null);
   }, [initialVerbId]);
-  const [categoryFilter, setCategoryFilter] = useState<TayseerCategoryId | 'all'>('all');
+  const [categoryFilter, setCategoryFilter] = useState<TayseerCategoryId | 'all' | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [groupFilter, setGroupFilter] = useState<GroupFilter>('all');
   const [activeSeegha, setActiveSeegha] = useState<{
@@ -59,7 +60,9 @@ export function TayseerGardanView({
   const filteredVerbs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return ALL_TAYSEER_VERBS.filter((v) => {
-      if (categoryFilter !== 'all' && v.category !== categoryFilter) return false;
+      if (!q && categoryFilter && categoryFilter !== 'all' && v.category !== categoryFilter) {
+        return false;
+      }
       if (!q) return true;
       return (
         v.babName.toLowerCase().includes(q) ||
@@ -71,6 +74,8 @@ export function TayseerGardanView({
       );
     });
   }, [categoryFilter, searchQuery]);
+
+  const showFolderHub = !searchQuery.trim() && categoryFilter === null;
 
   const tables: TayseerTable[] = useMemo(() => {
     if (!selectedVerb) return [];
@@ -318,8 +323,19 @@ export function TayseerGardanView({
           />
         </div>
 
-        {/* Category Filter Tabs */}
+        {/* Category Folder Filter Bar */}
         <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => setCategoryFilter(null)}
+            className={`px-3 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${
+              categoryFilter === null
+                ? 'bg-[#0F3D34] text-white border-[#0F3D34]'
+                : 'bg-white dark:bg-[#101D1A] text-[#525E59] dark:text-[#B5C4BE] border-[#DED9CC] dark:border-[#243B35]'
+            }`}
+          >
+            فولڈرز ({toUrduDigits(TAYSEER_CATEGORIES.length)})
+          </button>
           <button
             type="button"
             onClick={() => setCategoryFilter('all')}
@@ -329,7 +345,7 @@ export function TayseerGardanView({
                 : 'bg-white dark:bg-[#101D1A] text-[#525E59] dark:text-[#B5C4BE] border-[#DED9CC] dark:border-[#243B35]'
             }`}
           >
-            سب ({toUrduDigits(ALL_TAYSEER_VERBS.length)})
+            تمام گردانیں ({toUrduDigits(ALL_TAYSEER_VERBS.length)})
           </button>
           {TAYSEER_CATEGORIES.map((cat) => (
             <button
@@ -348,47 +364,103 @@ export function TayseerGardanView({
         </div>
       </div>
 
-      {/* Abwab Cards Grid */}
-      {filteredVerbs.length === 0 ? (
+      {/* Folder Hub View: Organized by category (ثلاثی مجرد contains نصر، ضرب، سمع، فتح، کرم، حسب) */}
+      {showFolderHub ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          {TAYSEER_CATEGORIES.map((cat) => {
+            const catVerbs = ALL_TAYSEER_VERBS.filter((v) => v.category === cat.id);
+            const previewNames = catVerbs
+              .slice(0, 4)
+              .map((v) => v.verbTitle.split(' ')[0])
+              .join('، ');
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setCategoryFilter(cat.id)}
+                className="glass-card border border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34] dark:hover:border-[#E5BC5E] rounded-2xl p-4 sm:p-5 text-start flex flex-col justify-between gap-3 transition-all hover:-translate-y-0.5 hover:shadow-md cursor-pointer group overflow-visible"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-1 min-w-0">
+                    <span className="text-[11px] font-bold text-[#A67C2E] dark:text-[#E5BC5E]">
+                      {toUrduDigits(catVerbs.length)} گردانیں
+                    </span>
+                    <h2 className="font-editorial text-[16px] sm:text-[18px] font-bold text-[#0F3D34] dark:text-[#F2D58C] py-0.5 leading-[2.15] overflow-visible">
+                      {cat.title.replace(/\s*\([^)]*\)/, '')}
+                    </h2>
+                  </div>
+                  <span className="w-10 h-10 rounded-xl bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE] flex items-center justify-center shrink-0">
+                    <FolderOpen className="w-5 h-5" />
+                  </span>
+                </div>
+                <p
+                  lang="ar"
+                  className="font-arabic text-[15px] sm:text-[16px] text-[#343E3B] dark:text-[#C5D1CC] leading-[2] pt-2 border-t border-[#EFECE4] dark:border-[#20332F]"
+                >
+                  {previewNames}
+                  {catVerbs.length > 4 ? ' ...' : ''}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      ) : filteredVerbs.length === 0 ? (
         <div className="glass-card border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-8 text-center text-xs sm:text-sm text-[#525E59] dark:text-[#B5C4BE]">
           کوئی باب یا فعل نہیں ملا۔ دوسرا لفظ آزمائیں۔
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
-          {filteredVerbs.map((v) => (
-            <button
-              key={v.id}
-              type="button"
-              onClick={() => setSelectedVerbId(v.id)}
-              className="glass-card border border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34] dark:hover:border-[#E5BC5E] rounded-xl p-3.5 text-start flex flex-col justify-between gap-2 transition-all hover:-translate-y-0.5 cursor-pointer group"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <span className="text-[10px] font-bold text-[#A67C2E] dark:text-[#E5BC5E]">
-                    {v.categoryTitle}
+        <div className="space-y-3">
+          {categoryFilter && categoryFilter !== 'all' && !searchQuery.trim() && (
+            <div className="flex items-center justify-between gap-2 px-1">
+              <button
+                type="button"
+                onClick={() => setCategoryFilter(null)}
+                className="touch-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border border-[#DED9CC] dark:border-[#254039] bg-white dark:bg-[#13221F] text-[#0F3D34] dark:text-[#F2D58C] text-xs font-bold cursor-pointer hover:border-[#0F3D34]"
+              >
+                <ArrowRight className="w-4 h-4 shrink-0" />
+                <span>تمام فولڈرز پر واپس</span>
+              </button>
+              <span className="text-xs font-bold text-[#525E59] dark:text-[#B5C4BE]">
+                {TAYSEER_CATEGORIES.find((c) => c.id === categoryFilter)?.title}
+              </span>
+            </div>
+          )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+            {filteredVerbs.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setSelectedVerbId(v.id)}
+                className="glass-card border border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34] dark:hover:border-[#E5BC5E] rounded-xl p-3.5 text-start flex flex-col justify-between gap-2 transition-all hover:-translate-y-0.5 cursor-pointer group overflow-visible"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="text-[10.5px] font-bold text-[#A67C2E] dark:text-[#E5BC5E]">
+                      {v.categoryTitle}
+                    </span>
+                    <h3 className="font-editorial text-[14.5px] sm:text-[16px] font-bold text-[#1A211F] dark:text-[#F0ECE1] group-hover:text-[#0F3D34] dark:group-hover:text-[#F2D58C] py-0.5 leading-[2.1] overflow-visible">
+                      {v.babName}
+                    </h3>
+                  </div>
+                  <span className="w-8 h-8 rounded-lg bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE] flex items-center justify-center shrink-0">
+                    <BookOpen className="w-4 h-4" />
                   </span>
-                  <h3 className="font-editorial text-[14.5px] sm:text-[16px] font-bold text-[#1A211F] dark:text-[#F0ECE1] group-hover:text-[#0F3D34] dark:group-hover:text-[#F2D58C] py-0 leading-[1.8]">
-                    {v.babName}
-                  </h3>
                 </div>
-                <span className="w-8 h-8 rounded-lg bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE] flex items-center justify-center shrink-0">
-                  <BookOpen className="w-4 h-4" />
-                </span>
-              </div>
 
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#EFECE4] dark:border-[#20332F]">
-                <span
-                  lang="ar"
-                  className="font-arabic text-[16px] sm:text-[18px] font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[1.6]"
-                >
-                  {v.verbTitle}
-                </span>
-                <span className="text-[11px] font-bold text-[#525E59] dark:text-[#B5C4BE]">
-                  {v.meaning}
-                </span>
-              </div>
-            </button>
-          ))}
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#EFECE4] dark:border-[#20332F]">
+                  <span
+                    lang="ar"
+                    className="font-arabic text-[16px] sm:text-[18px] font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[1.8]"
+                  >
+                    {v.verbTitle}
+                  </span>
+                  <span className="text-[11px] font-bold text-[#525E59] dark:text-[#B5C4BE]">
+                    {v.meaning}
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>

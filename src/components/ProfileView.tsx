@@ -16,10 +16,14 @@ import {
   KeyRound,
   LogOut,
   Mail,
+  Moon,
+  Palette,
   Save,
   Sun,
+  Type,
   User as UserIcon,
 } from 'lucide-react';
+import type { AccentTheme, AppFont, ThemeMode } from '../hooks/useTheme';
 import { auth } from '../lib/firebase';
 import { updateStudentProfile } from '../lib/firestoreService';
 import { compressAvatarImage } from '../lib/imageUtils';
@@ -36,6 +40,12 @@ interface ProfileViewProps {
   isTeacher: boolean;
   attempts: ObjectiveAttempt[];
   submissions: WrittenSubmission[];
+  theme: ThemeMode;
+  onToggleTheme: () => void;
+  accent: AccentTheme;
+  onSelectAccent: (accent: AccentTheme) => void;
+  fontFamily: AppFont;
+  onSelectFont: (font: AppFont) => void;
   onUserUpdated: (next: UserProfile) => void;
   onNavigate: (view: AppView) => void;
   onOpenChapter: (chapterId: string) => void;
@@ -47,6 +57,12 @@ export function ProfileView({
   isTeacher,
   attempts,
   submissions,
+  theme,
+  onToggleTheme,
+  accent,
+  onSelectAccent,
+  fontFamily,
+  onSelectFont,
   onUserUpdated,
   onNavigate,
   onOpenChapter,
@@ -318,6 +334,145 @@ export function ProfileView({
           <span>{notice.text}</span>
         </div>
       )}
+
+      {/* Display Settings Folder: Font Selector + Accent Theme + Light/Dark Mode */}
+      <section className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-5 sm:p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFECE4] dark:border-[#243B35] pb-3">
+          <div className="space-y-0.5">
+            <h2 className="font-editorial text-[20px] sm:text-[22px] font-bold text-[#0F3D34] dark:text-[#F2D58C] inline-flex items-center gap-2 py-0">
+              <Type className="w-5 h-5 shrink-0" />
+              <span>سیٹنگز: فونٹ اور رنگ کا انتخاب</span>
+            </h2>
+            <p className="text-xs sm:text-sm text-[#525E59] dark:text-[#B5C4BE]">
+              اپنی پسند کا اردو/عربی خط اور ویب سائٹ کا رنگ یہاں سے تبدیل کریں۔
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="touch-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#DED9CC] dark:border-[#2A423C] bg-[#F6F4EE] dark:bg-[#0D1816] text-[#0F3D34] dark:text-[#F2D58C] text-xs sm:text-sm font-bold cursor-pointer hover:border-[#0F3D34]"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            <span>{theme === 'dark' ? 'روشنی موڈ (Light)' : 'تاریک موڈ (Dark)'}</span>
+          </button>
+        </div>
+
+        {/* Font Selector Cards */}
+        <div className="space-y-2.5">
+          <p className="text-xs sm:text-sm font-bold text-[#1A211F] dark:text-[#F0ECE1] inline-flex items-center gap-1.5">
+            <Type className="w-4 h-4 text-[#0F3D34] dark:text-[#E5BC5E]" />
+            <span>فونٹ (خط) تبدیل کریں</span>
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            {(
+              [
+                {
+                  id: 'nastaliq' as AppFont,
+                  title: 'نستعلیق',
+                  sample: 'مکتبِ صرف',
+                  previewFont: '"Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif',
+                },
+                {
+                  id: 'naskh' as AppFont,
+                  title: 'نسخ (Naskh)',
+                  sample: 'مکتبِ صرف',
+                  previewFont: '"Noto Naskh Arabic", "Amiri", serif',
+                },
+                {
+                  id: 'amiri' as AppFont,
+                  title: 'امیری (Amiri)',
+                  sample: 'مَكْتَبُ الصَّرْفِ',
+                  previewFont: '"Amiri", serif',
+                },
+                {
+                  id: 'cairo' as AppFont,
+                  title: 'قاہرہ (Cairo)',
+                  sample: 'مکتبِ صرف',
+                  previewFont: '"Cairo", system-ui, sans-serif',
+                },
+                {
+                  id: 'system' as AppFont,
+                  title: 'سادہ (System)',
+                  sample: 'مکتبِ صرف',
+                  previewFont: 'system-ui, -apple-system, sans-serif',
+                },
+              ]
+            ).map((opt) => {
+              const active = fontFamily === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => onSelectFont(opt.id)}
+                  className={`rounded-xl border p-3 text-center transition-all cursor-pointer space-y-1 overflow-visible ${
+                    active
+                      ? 'bg-[#E7F0ED] dark:bg-[#193B33] border-[#0F3D34] dark:border-[#E5BC5E] shadow-xs'
+                      : 'bg-[#FAF8F2] dark:bg-[#0E1A18] border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34]'
+                  }`}
+                >
+                  <p
+                    style={{ fontFamily: opt.previewFont }}
+                    className="text-base sm:text-lg font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[2.2] py-1 overflow-visible"
+                  >
+                    {opt.sample}
+                  </p>
+                  <p className="text-xs font-bold text-[#525E59] dark:text-[#C5D1CC]">
+                    {opt.title} {active ? '✓' : ''}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Accent Theme Selector */}
+        <div className="space-y-2.5 pt-2 border-t border-[#EFECE4] dark:border-[#243B35]">
+          <p className="text-xs sm:text-sm font-bold text-[#1A211F] dark:text-[#F0ECE1] inline-flex items-center gap-1.5">
+            <Palette className="w-4 h-4 text-[#A67C2E] dark:text-[#E5BC5E]" />
+            <span>ویب سائٹ کا رنگ (Theme)</span>
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {(
+              [
+                {
+                  id: 'parchment' as AccentTheme,
+                  title: 'کلاسک کاغذی (Parchment)',
+                  swatch: 'bg-[#F6F4EE] border-[#DED9CC]',
+                },
+                {
+                  id: 'emerald' as AccentTheme,
+                  title: 'زمردی سبز (Emerald)',
+                  swatch: 'bg-[#0F3D34] border-[#0A2C25]',
+                },
+                {
+                  id: 'gold' as AccentTheme,
+                  title: 'شاہی سنہری (Royal Gold)',
+                  swatch: 'bg-[#D4AF5A] border-[#A67C2E]',
+                },
+              ]
+            ).map((th) => {
+              const active = accent === th.id;
+              return (
+                <button
+                  key={th.id}
+                  type="button"
+                  onClick={() => onSelectAccent(th.id)}
+                  className={`touch-btn rounded-xl border px-3.5 py-2.5 flex items-center gap-2.5 text-start transition-all cursor-pointer ${
+                    active
+                      ? 'bg-[#E7F0ED] dark:bg-[#193B33] border-[#0F3D34] dark:border-[#E5BC5E]'
+                      : 'bg-[#FAF8F2] dark:bg-[#0E1A18] border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34]'
+                  }`}
+                >
+                  <span className={`w-6 h-6 rounded-full border shrink-0 ${th.swatch}`} />
+                  <span className="text-xs sm:text-sm font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+                    {th.title} {active ? '✓' : ''}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       {/* Account Settings: Name & Password */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

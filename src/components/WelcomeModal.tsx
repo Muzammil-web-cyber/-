@@ -9,6 +9,7 @@ interface WelcomeModalProps {
   t: UIStrings;
   isNewSignup?: boolean;
   onClose: () => void;
+  onHideToday: () => void;
 }
 
 export function WelcomeModal({
@@ -17,6 +18,7 @@ export function WelcomeModal({
   t,
   isNewSignup = false,
   onClose,
+  onHideToday,
 }: WelcomeModalProps) {
   const hadith = getTodayHadith();
 
@@ -27,7 +29,7 @@ export function WelcomeModal({
       onClick={onClose}
     >
       <div
-        className="max-w-lg w-full bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#2B4840] rounded-2xl overflow-hidden shadow-2xl p-5 sm:p-7 text-center space-y-4 relative page-enter"
+        className="max-w-lg w-full max-h-[92vh] overflow-y-auto bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#2B4840] rounded-2xl shadow-2xl p-5 sm:p-7 text-center space-y-4 relative page-enter"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -50,7 +52,7 @@ export function WelcomeModal({
                 ? 'آج کی صحیح حدیث'
                 : 'Daily Authentic Hadith'}
           </p>
-          <h2 className="font-editorial text-[20px] sm:text-[24px] font-bold text-[#0F3D34] dark:text-[#F2D58C] py-0">
+          <h2 className="font-editorial text-[20px] sm:text-[24px] font-bold text-[#0F3D34] dark:text-[#F2D58C] py-1 overflow-visible">
             {t.welcomeTitle}، {name}
           </h2>
         </div>
@@ -74,14 +76,14 @@ export function WelcomeModal({
           <p
             dir="rtl"
             lang="ar"
-            className="font-arabic text-[19px] sm:text-[23px] font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[2.05]"
+            className="font-arabic text-[19px] sm:text-[23px] font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[2.1]"
           >
             {hadith.arabic}
           </p>
 
           <p
             dir="rtl"
-            className="text-xs sm:text-sm text-[#2A3330] dark:text-[#E5E2D8] leading-[2.15]"
+            className="text-xs sm:text-sm text-[#2A3330] dark:text-[#E5E2D8] leading-[2.3]"
           >
             {hadith.urdu}
           </p>
@@ -104,18 +106,32 @@ export function WelcomeModal({
         <p
           dir="rtl"
           lang="ar"
-          className="font-arabic text-[14px] sm:text-[16px] text-[#525E59] dark:text-[#B5C4BE] leading-[1.9]"
+          className="font-arabic text-[14px] sm:text-[16px] text-[#525E59] dark:text-[#B5C4BE] leading-[1.95]"
         >
           {t.duroodLine1}
         </p>
 
-        <button
-          type="button"
-          onClick={onClose}
-          className="touch-btn px-7 py-2.5 bg-[#0F3D34] hover:bg-[#175246] text-white text-xs sm:text-sm font-bold rounded-xl transition-colors cursor-pointer"
-        >
-          {t.welcomeContinue}
-        </button>
+        <div className="space-y-2.5 pt-1">
+          <button
+            type="button"
+            onClick={onClose}
+            className="touch-btn w-full sm:w-auto px-8 py-2.5 bg-[#0F3D34] hover:bg-[#175246] text-white text-xs sm:text-sm font-bold rounded-xl transition-colors cursor-pointer"
+          >
+            {t.welcomeContinue}
+          </button>
+
+          <div className="pt-1 border-t border-[#EFECE4] dark:border-[#243B35]">
+            <button
+              type="button"
+              onClick={onHideToday}
+              className="touch-btn px-3 py-1 text-xs font-bold text-[#525E59] dark:text-[#B5C4BE] hover:text-[#0F3D34] dark:hover:text-[#F2D58C] hover:underline cursor-pointer"
+            >
+              {lang === 'ur'
+                ? 'آج کے دن دوبارہ یہ شو نہ ہو'
+                : "Don't show this again today"}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

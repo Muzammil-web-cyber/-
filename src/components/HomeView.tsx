@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ClipboardCheck,
   Coins,
   Compass,
   Download,
@@ -31,15 +32,15 @@ import { KNOWLEDGE_SLIDES } from '../data/knowledgeGallery';
 import { usePWAInstall } from '../hooks/usePWA';
 import type { AppLanguage, UIStrings } from '../lib/i18n';
 import { loadMistakes } from '../lib/mistakeNotebook';
-import { getNextRank } from '../lib/ranks';
 import { formatUrduFraction, toUrduDigits } from '../lib/numerals';
-import type { AppView, UserProfile } from '../types/sarf';
+import type { AppView, TeacherNotification, UserProfile } from '../types/sarf';
 
 interface HomeViewProps {
   user: UserProfile | null;
   isTeacher: boolean;
   lang: AppLanguage;
   t: UIStrings;
+  notifications?: TeacherNotification[];
   onNavigate: (view: AppView) => void;
   onOpenChapter?: (chapterId: string) => void;
   onOpenAuth: (tab: 'signin' | 'signup') => void;
@@ -50,6 +51,7 @@ export function HomeView({
   isTeacher,
   lang,
   t,
+  notifications = [],
   onNavigate,
   onOpenChapter,
 }: HomeViewProps) {
@@ -91,7 +93,6 @@ export function HomeView({
     return () => window.removeEventListener('maktab-quiz-wallet-updated', refreshCoins);
   }, [user?.uid]);
 
-  const rankInfo = getNextRank(user?.knowledgeLights ?? 0);
   const completed = user?.completedChapters ?? [];
   const totalSlides = KNOWLEDGE_SLIDES.length;
   const currentSlide = KNOWLEDGE_SLIDES[activeSlide];
@@ -119,6 +120,10 @@ export function HomeView({
   const nextChapter =
     ALL_CHAPTERS.find((c) => !completed.includes(c.id)) ?? ALL_CHAPTERS[0];
 
+  const unreadTestNotifs = notifications.filter(
+    (n) => !n.read && (n.status === 'new_test' || n.status === 'test_result')
+  ).length;
+
   const folderBoxes: {
     key: string;
     onClick: () => void;
@@ -129,6 +134,7 @@ export function HomeView({
     borderHover: string;
     metaColor: string;
     icon: typeof Layers;
+    badgeCount?: number;
   }[] = [
     {
       key: 'guide',
@@ -156,6 +162,28 @@ export function HomeView({
       icon: Layers,
     },
     {
+      key: 'tests',
+      onClick: () => onNavigate('tests'),
+      title: lang === 'ur' ? 'میرا ٹیسٹ' : 'My Test',
+      meta:
+        unreadTestNotifs > 0
+          ? lang === 'ur'
+            ? `${toUrduDigits(unreadTestNotifs)} نئی اطلاع`
+            : `${unreadTestNotifs} New`
+          : lang === 'ur'
+            ? 'ٹیسٹ و نتائج'
+            : 'Tests',
+      accentBar: 'bg-[#0D9488] dark:bg-[#2DD4BF]',
+      iconBg: 'bg-[#E6F7F5] dark:bg-[#113532] text-[#0F766E] dark:text-[#5EEAD4]',
+      borderHover: 'hover:border-[#0D9488] dark:hover:border-[#2DD4BF]',
+      metaColor:
+        unreadTestNotifs > 0
+          ? 'text-[#9A3434] dark:text-[#F09A9A]'
+          : 'text-[#0F766E] dark:text-[#5EEAD4]',
+      icon: ClipboardCheck,
+      badgeCount: unreadTestNotifs,
+    },
+    {
       key: 'gardans',
       onClick: () => onNavigate('gardans'),
       title: lang === 'ur' ? 'گردانیں' : 'Gardans',
@@ -174,7 +202,7 @@ export function HomeView({
       accentBar: 'bg-[#3D405B] dark:bg-[#9FA4C4]',
       iconBg: 'bg-[#EFEFF5] dark:bg-[#232538] text-[#3D405B] dark:text-[#C5C9E3]',
       borderHover: 'hover:border-[#3D405B] dark:hover:border-[#9FA4C4]',
-      metaColor: 'text-[#3D405B] dark:text-[#C5C9E3]',
+      metaColor: 'text-[#3D405B] dark:text-[#C5D1CC]',
       icon: PenTool,
     },
     {
@@ -241,8 +269,8 @@ export function HomeView({
     {
       key: 'profile',
       onClick: () => onNavigate('profile'),
-      title: lang === 'ur' ? 'میری پروفائل' : 'Profile',
-      meta: lang === 'ur' ? rankInfo.current.title : 'Progress',
+      title: lang === 'ur' ? 'سیٹنگز و پروفائل' : 'Settings & Profile',
+      meta: lang === 'ur' ? 'فونٹ اور تھیم' : 'Font & Theme',
       accentBar: 'bg-[#0F3D34] dark:bg-[#D4AF5A]',
       iconBg: 'bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#F2D58C]',
       borderHover: 'hover:border-[#0F3D34] dark:hover:border-[#D4AF5A]',
@@ -452,17 +480,22 @@ export function HomeView({
                   aria-hidden="true"
                   className={`absolute top-0 inset-x-2.5 h-[2px] rounded-b-full ${folder.accentBar} opacity-85`}
                 />
+                {folder.badgeCount && folder.badgeCount > 0 ? (
+                  <span className="absolute -top-1.5 -left-1.5 min-w-[20px] h-[20px] px-1 rounded-full bg-[#9A3434] text-white text-[10px] font-ui font-bold flex items-center justify-center shadow">
+                    {folder.badgeCount > 9 ? '9+' : folder.badgeCount}
+                  </span>
+                ) : null}
                 <span
                   className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 ${folder.iconBg}`}
                 >
                   <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </span>
                 <span className="min-w-0 flex flex-col sm:items-start items-center overflow-visible">
-                  <span className="font-editorial text-[11px] sm:text-[12.5px] font-bold text-[#1A211F] dark:text-[#F0ECE1] leading-[1.7] overflow-visible">
+                  <span className="font-editorial text-[11px] sm:text-[12.5px] font-bold text-[#1A211F] dark:text-[#F0ECE1] leading-[2.1] py-0.5 overflow-visible">
                     {folder.title}
                   </span>
                   <span
-                    className={`text-[9px] sm:text-[10px] font-bold ${folder.metaColor} opacity-90 leading-[1.5]`}
+                    className={`text-[9.5px] sm:text-[10.5px] font-bold ${folder.metaColor} opacity-90 leading-[1.95] overflow-visible`}
                   >
                     {folder.meta}
                   </span>
@@ -489,7 +522,7 @@ export function HomeView({
               )}
             </span>
             <span className="min-w-0 flex flex-col sm:items-start items-center overflow-visible">
-              <span className="font-editorial text-[11px] sm:text-[12.5px] font-bold text-[#FFF4CE] leading-[1.7] overflow-visible">
+              <span className="font-editorial text-[11px] sm:text-[12.5px] font-bold text-[#FFF4CE] leading-[2.1] py-0.5 overflow-visible">
                 {isInstalled
                   ? lang === 'ur'
                     ? 'انسٹال شدہ'
@@ -498,7 +531,7 @@ export function HomeView({
                     ? 'ایپ انسٹال'
                     : 'Install App'}
               </span>
-              <span className="text-[9px] sm:text-[10px] font-bold text-[#F2D58C] leading-[1.5]">
+              <span className="text-[9.5px] sm:text-[10.5px] font-bold text-[#F2D58C] leading-[1.95] overflow-visible">
                 {isInstalled
                   ? lang === 'ur'
                     ? 'آف لائن تیار'

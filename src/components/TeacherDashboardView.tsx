@@ -18,20 +18,25 @@ import {
 import { ALL_CHAPTERS, CURRICULUM_STAGES, RULES_LEVEL_COMPLETE_ID } from '../data/curriculum';
 import {
   fetchAllCertificateRequests,
+  fetchAllTestsForTeacher,
   fetchSubmissionPhoto,
   fetchTeacherObjectiveAttempts,
   fetchTeacherStudents,
   fetchTeacherSubmissions,
+  fetchTestSubmissionsForTeacher,
   gradeSubmission,
   reviewCertificateRequest,
   sendDirectTeacherMessage,
 } from '../lib/firestoreService';
 import { getRankForLights } from '../lib/ranks';
 import { formatTimestampUrdu } from '../lib/speech';
+import { TeacherTestsPanel } from './TeacherTestsPanel';
 import type {
   CertificateRequest,
   ObjectiveAttempt,
   SubmissionStatus,
+  Test,
+  TestSubmission,
   UserProfile,
   WrittenSubmission,
 } from '../types/sarf';
@@ -49,11 +54,13 @@ export function TeacherDashboardView({
   isTeacher,
   onSignIn,
 }: TeacherDashboardViewProps) {
-  const [tab, setTab] = useState<'submissions' | 'objectives' | 'students' | 'certificates'>('submissions');
+  const [tab, setTab] = useState<'submissions' | 'objectives' | 'students' | 'certificates' | 'tests'>('submissions');
   const [submissions, setSubmissions] = useState<WrittenSubmission[]>([]);
   const [objectiveAttempts, setObjectiveAttempts] = useState<ObjectiveAttempt[]>([]);
   const [students, setStudents] = useState<UserProfile[]>([]);
   const [certRequests, setCertRequests] = useState<CertificateRequest[]>([]);
+  const [tests, setTests] = useState<Test[]>([]);
+  const [testSubmissions, setTestSubmissions] = useState<TestSubmission[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -118,11 +125,13 @@ export function TeacherDashboardView({
     setError(null);
     const errors: string[] = [];
 
-    const [subsRes, objRes, stdsRes, certsRes] = await Promise.allSettled([
+    const [subsRes, objRes, stdsRes, certsRes, testsRes, testSubsRes] = await Promise.allSettled([
       fetchTeacherSubmissions(),
       fetchTeacherObjectiveAttempts(),
       fetchTeacherStudents(),
       fetchAllCertificateRequests(),
+      fetchAllTestsForTeacher(),
+      fetchTestSubmissionsForTeacher(),
     ]);
 
     if (subsRes.status === 'fulfilled') {
@@ -154,6 +163,18 @@ export function TeacherDashboardView({
       setCertRequests(certsRes.value);
     } else {
       errors.push('اسناد کی درخواستیں لوڈ نہیں ہو سکیں');
+    }
+
+    if (testsRes.status === 'fulfilled') {
+      setTests(testsRes.value);
+    } else {
+      errors.push('امتحانات لوڈ نہیں ہو سکے');
+    }
+
+    if (testSubsRes.status === 'fulfilled') {
+      setTestSubmissions(testSubsRes.value);
+    } else {
+      errors.push('امتحانی جوابات لوڈ نہیں ہو سکے');
     }
 
     if (errors.length > 0) {
@@ -264,14 +285,24 @@ export function TeacherDashboardView({
             استاد کا ڈیش بورڈ
           </h1>
         </div>
-        <button
-          onClick={loadData}
-          disabled={loading}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-white border border-[#DED9CC] hover:border-[#0F3D34] text-[#0F3D34] rounded-lg transition-colors cursor-pointer self-start sm:self-auto"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>تازہ کریں</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setTab('tests')}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-[#0F3D34] hover:bg-[#175246] text-white rounded-lg transition-colors cursor-pointer"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>ٹیسٹ / نیا ٹیسٹ بنائیں</span>
+          </button>
+          <button
+            onClick={loadData}
+            disabled={loading}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-white border border-[#DED9CC] hover:border-[#0F3D34] text-[#0F3D34] rounded-lg transition-colors cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span>تازہ کریں</span>
+          </button>
+        </div>
       </div>
 
       {/* KPI Strip */}
@@ -343,8 +374,19 @@ export function TeacherDashboardView({
         >
           <Award className="w-4 h-4" />
           <span>
-            📜 اسناد کی درخواستیں ({certRequests.filter((r) => r.status === 'pending').length})
+            📜 اسناد ({certRequests.filter((r) => r.status === 'pending').length})
           </span>
+        </button>
+        <button
+          onClick={() => setTab('tests')}
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-md cursor-pointer ${
+            tab === 'tests'
+              ? 'bg-white text-[#0F3D34] shadow-sm'
+              : 'text-[#525E59] hover:text-[#1A211F]'
+          }`}
+        >
+          <FileText className="w-4 h-4" />
+          <span>امتحانات و ٹیسٹ ({tests.length})</span>
         </button>
         <button
           onClick={() => setTab('students')}
@@ -700,6 +742,22 @@ export function TeacherDashboardView({
             ))
           )}
         </div>
+      )}
+
+      {tab === 'tests' && (
+        <TeacherTestsPanel
+          teacherUid={user.uid}
+          tests={tests}
+          testSubmissions={testSubmissions}
+          students={students}
+          onRefresh={loadData}
+          onTestsChanged={setTests}
+          onSubmissionsChanged={setTestSubmissions}
+          onOpenLightbox={(url, caption) => {
+            setLightboxUrl(url);
+            setLightboxCaption(caption);
+          }}
+        />
       )}
 
       {/* Fullscreen Image Zoom Lightbox */}

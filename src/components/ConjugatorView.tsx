@@ -5,8 +5,6 @@ import {
   BookOpen,
   BookOpenCheck,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   Lock,
   Mic,
   MicOff,
@@ -19,6 +17,7 @@ import {
   ALL_ABWAB_GARDAN,
   BAB_CATEGORIES,
   BAB_OPTIONS,
+  BAHS_OPTIONS,
   HAFT_AQSAM_OPTIONS,
   SEEGHA_OPTIONS,
   SHASH_AQSAM_OPTIONS,
@@ -71,13 +70,13 @@ const PARSE_FIELDS: {
   voice?: boolean;
   placeholder?: string;
 }[] = [
-  { key: 'wazn', label: 'بر وزن', voice: true, placeholder: 'مثلاً: فَعَلَ' },
+  { key: 'wazn', label: 'بر وزن', voice: true, placeholder: 'وزن لکھیں یا بولیں' },
   { key: 'seegha', label: 'صیغہ', options: SEEGHA_OPTIONS, voice: true },
-  { key: 'bahs', label: 'بحث', voice: true, placeholder: 'مثلاً: فعل ماضی مثبت معروف' },
+  { key: 'bahs', label: 'بحث', options: BAHS_OPTIONS, voice: true },
   { key: 'shashAqsam', label: 'شش اقسام', options: SHASH_AQSAM_OPTIONS, voice: true },
   { key: 'haftAqsam', label: 'ہفت اقسام', options: HAFT_AQSAM_OPTIONS, voice: true },
   { key: 'bab', label: 'از باب', options: BAB_OPTIONS, voice: true },
-  { key: 'hurufAsliyah', label: 'حروف اصلیہ', voice: true, placeholder: 'مثلاً: ن - ص - ر' },
+  { key: 'hurufAsliyah', label: 'حروف اصلیہ', voice: true, placeholder: 'حروف اصلیہ لکھیں یا بولیں' },
   { key: 'muallalStatus', label: 'معلل / غیر معلل', options: MUALLAL_OPTIONS, voice: true },
 ];
 
@@ -167,6 +166,13 @@ function checkField(
     const compact = babRoot.replace(/[\s\-—]/g, '');
     return evaluateSarfAnswer(userVal, [babRoot, compact]);
   }
+  if (key === 'bahs') {
+    const accepted =
+      q.bahs === 'فعل ماضی مثبت معروف'
+        ? ['فعل ماضی مثبت معروف', 'فعل ماضی مطلق مثبت معروف']
+        : [q.bahs];
+    return evaluateSarfAnswer(userVal, accepted);
+  }
   if (key === 'muallalStatus') {
     const expected = getExpectedMuallalStatus(q);
     return evaluateSarfAnswer(userVal, [expected]);
@@ -199,8 +205,7 @@ export function ConjugatorView({
     label: string;
   } | null>(null);
 
-  // Page 3 (Seegha Exam - one question at a time + collapsible guide)
-  const [guideOpen, setGuideOpen] = useState(false);
+  // Page 3 (Seegha Exam - one question at a time + 2-line guide)
   const [activeQIndex, setActiveQIndex] = useState(0);
   const [answers, setAnswers] = useState<AnswerMap>(() =>
     emptyAnswersFor(ALL_ABWAB_GARDAN[0].seeghaQuestions)
@@ -516,8 +521,9 @@ export function ConjugatorView({
     [categoryFilter]
   );
 
-  // Use ضَرَبَ (index 0) for the general 6 Maadi Types Lesson page
-  const lessonBaseBab = ALL_ABWAB_GARDAN[0];
+  // Use ضَرَبَ (tm_daraba) for the general 6 Maadi Types Lesson page
+  const lessonBaseBab =
+    ALL_ABWAB_GARDAN.find((b) => b.id === 'tm_daraba') ?? ALL_ABWAB_GARDAN[0];
   const lessonMeta = getMaadiTypeMeta(lessonMaadiId);
   const lessonForms = buildMaadiType14(lessonBaseBab, lessonMaadiId);
 
@@ -934,46 +940,14 @@ export function ConjugatorView({
           ────────────────────────────────────────────── */}
       {page === 'seegha_exam' && (
         <div className="space-y-4">
-          {/* Collapsible Instructions Card */}
-          <div className="bg-white border border-[#C9D6E6] rounded-2xl overflow-hidden shadow-xs">
-            <button
-              onClick={() => setGuideOpen((o) => !o)}
-              className="w-full px-5 py-3 bg-[#EEF3FA] hover:bg-[#E4ECF6] flex items-center justify-between text-start cursor-pointer"
-            >
-              <span className="text-sm font-bold text-[#1E3A5F]">
-                ہدایات اور حل کرنے کا طریقہ ({bab.babName})
-              </span>
-              {guideOpen ? (
-                <ChevronUp className="w-4 h-4 text-[#1E3A5F]" />
-              ) : (
-                <ChevronDown className="w-4 h-4 text-[#1E3A5F]" />
-              )}
-            </button>
-            {guideOpen && (
-              <div className="p-4 sm:p-5 space-y-3 text-xs sm:text-sm text-[#394B61] leading-[1.95]">
-                <p>
-                  <strong>ہدایت:</strong> ہر باب کے ۵ صیغے حل کرنے کے لیے{' '}
-                  <strong>صیغہ، شش اقسام، ہفت اقسام اور از باب</strong> فہرست سے منتخب کریں، اور{' '}
-                  <strong>بر وزن</strong> و <strong>بحث</strong> ٹائپ کریں یا بول کر بتائیں (اعراب لکھنا ضروری نہیں)۔{' '}
-                  <strong className="ltr-frac">90% (27/30)</strong> خانے درست ہونے پر اگلی گردان کھل جائے گی۔
-                </p>
-                <div className="bg-[#FAF6EA] border border-[#DEC98A] rounded-xl p-3.5">
-                  <p className="font-bold text-[#6B4E16] mb-2">
-                    نمونہ: <span className="font-arabic text-xl text-[#1E3A5F]">ضَرَبَ</span>
-                  </p>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                    <span>۱۔ بر وزن: <strong>فَعَلَ</strong></span>
-                    <span>۲۔ صیغہ: <strong>واحد مذکر غائب</strong></span>
-                    <span>۳۔ بحث: <strong>فعل ماضی مثبت معروف</strong></span>
-                    <span>۴۔ شش اقسام: <strong>ثلاثی مجرد</strong></span>
-                    <span>۵۔ ہفت اقسام: <strong>صحیح</strong></span>
-                    <span>۶۔ از باب: <strong>ضرب یضرب</strong></span>
-                    <span>۷۔ حروف اصلیہ: <strong>ض - ر - ب</strong></span>
-                    <span>۸۔ معلل: <strong>غیر معلل</strong></span>
-                  </div>
-                </div>
-              </div>
-            )}
+          {/* Concise 2-Line Instruction Banner (zero giveaway examples) */}
+          <div className="bg-[#EEF3FA] dark:bg-[#162738] border border-[#C9D6E6] dark:border-[#2C4761] rounded-2xl px-4 sm:px-5 py-3 text-xs sm:text-sm text-[#1E3A5F] dark:text-[#D9E7F7] leading-[2.2]">
+            <p className="font-bold">
+              دیے گئے صیغے کا وزن، صیغہ، بحث، شش اقسام، ہفت اقسام، باب، حروف اصلیہ اور معلل یا غیر معلل حالت بتائیں۔
+            </p>
+            <p>
+              صیغہ، بحث، اقسام اور باب فہرست سے منتخب کریں یا مائیک سے بول کر درج کریں؛ معلل ہونے کی صورت میں نیچے قاعدہ لکھیں ({toUrduDigits(90)}٪ پر اگلا باب کھلتا ہے)۔
+            </p>
           </div>
 
           {/* Active Bab Picker & Question Stepper Strip */}
@@ -1255,7 +1229,7 @@ export function ConjugatorView({
                             [activeQuestion.id]: e.target.value,
                           }))
                         }
-                        placeholder="مثلاً: واوِ متحرک ماقبل مفتوح کو الف سے بدل دیا گیا..."
+                        placeholder="اس صیغہ میں جو تعلیل ہوئی ہے وہ مختصراً یہاں لکھیں یا بولیں..."
                         className="flex-1 min-w-0 w-full px-3 py-2 text-sm rounded-xl border border-[#D4B86A] bg-white text-[#1A211F] focus:outline-none focus:border-[#8C6818] leading-[1.95]"
                       />
                       <button

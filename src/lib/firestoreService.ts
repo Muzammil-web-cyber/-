@@ -8,6 +8,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  Timestamp,
   updateDoc,
   where,
   writeBatch,
@@ -22,6 +23,11 @@ import {
   OperationType,
 } from './firebase';
 import { computeUpdatedStreak, getRankForLights } from './ranks';
+import {
+  formatDeadlineUrdu,
+  getTestLevelLabel,
+  isStudentEligibleForTest,
+} from './testLevels';
 import type {
   Bookmark,
   CertificateRequest,
@@ -31,6 +37,12 @@ import type {
   SubmissionPhoto,
   SubmissionStatus,
   SubmissionType,
+  Test,
+  TestAnswer,
+  TestLevelId,
+  TestPhoto,
+  TestQuestion,
+  TestSubmission,
   UserProfile,
   WrittenSubmission,
 } from '../types/sarf';
@@ -810,3 +822,384 @@ export async function sendDirectTeacherMessage(params: {
     handleFirestoreError(error, OperationType.CREATE, `notifications/${notifId}`);
   }
 }
+
+// ------------------------------------------------------------------
+// Tests (ٹیسٹ) — Separate Photo Docs + Server-Enforced Deadlines
+// ------------------------------------------------------------------
+
+export async function uploadTestPhoto(params: {
+  testId: string;
+  kind: 'question' | 'answer';
+  ownerId: string;
+  mimeType: 'image/jpeg' | 'image/webp' | 'image/png';
+  dataUrl: string;
+}): Promise<string> {
+  const photoId = makeSafeId(params.kind === 'question' ? 'tqimg' : 'taimg');
+  try {
+    await setDoc(doc(db, 'testPhotos', photoId), {
+      id: photoId,
+      testId: params.testId,
+      kind: params.kind,
+      ownerId: params.ownerId,
+      mimeType: params.mimeType,
+      dataUrl: params.dataUrl,
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `testPhotos/${photoId}`);
+  }
+  return photoId;
+}
+
+export async function fetchTestPhoto(photoId: string): Promise<TestPhoto | null> {
+  try {
+    const snap = await getDoc(doc(db, 'testPhotos', photoId));
+    if (!snap.exists()) return null;
+    return snap.data() as TestPhoto;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, `testPhotos/${photoId}`);
+  }
+}
+
+export async function deleteTestPhoto(photoId: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'testPhotos', photoId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `testPhotos/${photoId}`);
+  }
+}
+
+export function generateTestId(): string {
+  return makeSafeId('test');
+}
+
+export async function saveTest(params: {
+  id: string;
+  isNew: boolean;
+  title: string;
+  testDate: string;
+  level: TestLevelId;
+  deadline: string;
+  totalMarks: number;
+  questions: TestQuestion[];
+  questionPhotoIds: string[];
+  teacherUid: string;
+  isPublished: boolean;
+  isClosed: boolean;
+}): Promise<Test> {
+  const cleanDeadlineDate = new Date(params.deadline);
+  if (Number.isNaN(cleanDeadlineDate.getTime())) {
+    throw new Error('براہ کرم درست آخری تاریخ اور وقت منتخب کریں۔');
+  }
+  const cleanDeadlineIso = cleanDeadlineDate.toISOString();
+  const cleanTotalMarks = Math.max(1, Math.min(1000, Math.round(params.totalMarks || 100)));
+  const cleanQuestions = params.questions
+    .filter((q) => q.questionText.trim().length > 0 || q.photoIds.length > 0)
+    .slice(0, 30)
+    .map((q, idx) => ({
+      id: q.id || `q_${idx + 1}`,
+      questionText: q.questionText.trim().slice(0, 1000),
+      photoIds: q.photoIds.slice(0, 5),
+    }));
+  const cleanPaperPhotos = params.questionPhotoIds.slice(0, 10);
+
+  if (cleanQuestions.length === 0 && cleanPaperPhotos.length === 0) {
+    throw new Error('کم از کم ایک سوال تحریر کریں یا سوالنامے کی تصویر اپلوڈ کریں۔');
+  }
+
+  const ref = doc(db, 'tests', params.id);
+  const sharedFields = {
+    title: params.title.trim().slice(0, 160),
+    testDate: params.testDate.trim().slice(0, 20),
+    level: params.level,
+    deadline: cleanDeadlineIso,
+    deadlineTs: Timestamp.fromDate(cleanDeadlineDate),
+    totalMarks: cleanTotalMarks,
+    questions: cleanQuestions,
+    questionPhotoIds: cleanPaperPhotos,
+    isPublished: Boolean(params.isPublished),
+    isClosed: Boolean(params.isClosed),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    if (params.isNew) {
+      await setDoc(ref, {
+        id: params.id,
+        ...sharedFields,
+        createdBy: params.teacherUid,
+        createdAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(ref, sharedFields);
+    }
+  } catch (error) {
+    handleFirestoreError(
+      error,
+      params.isNew ? OperationType.CREATE : OperationType.UPDATE,
+      `tests/${params.id}`
+    );
+  }
+
+  return {
+    id: params.id,
+    title: sharedFields.title,
+    testDate: sharedFields.testDate,
+    level: sharedFields.level,
+    deadline: cleanDeadlineIso,
+    deadlineTs: {
+      seconds: Math.floor(cleanDeadlineDate.getTime() / 1000),
+      nanoseconds: 0,
+    },
+    totalMarks: cleanTotalMarks,
+    questions: cleanQuestions,
+    questionPhotoIds: cleanPaperPhotos,
+    createdBy: params.teacherUid,
+    isPublished: sharedFields.isPublished,
+    isClosed: sharedFields.isClosed,
+  };
+}
+
+export async function setTestStatus(params: {
+  testId: string;
+  isPublished?: boolean;
+  isClosed?: boolean;
+}): Promise<void> {
+  const updates: Record<string, unknown> = { updatedAt: serverTimestamp() };
+  if (typeof params.isPublished === 'boolean') updates.isPublished = params.isPublished;
+  if (typeof params.isClosed === 'boolean') updates.isClosed = params.isClosed;
+  try {
+    await updateDoc(doc(db, 'tests', params.testId), updates);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `tests/${params.testId}`);
+  }
+}
+
+export async function notifyStudentsOfNewTest(params: {
+  test: Pick<Test, 'id' | 'title' | 'level' | 'deadline' | 'totalMarks'>;
+  students: UserProfile[];
+}): Promise<number> {
+  const { test, students } = params;
+  const targets = students.filter(
+    (s) =>
+      s.role !== 'teacher' &&
+      isStudentEligibleForTest(test.level, s.completedChapters ?? [])
+  );
+  if (targets.length === 0) return 0;
+
+  const levelLabel = getTestLevelLabel(test.level, true);
+  const msg = `آپ کا نیا ٹیسٹ آ گیا ہے: "${test.title}" (${levelLabel} · کل نمبر: ${test.totalMarks} · آخری تاریخ: ${formatDeadlineUrdu(test.deadline)})۔ "میرا ٹیسٹ" میں جا کر حل کریں۔`;
+
+  let sent = 0;
+  for (let i = 0; i < targets.length; i += 400) {
+    const chunk = targets.slice(i, i + 400);
+    try {
+      const batch = writeBatch(db);
+      for (const st of chunk) {
+        const notifId = makeSafeId('ntst');
+        batch.set(doc(db, 'notifications', notifId), {
+          id: notifId,
+          studentId: st.uid,
+          submissionId: test.id,
+          chapterId: 'new-test',
+          chapterTitle: test.title.slice(0, 160),
+          questionIndex: 0,
+          status: 'new_test',
+          teacherScore: 0,
+          message: msg.slice(0, 1500),
+          read: false,
+          createdAt: serverTimestamp(),
+        });
+      }
+      await batch.commit();
+      sent += chunk.length;
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, 'notifications');
+    }
+  }
+  return sent;
+}
+
+export async function fetchAllTestsForTeacher(): Promise<Test[]> {
+  try {
+    const snap = await getDocs(query(collection(db, 'tests'), limit(150)));
+    const list = snap.docs.map((d) => d.data() as Test);
+    list.sort((a, b) => (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0));
+    return list;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'tests');
+  }
+}
+
+export async function fetchPublishedTests(): Promise<Test[]> {
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'tests'), where('isPublished', '==', true), limit(100))
+    );
+    const list = snap.docs.map((d) => d.data() as Test);
+    list.sort((a, b) => (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0));
+    return list;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'tests');
+  }
+}
+
+export async function fetchStudentTestSubmissions(
+  studentId: string
+): Promise<TestSubmission[]> {
+  try {
+    const snap = await getDocs(
+      query(
+        collection(db, 'testSubmissions'),
+        where('studentId', '==', studentId),
+        limit(100)
+      )
+    );
+    const list = snap.docs.map((d) => d.data() as TestSubmission);
+    list.sort((a, b) => (b.updatedAt?.seconds ?? 0) - (a.updatedAt?.seconds ?? 0));
+    return list;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'testSubmissions');
+  }
+}
+
+export async function fetchTestSubmissionsForTeacher(
+  testId?: string
+): Promise<TestSubmission[]> {
+  try {
+    const q = testId
+      ? query(
+          collection(db, 'testSubmissions'),
+          where('testId', '==', testId),
+          limit(200)
+        )
+      : query(collection(db, 'testSubmissions'), limit(300));
+    const snap = await getDocs(q);
+    const list = snap.docs.map((d) => d.data() as TestSubmission);
+    list.sort((a, b) => (b.updatedAt?.seconds ?? 0) - (a.updatedAt?.seconds ?? 0));
+    return list;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'testSubmissions');
+  }
+}
+
+export async function submitTestAnswers(params: {
+  test: Pick<Test, 'id' | 'totalMarks'>;
+  profile: UserProfile;
+  answers: TestAnswer[];
+  overallAnswer: string;
+  answerPhotoIds: string[];
+  existsAlready: boolean;
+}): Promise<TestSubmission> {
+  const { test, profile, answers, overallAnswer, answerPhotoIds, existsAlready } = params;
+  const subId = `${test.id}__${profile.uid}`;
+  const subRef = doc(db, 'testSubmissions', subId);
+
+  const cleanAnswers = answers.slice(0, 30).map((a) => ({
+    questionId: a.questionId,
+    typedAnswer: a.typedAnswer.trim().slice(0, 2000),
+  }));
+  const cleanOverall = overallAnswer.trim().slice(0, 4000);
+  const cleanPhotos = answerPhotoIds.slice(0, 10);
+
+  try {
+    if (existsAlready) {
+      await updateDoc(subRef, {
+        studentName: profile.displayName.slice(0, 80),
+        answers: cleanAnswers,
+        overallAnswer: cleanOverall,
+        answerPhotoIds: cleanPhotos,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(subRef, {
+        id: subId,
+        testId: test.id,
+        studentId: profile.uid,
+        studentName: profile.displayName.slice(0, 80),
+        answers: cleanAnswers,
+        overallAnswer: cleanOverall,
+        answerPhotoIds: cleanPhotos,
+        status: 'submitted',
+        teacherScore: 0,
+        totalMarks: test.totalMarks,
+        teacherFeedback: '',
+        reviewedBy: '',
+        submittedAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `testSubmissions/${subId}`);
+  }
+
+  return {
+    id: subId,
+    testId: test.id,
+    studentId: profile.uid,
+    studentName: profile.displayName,
+    answers: cleanAnswers,
+    overallAnswer: cleanOverall,
+    answerPhotoIds: cleanPhotos,
+    status: 'submitted',
+    teacherScore: 0,
+    totalMarks: test.totalMarks,
+    teacherFeedback: '',
+    reviewedBy: '',
+  };
+}
+
+export async function gradeTestSubmission(params: {
+  submission: TestSubmission;
+  testTitle: string;
+  teacherUid: string;
+  teacherScore: number;
+  teacherFeedback: string;
+}): Promise<TestSubmission> {
+  const { submission, testTitle, teacherUid, teacherScore, teacherFeedback } = params;
+  const maxMarks = Math.max(1, Math.min(1000, submission.totalMarks || 100));
+  const clampedScore = Math.max(0, Math.min(maxMarks, Math.round(teacherScore)));
+  const notifId = makeSafeId('tres');
+  const cleanFeedback = teacherFeedback.trim().slice(0, 1500);
+  const msg = `آپ کے ٹیسٹ کا نتیجہ آ گیا ہے: "${testTitle}" — نمبر: ${clampedScore}/${maxMarks}${
+    cleanFeedback ? ` · استاد کا تبصرہ: ${cleanFeedback}` : ''
+  }`;
+
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'testSubmissions', submission.id), {
+      status: 'graded',
+      teacherScore: clampedScore,
+      teacherFeedback: cleanFeedback,
+      reviewedBy: teacherUid,
+      updatedAt: serverTimestamp(),
+    });
+
+    batch.set(doc(db, 'notifications', notifId), {
+      id: notifId,
+      studentId: submission.studentId,
+      submissionId: submission.id,
+      chapterId: 'test-result',
+      chapterTitle: testTitle.slice(0, 160),
+      questionIndex: 0,
+      status: 'test_result',
+      teacherScore: clampedScore,
+      message: msg.slice(0, 1500),
+      read: false,
+      createdAt: serverTimestamp(),
+    });
+
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `testSubmissions/${submission.id}`);
+  }
+
+  return {
+    ...submission,
+    status: 'graded',
+    teacherScore: clampedScore,
+    teacherFeedback: cleanFeedback,
+    reviewedBy: teacherUid,
+  };
+}
+

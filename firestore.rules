@@ -436,8 +436,8 @@ service cloud.firestore {
       isSafeString(data.chapterId, 1, 40) &&
       isSafeString(data.chapterTitle, 1, 160) &&
       isValidIntRange(data.questionIndex, 0, 15) &&
-      data.status in ['approved', 'needs_revision', 'certificate_approved', 'certificate_rejected', 'teacher_message'] &&
-      isValidIntRange(data.teacherScore, 0, 100) &&
+      data.status in ['approved', 'needs_revision', 'certificate_approved', 'certificate_rejected', 'teacher_message', 'new_test', 'test_result'] &&
+      isValidIntRange(data.teacherScore, 0, 1000) &&
       isSafeString(data.message, 1, 1500) &&
       data.read is bool &&
       data.createdAt is timestamp;
@@ -551,6 +551,209 @@ service cloud.firestore {
           )
         );
       allow delete: if isBootstrappedAdmin() && isValidId(studentId);
+    }
+
+    // ------------------------------------------------------------------
+    // 10. tests/{testId} — Teacher Created Tests
+    // ------------------------------------------------------------------
+    function isValidTest(data, testId) {
+      return data.keys().hasAll([
+        'id', 'title', 'testDate', 'level', 'deadline', 'deadlineTs',
+        'totalMarks', 'questions', 'questionPhotoIds', 'createdBy',
+        'isPublished', 'isClosed', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'title', 'testDate', 'level', 'deadline', 'deadlineTs',
+        'totalMarks', 'questions', 'questionPhotoIds', 'createdBy',
+        'isPublished', 'isClosed', 'createdAt', 'updatedAt'
+      ]) &&
+      data.id == testId &&
+      isValidId(data.id) &&
+      isSafeString(data.title, 1, 160) &&
+      isSafeString(data.testDate, 1, 20) &&
+      data.level in ['all', 'stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5'] &&
+      isSafeString(data.deadline, 1, 50) &&
+      data.deadlineTs is timestamp &&
+      isValidIntRange(data.totalMarks, 1, 1000) &&
+      data.questions is list &&
+      data.questions.size() <= 30 &&
+      (data.questions.size() == 0 || data.questions[0] is map) &&
+      isBoundedStringList(data.questionPhotoIds, 10) &&
+      (data.questions.size() >= 1 || data.questionPhotoIds.size() >= 1) &&
+      isValidId(data.createdBy) &&
+      data.isPublished is bool &&
+      data.isClosed is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /tests/{testId} {
+      allow get: if isValidId(testId) && isSignedIn() &&
+        (existing().isPublished == true || isTeacher());
+      allow list: if isSignedIn() &&
+        (resource.data.isPublished == true || isTeacher());
+      allow create: if isTeacher() &&
+        isValidId(testId) &&
+        isValidTest(incoming(), testId) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isTeacher() &&
+        isValidId(testId) &&
+        isValidTest(incoming(), testId) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'testDate', 'level', 'deadline', 'deadlineTs',
+          'totalMarks', 'questions', 'questionPhotoIds',
+          'isPublished', 'isClosed', 'updatedAt'
+        ]);
+      allow delete: if isBootstrappedAdmin() && isValidId(testId);
+    }
+
+    // ------------------------------------------------------------------
+    // 11. testSubmissions/{submissionId} — Strict Private Student Answers
+    // ------------------------------------------------------------------
+    function isTestOpenForSubmission(testId) {
+      let testData = get(/databases/$(database)/documents/tests/$(testId)).data;
+      return testData.isPublished == true &&
+        testData.isClosed == false &&
+        request.time <= testData.deadlineTs;
+    }
+
+    function isValidTestSubmission(data, submissionId) {
+      return data.keys().hasAll([
+        'id', 'testId', 'studentId', 'studentName', 'answers', 'overallAnswer',
+        'answerPhotoIds', 'status', 'teacherScore', 'totalMarks',
+        'teacherFeedback', 'reviewedBy', 'submittedAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'testId', 'studentId', 'studentName', 'answers', 'overallAnswer',
+        'answerPhotoIds', 'status', 'teacherScore', 'totalMarks',
+        'teacherFeedback', 'reviewedBy', 'submittedAt', 'updatedAt'
+      ]) &&
+      data.id == submissionId &&
+      isValidId(data.id) &&
+      isValidId(data.testId) &&
+      isValidId(data.studentId) &&
+      isSafeString(data.studentName, 1, 80) &&
+      data.answers is list &&
+      data.answers.size() <= 30 &&
+      (data.answers.size() == 0 || data.answers[0] is map) &&
+      isSafeString(data.overallAnswer, 0, 4000) &&
+      isBoundedStringList(data.answerPhotoIds, 10) &&
+      data.status in ['submitted', 'graded'] &&
+      isValidIntRange(data.teacherScore, 0, 1000) &&
+      isValidIntRange(data.totalMarks, 1, 1000) &&
+      data.teacherScore <= data.totalMarks &&
+      isSafeString(data.teacherFeedback, 0, 1500) &&
+      isSafeString(data.reviewedBy, 0, 128) &&
+      data.submittedAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /testSubmissions/{submissionId} {
+      allow get: if isValidId(submissionId) && isSignedIn() &&
+        (existing().studentId == request.auth.uid || isTeacher());
+      allow list: if isSignedIn() &&
+        (resource.data.studentId == request.auth.uid || isTeacher());
+      allow create: if isSignedIn() &&
+        isValidId(submissionId) &&
+        isValidTestSubmission(incoming(), submissionId) &&
+        incoming().studentId == request.auth.uid &&
+        submissionId == incoming().testId + '__' + request.auth.uid &&
+        incoming().status == 'submitted' &&
+        incoming().teacherScore == 0 &&
+        incoming().teacherFeedback == '' &&
+        incoming().reviewedBy == '' &&
+        incoming().submittedAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().totalMarks == get(/databases/$(database)/documents/tests/$(incoming().testId)).data.totalMarks &&
+        isTestOpenForSubmission(incoming().testId);
+      allow update: if isSignedIn() &&
+        isValidId(submissionId) &&
+        isValidTestSubmission(incoming(), submissionId) &&
+        incoming().id == existing().id &&
+        incoming().testId == existing().testId &&
+        incoming().studentId == existing().studentId &&
+        incoming().submittedAt == existing().submittedAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isTeacher() &&
+            incoming().reviewedBy == request.auth.uid &&
+            incoming().status == 'graded' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'teacherScore', 'teacherFeedback', 'reviewedBy', 'updatedAt'
+            ])
+          ) ||
+          (
+            existing().studentId == request.auth.uid &&
+            existing().status == 'submitted' &&
+            incoming().status == 'submitted' &&
+            incoming().teacherScore == 0 &&
+            incoming().teacherFeedback == '' &&
+            incoming().reviewedBy == '' &&
+            isTestOpenForSubmission(existing().testId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'studentName', 'answers', 'overallAnswer', 'answerPhotoIds', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isBootstrappedAdmin() && isValidId(submissionId);
+    }
+
+    // ------------------------------------------------------------------
+    // 12. testPhotos/{photoId} — Compressed Question & Answer Photos
+    // ------------------------------------------------------------------
+    function isValidTestPhoto(data, photoId) {
+      return data.keys().hasAll([
+        'id', 'testId', 'kind', 'ownerId', 'mimeType', 'dataUrl', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'testId', 'kind', 'ownerId', 'mimeType', 'dataUrl', 'createdAt'
+      ]) &&
+      data.id == photoId &&
+      isValidId(data.id) &&
+      isValidId(data.testId) &&
+      data.kind in ['question', 'answer'] &&
+      isValidId(data.ownerId) &&
+      data.mimeType in ['image/jpeg', 'image/webp', 'image/png'] &&
+      isSafeString(data.dataUrl, 10, 450000) &&
+      data.createdAt is timestamp;
+    }
+
+    match /testPhotos/{photoId} {
+      allow get: if isValidId(photoId) && isSignedIn() && (
+        isTeacher() ||
+        (
+          existing().kind == 'question' &&
+          get(/databases/$(database)/documents/tests/$(existing().testId)).data.isPublished == true
+        ) ||
+        (
+          existing().kind == 'answer' &&
+          existing().ownerId == request.auth.uid
+        )
+      );
+      allow create: if isSignedIn() &&
+        isValidId(photoId) &&
+        isValidTestPhoto(incoming(), photoId) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        (
+          (incoming().kind == 'question' && isTeacher()) ||
+          (incoming().kind == 'answer' && isTestOpenForSubmission(incoming().testId))
+        );
+      allow delete: if isValidId(photoId) && isSignedIn() && (
+        isTeacher() ||
+        (
+          existing().kind == 'answer' &&
+          existing().ownerId == request.auth.uid &&
+          isTestOpenForSubmission(existing().testId)
+        )
+      );
     }
   }
 }

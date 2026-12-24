@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { ArrowLeft, ArrowRight, Bell, CheckCheck, Globe, Menu, Moon, Search, Sun, Type, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bell, CheckCheck, Globe, Menu, Moon, Search, Settings, Sun, X } from 'lucide-react';
 import { BrandLogo3D } from './BrandLogo3D';
 import type { ThemeMode } from '../hooks/useTheme';
 import type { AppLanguage, UIStrings } from '../lib/i18n';
@@ -31,8 +31,6 @@ interface HeaderProps {
   onOpenSearch?: () => void;
   canGoBack?: boolean;
   onBack?: () => void;
-  fontFamily: 'nastaliq' | 'amiri' | 'naskh' | 'cairo' | 'system';
-  setFontFamily: (font: 'nastaliq' | 'amiri' | 'naskh' | 'cairo' | 'system') => void;
 }
 
 export function Header({
@@ -53,14 +51,15 @@ export function Header({
   onOpenSearch,
   canGoBack,
   onBack,
-  fontFamily,
-  setFontFamily,
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const notifRef = useRef<HTMLDivElement>(null);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
+  const firstName = user?.displayName
+    ? user.displayName.trim().split(/\s+/)[0] || user.displayName
+    : '';
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -153,8 +152,8 @@ export function Header({
           })}
         </nav>
 
-        {/* Zone 3: Search + Language + Theme + Bell + Account + Mobile Menu */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        {/* Zone 3: Search + Bell + Student First Name + Theme + Lang + Mobile Menu */}
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0 overflow-visible">
           {onOpenSearch && (
             <button
               type="button"
@@ -170,45 +169,6 @@ export function Header({
               <Search className="w-4 h-4" />
             </button>
           )}
-          <button
-            type="button"
-            onClick={onToggleLang}
-            aria-label={lang === 'ur' ? 'Switch to English' : 'اردو میں دیکھیں'}
-            title={lang === 'ur' ? 'Switch to English' : 'اردو میں دیکھیں'}
-            className="min-h-[38px] sm:min-h-[42px] px-2 sm:px-2.5 rounded-xl border border-[#DED9CC] dark:border-[#243B35] bg-white/80 dark:bg-[#13221F] text-[#0F3D34] dark:text-[#E5BC5E] hover:bg-[#E7F0ED] dark:hover:bg-[#1B332E] text-[11px] sm:text-xs font-ui font-bold inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0"
-          >
-            <Globe className="w-3.5 h-3.5 shrink-0" />
-            <span className="hidden sm:inline">{t.langSwitchLabel}</span>
-            <span className="sm:hidden">{lang === 'ur' ? 'EN' : 'اردو'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? t.lightModeLabel : t.darkModeLabel}
-            title={theme === 'dark' ? t.lightModeLabel : t.darkModeLabel}
-            className="min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 rounded-xl border border-[#DED9CC] dark:border-[#243B35] bg-white/80 dark:bg-[#13221F] text-[#1A211F] dark:text-[#F2D58C] hover:bg-[#EFECE4] dark:hover:bg-[#1B332E] transition-colors cursor-pointer inline-flex items-center justify-center shrink-0"
-          >
-            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-
-          {/* Font Family Selector Dropdown */}
-          <div className="relative group">
-            <select
-              value={fontFamily}
-              onChange={(e) => setFontFamily(e.target.value as any)}
-              aria-label="Select Font Family"
-              title="خط کا انتخاب کریں (Font Selector)"
-              className="appearance-none min-h-[38px] sm:min-h-[42px] ps-2.5 pe-7 py-1 rounded-xl border border-[#DED9CC] dark:border-[#243B35] bg-white/90 dark:bg-[#13221F] text-[#0F3D34] dark:text-[#E5BC5E] hover:bg-[#E7F0ED] dark:hover:bg-[#1B332E] text-[11px] sm:text-xs font-bold cursor-pointer transition-colors"
-            >
-              <option value="nastaliq">نستعلیق</option>
-              <option value="amiri">اميري (Arabic)</option>
-              <option value="naskh">نسخ</option>
-              <option value="cairo">قاہرہ (Cairo)</option>
-              <option value="system">سسٹم (System)</option>
-            </select>
-            <Type className="w-3.5 h-3.5 absolute end-2 top-1/2 -translate-y-1/2 pointer-events-none text-[#0F3D34] dark:text-[#E5BC5E]" />
-          </div>
 
           {user && (
             <div className="relative" ref={notifRef}>
@@ -219,11 +179,12 @@ export function Header({
                   setMobileOpen(false);
                 }}
                 aria-label={t.notificationsTitle}
-                className="relative min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 text-[#1A211F] dark:text-[#F0ECE1] hover:bg-[#EFECE4] dark:hover:bg-[#1B332E] rounded-xl transition-colors cursor-pointer inline-flex items-center justify-center"
+                title={t.notificationsTitle}
+                className="relative min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 text-[#1A211F] dark:text-[#F0ECE1] border border-[#DED9CC] dark:border-[#243B35] bg-white/80 dark:bg-[#13221F] hover:bg-[#EFECE4] dark:hover:bg-[#1B332E] rounded-xl transition-colors cursor-pointer inline-flex items-center justify-center shrink-0"
               >
-                <Bell className="w-5 h-5" />
+                <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
                 {unreadCount > 0 && (
-                  <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 bg-[#9A3434] text-white text-[10px] font-ui font-bold rounded-full flex items-center justify-center tabular-nums">
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#9A3434] text-white text-[10px] font-ui font-bold rounded-full flex items-center justify-center tabular-nums shadow-xs">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
@@ -272,6 +233,9 @@ export function Header({
                           n.status === 'certificate_approved' ||
                           n.status === 'certificate_rejected';
                         const isDirectMsg = n.status === 'teacher_message';
+                        const isNewTest = n.status === 'new_test';
+                        const isTestResult = n.status === 'test_result';
+                        const isTestNotif = isNewTest || isTestResult;
                         return (
                           <button
                             key={n.id}
@@ -281,6 +245,8 @@ export function Header({
                               setNotifOpen(false);
                               if (isCert) {
                                 onNavigate('certificate');
+                              } else if (isTestNotif) {
+                                onNavigate('tests');
                               } else if (!isDirectMsg && n.chapterId) {
                                 onOpenChapter(n.chapterId);
                               }
@@ -294,27 +260,33 @@ export function Header({
                             <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs">
                               <span
                                 className={`font-bold ${
-                                  isDirectMsg
+                                  isDirectMsg || isNewTest
                                     ? 'text-[#A67C2E] dark:text-[#E5BC5E]'
-                                    : n.status === 'approved' || n.status === 'certificate_approved'
+                                    : n.status === 'approved' ||
+                                        n.status === 'certificate_approved' ||
+                                        isTestResult
                                       ? 'text-[#0F3D34] dark:text-[#9CE0C9]'
                                       : 'text-[#9A3434] dark:text-[#F09A9A]'
                                 }`}
                               >
-                                {isDirectMsg
-                                  ? t.teacherMsgLabel
-                                  : n.status === 'certificate_approved'
-                                    ? lang === 'ur'
-                                      ? 'سند منظور ہو گئی'
-                                      : 'Certificate Approved'
-                                    : n.status === 'certificate_rejected'
-                                      ? lang === 'ur'
-                                        ? 'سند کے متعلق پیغام'
-                                        : 'Certificate Update'
-                                      : n.status === 'approved'
-                                        ? `${t.approvedLabel} · ${t.teacherScoreLabel}: `
-                                        : `${t.revisionLabel} · ${t.teacherScoreLabel}: `}
-                                {!isCert && !isDirectMsg && (
+                                {isNewTest
+                                  ? 'آپ کا نیا ٹیسٹ آ گیا ہے'
+                                  : isTestResult
+                                    ? 'آپ کے ٹیسٹ کا نتیجہ آ گیا ہے'
+                                    : isDirectMsg
+                                      ? t.teacherMsgLabel
+                                      : n.status === 'certificate_approved'
+                                        ? lang === 'ur'
+                                          ? 'سند منظور ہو گئی'
+                                          : 'Certificate Approved'
+                                        : n.status === 'certificate_rejected'
+                                          ? lang === 'ur'
+                                            ? 'سند کے متعلق پیغام'
+                                            : 'Certificate Update'
+                                          : n.status === 'approved'
+                                            ? `${t.approvedLabel} · ${t.teacherScoreLabel}: `
+                                            : `${t.revisionLabel} · ${t.teacherScoreLabel}: `}
+                                {!isCert && !isDirectMsg && !isTestNotif && (
                                   <span className="ltr-frac">{n.teacherScore}/10</span>
                                 )}
                               </span>
@@ -326,7 +298,7 @@ export function Header({
                               </span>
                             </div>
                             <p className="text-xs sm:text-sm font-bold text-[#1A211F] dark:text-[#F0ECE1] break-words">
-                              {isCert || isDirectMsg
+                              {isCert || isDirectMsg || isTestNotif
                                 ? n.chapterTitle
                                 : `${n.chapterTitle} — سوال ${n.questionIndex}`}
                             </p>
@@ -351,7 +323,8 @@ export function Header({
                 setMobileOpen(false);
                 setNotifOpen(false);
               }}
-              className={`min-h-[38px] sm:min-h-[42px] inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 text-xs font-ui font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer max-w-[130px] sm:max-w-[210px] ${
+              title={user.displayName}
+              className={`min-h-[38px] sm:min-h-[42px] inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer overflow-visible leading-[2] ${
                 currentView === 'profile'
                   ? 'bg-[#0F3D34] text-white'
                   : 'text-[#0F3D34] dark:text-[#D9ECE5] bg-[#E7F0ED] dark:bg-[#19332D] hover:bg-[#d8e7e2] dark:hover:bg-[#23453D]'
@@ -360,11 +333,11 @@ export function Header({
               {user.photoUrl && (
                 <img
                   src={user.photoUrl}
-                  alt={user.displayName}
+                  alt={firstName}
                   className="w-5 h-5 rounded-full object-cover shrink-0 border border-white/60"
                 />
               )}
-              <span className="truncate">{user.displayName}</span>
+              <span className="overflow-visible py-0.5">{firstName}</span>
             </button>
           ) : (
             <button
@@ -378,6 +351,27 @@ export function Header({
               {t.signIn}
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? t.lightModeLabel : t.darkModeLabel}
+            title={theme === 'dark' ? t.lightModeLabel : t.darkModeLabel}
+            className="hidden sm:inline-flex min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 rounded-xl border border-[#DED9CC] dark:border-[#243B35] bg-white/80 dark:bg-[#13221F] text-[#1A211F] dark:text-[#F2D58C] hover:bg-[#EFECE4] dark:hover:bg-[#1B332E] transition-colors cursor-pointer items-center justify-center shrink-0"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleLang}
+            aria-label={lang === 'ur' ? 'Switch to English' : 'اردو میں دیکھیں'}
+            title={lang === 'ur' ? 'Switch to English' : 'اردو میں دیکھیں'}
+            className="hidden md:inline-flex min-h-[38px] sm:min-h-[42px] px-2.5 rounded-xl border border-[#DED9CC] dark:border-[#243B35] bg-white/80 dark:bg-[#13221F] text-[#0F3D34] dark:text-[#E5BC5E] hover:bg-[#E7F0ED] dark:hover:bg-[#1B332E] text-xs font-ui font-bold items-center gap-1 transition-colors cursor-pointer shrink-0"
+          >
+            <Globe className="w-3.5 h-3.5 shrink-0" />
+            <span>{t.langSwitchLabel}</span>
+          </button>
 
           <button
             type="button"
@@ -421,11 +415,52 @@ export function Header({
             })}
             <button
               type="button"
+              onClick={() => handleNav('tests')}
+              className={`touch-btn text-start px-3.5 py-2 rounded-xl text-sm font-bold transition-colors cursor-pointer leading-[1.9] ${
+                currentView === 'tests'
+                  ? 'bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#F2D58C]'
+                  : 'text-[#525E59] dark:text-[#C5D1CC] hover:bg-[#F6F4EE] dark:hover:bg-[#182B26]'
+              }`}
+            >
+              {lang === 'ur' ? 'میرا ٹیسٹ' : 'My Test'}
+            </button>
+            <button
+              type="button"
               onClick={() => handleNav('certificate')}
               className="touch-btn text-start px-3.5 py-2 rounded-xl text-sm font-bold text-[#525E59] dark:text-[#C5D1CC] hover:bg-[#F6F4EE] dark:hover:bg-[#182B26] cursor-pointer leading-[1.9]"
             >
               {t.navCertificate}
             </button>
+            <button
+              type="button"
+              onClick={() => handleNav('profile')}
+              className={`touch-btn text-start px-3.5 py-2 rounded-xl text-sm font-bold transition-colors cursor-pointer leading-[2.2] inline-flex items-center gap-2 ${
+                currentView === 'profile'
+                  ? 'bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#F2D58C]'
+                  : 'text-[#525E59] dark:text-[#C5D1CC] hover:bg-[#F6F4EE] dark:hover:bg-[#182B26]'
+              }`}
+            >
+              <Settings className="w-4 h-4 shrink-0" />
+              <span>{lang === 'ur' ? 'سیٹنگز اور فونٹ' : 'Settings & Font'}</span>
+            </button>
+            <div className="flex items-center gap-2 pt-2 border-t border-[#EFECE4] dark:border-[#243B35] sm:hidden">
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                className="flex-1 touch-btn px-3 py-1.5 rounded-xl border border-[#DED9CC] dark:border-[#243B35] text-xs font-bold text-[#1A211F] dark:text-[#F2D58C] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                <span>{theme === 'dark' ? t.lightModeLabel : t.darkModeLabel}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onToggleLang}
+                className="flex-1 touch-btn px-3 py-1.5 rounded-xl border border-[#DED9CC] dark:border-[#243B35] text-xs font-ui font-bold text-[#0F3D34] dark:text-[#E5BC5E] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Globe className="w-3.5 h-3.5" />
+                <span>{t.langSwitchLabel}</span>
+              </button>
+            </div>
             {!user && (
               <button
                 type="button"
@@ -433,7 +468,7 @@ export function Header({
                   onOpenAuth('signup');
                   setMobileOpen(false);
                 }}
-                className="touch-btn text-start px-3.5 py-2 rounded-xl text-sm font-bold text-[#0F3D34] dark:text-[#E5BC5E] hover:bg-[#E7F0ED] dark:hover:bg-[#182B26] cursor-pointer leading-[1.9]"
+                className="touch-btn text-start px-3.5 py-2 rounded-xl text-sm font-bold text-[#0F3D34] dark:text-[#E5BC5E] hover:bg-[#E7F0ED] dark:hover:bg-[#182B26] cursor-pointer leading-[2.2]"
               >
                 {t.signUp}
               </button>

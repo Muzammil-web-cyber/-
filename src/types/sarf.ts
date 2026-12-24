@@ -176,10 +176,75 @@ export interface TeacherNotification {
     | 'needs_revision'
     | 'certificate_approved'
     | 'certificate_rejected'
-    | 'teacher_message';
+    | 'teacher_message'
+    | 'new_test'
+    | 'test_result';
   teacherScore: number;
   message: string;
   read: boolean;
+  createdAt?: { seconds: number; nanoseconds: number } | null;
+}
+
+export type TestLevelId =
+  | 'all'
+  | 'stage-1'
+  | 'stage-2'
+  | 'stage-3'
+  | 'stage-4'
+  | 'stage-5';
+
+export interface TestQuestion {
+  id: string;
+  questionText: string;
+  photoIds: string[]; // IDs in testPhotos collection
+}
+
+export interface Test {
+  id: string;
+  title: string;
+  testDate: string; // YYYY-MM-DD
+  level: TestLevelId;
+  deadline: string; // ISO string / datetime-local value
+  deadlineTs?: { seconds: number; nanoseconds: number } | null;
+  totalMarks: number;
+  questions: TestQuestion[];
+  questionPhotoIds: string[]; // Optional overall question paper photos
+  createdBy: string;
+  isPublished: boolean;
+  isClosed: boolean;
+  createdAt?: { seconds: number; nanoseconds: number } | null;
+  updatedAt?: { seconds: number; nanoseconds: number } | null;
+}
+
+export interface TestAnswer {
+  questionId: string;
+  typedAnswer: string;
+}
+
+export interface TestSubmission {
+  id: string;
+  testId: string;
+  studentId: string;
+  studentName: string;
+  answers: TestAnswer[];
+  overallAnswer: string;
+  answerPhotoIds: string[]; // IDs in testPhotos collection
+  status: 'submitted' | 'graded';
+  teacherScore: number;
+  totalMarks: number;
+  teacherFeedback: string;
+  reviewedBy: string;
+  submittedAt?: { seconds: number; nanoseconds: number } | null;
+  updatedAt?: { seconds: number; nanoseconds: number } | null;
+}
+
+export interface TestPhoto {
+  id: string;
+  testId: string;
+  kind: 'question' | 'answer';
+  ownerId: string;
+  mimeType: 'image/jpeg' | 'image/webp' | 'image/png';
+  dataUrl: string;
   createdAt?: { seconds: number; nanoseconds: number } | null;
 }
 
@@ -198,6 +263,7 @@ export type AppView =
   | 'mistakes'
   | 'standings'
   | 'teacher'
+  | 'tests'
   | 'certificate'
   | 'auth'
   | 'profile';

@@ -21,6 +21,7 @@ import { QuizView } from './components/QuizView';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
 import { MistakeNotebookView } from './components/MistakeNotebookView';
 import { TeacherDashboardView } from './components/TeacherDashboardView';
+import { StudentTestView } from './components/StudentTestView';
 import { CertificateView, StandingsView } from './components/StandingsAndCertificateView';
 import { AuthView } from './components/AuthView';
 import { ProfileView } from './components/ProfileView';
@@ -76,7 +77,7 @@ function getTodayDateKey(): string {
 }
 
 function MainApp() {
-  const { theme, toggleTheme, fontFamily, setFontFamily } = useTheme();
+  const { theme, toggleTheme, accent, setAccent, fontFamily, setFontFamily } = useTheme();
   const [lang, setLang] = useState<AppLanguage>(getSavedLanguage);
   const t = TRANSLATIONS[lang];
 
@@ -214,13 +215,13 @@ function MainApp() {
         setUserProfile(profile);
         setIsTeacher(teacherFlag);
 
-        // Guarantee flower shower on first-time signup (email or Google) and daily Sahih Hadith on every sign-in / new day
+        // Show flower shower on first-time signup; show daily Sahih Hadith on every visit unless user chose "آج کے دن دوبارہ یہ شو نہ ہو"
         const flowersShownKey = `maktab_flowers_shown_${fbUser.uid}`;
-        const todayHadithKey = `maktab_hadith_seen_${fbUser.uid}_${getTodayDateKey()}`;
-        let hadithSeenToday = false;
+        const hideHadithTodayKey = `maktab_hadith_hide_today_${fbUser.uid}_${getTodayDateKey()}`;
+        let hadithHiddenToday = false;
         let flowersAlreadyShown = false;
         try {
-          hadithSeenToday = Boolean(localStorage.getItem(todayHadithKey));
+          hadithHiddenToday = localStorage.getItem(hideHadithTodayKey) === '1';
           flowersAlreadyShown = Boolean(localStorage.getItem(flowersShownKey));
         } catch {
           // ignore storage errors
@@ -243,7 +244,7 @@ function MainApp() {
           shouldShowWelcomeRef.current = false;
           setWelcomeIsNew(false);
           setWelcomeOpen(true);
-        } else if (!hadithSeenToday) {
+        } else if (!hadithHiddenToday) {
           setWelcomeIsNew(false);
           setWelcomeOpen(true);
         }
@@ -309,10 +310,14 @@ function MainApp() {
 
   const handleCloseWelcome = () => {
     setWelcomeOpen(false);
+  };
+
+  const handleHideHadithToday = () => {
+    setWelcomeOpen(false);
     if (userProfile?.uid) {
       try {
         localStorage.setItem(
-          `maktab_hadith_seen_${userProfile.uid}_${getTodayDateKey()}`,
+          `maktab_hadith_hide_today_${userProfile.uid}_${getTodayDateKey()}`,
           '1'
         );
       } catch {
@@ -570,8 +575,6 @@ function MainApp() {
         onOpenSearch={() => setSearchOpen(true)}
         canGoBack={view !== 'home'}
         onBack={handleGoBack}
-        fontFamily={fontFamily}
-        setFontFamily={setFontFamily}
       />
 
       <OfflineStatusBanner />
@@ -585,6 +588,7 @@ function MainApp() {
           t={t}
           isNewSignup={welcomeIsNew}
           onClose={handleCloseWelcome}
+          onHideToday={handleHideHadithToday}
         />
       )}
 
@@ -610,6 +614,7 @@ function MainApp() {
             isTeacher={isTeacher}
             lang={lang}
             t={t}
+            notifications={notifications}
             onNavigate={handleNavigate}
             onOpenChapter={handleOpenChapter}
             onOpenAuth={handleOpenAuth}
@@ -705,6 +710,14 @@ function MainApp() {
 
         {view === 'quiz' && <QuizView userId={userProfile?.uid} />}
 
+        {view === 'tests' && (
+          <StudentTestView
+            user={userProfile}
+            isTeacher={isTeacher}
+            onSignIn={() => handleOpenAuth('signin')}
+          />
+        )}
+
         {view === 'mistakes' && (
           <MistakeNotebookView
             userId={userProfile?.uid}
@@ -770,6 +783,12 @@ function MainApp() {
             isTeacher={isTeacher}
             attempts={attempts}
             submissions={submissions}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+            accent={accent}
+            onSelectAccent={setAccent}
+            fontFamily={fontFamily}
+            onSelectFont={setFontFamily}
             onUserUpdated={setUserProfile}
             onNavigate={handleNavigate}
             onOpenChapter={handleOpenChapter}

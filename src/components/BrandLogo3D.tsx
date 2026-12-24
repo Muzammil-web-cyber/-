@@ -35,8 +35,8 @@ export function BrandLogo3D({ compact = false, label = 'مکتبِ صرف' }: Br
         </svg>
       </span>
       <span
-        className={`logo-3d-text font-editorial font-bold whitespace-nowrap overflow-visible leading-[1.9] ${
-          compact ? 'text-[18px] sm:text-[22px]' : 'text-[20px] sm:text-[25px] lg:text-[27px]'
+        className={`logo-3d-text font-editorial font-bold whitespace-nowrap overflow-visible leading-[2.25] py-1.5 inline-block ${
+          compact ? 'text-[18px] sm:text-[22px]' : 'text-[19px] sm:text-[24px] lg:text-[26px]'
         }`}
       >
         {label}
