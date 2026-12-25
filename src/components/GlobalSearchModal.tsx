@@ -36,11 +36,11 @@ export function GlobalSearchModal({
       { id: 'f-levels', type: 'folder', title: '۵ درجات', subtitle: 'اسباق و امتحانات', action: () => onNavigate('levels') },
       { id: 'f-gardans', type: 'folder', title: 'گردانیں', subtitle: 'تيسير أبواب الصرف', action: () => onNavigate('gardans') },
       { id: 'f-ijra', type: 'folder', title: 'اجراء', subtitle: 'صیغہ پہچان مشق', action: () => onNavigate('ijra') },
-      { id: 'f-quiz', type: 'folder', title: 'Quiz', subtitle: 'سوالات و Coins', action: () => onNavigate('quiz') },
+      { id: 'f-quiz', type: 'folder', title: 'کوئز', subtitle: 'سوالات و کوائن', action: () => onNavigate('quiz') },
       { id: 'f-books', type: 'folder', title: 'کتبِ صرف', subtitle: 'PDF کتب', action: () => onNavigate('books') },
       { id: 'f-mistakes', type: 'folder', title: 'غلطیوں کی بیاض', subtitle: 'دہرائی', action: () => onNavigate('mistakes') },
-      { id: 'f-standings', type: 'folder', title: 'Leaderboard', subtitle: 'ہفتہ وار نمایاں طالب علم', action: () => onNavigate('standings') },
-      { id: 'f-cert', type: 'folder', title: 'Certificate', subtitle: 'سرکاری سند', action: () => onNavigate('certificate') },
+      { id: 'f-standings', type: 'folder', title: 'درجہ بندی', subtitle: 'ہفتہ وار مقابلہ', action: () => onNavigate('standings') },
+      { id: 'f-cert', type: 'folder', title: 'اعزازی سند', subtitle: 'سرکاری سند', action: () => onNavigate('certificate') },
     ];
 
     const verbs: SearchHit[] = ALL_TAYSEER_VERBS.map((v) => ({
@@ -100,9 +100,8 @@ export function GlobalSearchModal({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search lessons, abwab, verbs, rules, or folders..."
-            dir="ltr"
-            className="flex-1 bg-transparent font-ui text-xs sm:text-sm text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none py-1 text-start"
+            placeholder="کوئی باب، فعل، سبق، قاعدہ یا فولڈر تلاش کریں..."
+            className="flex-1 bg-transparent text-xs sm:text-sm text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none py-1"
           />
           <button
             type="button"
