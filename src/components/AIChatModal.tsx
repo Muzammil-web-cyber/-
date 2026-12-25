@@ -124,8 +124,8 @@ export function AIChatModal({ open, onClose, lang }: AIChatModalProps) {
               <Bot className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-editorial text-base font-bold text-white py-0.5 leading-[2]">
-                Maktab-e-sarf
+              <h3 dir="ltr" className="font-ui text-sm sm:text-base font-bold text-white leading-snug">
+                Help by Maktab-e-sarf AI
               </h3>
               <p className="text-[11px] text-[#CFE0D8] leading-[1.8]">
                 {lang === 'ur' ? 'علم الصرف میں فوری مدد' : 'Arabic Morphology'}
@@ -230,11 +230,19 @@ export function AIChatFloatingButton({ onClick, lang }: AIChatFloatingButtonProp
     <button
       type="button"
       onClick={onClick}
-      aria-label="Maktab-e-sarf"
-      className="fixed bottom-5 end-5 z-[100] w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-[#0F3D34] via-[#175246] to-[#0D352D] hover:scale-105 active:scale-95 text-[#F2D58C] border-2 border-[#D4AF5A]/75 shadow-[0_8px_24px_rgba(15,61,52,0.45)] flex items-center justify-center cursor-pointer transition-all group no-print"
-      title={lang === 'ur' ? 'Maktab-e-sarf — سوال پوچھیں' : 'Maktab-e-sarf'}
+      aria-label="Help by Maktab-e-sarf AI"
+      title="Help by Maktab-e-sarf AI"
+      className="fixed bottom-4 end-3 sm:bottom-5 sm:end-5 z-[100] flex flex-col items-center gap-1 cursor-pointer group no-print"
     >
-      <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 group-hover:rotate-12 transition-transform" />
+      <span
+        dir="ltr"
+        className="px-2 py-0.5 rounded-full bg-[#0F3D34]/95 border border-[#D4AF5A]/80 text-[#F2D58C] font-ui text-[9px] sm:text-[10px] font-bold tracking-tight whitespace-nowrap shadow-md"
+      >
+        Help by Maktab-e-sarf AI
+      </span>
+      <span className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-[#0F3D34] via-[#175246] to-[#0D352D] group-hover:scale-105 group-active:scale-95 text-[#F2D58C] border-2 border-[#D4AF5A]/75 shadow-[0_8px_24px_rgba(15,61,52,0.45)] flex items-center justify-center transition-all">
+        <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 group-hover:rotate-12 transition-transform" />
+      </span>
     </button>
   );
 }

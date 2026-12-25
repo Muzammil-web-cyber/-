@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "مکتبِ صرف",
-  "short_name": "مکتبِ صرف",
-  "description": "مکتبِ صرف — علم الصرف کی جامع تدریسی گاہ: ۵ درجات، ۸۱ صرفی قوانین مع پی ڈی ایف، ۲۲ ابواب کی گردانیں اور آف لائن مطالعہ۔",
+  "name": "Maktab-e-Sarf",
+  "short_name": "Maktab-e-Sarf",
+  "description": "Maktab-e-Sarf — Learn Arabic Morphology: sequential lessons, 81 Sarfi rules with PDF, 31 Abwab conjugations, quizzes, and offline reading.",
   "lang": "ur",
   "dir": "rtl",
   "start_url": "/",

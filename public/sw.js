@@ -1,5 +1,5 @@
 /* Maktab-e-Sarf Service Worker — Offline Reading + Safe Online-Only Guards */
-const CACHE_VERSION = 'maktab-sarf-v12';
+const CACHE_VERSION = 'maktab-sarf-v13';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const FONT_CACHE = `${CACHE_VERSION}-fonts`;
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
@@ -9,6 +9,7 @@ const PRECACHE_URLS = [
   '/index.html',
   '/manifest.webmanifest',
   '/sarfi-qawanin.pdf',
+  '/assets/app-logo.png',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
   '/apple-touch-icon.png',

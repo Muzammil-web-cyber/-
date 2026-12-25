@@ -114,7 +114,7 @@ export interface UIStrings {
 export const TRANSLATIONS: Record<AppLanguage, UIStrings> = {
   ur: {
     dir: 'rtl',
-    brand: 'مکتبِ صرف',
+    brand: 'Maktab-e-Sarf',
     navGuide: 'تعارف و ہدایات',
     navStages: 'درجات',
     navBooks: 'کتبِ صرف',

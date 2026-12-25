@@ -435,8 +435,8 @@ export function HomeView({
       <section className="glass-card border border-[#CFE0D8] dark:border-[#254039] rounded-2xl p-2 sm:p-3 space-y-2">
         {/* Slim 1-line Stats Strip */}
         <div className="flex items-center justify-between gap-2 px-1 pb-1.5 border-b border-[#E6E0D3] dark:border-[#243B35]">
-          <h1 className="font-editorial text-[14px] sm:text-[16px] font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[1.75] py-0">
-            {lang === 'ur' ? 'مکتبِ صرف' : 'Maktab-e-Sarf'}
+          <h1 dir="ltr" className="font-ui text-[14px] sm:text-[16px] font-extrabold tracking-tight text-[#0F3D34] dark:text-[#F2D58C] leading-none">
+            Maktab-e-Sarf
           </h1>
 
           {user && (
@@ -576,14 +576,10 @@ export function HomeView({
                 alt="Maktab-e-Sarf"
                 className="w-14 h-14 rounded-2xl border border-[#D4AF5A]/50 shadow-md"
               />
-              <h3 className="font-editorial text-[18px] font-bold text-[#0F3D34] dark:text-[#F2D58C] py-0">
+              <h3 dir="ltr" className="font-ui text-[17px] font-extrabold text-[#0F3D34] dark:text-[#F2D58C] py-0">
                 {isInstalled
-                  ? lang === 'ur'
-                    ? 'ایپ پہلے سے انسٹال ہے'
-                    : 'App Already Installed'
-                  : lang === 'ur'
-                    ? 'مکتبِ صرف ایپ انسٹال کریں'
-                    : 'Install Maktab-e-Sarf App'}
+                  ? 'Maktab-e-Sarf (Installed)'
+                  : 'Install Maktab-e-Sarf'}
               </h3>
             </div>
 
