@@ -12,18 +12,13 @@ Be strictly accurate about the 6 Abwab of Thulathi Mujarrad (ثلاثی مجرد
 Respond in clear, simple Urdu (with proper Arabic harakaat/اعراب for Arabic words and examples). If the student writes in English, reply in English while preserving Arabic diacritics.
 Keep answers concise, accurate, well-structured, and encouraging.`;
 
-export const CANDIDATE_MODELS: Array<{
-  model: string;
-  timeout: number;
-  maxRetries: number;
-  generation_config?: { thinking_level: 'low' | 'minimal' };
-}> = [
+export const CANDIDATE_MODELS = [
   { model: 'gemini-3.5-flash-lite', timeout: 12000, maxRetries: 1 },
   { model: 'gemini-4-hydrogen', timeout: 12000, maxRetries: 0, generation_config: { thinking_level: 'low' } },
   { model: 'gemini-helium', timeout: 15000, maxRetries: 0, generation_config: { thinking_level: 'low' } },
 ];
 
-export function getGeminiClient(): GoogleGenAI | null {
+export function getGeminiClient() {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
     return null;
@@ -34,7 +29,7 @@ export function getGeminiClient(): GoogleGenAI | null {
   });
 }
 
-export function extractGeminiError(err: unknown): { status: number; message: string; code: string } {
+export function extractGeminiError(err) {
   const raw = err instanceof Error ? err.message : String(err);
   const lower = raw.toLowerCase();
 
@@ -87,26 +82,20 @@ export function extractGeminiError(err: unknown): { status: number; message: str
   };
 }
 
-export async function runGeminiChat(body: unknown): Promise<{
-  status: number;
-  payload: Record<string, unknown>;
-}> {
+export async function runGeminiChat(body) {
   try {
     const ai = getGeminiClient();
     if (!ai) {
       return {
         status: 503,
         payload: {
-          error: 'Gemini ابھی کنیکٹ نہیں ہے۔ براہ کرم Settings > Secrets یا Vercel Environment Variables میں GEMINI_API_KEY شامل کریں۔',
+          error: 'Gemini ابھی کنیکٹ نہیں ہے۔ براہ کرم Vercel Environment Variables میں GEMINI_API_KEY شامل کریں۔',
           code: 'MISSING_API_KEY',
         },
       };
     }
 
-    const parsedBody = (typeof body === 'object' && body !== null ? body : {}) as {
-      messages?: unknown;
-      lang?: string;
-    };
+    const parsedBody = typeof body === 'object' && body !== null ? body : {};
     const { messages, lang = 'ur' } = parsedBody;
 
     if (!Array.isArray(messages) || messages.length === 0) {
@@ -118,14 +107,12 @@ export async function runGeminiChat(body: unknown): Promise<{
 
     const sanitized = messages
       .filter(
-        (m: unknown): m is { role: 'user' | 'assistant'; content: string } =>
+        (m) =>
           typeof m === 'object' &&
           m !== null &&
-          'role' in m &&
-          ((m as { role: unknown }).role === 'user' || (m as { role: unknown }).role === 'assistant') &&
-          'content' in m &&
-          typeof (m as { content: unknown }).content === 'string' &&
-          (m as { content: string }).content.trim().length > 0
+          (m.role === 'user' || m.role === 'assistant') &&
+          typeof m.content === 'string' &&
+          m.content.trim().length > 0
       )
       .slice(-16)
       .map((m) => ({
@@ -157,8 +144,8 @@ export async function runGeminiChat(body: unknown): Promise<{
           ].join('\n')
         : latestUserMessage;
 
-    let lastErr: unknown;
-    let interaction: Awaited<ReturnType<typeof ai.interactions.create>> | null = null;
+    let lastErr;
+    let interaction = null;
     let usedModel = CANDIDATE_MODELS[0].model;
 
     for (const candidate of CANDIDATE_MODELS) {
@@ -178,7 +165,7 @@ export async function runGeminiChat(body: unknown): Promise<{
         );
         usedModel = candidate.model;
         break;
-      } catch (err: unknown) {
+      } catch (err) {
         lastErr = err;
         const info = extractGeminiError(err);
         console.warn(
@@ -206,7 +193,7 @@ export async function runGeminiChat(body: unknown): Promise<{
       status: 200,
       payload: { reply, model: usedModel },
     };
-  } catch (err: unknown) {
+  } catch (err) {
     const info = extractGeminiError(err);
     console.error('Gemini chat error:', info.code, err instanceof Error ? err.message : String(err));
     return {

@@ -4,7 +4,7 @@ import fs from 'fs';
 import path, { dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
-import { CANDIDATE_MODELS, getGeminiClient, runGeminiChat } from './api/_lib/gemini.ts';
+import { CANDIDATE_MODELS, getGeminiClient, runGeminiChat } from './api/_lib/gemini.js';
 
 dotenv.config();
 

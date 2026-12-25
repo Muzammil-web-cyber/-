@@ -1,24 +1,13 @@
-import { runGeminiChat } from '../_lib/gemini.ts';
+import { runGeminiChat } from '../_lib/gemini.js';
 
-interface ApiRequest {
-  method?: string;
-  body?: unknown;
-}
-
-interface ApiResponse {
-  status(code: number): ApiResponse;
-  json(data: unknown): void;
-  setHeader?(name: string, value: string): void;
-}
-
-export default async function handler(req: ApiRequest, res: ApiResponse) {
+export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader?.('Allow', 'POST');
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
 
-  let body: unknown = req.body;
+  let body = req.body;
   if (typeof body === 'string') {
     try {
       body = JSON.parse(body);
