@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Volume2, X } from 'lucide-react';
 import { getTodayHadith } from '../data/dailyHadiths';
 import type { AppLanguage, UIStrings } from '../lib/i18n';
@@ -21,12 +22,21 @@ export function WelcomeModal({
   onHideToday,
 }: WelcomeModalProps) {
   const hadith = getTodayHadith();
+  const [dontShowToday, setDontShowToday] = useState(false);
+
+  const handleDismiss = () => {
+    if (dontShowToday) {
+      onHideToday();
+    } else {
+      onClose();
+    }
+  };
 
   return (
     <div
       dir={t.dir}
       className="fixed inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4"
-      onClick={onClose}
+      onClick={handleDismiss}
     >
       <div
         className="max-w-lg w-full max-h-[92vh] overflow-y-auto bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#2B4840] rounded-2xl shadow-2xl p-5 sm:p-7 text-center space-y-4 relative page-enter"
@@ -34,7 +44,7 @@ export function WelcomeModal({
       >
         <button
           type="button"
-          onClick={onClose}
+          onClick={handleDismiss}
           aria-label={t.close}
           className="absolute top-3 end-3 p-2 text-[#525E59] dark:text-[#A8B6B0] hover:text-[#1A211F] dark:hover:text-white rounded-lg cursor-pointer"
         >
@@ -111,25 +121,28 @@ export function WelcomeModal({
           {t.duroodLine1}
         </p>
 
-        <div className="space-y-2.5 pt-1">
+        <div className="space-y-3 pt-1">
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleDismiss}
             className="touch-btn w-full sm:w-auto px-8 py-2.5 bg-[#0F3D34] hover:bg-[#175246] text-white text-xs sm:text-sm font-bold rounded-xl transition-colors cursor-pointer"
           >
             {t.welcomeContinue}
           </button>
 
-          <div className="pt-1 border-t border-[#EFECE4] dark:border-[#243B35]">
-            <button
-              type="button"
-              onClick={onHideToday}
-              className="touch-btn px-3 py-1 text-xs font-bold text-[#525E59] dark:text-[#B5C4BE] hover:text-[#0F3D34] dark:hover:text-[#F2D58C] hover:underline cursor-pointer"
+          <div className="pt-2 border-t border-[#EFECE4] dark:border-[#243B35] flex items-center justify-center">
+            <label
+              dir="ltr"
+              className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-ui text-[#525E59] dark:text-[#B5C4BE] hover:text-[#0F3D34] dark:hover:text-[#F2D58C] cursor-pointer select-none"
             >
-              {lang === 'ur'
-                ? 'آج کے دن دوبارہ یہ شو نہ ہو'
-                : "Don't show this again today"}
-            </button>
+              <input
+                type="checkbox"
+                checked={dontShowToday}
+                onChange={(e) => setDontShowToday(e.target.checked)}
+                className="w-3.5 h-3.5 rounded border-[#C8C2B0] dark:border-[#34544B] accent-[#0F3D34] dark:accent-[#E5BC5E] cursor-pointer"
+              />
+              <span>Don&apos;t show again today</span>
+            </label>
           </div>
         </div>
       </div>
