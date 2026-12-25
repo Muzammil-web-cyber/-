@@ -240,11 +240,11 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------------
-    // 2. leaderboard/{userId} — Display Standings (Zero PII)
+    // 2. leaderboard/{userId} — Full Standings (Teacher-Only List)
     // ------------------------------------------------------------------
     match /leaderboard/{userId} {
-      allow get: if isValidId(userId) && isSignedIn();
-      allow list: if isSignedIn() && resource.data.knowledgeLights >= 0;
+      allow get: if isValidId(userId) && isSignedIn() && (isOwner(userId) || isTeacher());
+      allow list: if isTeacher();
       allow create: if isSignedIn() &&
         isValidId(userId) &&
         isOwner(userId) &&
@@ -754,6 +754,53 @@ service cloud.firestore {
           isTestOpenForSubmission(existing().testId)
         )
       );
+    }
+
+    // ------------------------------------------------------------------
+    // 13. featuredStudents/{entryId} — Teacher-Nominated Top Students
+    // ------------------------------------------------------------------
+    function isValidFeaturedStudent(data, entryId) {
+      return data.keys().hasAll([
+        'id', 'studentId', 'displayName', 'rankTitle', 'position', 'note',
+        'weekLabel', 'knowledgeLights', 'chaptersCompleted', 'isActive',
+        'nominatedBy', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'studentId', 'displayName', 'rankTitle', 'position', 'note',
+        'weekLabel', 'knowledgeLights', 'chaptersCompleted', 'isActive',
+        'nominatedBy', 'updatedAt'
+      ]) &&
+      data.id == entryId &&
+      isValidId(data.id) &&
+      isValidId(data.studentId) &&
+      isSafeString(data.displayName, 1, 80) &&
+      isSafeString(data.rankTitle, 0, 40) &&
+      isValidIntRange(data.position, 1, 50) &&
+      isSafeString(data.note, 0, 300) &&
+      isSafeString(data.weekLabel, 0, 60) &&
+      isValidIntRange(data.knowledgeLights, 0, 100000) &&
+      isValidIntRange(data.chaptersCompleted, 0, 25) &&
+      data.isActive is bool &&
+      isValidId(data.nominatedBy) &&
+      data.updatedAt is timestamp;
+    }
+
+    match /featuredStudents/{entryId} {
+      allow get: if isValidId(entryId) && isSignedIn() && (existing().isActive == true || isTeacher());
+      allow list: if isSignedIn() && (resource.data.isActive == true || isTeacher());
+      allow create: if isTeacher() &&
+        isValidId(entryId) &&
+        isValidFeaturedStudent(incoming(), entryId) &&
+        incoming().nominatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isTeacher() &&
+        isValidId(entryId) &&
+        isValidFeaturedStudent(incoming(), entryId) &&
+        incoming().id == existing().id &&
+        incoming().studentId == existing().studentId &&
+        incoming().nominatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow delete: if isTeacher() && isValidId(entryId);
     }
   }
 }

@@ -10,6 +10,7 @@ import {
   ClipboardCheck,
   Coins,
   Compass,
+  Crown,
   Download,
   Flame,
   GraduationCap,
@@ -30,10 +31,11 @@ import { loadQuizWallet } from './QuizView';
 import { ALL_CHAPTERS, RULES_LEVEL_COMPLETE_ID } from '../data/curriculum';
 import { KNOWLEDGE_SLIDES } from '../data/knowledgeGallery';
 import { usePWAInstall } from '../hooks/usePWA';
+import { fetchFeaturedStudents, isWeekendDisplayDay } from '../lib/firestoreService';
 import type { AppLanguage, UIStrings } from '../lib/i18n';
 import { loadMistakes } from '../lib/mistakeNotebook';
 import { formatUrduFraction, toUrduDigits } from '../lib/numerals';
-import type { AppView, TeacherNotification, UserProfile } from '../types/sarf';
+import type { AppView, FeaturedStudent, TeacherNotification, UserProfile } from '../types/sarf';
 
 interface HomeViewProps {
   user: UserProfile | null;
@@ -61,8 +63,23 @@ export function HomeView({
   const [failedSlides, setFailedSlides] = useState<Record<number, boolean>>({});
   const [mistakeCount, setMistakeCount] = useState<number>(() => loadMistakes(user?.uid).length);
   const [quizCoins, setQuizCoins] = useState<number>(() => loadQuizWallet(user?.uid).coins);
+  const [featuredStudents, setFeaturedStudents] = useState<FeaturedStudent[]>([]);
   const [installGuideOpen, setInstallGuideOpen] = useState(false);
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const isWeekend = isWeekendDisplayDay();
+
+  useEffect(() => {
+    if (!user || !isWeekend) {
+      setFeaturedStudents([]);
+      return;
+    }
+    fetchFeaturedStudents()
+      .then(setFeaturedStudents)
+      .catch(() => setFeaturedStudents([]));
+  }, [user?.uid, isWeekend]);
+
+  const weekendChampion =
+    featuredStudents.find((f) => f.position === 1) ?? featuredStudents[0] ?? null;
 
   const handleInstallAppClick = async () => {
     if (isInstalled) {
@@ -430,6 +447,46 @@ export function HomeView({
           </div>
         </div>
       </section>
+
+      {/* Weekend Featured Student Highlight (Saturday & Sunday only) */}
+      {isWeekend && weekendChampion && (
+        <button
+          type="button"
+          onClick={() => onNavigate('standings')}
+          className="w-full text-start relative overflow-hidden rounded-2xl border-2 border-[#D4AF5A] bg-gradient-to-l from-[#0B352D] via-[#0F3D34] to-[#194A3E] text-white px-4 py-3 sm:px-5 sm:py-4 shadow-md hover:shadow-lg transition-all cursor-pointer group"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full gold-seal-3d flex items-center justify-center text-[#0B2822] shrink-0 ring-2 ring-[#F2D58C]/40">
+                <Crown className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={1.8} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10.5px] sm:text-xs font-bold text-[#F5E0A3]">
+                  {lang === 'ur'
+                    ? 'اس ہفتے پہلی پوزیشن حاصل کرنے والے (ہفتہ و اتوار)'
+                    : 'First Position This Week (Sat & Sun)'}
+                </p>
+                <p className="font-editorial text-lg sm:text-2xl font-bold text-[#FFF4CE] leading-snug truncate">
+                  {weekendChampion.displayName}
+                </p>
+                {featuredStudents.length > 1 && (
+                  <p className="text-[10.5px] sm:text-xs text-[#C7DDD6] truncate">
+                    {featuredStudents
+                      .filter((f) => f.id !== weekendChampion.id)
+                      .slice(0, 3)
+                      .map((f) => `${f.position}. ${f.displayName}`)
+                      .join(' · ')}
+                  </p>
+                )}
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#D4AF5A]/25 border border-[#F2D58C]/45 text-[11px] sm:text-xs font-bold text-[#FFF4CE] shrink-0 group-hover:bg-[#D4AF5A]/35 transition-colors">
+              <Trophy className="w-3.5 h-3.5" />
+              <span>{lang === 'ur' ? 'نمایاں طالب علم دیکھیں' : 'View'}</span>
+            </span>
+          </div>
+        </button>
+      )}
 
       {/* 2. COMPACT SMALL FOLDER BOXES — All 9 together right below the banner */}
       <section className="glass-card border border-[#CFE0D8] dark:border-[#254039] rounded-2xl p-2 sm:p-3 space-y-2">

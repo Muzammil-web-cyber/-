@@ -32,6 +32,7 @@ import type {
   Bookmark,
   CertificateRequest,
   CertificateStatus,
+  FeaturedStudent,
   LeaderboardEntry,
   ObjectiveAttempt,
   SubmissionPhoto,
@@ -408,12 +409,116 @@ export async function fetchLeaderboard(): Promise<LeaderboardEntry[]> {
         collection(db, 'leaderboard'),
         where('knowledgeLights', '>=', 0),
         orderBy('knowledgeLights', 'desc'),
-        limit(50)
+        limit(100)
       )
     );
     return snap.docs.map((d) => d.data() as LeaderboardEntry);
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, 'leaderboard');
+  }
+}
+
+export function isWeekendDisplayDay(date: Date = new Date()): boolean {
+  const day = date.getDay();
+  return day === 6 || day === 0; // Saturday (ہفتہ) = 6, Sunday (اتوار) = 0
+}
+
+export function getDefaultWeekLabel(date: Date = new Date()): string {
+  try {
+    const formatted = new Intl.DateTimeFormat('ur-PK', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(date);
+    return `ہفتہ — ${formatted}`.slice(0, 60);
+  } catch {
+    return 'رواں ہفتہ';
+  }
+}
+
+export async function fetchFeaturedStudents(): Promise<FeaturedStudent[]> {
+  try {
+    const snap = await getDocs(
+      query(
+        collection(db, 'featuredStudents'),
+        where('isActive', '==', true),
+        limit(20)
+      )
+    );
+    const items = snap.docs.map((d) => d.data() as FeaturedStudent);
+    items.sort(
+      (a, b) =>
+        a.position - b.position || b.knowledgeLights - a.knowledgeLights
+    );
+    return items;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'featuredStudents');
+  }
+}
+
+export async function fetchAllFeaturedStudentsForTeacher(): Promise<FeaturedStudent[]> {
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'featuredStudents'), limit(50))
+    );
+    const items = snap.docs.map((d) => d.data() as FeaturedStudent);
+    items.sort(
+      (a, b) =>
+        Number(b.isActive) - Number(a.isActive) ||
+        a.position - b.position ||
+        b.knowledgeLights - a.knowledgeLights
+    );
+    return items;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'featuredStudents');
+  }
+}
+
+export async function nominateFeaturedStudent(params: {
+  studentId: string;
+  displayName: string;
+  rankTitle: string;
+  position: number;
+  note: string;
+  weekLabel: string;
+  knowledgeLights: number;
+  chaptersCompleted: number;
+  isActive: boolean;
+  teacherUid: string;
+}): Promise<FeaturedStudent> {
+  const safeId = params.studentId.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
+  const clampedPos = Math.max(1, Math.min(50, Math.round(params.position || 1)));
+  const payload = {
+    id: safeId,
+    studentId: safeId,
+    displayName: params.displayName.trim().slice(0, 80) || 'طالب علم',
+    rankTitle: params.rankTitle.trim().slice(0, 40),
+    position: clampedPos,
+    note: params.note.trim().slice(0, 300),
+    weekLabel: params.weekLabel.trim().slice(0, 60),
+    knowledgeLights: Math.max(0, Math.min(100000, Math.round(params.knowledgeLights || 0))),
+    chaptersCompleted: Math.max(0, Math.min(25, Math.round(params.chaptersCompleted || 0))),
+    isActive: Boolean(params.isActive),
+    nominatedBy: params.teacherUid,
+  };
+
+  try {
+    await setDoc(doc(db, 'featuredStudents', safeId), {
+      ...payload,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `featuredStudents/${safeId}`);
+  }
+
+  return payload;
+}
+
+export async function removeFeaturedStudent(entryId: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'featuredStudents', entryId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `featuredStudents/${entryId}`);
   }
 }
 

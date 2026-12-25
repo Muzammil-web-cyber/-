@@ -730,9 +730,11 @@ function MainApp() {
         {view === 'standings' && (
           <StandingsView
             user={userProfile}
+            isTeacher={isTeacher}
             lang={lang}
             t={t}
             onSignIn={() => handleOpenAuth('signin')}
+            onNavigate={handleNavigate}
           />
         )}
 

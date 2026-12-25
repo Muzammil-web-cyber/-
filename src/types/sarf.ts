@@ -72,6 +72,21 @@ export interface LeaderboardEntry {
   updatedAt?: unknown;
 }
 
+export interface FeaturedStudent {
+  id: string;
+  studentId: string;
+  displayName: string;
+  rankTitle: string;
+  position: number;
+  note: string;
+  weekLabel: string;
+  knowledgeLights: number;
+  chaptersCompleted: number;
+  isActive: boolean;
+  nominatedBy: string;
+  updatedAt?: { seconds: number; nanoseconds: number } | null;
+}
+
 export interface ObjectiveAttempt {
   id: string;
   studentId: string;

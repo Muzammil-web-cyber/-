@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Award, CalendarDays, Printer, Sun, Trophy } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Award, CalendarDays, Crown, Printer, ShieldCheck, Star, Sun, Trophy } from 'lucide-react';
 import {
-  fetchLeaderboard,
+  fetchFeaturedStudents,
   fetchStudentCertificateRequest,
+  isWeekendDisplayDay,
   submitCertificateRequest,
 } from '../lib/firestoreService';
 import { TOTAL_REQUIRED_MODULES } from '../data/curriculum';
@@ -11,7 +12,7 @@ import { getSealLabel, SCHOLAR_RANKS } from '../lib/ranks';
 import type {
   AppView,
   CertificateRequest,
-  LeaderboardEntry,
+  FeaturedStudent,
   ObjectiveAttempt,
   UserProfile,
   WrittenSubmission,
@@ -19,64 +20,245 @@ import type {
 
 const SEAL_IMG = '/src/assets/images/seal_scholarly_emblem_1797782043697.jpg';
 
-function getEntrySeconds(entry: LeaderboardEntry): number | null {
-  const ts = entry.updatedAt as { seconds?: number } | null | undefined;
-  return ts && typeof ts.seconds === 'number' ? ts.seconds : null;
-}
-
 export function StandingsView({
   user,
+  isTeacher = false,
   lang = 'ur',
   t,
   onSignIn,
+  onNavigate,
 }: {
   user: UserProfile | null;
+  isTeacher?: boolean;
   lang?: AppLanguage;
   t?: UIStrings;
   onSignIn: () => void;
+  onNavigate?: (view: AppView) => void;
 }) {
-  const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
+  const [featured, setFeatured] = useState<FeaturedStudent[]>([]);
   const [loading, setLoading] = useState(false);
-  const [boardTab, setBoardTab] = useState<'weekly' | 'all'>('weekly');
 
   useEffect(() => {
     if (!user) return;
     setLoading(true);
-    fetchLeaderboard()
-      .then(setEntries)
-      .catch(() => setEntries([]))
+    fetchFeaturedStudents()
+      .then(setFeatured)
+      .catch(() => setFeatured([]))
       .finally(() => setLoading(false));
   }, [user?.uid]);
 
-  const weeklyEntries = useMemo(() => {
-    const sevenDaysAgo = Math.floor(Date.now() / 1000) - 7 * 24 * 60 * 60;
-    return entries.filter((entry) => {
-      const sec = getEntrySeconds(entry);
-      return sec !== null && sec >= sevenDaysAgo;
-    });
-  }, [entries]);
-
-  const visibleEntries = boardTab === 'weekly' ? weeklyEntries : entries;
-  const champion = boardTab === 'weekly' && weeklyEntries.length > 0 ? weeklyEntries[0] : null;
+  const champion = featured.find((f) => f.position === 1) ?? featured[0] ?? null;
+  const others = champion ? featured.filter((f) => f.id !== champion.id) : [];
+  const weekendLive = isWeekendDisplayDay();
   const dir = t?.dir ?? 'rtl';
 
   return (
     <div dir={dir} className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 pb-20 space-y-8 page-enter">
+      {/* Header Banner */}
       <div className="bg-gradient-to-l from-[#6B4E16] via-[#7E5D1E] to-[#563E10] text-white rounded-2xl p-6 sm:p-9 shadow-md border border-[#E5BC5E]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <p className="text-xs text-[#F5E4BE]">
             {lang === 'ur'
-              ? 'علمی محنت، ہفتہ وار مقابلہ اور انوارِ علم کی ترتیب'
-              : 'Weekly competition and all-time scholarly rankings'}
+              ? 'استادِ محترم کے نامزد کردہ ہفتہ وار نمایاں طالب علم'
+              : 'Weekly featured students nominated by the teacher'}
           </p>
           <h1 className="font-editorial text-2xl sm:text-4xl font-bold text-white">
             {lang === 'ur' ? 'نمایاں طالب علم، انوارِ علم اور مہریں' : 'Top Students, Knowledge Lights & Seals'}
           </h1>
         </div>
-        <div className="w-14 h-14 rounded-2xl gold-seal-3d flex items-center justify-center text-[#0B2822] shrink-0">
-          <Trophy className="w-7 h-7" strokeWidth={1.8} />
+        <div className="flex items-center gap-3 shrink-0">
+          {isTeacher && onNavigate && (
+            <button
+              type="button"
+              onClick={() => onNavigate('teacher')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-[#F5E4BE]/40 text-xs font-bold text-[#FFF4CE] cursor-pointer transition-colors"
+            >
+              <ShieldCheck className="w-4 h-4" />
+              <span>{lang === 'ur' ? 'مکمل فہرست و نامزدگی' : 'Manage'}</span>
+            </button>
+          )}
+          <div className="w-14 h-14 rounded-2xl gold-seal-3d flex items-center justify-center text-[#0B2822] shrink-0">
+            <Trophy className="w-7 h-7" strokeWidth={1.8} />
+          </div>
         </div>
       </div>
+
+      {/* Teacher-Nominated Weekly Top Students Section */}
+      <section className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Crown className="w-5 h-5 text-[#A67C2E] dark:text-[#E5BC5E]" />
+            <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+              {lang === 'ur' ? 'اس ہفتے کے نمایاں طالب علم' : 'This Week’s Featured Students'}
+            </h2>
+          </div>
+
+          <span
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border ${
+              weekendLive
+                ? 'bg-[#E7F0ED] dark:bg-[#193B33] border-[#0F3D34]/25 text-[#0F3D34] dark:text-[#A9DFCE]'
+                : 'bg-[#FAF5E8] dark:bg-[#2C2312] border-[#D4AF5A]/45 text-[#7A5917] dark:text-[#F2D58C]'
+            }`}
+          >
+            <CalendarDays className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {lang === 'ur'
+                ? weekendLive
+                  ? 'ہفتہ اور اتوار: ڈسپلے پر نمایاں'
+                  : 'ہوم ڈسپلے: ہر ہفتہ اور اتوار'
+                : weekendLive
+                  ? 'Weekend Display Active'
+                  : 'Featured on Sat & Sun'}
+            </span>
+          </span>
+        </div>
+
+        {!user ? (
+          <div className="glass-card border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-8 text-center space-y-3">
+            <p className="text-sm text-[#525E59] dark:text-[#C5D1CC]">
+              {lang === 'ur'
+                ? 'اس ہفتے کے نامزد نمایاں طالب علم دیکھنے کے لیے سائن ان کریں۔'
+                : 'Sign in to view this week’s teacher-nominated featured students.'}
+            </p>
+            <button
+              type="button"
+              onClick={onSignIn}
+              className="px-5 py-2.5 bg-[#0F3D34] text-white text-xs font-semibold rounded-lg cursor-pointer"
+            >
+              {lang === 'ur' ? 'سائن ان کریں' : 'Sign In'}
+            </button>
+          </div>
+        ) : loading ? (
+          <div className="glass-card border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-10 text-center text-sm text-[#525E59] dark:text-[#C5D1CC]">
+            {lang === 'ur' ? 'نمایاں طالب علم لوڈ ہو رہے ہیں...' : 'Loading featured students...'}
+          </div>
+        ) : !champion ? (
+          <div className="glass-card border border-[#E6DAC0] dark:border-[#243B35] rounded-2xl p-10 text-center space-y-2.5">
+            <Trophy className="w-10 h-10 text-[#A67C2E]/70 mx-auto" strokeWidth={1.5} />
+            <p className="font-editorial text-xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+              {lang === 'ur'
+                ? 'اس ہفتے کا اعلان جلد متوقع ہے'
+                : 'No featured students nominated yet'}
+            </p>
+            <p className="text-sm text-[#525E59] dark:text-[#C5D1CC] max-w-md mx-auto leading-[2]">
+              {lang === 'ur'
+                ? 'اس ہفتے ابھی استادِ محترم کی طرف سے کوئی نمایاں طالب علم نامزد نہیں کیا گیا۔ محنت جاری رکھیں، شاید اگلی پہلی پوزیشن آپ کی ہو!'
+                : 'The teacher has not nominated featured students for this week yet. Keep studying hard!'}
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-5">
+            {/* Ornate 1st Position Celebration Card */}
+            <div className="relative rounded-3xl overflow-hidden border-2 border-[#D4AF5A] shadow-xl bg-gradient-to-br from-[#0B352D] via-[#0F3D34] to-[#1B4A3E] text-white p-6 sm:p-10 text-center">
+              {/* Decorative inner border frame */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-2.5 sm:inset-3.5 rounded-2xl border border-[#F2D58C]/40"
+              />
+              {/* Soft radial gold glow */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-80 h-44 rounded-full bg-[#D4AF5A]/20 blur-3xl"
+              />
+
+              <div className="relative z-10 flex flex-col items-center space-y-4">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full gold-seal-3d flex items-center justify-center text-[#0B2822] shadow-lg ring-4 ring-[#F2D58C]/35">
+                  <Crown className="w-8 h-8 sm:w-10 sm:h-10" strokeWidth={1.8} />
+                </div>
+
+                <div className="space-y-1">
+                  <p className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#F5E0A3]">
+                    <Star className="w-3.5 h-3.5 fill-[#F5E0A3]" />
+                    <span>
+                      {lang === 'ur'
+                        ? 'اس ہفتے پہلی پوزیشن حاصل کرنے والے'
+                        : 'First Position This Week'}
+                    </span>
+                    <Star className="w-3.5 h-3.5 fill-[#F5E0A3]" />
+                  </p>
+                  {champion.weekLabel && (
+                    <p className="text-[11px] sm:text-xs text-[#C7DDD6]">
+                      {champion.weekLabel}
+                    </p>
+                  )}
+                </div>
+
+                <div className="px-6 py-3 sm:px-10 sm:py-4 rounded-2xl bg-gradient-to-l from-[#D4AF5A]/20 via-[#F2D58C]/25 to-[#D4AF5A]/20 border border-[#F2D58C]/50 shadow-inner">
+                  <p className="font-editorial text-3xl sm:text-5xl font-bold text-[#FFF4CE] leading-[1.6] tracking-wide">
+                    {champion.displayName}
+                  </p>
+                </div>
+
+                {champion.note && (
+                  <p className="text-xs sm:text-sm text-[#EAF2EF] max-w-xl leading-[2.05]">
+                    «{champion.note}»
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-1 text-xs sm:text-sm">
+                  {champion.rankTitle && (
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-[#F2D58C] font-bold">
+                      <Award className="w-4 h-4" />
+                      <span>{champion.rankTitle}</span>
+                    </span>
+                  )}
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-[#F5E4BE] font-bold tabular-nums">
+                    <Sun className="w-4 h-4 text-[#F2D58C]" />
+                    <span>
+                      {champion.knowledgeLights} {lang === 'ur' ? 'انوارِ علم' : 'Lights'}
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Additional Teacher-Nominated Featured Students */}
+            {others.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {others.map((st) => (
+                  <div
+                    key={st.id}
+                    className="glass-card border border-[#E3D3AE] dark:border-[#3A311A] rounded-2xl p-5 flex items-start gap-4 bg-gradient-to-l from-[#FFFBF0] via-white to-[#F7F1E3]/60 dark:from-[#241E12] dark:via-[#13221F] dark:to-[#18160F]"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-[#0F3D34] text-[#F2D58C] flex flex-col items-center justify-center shrink-0 font-bold shadow-sm">
+                      <Trophy className="w-4 h-4 mb-0.5" />
+                      <span className="text-[11px] leading-none tabular-nums">
+                        {st.position}
+                      </span>
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="font-editorial text-xl font-bold text-[#1A211F] dark:text-[#FFF4D6] leading-snug">
+                          {st.displayName}
+                        </p>
+                        <span className="text-xs font-bold text-[#7A5917] dark:text-[#F2D58C] tabular-nums inline-flex items-center gap-1">
+                          <Sun className="w-3.5 h-3.5" />
+                          {st.knowledgeLights}
+                        </span>
+                      </div>
+                      <p className="text-xs font-semibold text-[#0F3D34] dark:text-[#A9DFCE]">
+                        {lang === 'ur' ? `پوزیشن ${st.position}` : `Position ${st.position}`}
+                        {st.rankTitle ? ` · ${st.rankTitle}` : ''}
+                      </p>
+                      {st.note && (
+                        <p className="text-xs text-[#525E59] dark:text-[#C5D1CC] leading-[1.9]">
+                          {st.note}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <p className="text-center text-xs text-[#525E59] dark:text-[#A8B6B0] leading-[1.9]">
+              {lang === 'ur'
+                ? 'یہ فہرست صرف استادِ محترم کی نامزد کردہ ہے اور ہر ہفتہ و اتوار کو ہوم ڈسپلے پر بھی نمایاں رہتی ہے۔'
+                : 'This list displays only teacher-nominated students and is highlighted on the home screen every Saturday and Sunday.'}
+            </p>
+          </div>
+        )}
+      </section>
 
       {/* Scholarly Ladder */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -141,145 +323,6 @@ export function StandingsView({
           )}
         </section>
       )}
-
-      {/* Weekly Competition & All-Time Leaderboard */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Trophy className="w-5 h-5 text-[#A67C2E] dark:text-[#E5BC5E]" />
-            <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
-              {lang === 'ur' ? 'نمایاں طلباء کی فہرست' : 'Top Scholars'}
-            </h2>
-          </div>
-
-          <div className="inline-flex p-1 rounded-xl bg-[#EFECE4] dark:bg-[#14221F] border border-[#DED9CC] dark:border-[#243B35]">
-            <button
-              type="button"
-              onClick={() => setBoardTab('weekly')}
-              className={`touch-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-                boardTab === 'weekly'
-                  ? 'bg-[#0F3D34] text-white shadow-sm'
-                  : 'text-[#525E59] dark:text-[#B5C4BE] hover:text-[#1A211F]'
-              }`}
-            >
-              <CalendarDays className="w-4 h-4 shrink-0" />
-              <span>{t?.weeklyTab ?? 'ہفتہ وار مقابلہ'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setBoardTab('all')}
-              className={`touch-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-                boardTab === 'all'
-                  ? 'bg-[#0F3D34] text-white shadow-sm'
-                  : 'text-[#525E59] dark:text-[#B5C4BE] hover:text-[#1A211F]'
-              }`}
-            >
-              <Trophy className="w-4 h-4 shrink-0" />
-              <span>{t?.allTimeTab ?? 'مجموعی نمایاں طالب علم'}</span>
-            </button>
-          </div>
-        </div>
-
-        {champion && (
-          <div className="glass-card border border-[#E5BC5E]/60 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-l from-[#FFF9E8] to-[#F5E8C4]/70 dark:from-[#2C2312] dark:to-[#1E1A11] star-pop">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full gold-seal-3d flex items-center justify-center text-[#0B2822] shrink-0">
-                <Trophy className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="text-[11px] sm:text-xs font-bold text-[#7A5917] dark:text-[#E5BC5E]">
-                  {t?.weeklyChampion ?? 'اس ہفتے کے سرفہرست طالب علم'}
-                </p>
-                <p className="font-editorial text-lg sm:text-xl font-bold text-[#1A211F] dark:text-[#FFF4D6] py-0">
-                  {champion.displayName}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-1.5 text-[#7A5917] dark:text-[#F2D58C] font-bold text-sm sm:text-base tabular-nums">
-              <Sun className="w-4 h-4" />
-              <span>{champion.knowledgeLights}</span>
-            </div>
-          </div>
-        )}
-
-        {!user ? (
-          <div className="glass-card border border-[#DED9CC] dark:border-[#243B35] rounded-xl p-8 text-center space-y-3">
-            <p className="text-sm text-[#525E59] dark:text-[#C5D1CC]">
-              {lang === 'ur'
-                ? 'نمایاں طالب علم کی فہرست دیکھنے اور اپنا مقام شامل کرنے کے لیے سائن ان کریں۔'
-                : 'Sign in to view the live leaderboard and track your rank.'}
-            </p>
-            <button
-              type="button"
-              onClick={onSignIn}
-              className="px-5 py-2.5 bg-[#0F3D34] text-white text-xs font-semibold rounded-lg cursor-pointer"
-            >
-              {lang === 'ur' ? 'سائن ان کریں' : 'Sign In'}
-            </button>
-          </div>
-        ) : loading ? (
-          <div className="glass-card border border-[#DED9CC] dark:border-[#243B35] rounded-xl p-8 text-center text-sm text-[#525E59] dark:text-[#C5D1CC]">
-            {lang === 'ur' ? 'فہرست لوڈ ہو رہی ہے...' : 'Loading leaderboard...'}
-          </div>
-        ) : visibleEntries.length === 0 ? (
-          <div className="glass-card border border-[#DED9CC] dark:border-[#243B35] rounded-xl p-8 text-center text-sm text-[#525E59] dark:text-[#C5D1CC]">
-            {boardTab === 'weekly'
-              ? lang === 'ur'
-                ? 'اس ہفتے ابھی کوئی تازہ سرگرمی درج نہیں ہوئی۔ آج سبق مکمل کر کے پہلی پوزیشن حاصل کریں!'
-                : 'No recent activity recorded this week yet. Complete a lesson today to take the lead!'
-              : lang === 'ur'
-                ? 'ابھی کوئی اندراج موجود نہیں۔'
-                : 'No leaderboard entries yet.'}
-          </div>
-        ) : (
-          <div className="glass-card border border-[#DED9CC] dark:border-[#243B35] rounded-2xl overflow-hidden">
-            <div className="scroll-table-wrap">
-              <table className="w-full text-sm min-w-[500px]">
-                <thead>
-                  <tr className="bg-[#F6EEDB] dark:bg-[#192824] border-b border-[#E3D3AE] dark:border-[#2A423C] text-[#563E10] dark:text-[#F2D58C]">
-                    <th className="py-3 px-4 text-start font-semibold">{lang === 'ur' ? 'درجہ' : 'Rank'}</th>
-                    <th className="py-3 px-4 text-start font-semibold">{lang === 'ur' ? 'نام' : 'Student'}</th>
-                    <th className="py-3 px-4 text-start font-semibold">{lang === 'ur' ? 'علمی مقام' : 'Title'}</th>
-                    <th className="py-3 px-4 text-start font-semibold">{lang === 'ur' ? 'مکمل ابواب' : 'Completed'}</th>
-                    <th className="py-3 px-4 text-start font-semibold">{lang === 'ur' ? 'انوارِ علم' : 'Lights'}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EFECE4] dark:divide-[#20332F]">
-                  {visibleEntries.map((entry, idx) => (
-                    <tr
-                      key={entry.uid}
-                      className={
-                        entry.uid === user.uid
-                          ? 'bg-[#E7F0ED]/65 dark:bg-[#193B33]/75'
-                          : 'hover:bg-[#FAF8F2]/60 dark:hover:bg-[#172824]/60'
-                      }
-                    >
-                      <td className="py-3 px-4 font-bold tabular-nums text-[#1A211F] dark:text-[#F0ECE1]">
-                        {idx === 0 ? '1 ★' : idx + 1}
-                      </td>
-                      <td className="py-3 px-4 font-semibold text-[#1A211F] dark:text-[#F0ECE1]">
-                        {entry.displayName}
-                      </td>
-                      <td className="py-3 px-4 text-[#0F3D34] dark:text-[#A9DFCE]">
-                        {entry.rankTitle}
-                      </td>
-                      <td className="py-3 px-4 ltr-frac font-semibold text-[#1A211F] dark:text-[#E5E2D8]">
-                        {entry.chaptersCompleted}/{TOTAL_REQUIRED_MODULES}
-                      </td>
-                      <td className="py-3 px-4">
-                        <span className="inline-flex items-center gap-1 font-bold text-[#A67C2E] dark:text-[#F2D58C] tabular-nums">
-                          <Sun className="w-3.5 h-3.5" />
-                          {entry.knowledgeLights}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-      </section>
     </div>
   );
 }

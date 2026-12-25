@@ -220,6 +220,26 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "testId", "kind", "ownerId", "mimeType", "dataUrl", "createdAt"]
+    },
+    "FeaturedStudent": {
+      "title": "FeaturedStudent",
+      "description": "Teacher-nominated weekly featured/top student visible to all signed-in learners (zero PII).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "rankTitle": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "position": { "type": "integer" },
+        "note": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "weekLabel": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "knowledgeLights": { "type": "integer" },
+        "chaptersCompleted": { "type": "integer" },
+        "isActive": { "type": "boolean" },
+        "nominatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "displayName", "rankTitle", "position", "note", "weekLabel", "knowledgeLights", "chaptersCompleted", "isActive", "nominatedBy", "updatedAt"]
     }
   },
   "firestore": {
@@ -229,7 +249,11 @@
     },
     "/leaderboard/{userId}": {
       "schema": { "$ref": "#/entities/LeaderboardEntry" },
-      "description": "Public-to-signed-in display standings with no PII."
+      "description": "Complete student standings list restricted strictly to teachers (students can only read/update their own entry)."
+    },
+    "/featuredStudents/{entryId}": {
+      "schema": { "$ref": "#/entities/FeaturedStudent" },
+      "description": "Weekly featured students nominated by the teacher; active nominations are readable by signed-in learners with zero PII."
     },
     "/teachers/{teacherId}": {
       "schema": { "$ref": "#/entities/TeacherRecord" },

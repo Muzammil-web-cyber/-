@@ -9,6 +9,7 @@ import {
   Search,
   Send,
   ShieldCheck,
+  Trophy,
   Users,
   X,
   AlertTriangle,
@@ -18,7 +19,9 @@ import {
 import { ALL_CHAPTERS, CURRICULUM_STAGES, RULES_LEVEL_COMPLETE_ID } from '../data/curriculum';
 import {
   fetchAllCertificateRequests,
+  fetchAllFeaturedStudentsForTeacher,
   fetchAllTestsForTeacher,
+  fetchLeaderboard,
   fetchSubmissionPhoto,
   fetchTeacherObjectiveAttempts,
   fetchTeacherStudents,
@@ -30,9 +33,12 @@ import {
 } from '../lib/firestoreService';
 import { getRankForLights } from '../lib/ranks';
 import { formatTimestampUrdu } from '../lib/speech';
+import { TeacherFeaturedPanel } from './TeacherFeaturedPanel';
 import { TeacherTestsPanel } from './TeacherTestsPanel';
 import type {
   CertificateRequest,
+  FeaturedStudent,
+  LeaderboardEntry,
   ObjectiveAttempt,
   SubmissionStatus,
   Test,
@@ -54,10 +60,12 @@ export function TeacherDashboardView({
   isTeacher,
   onSignIn,
 }: TeacherDashboardViewProps) {
-  const [tab, setTab] = useState<'submissions' | 'objectives' | 'students' | 'certificates' | 'tests'>('submissions');
+  const [tab, setTab] = useState<'submissions' | 'objectives' | 'students' | 'standings' | 'certificates' | 'tests'>('submissions');
   const [submissions, setSubmissions] = useState<WrittenSubmission[]>([]);
   const [objectiveAttempts, setObjectiveAttempts] = useState<ObjectiveAttempt[]>([]);
   const [students, setStudents] = useState<UserProfile[]>([]);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const [featuredStudents, setFeaturedStudents] = useState<FeaturedStudent[]>([]);
   const [certRequests, setCertRequests] = useState<CertificateRequest[]>([]);
   const [tests, setTests] = useState<Test[]>([]);
   const [testSubmissions, setTestSubmissions] = useState<TestSubmission[]>([]);
@@ -125,13 +133,15 @@ export function TeacherDashboardView({
     setError(null);
     const errors: string[] = [];
 
-    const [subsRes, objRes, stdsRes, certsRes, testsRes, testSubsRes] = await Promise.allSettled([
+    const [subsRes, objRes, stdsRes, certsRes, testsRes, testSubsRes, lbRes, featRes] = await Promise.allSettled([
       fetchTeacherSubmissions(),
       fetchTeacherObjectiveAttempts(),
       fetchTeacherStudents(),
       fetchAllCertificateRequests(),
       fetchAllTestsForTeacher(),
       fetchTestSubmissionsForTeacher(),
+      fetchLeaderboard(),
+      fetchAllFeaturedStudentsForTeacher(),
     ]);
 
     if (subsRes.status === 'fulfilled') {
@@ -175,6 +185,14 @@ export function TeacherDashboardView({
       setTestSubmissions(testSubsRes.value);
     } else {
       errors.push('امتحانی جوابات لوڈ نہیں ہو سکے');
+    }
+
+    if (lbRes.status === 'fulfilled') {
+      setLeaderboard(lbRes.value);
+    }
+
+    if (featRes.status === 'fulfilled') {
+      setFeaturedStudents(featRes.value);
     }
 
     if (errors.length > 0) {
@@ -398,6 +416,17 @@ export function TeacherDashboardView({
         >
           <Users className="w-4 h-4" />
           <span>طلباء کا ریکارڈ ({students.length})</span>
+        </button>
+        <button
+          onClick={() => setTab('standings')}
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-md cursor-pointer ${
+            tab === 'standings'
+              ? 'bg-[#6B4E16] text-white shadow-sm'
+              : 'text-[#6B4E16] hover:text-[#1A211F]'
+          }`}
+        >
+          <Trophy className="w-4 h-4" />
+          <span>نمایاں طالب علم ({featuredStudents.filter((f) => f.isActive).length})</span>
         </button>
       </div>
 
@@ -757,6 +786,16 @@ export function TeacherDashboardView({
             setLightboxUrl(url);
             setLightboxCaption(caption);
           }}
+        />
+      )}
+
+      {tab === 'standings' && (
+        <TeacherFeaturedPanel
+          teacherUid={user.uid}
+          students={students}
+          leaderboard={leaderboard}
+          featured={featuredStudents}
+          onFeaturedChanged={setFeaturedStudents}
         />
       )}
 
