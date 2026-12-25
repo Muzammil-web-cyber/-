@@ -422,7 +422,7 @@ export function Header({
                   : 'text-[#525E59] dark:text-[#C5D1CC] hover:bg-[#F6F4EE] dark:hover:bg-[#182B26]'
               }`}
             >
-              {lang === 'ur' ? 'میرا ٹیسٹ' : 'My Test'}
+              My Test
             </button>
             <button
               type="button"
@@ -441,7 +441,7 @@ export function Header({
               }`}
             >
               <Settings className="w-4 h-4 shrink-0" />
-              <span>{lang === 'ur' ? 'سیٹنگز اور فونٹ' : 'Settings & Font'}</span>
+              <span>Settings &amp; Profile</span>
             </button>
             <div className="flex items-center gap-2 pt-2 border-t border-[#EFECE4] dark:border-[#243B35] sm:hidden">
               <button

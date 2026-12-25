@@ -93,7 +93,7 @@ export function QuizView({ userId }: QuizViewProps) {
       addMistake(userId, {
         id: `quiz-${currentQ.id}`,
         source: 'chapter',
-        sourceTitle: `کوئز — ${currentQ.topic}`,
+        sourceTitle: `ذہنی آزمائش — ${currentQ.topic}`,
         question: currentQ.question,
         arabicPrompt: currentQ.arabic,
         yourAnswer: currentQ.options[optIndex],
@@ -129,10 +129,10 @@ export function QuizView({ userId }: QuizViewProps) {
       <section className="glass-card border border-[#D4AF5A]/60 dark:border-[#E5BC5E]/40 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-editorial text-[19px] sm:text-[23px] font-bold text-[#0F3D34] dark:text-[#F2D58C] py-0">
-            صرفی کوئز
+            ذہنی آزمائش
           </h1>
           <p className="text-xs text-[#525E59] dark:text-[#B5C4BE]">
-            ہر سوال کے جواب پر ۵ کوائن اس کوئز فولڈر میں جمع ہوتے ہیں اور فوراً درست یا غلط کا پتہ چلتا ہے۔
+            ہر درست سوال کے جواب پر ۵ کوائن اس ذہنی آزمائش فولڈر میں جمع ہوتے ہیں اور فوراً درست یا غلط کا پتہ چلتا ہے۔
           </p>
         </div>
 
@@ -141,7 +141,7 @@ export function QuizView({ userId }: QuizViewProps) {
             <Coins className="w-5 h-5 text-[#A67C2E] dark:text-[#F2D58C]" />
             <div className="leading-tight">
               <p className="text-[10px] font-bold text-[#7A5917] dark:text-[#E5BC5E]">
-                کوئز کوائن
+                کوائن
               </p>
               <p className="text-base font-bold text-[#0F3D34] dark:text-[#FFF2C8]">
                 {toUrduDigits(wallet.coins)}

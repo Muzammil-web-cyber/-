@@ -76,7 +76,7 @@ export function CurriculumView({
           />
         )}
         <div className="relative z-10 bg-gradient-to-l from-[#0F3D34]/92 via-[#0F3D34]/75 to-[#0F3D34]/45 flex flex-col justify-end p-6 sm:p-8 text-white space-y-2 min-h-[210px]">
-          <p className="text-sm text-white/90">۵ درجات · ترتیب وار نصاب</p>
+          <p className="text-sm text-white/90">درجات · ترتیب وار نصاب</p>
           <h1 className="font-editorial text-[26px] sm:text-[30px] font-bold text-white">
             مکمل نصاب اور اسباق
           </h1>
@@ -97,7 +97,7 @@ export function CurriculumView({
               : 'text-[#525E59] hover:text-[#1A211F]'
           }`}
         >
-          تمام درجات (5)
+          تمام درجات
         </button>
         {CURRICULUM_STAGES.map((st) => {
           const stLock = getStageLockInfo(st.id, completed, isTeacher);

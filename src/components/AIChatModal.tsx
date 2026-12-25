@@ -21,8 +21,8 @@ export function AIChatModal({ open, onClose, lang }: AIChatModalProps) {
       role: 'assistant',
       content:
         lang === 'ur'
-          ? 'السلام علیکم! میں «Help by AI» ہوں۔ علم الصرف، ابواب، گردانیں، صیغوں کی پہچان یا تعلیل کے بارے میں کوئی بھی سوال پوچھیں!'
-          : 'Assalamu Alaikum! I am Help by AI, your Arabic morphology tutor. Ask me anything about verb conjugations, abwab, seegha parsing, or sarfi qawanin!',
+          ? 'السلام علیکم! میں Maktab-e-sarf ہوں۔ علم الصرف، ابواب، گردانیں، صیغوں کی پہچان یا تعلیل کے بارے میں کوئی بھی سوال پوچھیں!'
+          : 'Assalamu Alaikum! I am Maktab-e-sarf. Ask me anything about Arabic morphology, verb conjugations, abwab, seegha parsing, or sarfi qawanin!',
     },
   ]);
   const [input, setInput] = useState('');
@@ -65,7 +65,7 @@ export function AIChatModal({ open, onClose, lang }: AIChatModalProps) {
           data?.error ||
           (lang === 'ur'
             ? `سرور سے جواب موصول نہیں ہوا (کوڈ: ${res.status})۔`
-            : `Failed to reach AI tutor (status ${res.status}).`);
+            : `Failed to reach Maktab-e-sarf (status ${res.status}).`);
         setMessages([
           ...nextMessages,
           { role: 'assistant', content: errText, isError: true },
@@ -96,7 +96,7 @@ export function AIChatModal({ open, onClose, lang }: AIChatModalProps) {
           content:
             lang === 'ur'
               ? 'انٹرنیٹ یا سرور سے رابطہ نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں۔'
-              : 'Network error connecting to AI tutor. Please try again.',
+              : 'Network error connecting to Maktab-e-sarf. Please try again.',
           isError: true,
         },
       ]);
@@ -125,10 +125,10 @@ export function AIChatModal({ open, onClose, lang }: AIChatModalProps) {
             </div>
             <div>
               <h3 className="font-editorial text-base font-bold text-white py-0.5 leading-[2]">
-                Help by AI
+                Maktab-e-sarf
               </h3>
               <p className="text-[11px] text-[#CFE0D8] leading-[1.8]">
-                {lang === 'ur' ? 'علم الصرف میں فوری مدد' : 'Arabic Morphology Tutor'}
+                {lang === 'ur' ? 'علم الصرف میں فوری مدد' : 'Arabic Morphology'}
               </p>
             </div>
           </div>
@@ -230,9 +230,9 @@ export function AIChatFloatingButton({ onClick, lang }: AIChatFloatingButtonProp
     <button
       type="button"
       onClick={onClick}
-      aria-label="Help by AI"
+      aria-label="Maktab-e-sarf"
       className="fixed bottom-5 end-5 z-[100] w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-[#0F3D34] via-[#175246] to-[#0D352D] hover:scale-105 active:scale-95 text-[#F2D58C] border-2 border-[#D4AF5A]/75 shadow-[0_8px_24px_rgba(15,61,52,0.45)] flex items-center justify-center cursor-pointer transition-all group no-print"
-      title={lang === 'ur' ? 'Help by AI — سوال پوچھیں' : 'Help by AI'}
+      title={lang === 'ur' ? 'Maktab-e-sarf — سوال پوچھیں' : 'Maktab-e-sarf'}
     >
       <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 group-hover:rotate-12 transition-transform" />
     </button>

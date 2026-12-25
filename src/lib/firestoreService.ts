@@ -988,7 +988,7 @@ export async function notifyStudentsOfNewTest(params: {
   if (targets.length === 0) return 0;
 
   const levelLabel = getTestLevelLabel(test.level, true);
-  const msg = `آپ کا نیا ٹیسٹ آ گیا ہے: "${test.title}" (${levelLabel} · کل نمبر: ${test.totalMarks} · آخری تاریخ: ${formatDeadlineUrdu(test.deadline)})۔ "میرا ٹیسٹ" میں جا کر حل کریں۔`;
+  const msg = `آپ کا نیا ٹیسٹ آ گیا ہے: "${test.title}" (${levelLabel} · کل نمبر: ${test.totalMarks} · آخری تاریخ: ${formatDeadlineUrdu(test.deadline)})۔ "My Test" میں جا کر حل کریں۔`;
 
   let sent = 0;
   for (let i = 0; i < targets.length; i += 400) {

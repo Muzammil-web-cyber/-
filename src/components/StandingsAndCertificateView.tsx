@@ -70,7 +70,7 @@ export function StandingsView({
               : 'Weekly competition and all-time scholarly rankings'}
           </p>
           <h1 className="font-editorial text-2xl sm:text-4xl font-bold text-white">
-            {lang === 'ur' ? 'درجہ بندی، انوارِ علم اور مہریں' : 'Leaderboard, Knowledge Lights & Seals'}
+            {lang === 'ur' ? 'نمایاں طالب علم، انوارِ علم اور مہریں' : 'Top Students, Knowledge Lights & Seals'}
           </h1>
         </div>
         <div className="w-14 h-14 rounded-2xl gold-seal-3d flex items-center justify-center text-[#0B2822] shrink-0">
@@ -175,7 +175,7 @@ export function StandingsView({
               }`}
             >
               <Trophy className="w-4 h-4 shrink-0" />
-              <span>{t?.allTimeTab ?? 'مجموعی درجہ بندی'}</span>
+              <span>{t?.allTimeTab ?? 'مجموعی نمایاں طالب علم'}</span>
             </button>
           </div>
         </div>
@@ -206,7 +206,7 @@ export function StandingsView({
           <div className="glass-card border border-[#DED9CC] dark:border-[#243B35] rounded-xl p-8 text-center space-y-3">
             <p className="text-sm text-[#525E59] dark:text-[#C5D1CC]">
               {lang === 'ur'
-                ? 'درجہ بندی دیکھنے اور اپنا مقام شامل کرنے کے لیے سائن ان کریں۔'
+                ? 'نمایاں طالب علم کی فہرست دیکھنے اور اپنا مقام شامل کرنے کے لیے سائن ان کریں۔'
                 : 'Sign in to view the live leaderboard and track your rank.'}
             </p>
             <button

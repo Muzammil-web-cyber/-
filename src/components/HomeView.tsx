@@ -150,7 +150,7 @@ export function HomeView({
     {
       key: 'levels',
       onClick: () => onNavigate('levels'),
-      title: lang === 'ur' ? '۵ درجات' : '5 Levels',
+      title: lang === 'ur' ? 'درجات' : 'Levels',
       meta:
         lang === 'ur'
           ? formatUrduFraction(doneChapters + rulesDone, totalChapters + 1)
@@ -164,7 +164,7 @@ export function HomeView({
     {
       key: 'tests',
       onClick: () => onNavigate('tests'),
-      title: lang === 'ur' ? 'میرا ٹیسٹ' : 'My Test',
+      title: 'My Test',
       meta:
         unreadTestNotifs > 0
           ? lang === 'ur'
@@ -208,7 +208,7 @@ export function HomeView({
     {
       key: 'quiz',
       onClick: () => onNavigate('quiz'),
-      title: lang === 'ur' ? 'کوئز' : 'Quiz',
+      title: lang === 'ur' ? 'ذہنی آزمائش' : 'Quiz',
       meta:
         lang === 'ur'
           ? `${toUrduDigits(quizCoins)} کوائن`
@@ -247,7 +247,7 @@ export function HomeView({
     {
       key: 'standings',
       onClick: () => onNavigate('standings'),
-      title: lang === 'ur' ? 'درجہ بندی' : 'Rankings',
+      title: lang === 'ur' ? 'نمایاں طالب علم' : 'Top Students',
       meta: lang === 'ur' ? 'ہفتہ وار' : 'Weekly',
       accentBar: 'bg-[#A67C2E] dark:bg-[#E5BC5E]',
       iconBg: 'bg-[#FBF3E0] dark:bg-[#332712] text-[#7A5917] dark:text-[#F2D58C]',
@@ -269,8 +269,8 @@ export function HomeView({
     {
       key: 'profile',
       onClick: () => onNavigate('profile'),
-      title: lang === 'ur' ? 'سیٹنگز و پروفائل' : 'Settings & Profile',
-      meta: lang === 'ur' ? 'فونٹ اور تھیم' : 'Font & Theme',
+      title: 'Profile & Settings',
+      meta: '',
       accentBar: 'bg-[#0F3D34] dark:bg-[#D4AF5A]',
       iconBg: 'bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#F2D58C]',
       borderHover: 'hover:border-[#0F3D34] dark:hover:border-[#D4AF5A]',
@@ -494,11 +494,13 @@ export function HomeView({
                   <span className="font-editorial text-[11px] sm:text-[12.5px] font-bold text-[#1A211F] dark:text-[#F0ECE1] leading-[2.1] py-0.5 overflow-visible">
                     {folder.title}
                   </span>
-                  <span
-                    className={`text-[9.5px] sm:text-[10.5px] font-bold ${folder.metaColor} opacity-90 leading-[1.95] overflow-visible`}
-                  >
-                    {folder.meta}
-                  </span>
+                  {folder.meta && (
+                    <span
+                      className={`text-[9.5px] sm:text-[10.5px] font-bold ${folder.metaColor} opacity-90 leading-[1.95] overflow-visible`}
+                    >
+                      {folder.meta}
+                    </span>
+                  )}
                 </span>
               </button>
             );

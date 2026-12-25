@@ -341,7 +341,7 @@ export function ProfileView({
           <div className="space-y-0.5">
             <h2 className="font-editorial text-[20px] sm:text-[22px] font-bold text-[#0F3D34] dark:text-[#F2D58C] inline-flex items-center gap-2 py-0">
               <Type className="w-5 h-5 shrink-0" />
-              <span>سیٹنگز: فونٹ اور رنگ کا انتخاب</span>
+              <span>Settings</span>
             </h2>
             <p className="text-xs sm:text-sm text-[#525E59] dark:text-[#B5C4BE]">
               اپنی پسند کا اردو/عربی خط اور ویب سائٹ کا رنگ یہاں سے تبدیل کریں۔
@@ -482,7 +482,7 @@ export function ProfileView({
         >
           <h2 className="font-editorial text-[24px] font-bold text-[#1A211F]">نام تبدیل کریں</h2>
           <p className="text-sm text-[#525E59] leading-[2.1]">
-            یہ نام آپ کی پروفائل، درجہ بندی کی فہرست اور سرکاری سند پر دکھایا جائے گا۔
+            یہ نام آپ کی Profile، نمایاں طالب علم کی فہرست اور سرکاری سند پر دکھایا جائے گا۔
           </p>
           <div className="space-y-1.5">
             <label className="text-sm font-bold text-[#1A211F]">پورا نام</label>

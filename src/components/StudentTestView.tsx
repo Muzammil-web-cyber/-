@@ -99,7 +99,7 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
         <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-10 text-center space-y-5">
           <Award className="w-10 h-10 text-[#0F3D34] dark:text-[#E5BC5E] mx-auto" strokeWidth={1.5} />
           <h1 className="font-editorial text-3xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
-            میرا ٹیسٹ
+            My Test
           </h1>
           <p className="text-sm sm:text-base text-[#525E59] dark:text-[#C5D1CC] max-w-md mx-auto leading-relaxed">
             اپنے درجے کے ٹیسٹ دیکھنے، جوابات اور کاپی کی تصاویر جمع کروانے اور نتائج جاننے کے لیے سائن ان کریں۔
@@ -245,7 +245,7 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
             <span>میرا درجہ: {getTestLevelLabel(studentLevelId, true)}</span>
           </div>
           <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
-            میرا ٹیسٹ
+            My Test
           </h1>
           <p className="text-xs sm:text-sm text-[#525E59] dark:text-[#A8B6B0]">
             استادِ محترم کے دیے ہوئے ٹیسٹ حل کریں، اپنی کاپی کی تصاویر اپلوڈ کریں اور نمبر و تبصرہ دیکھیں۔
