@@ -1,8 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
-import { ArrowLeft, ArrowRight, Bell, CheckCheck, Globe, Menu, Moon, Search, Settings, Sun, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bell, CheckCheck, Coins, Globe, Menu, Moon, Search, Settings, Sun, X } from 'lucide-react';
 import { BrandLogo3D } from './BrandLogo3D';
+import { loadQuizWallet } from './QuizView';
 import type { ThemeMode } from '../hooks/useTheme';
 import type { AppLanguage, UIStrings } from '../lib/i18n';
+import { toUrduDigits } from '../lib/numerals';
 import { formatTimestampUrdu } from '../lib/speech';
 import type {
   AppView,
@@ -54,7 +56,15 @@ export function Header({
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [quizCoins, setQuizCoins] = useState<number>(() => loadQuizWallet(user?.uid).coins);
   const notifRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const refreshCoins = () => setQuizCoins(loadQuizWallet(user?.uid).coins);
+    refreshCoins();
+    window.addEventListener('maktab-quiz-wallet-updated', refreshCoins);
+    return () => window.removeEventListener('maktab-quiz-wallet-updated', refreshCoins);
+  }, [user?.uid]);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const firstName = user?.displayName
@@ -127,7 +137,7 @@ export function Header({
         </div>
 
         {/* Zone 2: Clean single-line nav links */}
-        <nav className="hidden xl:flex items-center gap-2.5 text-[14px] font-bold overflow-visible">
+        <nav className="hidden xl:flex items-center gap-1.5 text-[13px] font-bold overflow-visible">
           {navItems.map((item) => {
             const active =
               currentView === item.id ||
@@ -152,7 +162,7 @@ export function Header({
           })}
         </nav>
 
-        {/* Zone 3: Search + Bell + Student First Name + Theme + Lang + Mobile Menu */}
+        {/* Zone 3: Search + Coins + Bell + Student First Name + Theme + Lang + Mobile Menu */}
         <div className="flex items-center gap-1 sm:gap-2 shrink-0 overflow-visible">
           {onOpenSearch && (
             <button
@@ -162,13 +172,38 @@ export function Header({
                 setMobileOpen(false);
                 setNotifOpen(false);
               }}
-              aria-label={lang === 'ur' ? 'تلاش کریں' : 'Search'}
-              title={lang === 'ur' ? 'تلاش کریں' : 'Search'}
-              className="min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 rounded-xl border border-[#DED9CC] dark:border-[#243B35] bg-white/80 dark:bg-[#13221F] text-[#0F3D34] dark:text-[#E5BC5E] hover:bg-[#E7F0ED] dark:hover:bg-[#1B332E] transition-colors cursor-pointer inline-flex items-center justify-center shrink-0"
+              aria-label="Search"
+              title="Search"
+              className="hidden sm:inline-flex min-h-[42px] px-2.5 lg:px-3 py-1.5 rounded-xl border border-[#DED9CC] dark:border-[#243B35] bg-white/85 dark:bg-[#13221F] text-[#525E59] dark:text-[#C5D1CC] hover:border-[#0F3D34] dark:hover:border-[#E5BC5E] hover:text-[#0F3D34] dark:hover:text-[#F2D58C] transition-colors cursor-pointer items-center gap-2 shrink-0"
             >
-              <Search className="w-4 h-4" />
+              <Search className="w-4 h-4 text-[#0F3D34] dark:text-[#E5BC5E] shrink-0" />
+              <span className="hidden lg:inline xl:hidden 2xl:inline font-ui text-xs font-semibold whitespace-nowrap">
+                Search...
+              </span>
             </button>
           )}
+
+          {/* Always-visible Total Coins Badge next to Search Bar (Desktop/Tablet) */}
+          <button
+            type="button"
+            onClick={() => {
+              onNavigate('quiz');
+              setMobileOpen(false);
+              setNotifOpen(false);
+            }}
+            dir="ltr"
+            aria-label={`Coins: ${quizCoins}`}
+            title="Total Coins — Open Quiz"
+            className="hidden sm:inline-flex min-h-[42px] px-3 py-1.5 rounded-xl border border-[#D4AF5A]/80 dark:border-[#E5BC5E]/65 bg-gradient-to-r from-[#FFF7DF] to-[#F7E6B2] dark:from-[#36280B] dark:to-[#291E08] text-[#6E4906] dark:text-[#FCD34D] hover:brightness-95 transition-all cursor-pointer items-center gap-1.5 shadow-xs shrink-0"
+          >
+            <Coins className="w-4 h-4 text-[#B45309] dark:text-[#FCD34D] shrink-0" strokeWidth={2.2} />
+            <span className="text-sm font-extrabold leading-none tabular-nums">
+              {toUrduDigits(quizCoins)}
+            </span>
+            <span className="font-ui text-[11px] font-bold tracking-tight">
+              Coins
+            </span>
+          </button>
 
           {user && (
             <div className="relative" ref={notifRef}>
@@ -385,6 +420,48 @@ export function Header({
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
+      </div>
+
+      {/* Mobile Always-Visible Search Bar + Total Coins Strip */}
+      <div className="sm:hidden border-t border-[#E6E0D3] dark:border-[#1E332E] bg-[#FAF8F2]/95 dark:bg-[#0D1916]/95 px-3 py-2 flex items-center gap-2">
+        {onOpenSearch ? (
+          <button
+            type="button"
+            onClick={() => {
+              onOpenSearch();
+              setMobileOpen(false);
+              setNotifOpen(false);
+            }}
+            dir="ltr"
+            aria-label="Search"
+            className="flex-1 min-w-0 min-h-[36px] px-3 rounded-xl border border-[#DED9CC] dark:border-[#243B35] bg-white dark:bg-[#13221F] text-[#64706B] dark:text-[#9DB0A9] flex items-center gap-2 text-start cursor-pointer"
+          >
+            <Search className="w-3.5 h-3.5 text-[#0F3D34] dark:text-[#E5BC5E] shrink-0" />
+            <span className="font-ui text-xs truncate">Search lessons, abwab, rules...</span>
+          </button>
+        ) : (
+          <div className="flex-1" />
+        )}
+
+        <button
+          type="button"
+          onClick={() => {
+            onNavigate('quiz');
+            setMobileOpen(false);
+            setNotifOpen(false);
+          }}
+          dir="ltr"
+          aria-label={`Coins: ${quizCoins}`}
+          className="min-h-[36px] px-3 rounded-xl border border-[#D4AF5A]/85 dark:border-[#E5BC5E]/65 bg-gradient-to-r from-[#FFF7DF] to-[#F7E6B2] dark:from-[#36280B] dark:to-[#291E08] text-[#6E4906] dark:text-[#FCD34D] inline-flex items-center gap-1.5 shadow-xs shrink-0 cursor-pointer"
+        >
+          <Coins className="w-4 h-4 text-[#B45309] dark:text-[#FCD34D] shrink-0" strokeWidth={2.2} />
+          <span className="text-xs font-extrabold leading-none tabular-nums">
+            {toUrduDigits(quizCoins)}
+          </span>
+          <span className="font-ui text-[11px] font-bold leading-none">
+            Coins
+          </span>
+        </button>
       </div>
 
       {/* Mobile / Tablet Navigation Drawer */}
