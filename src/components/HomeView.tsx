@@ -21,6 +21,7 @@ import {
   Repeat2,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Sun,
   Trophy,
   User,
@@ -31,6 +32,7 @@ import { loadQuizWallet } from './QuizView';
 import { ALL_CHAPTERS, RULES_LEVEL_COMPLETE_ID } from '../data/curriculum';
 import { KNOWLEDGE_SLIDES } from '../data/knowledgeGallery';
 import { usePWAInstall } from '../hooks/usePWA';
+import { getLocalDateKey, loadLocalDailyAttempt } from '../lib/dailyQuestions';
 import { fetchFeaturedStudents, isWeekendDisplayDay } from '../lib/firestoreService';
 import type { AppLanguage, UIStrings } from '../lib/i18n';
 import { loadMistakes } from '../lib/mistakeNotebook';
@@ -63,10 +65,21 @@ export function HomeView({
   const [failedSlides, setFailedSlides] = useState<Record<number, boolean>>({});
   const [mistakeCount, setMistakeCount] = useState<number>(() => loadMistakes(user?.uid).length);
   const [quizCoins, setQuizCoins] = useState<number>(() => loadQuizWallet(user?.uid).coins);
+  const [dailyDoneToday, setDailyDoneToday] = useState<boolean>(() =>
+    Boolean(loadLocalDailyAttempt(user?.uid, getLocalDateKey()))
+  );
   const [featuredStudents, setFeaturedStudents] = useState<FeaturedStudent[]>([]);
   const [installGuideOpen, setInstallGuideOpen] = useState(false);
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const isWeekend = isWeekendDisplayDay();
+
+  useEffect(() => {
+    const refreshDaily = () =>
+      setDailyDoneToday(Boolean(loadLocalDailyAttempt(user?.uid, getLocalDateKey())));
+    refreshDaily();
+    window.addEventListener('maktab-daily-questions-updated', refreshDaily);
+    return () => window.removeEventListener('maktab-daily-questions-updated', refreshDaily);
+  }, [user?.uid]);
 
   useEffect(() => {
     if (!user || !isWeekend) {
@@ -163,6 +176,26 @@ export function HomeView({
       borderHover: 'hover:border-[#145259] dark:hover:border-[#5AAEB6]',
       metaColor: 'text-[#145259] dark:text-[#8FD7DE]',
       icon: Compass,
+    },
+    {
+      key: 'dailyQuestions',
+      onClick: () => onNavigate('dailyQuestions'),
+      title: lang === 'ur' ? 'آج کے سوالات' : 'Daily Questions',
+      meta: dailyDoneToday
+        ? lang === 'ur'
+          ? 'مکمل ✓'
+          : 'Done ✓'
+        : lang === 'ur'
+          ? '۵ سوالات · +۵'
+          : '5 Qs · +5',
+      accentBar: 'bg-[#D4AF5A] dark:bg-[#F2D58C]',
+      iconBg: 'bg-[#FEF3C7] dark:bg-[#3A280A] text-[#92400E] dark:text-[#FCD34D]',
+      borderHover: 'hover:border-[#D4AF5A] dark:hover:border-[#F2D58C]',
+      metaColor: dailyDoneToday
+        ? 'text-[#0F3D34] dark:text-[#9CE0C9]'
+        : 'text-[#92400E] dark:text-[#FCD34D]',
+      icon: Sparkles,
+      badgeCount: dailyDoneToday ? 0 : 5,
     },
     {
       key: 'levels',

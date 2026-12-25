@@ -26,6 +26,8 @@ import { CertificateView, StandingsView } from './components/StandingsAndCertifi
 import { AuthView } from './components/AuthView';
 import { ProfileView } from './components/ProfileView';
 import { WelcomeModal } from './components/WelcomeModal';
+import { DailyQuestionsModal } from './components/DailyQuestionsModal';
+import { DailyQuestionsView } from './components/DailyQuestionsView';
 import { FlowerShower } from './components/FlowerShower';
 import { AIChatModal, AIChatFloatingButton } from './components/AIChatModal';
 import {
@@ -53,11 +55,18 @@ import { isChapterUnlocked } from './lib/stageUnlock';
 import {
   ensureUserProfile,
   fetchStudentData,
+  fetchStudentDailyQuizAttempts,
   markAllNotificationsRead,
   markNotificationRead,
   markRulesLevelComplete,
   removeBookmark,
 } from './lib/firestoreService';
+import {
+  hideDailyPopupToday,
+  isDailyPopupHiddenToday,
+  loadLocalDailyAttempt,
+  saveLocalDailyAttempt,
+} from './lib/dailyQuestions';
 import type {
   AppView,
   Bookmark,
@@ -97,6 +106,7 @@ function MainApp() {
 
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const [welcomeIsNew, setWelcomeIsNew] = useState(false);
+  const [dailyQuestionsOpen, setDailyQuestionsOpen] = useState(false);
   const [showFlowers, setShowFlowers] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [aiChatOpen, setAiChatOpen] = useState(false);
@@ -227,6 +237,22 @@ function MainApp() {
           // ignore storage errors
         }
 
+        const todayKey = getTodayDateKey();
+        const studentDailyAttempts = await fetchStudentDailyQuizAttempts(fbUser.uid).catch(
+          () => []
+        );
+        const todayAttemptFromServer = studentDailyAttempts.find(
+          (item) => item.dateKey === todayKey
+        );
+        if (todayAttemptFromServer) {
+          saveLocalDailyAttempt(fbUser.uid, todayAttemptFromServer);
+        }
+
+        const alreadyDoneToday =
+          Boolean(todayAttemptFromServer) ||
+          Boolean(loadLocalDailyAttempt(fbUser.uid, todayKey));
+        const dailyPopupHidden = isDailyPopupHiddenToday(fbUser.uid, todayKey);
+
         if (isNewUser || justSignedUpRef.current) {
           justSignedUpRef.current = false;
           shouldShowWelcomeRef.current = false;
@@ -247,6 +273,9 @@ function MainApp() {
         } else if (!hadithHiddenToday) {
           setWelcomeIsNew(false);
           setWelcomeOpen(true);
+        } else if (!alreadyDoneToday && !dailyPopupHidden) {
+          // Daily Hadith was hidden today — show Today's 5 Questions popup directly
+          setDailyQuestionsOpen(true);
         }
 
         const studentData = await fetchStudentData(fbUser.uid);
@@ -308,8 +337,18 @@ function MainApp() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const maybeOpenDailyQuestionsPopup = (uidForCheck?: string) => {
+    const todayKey = getTodayDateKey();
+    const targetUid = uidForCheck ?? userProfile?.uid;
+    if (!targetUid) return;
+    if (loadLocalDailyAttempt(targetUid, todayKey)) return;
+    if (isDailyPopupHiddenToday(targetUid, todayKey)) return;
+    setDailyQuestionsOpen(true);
+  };
+
   const handleCloseWelcome = () => {
     setWelcomeOpen(false);
+    maybeOpenDailyQuestionsPopup();
   };
 
   const handleHideHadithToday = () => {
@@ -323,7 +362,17 @@ function MainApp() {
       } catch {
         // ignore storage errors
       }
+      maybeOpenDailyQuestionsPopup(userProfile.uid);
     }
+  };
+
+  const handleCloseDailyQuestions = () => {
+    setDailyQuestionsOpen(false);
+  };
+
+  const handleHideDailyQuestionsToday = () => {
+    setDailyQuestionsOpen(false);
+    hideDailyPopupToday(userProfile?.uid, getTodayDateKey());
   };
 
   const handleSignOut = async () => {
@@ -331,6 +380,7 @@ function MainApp() {
       await signOut(auth);
       setWelcomeOpen(false);
       setWelcomeIsNew(false);
+      setDailyQuestionsOpen(false);
       setShowFlowers(false);
       setView('home');
     } catch {
@@ -592,6 +642,18 @@ function MainApp() {
         />
       )}
 
+      {!welcomeOpen && dailyQuestionsOpen && userProfile && (
+        <DailyQuestionsModal
+          user={userProfile}
+          onClose={handleCloseDailyQuestions}
+          onHideToday={handleHideDailyQuestionsToday}
+          onOpenFolder={() => {
+            setDailyQuestionsOpen(false);
+            handleNavigate('dailyQuestions');
+          }}
+        />
+      )}
+
       {authError && (
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 w-full no-print">
           <div className="bg-[#FAF0F0] border border-[#9A3434]/30 text-[#9A3434] text-xs sm:text-sm px-4 py-3 rounded-xl flex items-center justify-between gap-4">
@@ -709,6 +771,8 @@ function MainApp() {
         )}
 
         {view === 'quiz' && <QuizView userId={userProfile?.uid} />}
+
+        {view === 'dailyQuestions' && <DailyQuestionsView user={userProfile} />}
 
         {view === 'tests' && (
           <StudentTestView

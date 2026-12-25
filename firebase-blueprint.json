@@ -240,6 +240,23 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "studentId", "displayName", "rankTitle", "position", "note", "weekLabel", "knowledgeLights", "chaptersCompleted", "isActive", "nominatedBy", "updatedAt"]
+    },
+    "DailyQuizAttempt": {
+      "title": "DailyQuizAttempt",
+      "description": "Immutable daily 5-question quiz result with server-verified coin math (+5 correct, -1 wrong) used to pick weekly top students.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 145, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "correctCount": { "type": "integer" },
+        "wrongCount": { "type": "integer" },
+        "coinsEarned": { "type": "integer" },
+        "questionIds": { "type": "array" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "studentName", "dateKey", "correctCount", "wrongCount", "coinsEarned", "questionIds", "completedAt"]
     }
   },
   "firestore": {
@@ -294,6 +311,10 @@
     "/testPhotos/{photoId}": {
       "schema": { "$ref": "#/entities/TestPhoto" },
       "description": "Compressed test question and student answer photos; answer photos strictly isolated to owner and teachers."
+    },
+    "/dailyQuizAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/DailyQuizAttempt" },
+      "description": "One immutable daily 5-question attempt per student per day; readable by owner and teachers for weekly top student calculation."
     }
   }
 }

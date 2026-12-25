@@ -87,6 +87,18 @@ export interface FeaturedStudent {
   updatedAt?: { seconds: number; nanoseconds: number } | null;
 }
 
+export interface DailyQuizAttempt {
+  id: string;
+  studentId: string;
+  studentName: string;
+  dateKey: string;
+  correctCount: number;
+  wrongCount: number;
+  coinsEarned: number;
+  questionIds: string[];
+  completedAt?: { seconds: number; nanoseconds: number } | null;
+}
+
 export interface ObjectiveAttempt {
   id: string;
   studentId: string;
@@ -275,6 +287,7 @@ export type AppView =
   | 'gardans'
   | 'ijra'
   | 'quiz'
+  | 'dailyQuestions'
   | 'mistakes'
   | 'standings'
   | 'teacher'

@@ -185,6 +185,24 @@ export function GuideView({
               کھولیں۔
             </p>
           </div>
+
+          <div className="glass-card border border-[#D4AF5A]/60 dark:border-[#3A311A] rounded-2xl p-4 sm:p-5 space-y-2.5 bg-[#FFFBF0]/80 dark:bg-[#19160E]">
+            <h3 className="font-editorial text-[17px] sm:text-[20px] font-bold text-[#7A5917] dark:text-[#F2D58C] py-0">
+              ۷۔ آج کے سوالات، کوائن اور ہفتہ وار نمایاں طالب علم
+            </h3>
+            <p className="text-xs sm:text-sm text-[#2A3330] dark:text-[#E5E2D8] leading-[2.05]">
+              روزانہ کی صحیح حدیث پڑھنے یا بند کرنے کے بعد <strong>آج کے سوالات</strong> کا پاپ اپ خودکار سامنے آتا ہے۔ ہر روز <strong>۵ نئے سوالات</strong> آتے ہیں:
+              ہر درست جواب پر <strong>+۵ کوائن</strong> ملتے ہیں اور غلط جواب پر <strong>-۱ کوائن</strong> کٹ جاتا ہے۔ ایک دن میں ایک طالب علم ایک بار ہی آج کے سوالات مکمل کر سکتا ہے تاکہ مقابلہ منصفانہ رہے۔ ہر ہفتے انہی جمع شدہ کوائن کی بنیاد پر استادِ محترم کی جانب سے <strong>نمایاں طالب علم (پہلی پوزیشن)</strong> کا اعلان کیا جاتا ہے جو ہفتہ اور اتوار کے دن ڈسپلے پر نمایاں رہتا ہے۔
+            </p>
+            <button
+              type="button"
+              onClick={() => onNavigate('dailyQuestions')}
+              className="touch-btn inline-flex items-center gap-2 px-4 py-2 bg-[#A67C2E] hover:bg-[#8E6822] text-white text-xs sm:text-sm font-bold rounded-xl cursor-pointer"
+            >
+              <span>آج کے سوالات کھولیں</span>
+              <ArrowLeft className="w-4 h-4 shrink-0" />
+            </button>
+          </div>
         </div>
       </section>
 

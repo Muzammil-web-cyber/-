@@ -32,6 +32,7 @@ import type {
   Bookmark,
   CertificateRequest,
   CertificateStatus,
+  DailyQuizAttempt,
   FeaturedStudent,
   LeaderboardEntry,
   ObjectiveAttempt,
@@ -520,6 +521,85 @@ export async function removeFeaturedStudent(entryId: string): Promise<void> {
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `featuredStudents/${entryId}`);
   }
+}
+
+// ------------------------------------------------------------------
+// Daily 5 Questions (آج کے سوالات) — +5 correct / -1 wrong coins
+// ------------------------------------------------------------------
+
+export async function fetchStudentDailyQuizAttempts(
+  studentId: string
+): Promise<DailyQuizAttempt[]> {
+  try {
+    const snap = await getDocs(
+      query(
+        collection(db, 'dailyQuizAttempts'),
+        where('studentId', '==', studentId),
+        limit(30)
+      )
+    );
+    const items = snap.docs.map((d) => d.data() as DailyQuizAttempt);
+    items.sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+    return items;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'dailyQuizAttempts');
+  }
+}
+
+export async function fetchWeeklyDailyQuizAttemptsForTeacher(
+  cutoffDateKey: string
+): Promise<DailyQuizAttempt[]> {
+  try {
+    const snap = await getDocs(
+      query(
+        collection(db, 'dailyQuizAttempts'),
+        where('dateKey', '>=', cutoffDateKey),
+        limit(400)
+      )
+    );
+    const items = snap.docs.map((d) => d.data() as DailyQuizAttempt);
+    items.sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+    return items;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'dailyQuizAttempts');
+  }
+}
+
+export async function submitDailyQuizAttempt(params: {
+  studentId: string;
+  studentName: string;
+  dateKey: string;
+  correctCount: number;
+  wrongCount: number;
+  questionIds: string[];
+}): Promise<DailyQuizAttempt> {
+  const safeUid = params.studentId.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
+  const safeDate = params.dateKey.slice(0, 10);
+  const attemptId = `${safeUid}__${safeDate}`;
+  const correctCount = Math.max(0, Math.min(5, Math.round(params.correctCount)));
+  const wrongCount = 5 - correctCount;
+  const coinsEarned = correctCount * 5 - wrongCount;
+  const payload = {
+    id: attemptId,
+    studentId: safeUid,
+    studentName: (params.studentName || 'طالب علم').trim().slice(0, 80),
+    dateKey: safeDate,
+    correctCount,
+    wrongCount,
+    coinsEarned,
+    questionIds: params.questionIds.slice(0, 5).map((q) => String(q).slice(0, 40)),
+  };
+
+  try {
+    await setDoc(doc(db, 'dailyQuizAttempts', attemptId), {
+      ...payload,
+      completedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `dailyQuizAttempts/${attemptId}`);
+  }
+
+  return payload;
 }
 
 export async function fetchTeacherSubmissions(): Promise<WrittenSubmission[]> {

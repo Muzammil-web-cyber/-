@@ -3,6 +3,7 @@ import {
   Award,
   CalendarDays,
   Check,
+  Coins,
   Crown,
   Eye,
   EyeOff,
@@ -21,6 +22,7 @@ import {
 } from '../lib/firestoreService';
 import { getRankForLights } from '../lib/ranks';
 import type {
+  DailyQuizAttempt,
   FeaturedStudent,
   LeaderboardEntry,
   UserProfile,
@@ -31,6 +33,7 @@ interface TeacherFeaturedPanelProps {
   students: UserProfile[];
   leaderboard: LeaderboardEntry[];
   featured: FeaturedStudent[];
+  weeklyDailyAttempts?: DailyQuizAttempt[];
   onFeaturedChanged: (next: FeaturedStudent[]) => void;
 }
 
@@ -42,6 +45,8 @@ interface MergedStudentRow {
   knowledgeLights: number;
   chaptersCompleted: number;
   sealsCount: number;
+  weeklyCoins: number;
+  weeklyDays: number;
 }
 
 export function TeacherFeaturedPanel({
@@ -49,14 +54,29 @@ export function TeacherFeaturedPanel({
   students,
   leaderboard,
   featured,
+  weeklyDailyAttempts = [],
   onFeaturedChanged,
 }: TeacherFeaturedPanelProps) {
   const [searchTerm, setSearchTerm] = useState('');
+  const [sortBy, setSortBy] = useState<'weeklyCoins' | 'lights'>('weeklyCoins');
   const [defaultWeekLabel, setDefaultWeekLabel] = useState<string>(() => getDefaultWeekLabel());
   const [busyId, setBusyId] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const weekendLive = isWeekendDisplayDay();
+
+  // Sum weekly coins from daily 5-question attempts
+  const weeklyCoinsMap = useMemo(() => {
+    const m = new Map<string, { coins: number; days: number }>();
+    for (const att of weeklyDailyAttempts) {
+      const prev = m.get(att.studentId) ?? { coins: 0, days: 0 };
+      m.set(att.studentId, {
+        coins: prev.coins + (att.coinsEarned || 0),
+        days: prev.days + 1,
+      });
+    }
+    return m;
+  }, [weeklyDailyAttempts]);
 
   // Merge complete teacher-only student records with leaderboard entries
   const mergedStandings = useMemo<MergedStudentRow[]>(() => {
@@ -64,6 +84,7 @@ export function TeacherFeaturedPanel({
 
     for (const st of students) {
       const lights = Math.max(0, st.knowledgeLights ?? 0);
+      const w = weeklyCoinsMap.get(st.uid) ?? { coins: 0, days: 0 };
       map.set(st.uid, {
         uid: st.uid,
         displayName: st.displayName || st.username || 'طالب علم',
@@ -72,11 +93,14 @@ export function TeacherFeaturedPanel({
         knowledgeLights: lights,
         chaptersCompleted: st.completedChapters?.length ?? 0,
         sealsCount: st.earnedSeals?.length ?? 0,
+        weeklyCoins: w.coins,
+        weeklyDays: w.days,
       });
     }
 
     for (const lb of leaderboard) {
       const existing = map.get(lb.uid);
+      const w = weeklyCoinsMap.get(lb.uid) ?? { coins: 0, days: 0 };
       if (existing) {
         const lights = Math.max(existing.knowledgeLights, lb.knowledgeLights ?? 0);
         map.set(lb.uid, {
@@ -86,6 +110,8 @@ export function TeacherFeaturedPanel({
           knowledgeLights: lights,
           chaptersCompleted: Math.max(existing.chaptersCompleted, lb.chaptersCompleted ?? 0),
           sealsCount: Math.max(existing.sealsCount, lb.sealsCount ?? 0),
+          weeklyCoins: w.coins,
+          weeklyDays: w.days,
         });
       } else {
         const lights = Math.max(0, lb.knowledgeLights ?? 0);
@@ -97,19 +123,29 @@ export function TeacherFeaturedPanel({
           knowledgeLights: lights,
           chaptersCompleted: lb.chaptersCompleted ?? 0,
           sealsCount: lb.sealsCount ?? 0,
+          weeklyCoins: w.coins,
+          weeklyDays: w.days,
         });
       }
     }
 
     const list = Array.from(map.values());
-    list.sort(
-      (a, b) =>
+    list.sort((a, b) => {
+      if (sortBy === 'weeklyCoins') {
+        return (
+          b.weeklyCoins - a.weeklyCoins ||
+          b.knowledgeLights - a.knowledgeLights ||
+          a.displayName.localeCompare(b.displayName)
+        );
+      }
+      return (
         b.knowledgeLights - a.knowledgeLights ||
-        b.chaptersCompleted - a.chaptersCompleted ||
+        b.weeklyCoins - a.weeklyCoins ||
         a.displayName.localeCompare(b.displayName)
-    );
+      );
+    });
     return list;
-  }, [students, leaderboard]);
+  }, [students, leaderboard, weeklyCoinsMap, sortBy]);
 
   const featuredByStudentId = useMemo(() => {
     const m = new Map<string, FeaturedStudent>();
@@ -342,25 +378,52 @@ export function TeacherFeaturedPanel({
             </h3>
           </div>
 
-          <div className="relative">
-            <Search className="w-3.5 h-3.5 text-[#525E59] absolute right-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="نام یا ای میل تلاش کریں..."
-              className="pr-8 pl-3 py-2 text-xs border border-[#DED9CC] dark:border-[#243B35] rounded-lg bg-white dark:bg-[#13221F] text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34] w-56"
-            />
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex p-1 rounded-lg bg-[#EFECE4] dark:bg-[#192A26] border border-[#DED9CC] dark:border-[#243B35]">
+              <button
+                type="button"
+                onClick={() => setSortBy('weeklyCoins')}
+                className={`px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer ${
+                  sortBy === 'weeklyCoins'
+                    ? 'bg-[#A67C2E] text-white'
+                    : 'text-[#525E59] dark:text-[#C5D1CC]'
+                }`}
+              >
+                ہفتہ وار کوائن
+              </button>
+              <button
+                type="button"
+                onClick={() => setSortBy('lights')}
+                className={`px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer ${
+                  sortBy === 'lights'
+                    ? 'bg-[#0F3D34] text-white'
+                    : 'text-[#525E59] dark:text-[#C5D1CC]'
+                }`}
+              >
+                انوارِ علم
+              </button>
+            </div>
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-[#525E59] absolute right-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="نام یا ای میل تلاش کریں..."
+                className="pr-8 pl-3 py-2 text-xs border border-[#DED9CC] dark:border-[#243B35] rounded-lg bg-white dark:bg-[#13221F] text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34] w-48 sm:w-56"
+              />
+            </div>
           </div>
         </div>
 
         <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm min-w-[760px]">
+            <table className="w-full text-sm min-w-[860px]">
               <thead>
                 <tr className="bg-[#EFECE4] dark:bg-[#192A26] border-b border-[#DED9CC] dark:border-[#243B35]">
                   <th className="py-3 px-4 text-right font-semibold">درجہ</th>
                   <th className="py-3 px-4 text-right font-semibold">طالب علم</th>
+                  <th className="py-3 px-4 text-right font-semibold">ہفتہ وار کوائن (۷ دن)</th>
                   <th className="py-3 px-4 text-right font-semibold">علمی مقام</th>
                   <th className="py-3 px-4 text-right font-semibold">مکمل اسباق</th>
                   <th className="py-3 px-4 text-right font-semibold">مہریں</th>
@@ -396,6 +459,18 @@ export function TeacherFeaturedPanel({
                             {row.email}
                           </p>
                         )}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span
+                          dir="ltr"
+                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[#FEF3C7] dark:bg-[#3A280A] text-[#92400E] dark:text-[#FCD34D] text-xs font-bold tabular-nums"
+                        >
+                          <Coins className="w-3.5 h-3.5" />
+                          {row.weeklyCoins >= 0 ? `+${row.weeklyCoins}` : row.weeklyCoins}
+                        </span>
+                        <span className="text-[10.5px] text-[#525E59] dark:text-[#A8B6B0] mr-1.5">
+                          ({row.weeklyDays} دن)
+                        </span>
                       </td>
                       <td className="py-3 px-4 text-[#0F3D34] dark:text-[#A9DFCE] font-medium">
                         {row.rankTitle}
@@ -459,7 +534,7 @@ export function TeacherFeaturedPanel({
                 {filteredStandings.length === 0 && (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={8}
                       className="py-8 text-center text-sm text-[#525E59] dark:text-[#A8B6B0]"
                     >
                       کوئی طالب علم نہیں ملا۔

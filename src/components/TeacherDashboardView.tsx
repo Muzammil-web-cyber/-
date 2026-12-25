@@ -27,16 +27,19 @@ import {
   fetchTeacherStudents,
   fetchTeacherSubmissions,
   fetchTestSubmissionsForTeacher,
+  fetchWeeklyDailyQuizAttemptsForTeacher,
   gradeSubmission,
   reviewCertificateRequest,
   sendDirectTeacherMessage,
 } from '../lib/firestoreService';
+import { getWeeklyCutoffDateKey } from '../lib/dailyQuestions';
 import { getRankForLights } from '../lib/ranks';
 import { formatTimestampUrdu } from '../lib/speech';
 import { TeacherFeaturedPanel } from './TeacherFeaturedPanel';
 import { TeacherTestsPanel } from './TeacherTestsPanel';
 import type {
   CertificateRequest,
+  DailyQuizAttempt,
   FeaturedStudent,
   LeaderboardEntry,
   ObjectiveAttempt,
@@ -66,6 +69,7 @@ export function TeacherDashboardView({
   const [students, setStudents] = useState<UserProfile[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [featuredStudents, setFeaturedStudents] = useState<FeaturedStudent[]>([]);
+  const [weeklyDailyAttempts, setWeeklyDailyAttempts] = useState<DailyQuizAttempt[]>([]);
   const [certRequests, setCertRequests] = useState<CertificateRequest[]>([]);
   const [tests, setTests] = useState<Test[]>([]);
   const [testSubmissions, setTestSubmissions] = useState<TestSubmission[]>([]);
@@ -133,7 +137,7 @@ export function TeacherDashboardView({
     setError(null);
     const errors: string[] = [];
 
-    const [subsRes, objRes, stdsRes, certsRes, testsRes, testSubsRes, lbRes, featRes] = await Promise.allSettled([
+    const [subsRes, objRes, stdsRes, certsRes, testsRes, testSubsRes, lbRes, featRes, dailyRes] = await Promise.allSettled([
       fetchTeacherSubmissions(),
       fetchTeacherObjectiveAttempts(),
       fetchTeacherStudents(),
@@ -142,6 +146,7 @@ export function TeacherDashboardView({
       fetchTestSubmissionsForTeacher(),
       fetchLeaderboard(),
       fetchAllFeaturedStudentsForTeacher(),
+      fetchWeeklyDailyQuizAttemptsForTeacher(getWeeklyCutoffDateKey(7)),
     ]);
 
     if (subsRes.status === 'fulfilled') {
@@ -193,6 +198,10 @@ export function TeacherDashboardView({
 
     if (featRes.status === 'fulfilled') {
       setFeaturedStudents(featRes.value);
+    }
+
+    if (dailyRes.status === 'fulfilled') {
+      setWeeklyDailyAttempts(dailyRes.value);
     }
 
     if (errors.length > 0) {
@@ -795,6 +804,7 @@ export function TeacherDashboardView({
           students={students}
           leaderboard={leaderboard}
           featured={featuredStudents}
+          weeklyDailyAttempts={weeklyDailyAttempts}
           onFeaturedChanged={setFeaturedStudents}
         />
       )}

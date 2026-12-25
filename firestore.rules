@@ -802,5 +802,44 @@ service cloud.firestore {
         incoming().updatedAt == request.time;
       allow delete: if isTeacher() && isValidId(entryId);
     }
+
+    // ------------------------------------------------------------------
+    // 14. dailyQuizAttempts/{attemptId} — Daily 5 Questions (+5 / -1 coins)
+    // ------------------------------------------------------------------
+    function isValidDailyQuizAttempt(data, attemptId) {
+      return data.keys().hasAll([
+        'id', 'studentId', 'studentName', 'dateKey', 'correctCount',
+        'wrongCount', 'coinsEarned', 'questionIds', 'completedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'studentId', 'studentName', 'dateKey', 'correctCount',
+        'wrongCount', 'coinsEarned', 'questionIds', 'completedAt'
+      ]) &&
+      data.id == attemptId &&
+      attemptId is string && attemptId.size() >= 1 && attemptId.size() <= 145 && attemptId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      isValidId(data.studentId) &&
+      isSafeString(data.studentName, 1, 80) &&
+      isSafeString(data.dateKey, 10, 10) && data.dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+      isValidIntRange(data.correctCount, 0, 5) &&
+      isValidIntRange(data.wrongCount, 0, 5) &&
+      data.correctCount + data.wrongCount == 5 &&
+      isValidIntRange(data.coinsEarned, -5, 25) &&
+      data.coinsEarned == (data.correctCount * 5 - data.wrongCount) &&
+      data.questionIds is list && data.questionIds.size() == 5 && data.questionIds[0] is string &&
+      data.completedAt is timestamp;
+    }
+
+    match /dailyQuizAttempts/{attemptId} {
+      allow get: if attemptId is string && attemptId.size() >= 1 && attemptId.size() <= 145 && attemptId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        isSignedIn() && (existing().studentId == request.auth.uid || isTeacher());
+      allow list: if isSignedIn() && (resource.data.studentId == request.auth.uid || isTeacher());
+      allow create: if isSignedIn() &&
+        isValidDailyQuizAttempt(incoming(), attemptId) &&
+        incoming().studentId == request.auth.uid &&
+        incoming().id == (incoming().studentId + '__' + incoming().dateKey) &&
+        incoming().completedAt == request.time;
+      allow update: if false;
+      allow delete: if isBootstrappedAdmin() && attemptId is string && attemptId.size() <= 145 && attemptId.matches('^[a-zA-Z0-9_\\-]+$');
+    }
   }
 }

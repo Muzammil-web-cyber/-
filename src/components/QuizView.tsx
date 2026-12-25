@@ -52,6 +52,21 @@ function saveQuizWallet(userId: string | undefined, wallet: QuizWalletState) {
   }
 }
 
+export function applyQuizCoinDelta(
+  userId: string | undefined,
+  delta: number,
+  isCorrect: boolean
+): QuizWalletState {
+  const current = loadQuizWallet(userId);
+  const next: QuizWalletState = {
+    coins: Math.max(0, current.coins + delta),
+    answeredCount: current.answeredCount + 1,
+    correctCount: current.correctCount + (isCorrect ? 1 : 0),
+  };
+  saveQuizWallet(userId, next);
+  return next;
+}
+
 interface QuizViewProps {
   userId?: string;
 }
