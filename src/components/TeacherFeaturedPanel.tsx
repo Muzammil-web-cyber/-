@@ -20,6 +20,7 @@ import {
   nominateFeaturedStudent,
   removeFeaturedStudent,
 } from '../lib/firestoreService';
+import { StudentAvatar } from './StudentAvatar';
 import { getRankForLights } from '../lib/ranks';
 import type {
   DailyQuizAttempt,
@@ -35,12 +36,14 @@ interface TeacherFeaturedPanelProps {
   featured: FeaturedStudent[];
   weeklyDailyAttempts?: DailyQuizAttempt[];
   onFeaturedChanged: (next: FeaturedStudent[]) => void;
+  onOpenLightbox?: (url: string, caption: string) => void;
 }
 
 interface MergedStudentRow {
   uid: string;
   displayName: string;
   email: string;
+  photoUrl?: string;
   rankTitle: string;
   knowledgeLights: number;
   chaptersCompleted: number;
@@ -56,6 +59,7 @@ export function TeacherFeaturedPanel({
   featured,
   weeklyDailyAttempts = [],
   onFeaturedChanged,
+  onOpenLightbox,
 }: TeacherFeaturedPanelProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState<'weeklyCoins' | 'lights'>('weeklyCoins');
@@ -89,6 +93,7 @@ export function TeacherFeaturedPanel({
         uid: st.uid,
         displayName: st.displayName || st.username || 'طالب علم',
         email: st.email || '',
+        photoUrl: st.photoUrl,
         rankTitle: getRankForLights(lights).title,
         knowledgeLights: lights,
         chaptersCompleted: st.completedChapters?.length ?? 0,
@@ -359,9 +364,11 @@ export function TeacherFeaturedPanel({
               <NominatedStudentEditorCard
                 key={item.id}
                 item={item}
+                studentPhotoUrl={students.find((s) => s.uid === item.studentId)?.photoUrl}
                 busy={busyId === item.id}
                 onSave={handleUpdateFeatured}
                 onRemove={handleRemoveFeatured}
+                onOpenLightbox={onOpenLightbox}
               />
             ))}
           </div>
@@ -448,17 +455,27 @@ export function TeacherFeaturedPanel({
                         {idx === 0 ? '1 ★' : idx + 1}
                       </td>
                       <td className="py-3 px-4">
-                        <p className="font-semibold text-[#1A211F] dark:text-[#F0ECE1]">
-                          {row.displayName}
-                        </p>
-                        {row.email && (
-                          <p
-                            className="text-[11px] text-[#525E59] dark:text-[#A8B6B0]"
-                            dir="ltr"
-                          >
-                            {row.email}
-                          </p>
-                        )}
+                        <div className="flex items-center gap-2.5">
+                          <StudentAvatar
+                            name={row.displayName}
+                            photoUrl={row.photoUrl}
+                            size="sm"
+                            onZoom={onOpenLightbox}
+                          />
+                          <div className="min-w-0">
+                            <p className="font-semibold text-[#1A211F] dark:text-[#F0ECE1]">
+                              {row.displayName}
+                            </p>
+                            {row.email && (
+                              <p
+                                className="text-[11px] text-[#525E59] dark:text-[#A8B6B0]"
+                                dir="ltr"
+                              >
+                                {row.email}
+                              </p>
+                            )}
+                          </div>
+                        </div>
                       </td>
                       <td className="py-3 px-4">
                         <span
@@ -552,14 +569,18 @@ export function TeacherFeaturedPanel({
 
 function NominatedStudentEditorCard({
   item,
+  studentPhotoUrl,
   busy,
   onSave,
   onRemove,
+  onOpenLightbox,
 }: {
   item: FeaturedStudent;
+  studentPhotoUrl?: string;
   busy: boolean;
   onSave: (next: FeaturedStudent) => void;
   onRemove: (item: FeaturedStudent) => void;
+  onOpenLightbox?: (url: string, caption: string) => void;
 }) {
   const [position, setPosition] = useState<number>(item.position);
   const [weekLabel, setWeekLabel] = useState<string>(item.weekLabel);
@@ -587,6 +608,12 @@ function NominatedStudentEditorCard({
           >
             {isFirst ? <Crown className="w-5 h-5" /> : <span className="tabular-nums">{position}</span>}
           </div>
+          <StudentAvatar
+            name={item.displayName}
+            photoUrl={studentPhotoUrl}
+            size="md"
+            onZoom={onOpenLightbox}
+          />
           <div>
             <p className="font-editorial text-lg font-bold text-[#1A211F] dark:text-[#F0ECE1] leading-snug">
               {item.displayName}

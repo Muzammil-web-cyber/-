@@ -38,6 +38,7 @@ import {
   TEST_LEVEL_OPTIONS,
   toDatetimeLocalValue,
 } from '../lib/testLevels';
+import { StudentAvatar } from './StudentAvatar';
 import { cacheTestPhotoUrl, TestPhotoThumb } from './TestPhotoThumb';
 import type {
   Test,
@@ -485,14 +486,22 @@ export function TeacherTestsPanel({
                 {missingStudents.map((st) => (
                   <div
                     key={st.uid}
-                    className="p-3 rounded-xl bg-[#FAF0F0]/70 dark:bg-[#2C1818] border border-[#9A3434]/20"
+                    className="p-3 rounded-xl bg-[#FAF0F0]/70 dark:bg-[#2C1818] border border-[#9A3434]/20 flex items-center gap-2.5"
                   >
-                    <p className="text-sm font-bold text-[#1A211F] dark:text-[#F0ECE1]">
-                      {st.displayName}
-                    </p>
-                    <p className="text-[11px] text-[#525E59] dark:text-[#C5D1CC]" dir="ltr">
-                      {st.email}
-                    </p>
+                    <StudentAvatar
+                      name={st.displayName}
+                      photoUrl={st.photoUrl}
+                      size="sm"
+                      onZoom={(url, name) => onOpenLightbox(url, `طالب علم کی تصویر: ${name}`)}
+                    />
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[#1A211F] dark:text-[#F0ECE1] truncate">
+                        {st.displayName}
+                      </p>
+                      <p className="text-[11px] text-[#525E59] dark:text-[#C5D1CC] truncate" dir="ltr">
+                        {st.email}
+                      </p>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -513,6 +522,7 @@ export function TeacherTestsPanel({
                   key={sub.id}
                   test={freshTest}
                   submission={sub}
+                  studentPhotoUrl={students.find((st) => st.uid === sub.studentId)?.photoUrl}
                   teacherUid={teacherUid}
                   onOpenLightbox={onOpenLightbox}
                   onGraded={(updated) => {
@@ -1078,12 +1088,14 @@ export function TeacherTestsPanel({
 function TestSubmissionGradeCard({
   test,
   submission,
+  studentPhotoUrl,
   teacherUid,
   onOpenLightbox,
   onGraded,
 }: {
   test: Test;
   submission: TestSubmission;
+  studentPhotoUrl?: string;
   teacherUid: string;
   onOpenLightbox: (url: string, caption: string) => void;
   onGraded: (updated: TestSubmission) => void;
@@ -1122,16 +1134,24 @@ function TestSubmissionGradeCard({
   return (
     <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE4] dark:border-[#243B35] pb-3">
-        <div>
-          <p className="text-base font-bold text-[#1A211F] dark:text-[#F0ECE1]">
-            {submission.studentName}
-          </p>
-          <p className="text-[11px] text-[#525E59] dark:text-[#A8B6B0]">
-            جمع کروانے کی تاریخ:{' '}
-            {submission.submittedAt?.seconds
-              ? new Date(submission.submittedAt.seconds * 1000).toLocaleString()
-              : '—'}
-          </p>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <StudentAvatar
+            name={submission.studentName}
+            photoUrl={studentPhotoUrl}
+            size="md"
+            onZoom={(url, name) => onOpenLightbox(url, `طالب علم کی تصویر: ${name}`)}
+          />
+          <div className="min-w-0">
+            <p className="text-base font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+              {submission.studentName}
+            </p>
+            <p className="text-[11px] text-[#525E59] dark:text-[#A8B6B0]">
+              جمع کروانے کی تاریخ:{' '}
+              {submission.submittedAt?.seconds
+                ? new Date(submission.submittedAt.seconds * 1000).toLocaleString()
+                : '—'}
+            </p>
+          </div>
         </div>
 
         <span

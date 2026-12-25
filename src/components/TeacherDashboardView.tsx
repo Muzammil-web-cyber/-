@@ -35,6 +35,7 @@ import {
 import { getWeeklyCutoffDateKey } from '../lib/dailyQuestions';
 import { getRankForLights } from '../lib/ranks';
 import { formatTimestampUrdu } from '../lib/speech';
+import { StudentAvatar } from './StudentAvatar';
 import { TeacherFeaturedPanel } from './TeacherFeaturedPanel';
 import { TeacherTestsPanel } from './TeacherTestsPanel';
 import type {
@@ -266,6 +267,13 @@ export function TeacherDashboardView({
   const approvedCount = submissions.filter((s) => s.status === 'approved').length;
   const needsRevisionCount = submissions.filter((s) => s.status === 'needs_revision').length;
   const photoCount = submissions.filter((s) => s.hasPhoto).length;
+  const studentPhotoMap = new Map<string, string | undefined>(
+    students.map((s) => [s.uid, s.photoUrl])
+  );
+  const openStudentAvatarLightbox = (url: string, name: string) => {
+    setLightboxUrl(url);
+    setLightboxCaption(`طالب علم کی تصویر: ${name}`);
+  };
 
   const filteredObjectives = objectiveAttempts.filter((att) => {
     if (objChapterFilter !== 'all' && att.chapterId !== objChapterFilter) return false;
@@ -513,6 +521,7 @@ export function TeacherDashboardView({
                 <TeacherSubmissionCard
                   key={sub.id}
                   submission={sub}
+                  studentPhotoUrl={studentPhotoMap.get(sub.studentId)}
                   teacherUid={user.uid}
                   onOpenLightbox={(url, caption) => {
                     setLightboxUrl(url);
@@ -593,6 +602,12 @@ export function TeacherDashboardView({
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-[#525E59]">
+                          <StudentAvatar
+                            name={att.studentName}
+                            photoUrl={studentPhotoMap.get(att.studentId)}
+                            size="sm"
+                            onZoom={openStudentAvatarLightbox}
+                          />
                           <span className="text-sm font-bold text-[#1A211F]">{att.studentName}</span>
                           <span aria-hidden="true">·</span>
                           <span>{att.chapterTitle}</span>
@@ -702,12 +717,22 @@ export function TeacherDashboardView({
                   return (
                     <tr key={st.uid} className="hover:bg-[#F6F4EE]/60 dark:hover:bg-[#192E29]/60">
                       <td className="py-3 px-4">
-                        <p className="font-semibold text-[#1A211F] dark:text-[#F0ECE1]">
-                          {st.displayName}
-                        </p>
-                        <p className="text-[11px] text-[#525E59] dark:text-[#A8B6B0]" dir="ltr">
-                          {st.email}
-                        </p>
+                        <div className="flex items-center gap-2.5">
+                          <StudentAvatar
+                            name={st.displayName}
+                            photoUrl={st.photoUrl}
+                            size="md"
+                            onZoom={openStudentAvatarLightbox}
+                          />
+                          <div className="min-w-0">
+                            <p className="font-semibold text-[#1A211F] dark:text-[#F0ECE1]">
+                              {st.displayName}
+                            </p>
+                            <p className="text-[11px] text-[#525E59] dark:text-[#A8B6B0]" dir="ltr">
+                              {st.email}
+                            </p>
+                          </div>
+                        </div>
                       </td>
                       <td className="py-3 px-4">
                         <span className="inline-flex px-2.5 py-0.5 rounded-lg bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE] text-xs font-bold">
@@ -770,7 +795,9 @@ export function TeacherDashboardView({
               <CertificateRequestCard
                 key={req.studentId}
                 request={req}
+                studentPhotoUrl={studentPhotoMap.get(req.studentId)}
                 teacherUid={user.uid}
+                onOpenLightbox={openStudentAvatarLightbox}
                 onUpdated={(updated) =>
                   setCertRequests((prev) =>
                     prev.map((r) => (r.studentId === updated.studentId ? updated : r))
@@ -806,6 +833,7 @@ export function TeacherDashboardView({
           featured={featuredStudents}
           weeklyDailyAttempts={weeklyDailyAttempts}
           onFeaturedChanged={setFeaturedStudents}
+          onOpenLightbox={openStudentAvatarLightbox}
         />
       )}
 
@@ -853,9 +881,17 @@ export function TeacherDashboardView({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-5 py-3.5 bg-[#F6F4EE] dark:bg-[#0D1816] border-b border-[#DED9CC] dark:border-[#243B35] flex items-center justify-between gap-2">
-              <p className="font-bold text-[#0F3D34] dark:text-[#F2D58C] text-sm sm:text-base">
-                طالب علم کو پیغام: {msgTarget.displayName}
-              </p>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <StudentAvatar
+                  name={msgTarget.displayName}
+                  photoUrl={msgTarget.photoUrl}
+                  size="sm"
+                  onZoom={openStudentAvatarLightbox}
+                />
+                <p className="font-bold text-[#0F3D34] dark:text-[#F2D58C] text-sm sm:text-base truncate">
+                  طالب علم کو پیغام: {msgTarget.displayName}
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setMsgTarget(null)}
@@ -928,11 +964,13 @@ export function TeacherDashboardView({
 
 function TeacherSubmissionCard({
   submission,
+  studentPhotoUrl,
   teacherUid,
   onOpenLightbox,
   onGraded,
 }: {
   submission: WrittenSubmission;
+  studentPhotoUrl?: string;
   teacherUid: string;
   onOpenLightbox: (url: string, caption: string) => void;
   onGraded: (updated: WrittenSubmission) => void;
@@ -1003,6 +1041,12 @@ function TeacherSubmissionCard({
       {/* Top Meta Line */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFECE4] pb-3">
         <div className="text-xs text-[#525E59] flex flex-wrap items-center gap-2">
+          <StudentAvatar
+            name={submission.studentName}
+            photoUrl={studentPhotoUrl}
+            size="sm"
+            onZoom={(url, name) => onOpenLightbox(url, `طالب علم کی تصویر: ${name}`)}
+          />
           <span className="text-sm font-bold text-[#1A211F]">{submission.studentName}</span>
           <span aria-hidden="true">·</span>
           <span>{submission.chapterTitle}</span>
@@ -1176,11 +1220,15 @@ function TeacherSubmissionCard({
 
 function CertificateRequestCard({
   request,
+  studentPhotoUrl,
   teacherUid,
+  onOpenLightbox,
   onUpdated,
 }: {
   request: CertificateRequest;
+  studentPhotoUrl?: string;
   teacherUid: string;
+  onOpenLightbox: (url: string, caption: string) => void;
   onUpdated: (next: CertificateRequest) => void;
 }) {
   const defaultSerial =
@@ -1232,12 +1280,20 @@ function CertificateRequestCard({
   return (
     <div className="bg-white border border-[#DED9CC] rounded-2xl p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFECE4] pb-3">
-        <div>
-          <p className="text-lg font-bold text-[#1A211F] font-ui">{request.studentName}</p>
-          <p className="text-xs text-[#525E59] font-ui">
-            {request.username ? `@${request.username} · ` : ''}
-            {request.email}
-          </p>
+        <div className="flex items-center gap-3 min-w-0">
+          <StudentAvatar
+            name={request.studentName}
+            photoUrl={studentPhotoUrl}
+            size="md"
+            onZoom={onOpenLightbox}
+          />
+          <div className="min-w-0">
+            <p className="text-lg font-bold text-[#1A211F] font-ui">{request.studentName}</p>
+            <p className="text-xs text-[#525E59] font-ui">
+              {request.username ? `@${request.username} · ` : ''}
+              {request.email}
+            </p>
+          </div>
         </div>
         <span
           className={`text-xs font-semibold px-3 py-1 rounded-md ${
