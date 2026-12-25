@@ -281,7 +281,7 @@ export function HomeView({
   return (
     <div
       dir="rtl"
-      className="max-w-5xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5 pb-14 space-y-5 sm:space-y-6 page-enter"
+      className="max-w-5xl mx-auto px-2.5 sm:px-6 pt-2.5 sm:pt-4 pb-10 space-y-3 sm:space-y-4 page-enter"
     >
       {/* Weekend Featured Student Highlight (Saturday & Sunday only) */}
       {isWeekend && weekendChampion && (
@@ -330,7 +330,7 @@ export function HomeView({
         onTouchEnd={() => setIsHovered(false)}
       >
         <div className="grid grid-cols-1 sm:grid-cols-12 items-stretch">
-          <div className="relative sm:col-span-5 h-[140px] sm:h-[192px] bg-[#0F3D34] overflow-hidden">
+          <div className="relative sm:col-span-5 h-[108px] sm:h-[150px] bg-[#0F3D34] overflow-hidden">
             {KNOWLEDGE_SLIDES.map((slide, idx) => {
               const isActive = idx === activeSlide;
               const failed = failedSlides[slide.id];
@@ -437,8 +437,8 @@ export function HomeView({
         </div>
       </section>
 
-      {/* Main Folder Card Grid */}
-      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+      {/* Compact Folder Card Grid — All visible at a glance without scrolling */}
+      <section className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-2 sm:gap-2.5">
         {folders.map((folder) => {
           const Icon = folder.icon;
           const isLatin = /^[A-Za-z0-9 &·-]+$/.test(folder.title);
@@ -447,29 +447,29 @@ export function HomeView({
               key={folder.key}
               type="button"
               onClick={folder.onClick}
-              className="relative bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34] dark:hover:border-[#E5BC5E] rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center gap-2 shadow-xs hover:shadow-md hover:-translate-y-0.5 active:scale-[0.985] transition-all cursor-pointer group"
+              className="relative bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34] dark:hover:border-[#E5BC5E] rounded-xl px-1.5 py-2 sm:px-2 sm:py-2.5 flex flex-col items-center justify-center text-center gap-1 shadow-xs hover:shadow-sm hover:-translate-y-0.5 active:scale-[0.97] transition-all cursor-pointer group min-h-[76px] sm:min-h-[86px]"
             >
               {folder.badgeText && (
-                <span className="absolute top-2.5 left-2.5 min-w-[22px] h-[22px] px-1.5 rounded-full bg-[#9A3434] text-white text-[11px] font-bold flex items-center justify-center shadow-xs">
+                <span className="absolute top-1 left-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#9A3434] text-white text-[9.5px] font-bold flex items-center justify-center shadow-xs">
                   {folder.badgeText}
                 </span>
               )}
               <span
-                className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${folder.iconClass}`}
+                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${folder.iconClass}`}
               >
-                <Icon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={1.8} />
+                <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" strokeWidth={1.85} />
               </span>
-              <div className="space-y-0.5 min-w-0">
+              <div className="w-full min-w-0">
                 <h2
                   className={`${
                     isLatin
-                      ? 'font-ui text-sm sm:text-[15px] font-extrabold leading-snug py-0.5'
-                      : 'font-editorial text-[17px] sm:text-[19px] font-bold leading-[2.1] overflow-visible'
+                      ? 'font-ui text-[10.5px] sm:text-[11.5px] font-extrabold leading-[1.25] py-0.5'
+                      : 'font-editorial text-[12.5px] sm:text-[13.5px] font-bold leading-[1.75] overflow-visible'
                   } text-[#1A211F] dark:text-[#F0ECE1] group-hover:text-[#0F3D34] dark:group-hover:text-[#F2D58C]`}
                 >
                   {folder.title}
                 </h2>
-                <p className="text-[11px] sm:text-xs text-[#525E59] dark:text-[#A8B6B0] leading-[1.85]">
+                <p className="hidden sm:block text-[9.5px] text-[#525E59] dark:text-[#A8B6B0] leading-[1.45] truncate">
                   {folder.subtitle}
                 </p>
               </div>
