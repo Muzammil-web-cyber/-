@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, BookOpen, Lock, PenTool, Puzzle } from 'lucide-react';
 import { ALL_CHAPTERS, CURRICULUM_STAGES, RULES_LEVEL_COMPLETE_ID } from '../data/curriculum';
 import { ALL_SARFI_QAWANIN } from '../data/sarfiQawanin';
@@ -5,7 +6,11 @@ import type { UIStrings } from '../lib/i18n';
 import { formatUrduFraction, formatUrduPercent, toUrduDigits } from '../lib/numerals';
 import { getStageLockInfo } from '../lib/stageUnlock';
 import type { ObjectiveAttempt, StageId, UserProfile, WrittenSubmission } from '../types/sarf';
-import { RulesLevelView } from './RulesLevelView';
+import { ViewLoadingFallback } from './ViewLoadingFallback';
+
+const RulesLevelView = lazy(() =>
+  import('./RulesLevelView').then((m) => ({ default: m.RulesLevelView }))
+);
 
 const LIBRARY_IMG = '/src/assets/images/library_abwab_banner_1797782043563.jpg';
 
@@ -259,14 +264,16 @@ export function StagePageView({
           )}
         </div>
       ) : isRulesLevel ? (
-        <RulesLevelView
-          userId={user?.uid}
-          isTeacher={isTeacher}
-          isLevelAlreadyComplete={rulesLevelDone}
-          revisionHint={stage.revisionHint}
-          onCompleteLevel={onRulesLevelCompleted}
-          onOpenLevel5={() => onSelectStage('advanced')}
-        />
+        <Suspense fallback={<ViewLoadingFallback compact />}>
+          <RulesLevelView
+            userId={user?.uid}
+            isTeacher={isTeacher}
+            isLevelAlreadyComplete={rulesLevelDone}
+            revisionHint={stage.revisionHint}
+            onCompleteLevel={onRulesLevelCompleted}
+            onOpenLevel5={() => onSelectStage('advanced')}
+          />
+        </Suspense>
       ) : (
         <div className="space-y-5">
           {/* Short revision of previous level */}

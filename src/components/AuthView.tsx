@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import {
   createUserWithEmailAndPassword,
   getAdditionalUserInfo,
@@ -22,7 +22,9 @@ import {
 } from 'lucide-react';
 import { isBrowserOnline } from '../hooks/usePWA';
 import { auth, googleProvider } from '../lib/firebase';
-import { LampScene3D } from './LampScene3D';
+const LampScene3D = lazy(() =>
+  import('./LampScene3D').then((m) => ({ default: m.LampScene3D }))
+);
 
 type AuthTab = 'signin' | 'signup' | 'reset';
 
@@ -295,7 +297,9 @@ export function AuthView({
       {/* Compact 3D Hanging Illuminated Lamp Directly Above the Login Card */}
       <div className="relative z-10 w-full flex flex-col items-center justify-start px-3 sm:px-6 pb-3">
         <div className="relative w-full max-w-xl h-[132px] sm:h-[152px] -mt-3 pointer-events-none">
-          <LampScene3D lampOn={lampOn} />
+          <Suspense fallback={null}>
+            <LampScene3D lampOn={lampOn} />
+          </Suspense>
         </div>
 
         {/* Soft warm pool of light under the lamp onto the form */}

@@ -24,7 +24,7 @@ import { submitDailyQuizAttempt } from '../lib/firestoreService';
 import { addMistake } from '../lib/mistakeNotebook';
 import { toUrduDigits } from '../lib/numerals';
 import { speakArabic } from '../lib/speech';
-import { applyQuizCoinDelta } from './QuizView';
+import { applyQuizCoinDelta } from '../lib/quizWallet';
 import type { DailyQuizAttempt, UserProfile } from '../types/sarf';
 
 interface DailyQuestionsRunnerProps {

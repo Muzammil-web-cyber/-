@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   Award,
   BookOpen,
@@ -40,8 +40,14 @@ import { getWeeklyCutoffDateKey, getWeekStartDateKey } from '../lib/dailyQuestio
 import { getRankForLights } from '../lib/ranks';
 import { formatTimestampUrdu } from '../lib/speech';
 import { StudentAvatar } from './StudentAvatar';
-import { TeacherFeaturedPanel } from './TeacherFeaturedPanel';
-import { TeacherTestsPanel } from './TeacherTestsPanel';
+import { ViewLoadingFallback } from './ViewLoadingFallback';
+
+const TeacherFeaturedPanel = lazy(() =>
+  import('./TeacherFeaturedPanel').then((m) => ({ default: m.TeacherFeaturedPanel }))
+);
+const TeacherTestsPanel = lazy(() =>
+  import('./TeacherTestsPanel').then((m) => ({ default: m.TeacherTestsPanel }))
+);
 import type {
   CertificateRequest,
   DailyQuizAttempt,
@@ -1174,31 +1180,35 @@ export function TeacherDashboardView({
       )}
 
       {tab === 'tests' && (
-        <TeacherTestsPanel
-          teacherUid={user.uid}
-          tests={tests}
-          testSubmissions={testSubmissions}
-          students={students}
-          onRefresh={loadData}
-          onTestsChanged={setTests}
-          onSubmissionsChanged={setTestSubmissions}
-          onOpenLightbox={(url, caption) => {
-            setLightboxUrl(url);
-            setLightboxCaption(caption);
-          }}
-        />
+        <Suspense fallback={<ViewLoadingFallback compact />}>
+          <TeacherTestsPanel
+            teacherUid={user.uid}
+            tests={tests}
+            testSubmissions={testSubmissions}
+            students={students}
+            onRefresh={loadData}
+            onTestsChanged={setTests}
+            onSubmissionsChanged={setTestSubmissions}
+            onOpenLightbox={(url, caption) => {
+              setLightboxUrl(url);
+              setLightboxCaption(caption);
+            }}
+          />
+        </Suspense>
       )}
 
       {tab === 'standings' && (
-        <TeacherFeaturedPanel
-          teacherUid={user.uid}
-          students={students}
-          leaderboard={leaderboard}
-          featured={featuredStudents}
-          weeklyDailyAttempts={weeklyDailyAttempts}
-          onFeaturedChanged={setFeaturedStudents}
-          onOpenLightbox={openStudentAvatarLightbox}
-        />
+        <Suspense fallback={<ViewLoadingFallback compact />}>
+          <TeacherFeaturedPanel
+            teacherUid={user.uid}
+            students={students}
+            leaderboard={leaderboard}
+            featured={featuredStudents}
+            weeklyDailyAttempts={weeklyDailyAttempts}
+            onFeaturedChanged={setFeaturedStudents}
+            onOpenLightbox={openStudentAvatarLightbox}
+          />
+        </Suspense>
       )}
 
       {/* Fullscreen Image Zoom Lightbox */}

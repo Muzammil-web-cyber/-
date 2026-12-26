@@ -3,34 +3,82 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { collection, limit, onSnapshot, query, where } from 'firebase/firestore';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
 import { HomeView } from './components/HomeView';
-import { GuideView } from './components/GuideView';
-import { LevelsHubView } from './components/LevelsHubView';
-import { StagePageView } from './components/StagePageView';
-import { BooksLibraryView } from './components/BooksLibraryView';
-import { CurriculumView } from './components/CurriculumView';
-import { ChapterView } from './components/ChapterView';
-import { ConjugatorView } from './components/ConjugatorView';
-import { TayseerGardanView } from './components/TayseerGardanView';
-import { QuizView } from './components/QuizView';
-import { GlobalSearchModal } from './components/GlobalSearchModal';
-import { MistakeNotebookView } from './components/MistakeNotebookView';
-import { TeacherDashboardView } from './components/TeacherDashboardView';
-import { StudentTestView } from './components/StudentTestView';
-import { CertificateView, StandingsView } from './components/StandingsAndCertificateView';
 import { AuthView } from './components/AuthView';
-import { ProfileView } from './components/ProfileView';
-import { WelcomeModal } from './components/WelcomeModal';
-import { DailyQuestionsModal } from './components/DailyQuestionsModal';
-import { DailyQuestionsView } from './components/DailyQuestionsView';
-import { LeaderBoardView } from './components/LeaderBoardView';
-import { FlowerShower } from './components/FlowerShower';
-import { AIChatModal, AIChatFloatingButton } from './components/AIChatModal';
+import { AIChatFloatingButton } from './components/AIChatFloatingButton';
+import { ViewLoadingFallback } from './components/ViewLoadingFallback';
+
+const GuideView = lazy(() =>
+  import('./components/GuideView').then((m) => ({ default: m.GuideView }))
+);
+const LevelsHubView = lazy(() =>
+  import('./components/LevelsHubView').then((m) => ({ default: m.LevelsHubView }))
+);
+const StagePageView = lazy(() =>
+  import('./components/StagePageView').then((m) => ({ default: m.StagePageView }))
+);
+const BooksLibraryView = lazy(() =>
+  import('./components/BooksLibraryView').then((m) => ({ default: m.BooksLibraryView }))
+);
+const CurriculumView = lazy(() =>
+  import('./components/CurriculumView').then((m) => ({ default: m.CurriculumView }))
+);
+const ChapterView = lazy(() =>
+  import('./components/ChapterView').then((m) => ({ default: m.ChapterView }))
+);
+const ConjugatorView = lazy(() =>
+  import('./components/ConjugatorView').then((m) => ({ default: m.ConjugatorView }))
+);
+const TayseerGardanView = lazy(() =>
+  import('./components/TayseerGardanView').then((m) => ({ default: m.TayseerGardanView }))
+);
+const QuizView = lazy(() =>
+  import('./components/QuizView').then((m) => ({ default: m.QuizView }))
+);
+const GlobalSearchModal = lazy(() =>
+  import('./components/GlobalSearchModal').then((m) => ({ default: m.GlobalSearchModal }))
+);
+const MistakeNotebookView = lazy(() =>
+  import('./components/MistakeNotebookView').then((m) => ({ default: m.MistakeNotebookView }))
+);
+const TeacherDashboardView = lazy(() =>
+  import('./components/TeacherDashboardView').then((m) => ({ default: m.TeacherDashboardView }))
+);
+const StudentTestView = lazy(() =>
+  import('./components/StudentTestView').then((m) => ({ default: m.StudentTestView }))
+);
+const StandingsView = lazy(() =>
+  import('./components/StandingsAndCertificateView').then((m) => ({ default: m.StandingsView }))
+);
+const CertificateView = lazy(() =>
+  import('./components/StandingsAndCertificateView').then((m) => ({ default: m.CertificateView }))
+);
+const ProfileView = lazy(() =>
+  import('./components/ProfileView').then((m) => ({ default: m.ProfileView }))
+);
+const WelcomeModal = lazy(() =>
+  import('./components/WelcomeModal').then((m) => ({ default: m.WelcomeModal }))
+);
+const DailyQuestionsModal = lazy(() =>
+  import('./components/DailyQuestionsModal').then((m) => ({ default: m.DailyQuestionsModal }))
+);
+const DailyQuestionsView = lazy(() =>
+  import('./components/DailyQuestionsView').then((m) => ({ default: m.DailyQuestionsView }))
+);
+const LeaderBoardView = lazy(() =>
+  import('./components/LeaderBoardView').then((m) => ({ default: m.LeaderBoardView }))
+);
+const FlowerShower = lazy(() =>
+  import('./components/FlowerShower').then((m) => ({ default: m.FlowerShower }))
+);
+const AIChatModal = lazy(() =>
+  import('./components/AIChatModal').then((m) => ({ default: m.AIChatModal }))
+);
 import {
   OfflineStatusBanner,
   PWAInstallBanner,
@@ -111,6 +159,7 @@ function MainApp() {
   const [showFlowers, setShowFlowers] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [aiChatOpen, setAiChatOpen] = useState(false);
+  const [aiChatMounted, setAiChatMounted] = useState(false);
   const [selectedGardanVerbId, setSelectedGardanVerbId] = useState<string | undefined>(undefined);
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -584,27 +633,45 @@ function MainApp() {
       dir={t.dir}
       className="min-h-screen flex flex-col islamic-bg text-[#1A211F] dark:text-[#F0ECE1] transition-colors duration-300"
     >
-      <FlowerShower
-        active={showFlowers}
-        welcomeName={welcomeIsNew ? userProfile?.displayName : undefined}
-        onComplete={() => setShowFlowers(false)}
-      />
+      {showFlowers && (
+        <Suspense fallback={null}>
+          <FlowerShower
+            active={showFlowers}
+            welcomeName={welcomeIsNew ? userProfile?.displayName : undefined}
+            onComplete={() => setShowFlowers(false)}
+          />
+        </Suspense>
+      )}
 
-      <AIChatModal open={aiChatOpen} onClose={() => setAiChatOpen(false)} lang={lang} t={t} />
-      <AIChatFloatingButton onClick={() => setAiChatOpen(true)} lang={lang} />
-
-      <GlobalSearchModal
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onNavigate={handleNavigate}
-        onOpenChapter={handleOpenChapter}
-        onOpenGardanVerb={(verbId) => {
-          setAuthError(null);
-          setSelectedGardanVerbId(verbId);
-          setView('gardans');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+      {aiChatMounted && (
+        <Suspense fallback={null}>
+          <AIChatModal open={aiChatOpen} onClose={() => setAiChatOpen(false)} lang={lang} t={t} />
+        </Suspense>
+      )}
+      <AIChatFloatingButton
+        onClick={() => {
+          setAiChatMounted(true);
+          setAiChatOpen(true);
         }}
+        lang={lang}
       />
+
+      {searchOpen && (
+        <Suspense fallback={null}>
+          <GlobalSearchModal
+            open={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            onNavigate={handleNavigate}
+            onOpenChapter={handleOpenChapter}
+            onOpenGardanVerb={(verbId) => {
+              setAuthError(null);
+              setSelectedGardanVerbId(verbId);
+              setView('gardans');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        </Suspense>
+      )}
 
       <Header
         currentView={view}
@@ -633,26 +700,30 @@ function MainApp() {
       <PWAUpdateBanner />
 
       {welcomeOpen && userProfile && (
-        <WelcomeModal
-          name={userProfile.displayName}
-          lang={lang}
-          t={t}
-          isNewSignup={welcomeIsNew}
-          onClose={handleCloseWelcome}
-          onHideToday={handleHideHadithToday}
-        />
+        <Suspense fallback={null}>
+          <WelcomeModal
+            name={userProfile.displayName}
+            lang={lang}
+            t={t}
+            isNewSignup={welcomeIsNew}
+            onClose={handleCloseWelcome}
+            onHideToday={handleHideHadithToday}
+          />
+        </Suspense>
       )}
 
       {!welcomeOpen && dailyQuestionsOpen && userProfile && (
-        <DailyQuestionsModal
-          user={userProfile}
-          onClose={handleCloseDailyQuestions}
-          onHideToday={handleHideDailyQuestionsToday}
-          onOpenFolder={() => {
-            setDailyQuestionsOpen(false);
-            handleNavigate('dailyQuestions');
-          }}
-        />
+        <Suspense fallback={null}>
+          <DailyQuestionsModal
+            user={userProfile}
+            onClose={handleCloseDailyQuestions}
+            onHideToday={handleHideDailyQuestionsToday}
+            onOpenFolder={() => {
+              setDailyQuestionsOpen(false);
+              handleNavigate('dailyQuestions');
+            }}
+          />
+        </Suspense>
       )}
 
       {authError && (
@@ -671,204 +742,206 @@ function MainApp() {
       )}
 
       <main className="flex-1">
-        {view === 'home' && (
-          <HomeView
-            user={userProfile}
-            isTeacher={isTeacher}
-            lang={lang}
-            t={t}
-            notifications={notifications}
-            onNavigate={handleNavigate}
-            onOpenChapter={handleOpenChapter}
-            onOpenAuth={handleOpenAuth}
-          />
-        )}
-
-        {view === 'guide' && (
-          <GuideView
-            t={t}
-            lang={lang}
-            onNavigate={handleNavigate}
-            onOpenStage={handleOpenStage}
-            onOpenChapter={handleOpenChapter}
-          />
-        )}
-
-        {view === 'levels' && (
-          <LevelsHubView
-            user={userProfile}
-            isTeacher={isTeacher}
-            lang={lang}
-            t={t}
-            onOpenStage={handleOpenStage}
-            onNavigate={handleNavigate}
-          />
-        )}
-
-        {view === 'stage' && (
-          <StagePageView
-            stageId={activeStageId}
-            user={userProfile}
-            isTeacher={isTeacher}
-            t={t}
-            attempts={attempts}
-            submissions={submissions}
-            onSelectStage={handleOpenStage}
-            onOpenChapter={handleOpenChapter}
-            onRulesLevelCompleted={handleRulesLevelCompleted}
-            onOpenConjugator={() => handleNavigate('conjugator')}
-            onGoHome={() => handleNavigate('levels')}
-          />
-        )}
-
-        {view === 'books' && <BooksLibraryView t={t} />}
-
-        {view === 'curriculum' && (
-          <CurriculumView
-            user={userProfile}
-            isTeacher={isTeacher}
-            attempts={attempts}
-            submissions={submissions}
-            bookmarks={bookmarks}
-            onOpenChapter={handleOpenChapter}
-            onOpenRulesLevel={() => handleOpenStage('rules')}
-            onRemoveBookmark={handleRemoveBookmark}
-          />
-        )}
-
-        {view === 'chapter' && (
-          <ChapterView
-            chapter={activeChapter}
-            user={userProfile}
-            submitLabel={t.submitAnswer}
-            submittingLabel={t.submitting}
-            submissions={submissions}
-            bookmarks={bookmarks}
-            onBack={() => handleOpenStage(activeChapter.stage)}
-            onSignIn={() => handleOpenAuth('signin')}
-            onUserUpdated={setUserProfile}
-            onSubmissionSaved={handleSubmissionSaved}
-            onBookmarksChanged={setBookmarks}
-          />
-        )}
-
-        {view === 'conjugator' && (
-          <ConjugatorView userId={userProfile?.uid} isTeacher={isTeacher} />
-        )}
-
-        {view === 'gardans' && (
-          <TayseerGardanView
-            initialVerbId={selectedGardanVerbId}
-            onOpenIjra={() => handleNavigate('ijra')}
-          />
-        )}
-
-        {view === 'ijra' && (
-          <ConjugatorView
-            userId={userProfile?.uid}
-            isTeacher={isTeacher}
-            initialPage="seegha_exam"
-          />
-        )}
-
-        {view === 'quiz' && <QuizView userId={userProfile?.uid} />}
-
-        {view === 'dailyQuestions' && <DailyQuestionsView user={userProfile} />}
-
-        {view === 'leaderBoard' && (
-          <LeaderBoardView
-            user={userProfile}
-            onSignIn={() => handleOpenAuth('signin')}
-          />
-        )}
-
-        {view === 'tests' && (
-          <StudentTestView
-            user={userProfile}
-            isTeacher={isTeacher}
-            onSignIn={() => handleOpenAuth('signin')}
-          />
-        )}
-
-        {view === 'mistakes' && (
-          <MistakeNotebookView
-            userId={userProfile?.uid}
-            lang={lang}
-            t={t}
-            onNavigate={handleNavigate}
-          />
-        )}
-
-        {view === 'standings' && (
-          <StandingsView
-            user={userProfile}
-            isTeacher={isTeacher}
-            lang={lang}
-            t={t}
-            onSignIn={() => handleOpenAuth('signin')}
-            onNavigate={handleNavigate}
-          />
-        )}
-
-        {view === 'certificate' && (
-          <CertificateView
-            user={userProfile}
-            attempts={attempts}
-            submissions={submissions}
-            onSignIn={() => handleOpenAuth('signin')}
-            onNavigate={handleNavigate}
-          />
-        )}
-
-        {view === 'teacher' && (
-          isTeacher ? (
-            <TeacherDashboardView
-              user={userProfile}
-              isTeacher={isTeacher}
-              onSignIn={() => handleOpenAuth('signin')}
-            />
-          ) : (
+        <Suspense fallback={<ViewLoadingFallback />}>
+          {view === 'home' && (
             <HomeView
               user={userProfile}
-              isTeacher={false}
+              isTeacher={isTeacher}
               lang={lang}
               t={t}
+              notifications={notifications}
               onNavigate={handleNavigate}
               onOpenChapter={handleOpenChapter}
               onOpenAuth={handleOpenAuth}
             />
-          )
-        )}
+          )}
 
-        {view === 'auth' && (
-          <AuthView
-            initialTab={authInitialTab}
-            onSignupMeta={(uname) => {
-              pendingUsernameRef.current = uname;
-            }}
-            onSuccess={handleAuthSuccess}
-            onBack={() => handleNavigate('home')}
-          />
-        )}
+          {view === 'guide' && (
+            <GuideView
+              t={t}
+              lang={lang}
+              onNavigate={handleNavigate}
+              onOpenStage={handleOpenStage}
+              onOpenChapter={handleOpenChapter}
+            />
+          )}
 
-        {view === 'profile' && userProfile && (
-          <ProfileView
-            user={userProfile}
-            isTeacher={isTeacher}
-            attempts={attempts}
-            submissions={submissions}
-            theme={theme}
-            onToggleTheme={toggleTheme}
-            accent={accent}
-            onSelectAccent={setAccent}
-            fontFamily={fontFamily}
-            onSelectFont={setFontFamily}
-            onUserUpdated={setUserProfile}
-            onNavigate={handleNavigate}
-            onOpenChapter={handleOpenChapter}
-            onSignOut={handleSignOut}
-          />
-        )}
+          {view === 'levels' && (
+            <LevelsHubView
+              user={userProfile}
+              isTeacher={isTeacher}
+              lang={lang}
+              t={t}
+              onOpenStage={handleOpenStage}
+              onNavigate={handleNavigate}
+            />
+          )}
+
+          {view === 'stage' && (
+            <StagePageView
+              stageId={activeStageId}
+              user={userProfile}
+              isTeacher={isTeacher}
+              t={t}
+              attempts={attempts}
+              submissions={submissions}
+              onSelectStage={handleOpenStage}
+              onOpenChapter={handleOpenChapter}
+              onRulesLevelCompleted={handleRulesLevelCompleted}
+              onOpenConjugator={() => handleNavigate('conjugator')}
+              onGoHome={() => handleNavigate('levels')}
+            />
+          )}
+
+          {view === 'books' && <BooksLibraryView t={t} />}
+
+          {view === 'curriculum' && (
+            <CurriculumView
+              user={userProfile}
+              isTeacher={isTeacher}
+              attempts={attempts}
+              submissions={submissions}
+              bookmarks={bookmarks}
+              onOpenChapter={handleOpenChapter}
+              onOpenRulesLevel={() => handleOpenStage('rules')}
+              onRemoveBookmark={handleRemoveBookmark}
+            />
+          )}
+
+          {view === 'chapter' && (
+            <ChapterView
+              chapter={activeChapter}
+              user={userProfile}
+              submitLabel={t.submitAnswer}
+              submittingLabel={t.submitting}
+              submissions={submissions}
+              bookmarks={bookmarks}
+              onBack={() => handleOpenStage(activeChapter.stage)}
+              onSignIn={() => handleOpenAuth('signin')}
+              onUserUpdated={setUserProfile}
+              onSubmissionSaved={handleSubmissionSaved}
+              onBookmarksChanged={setBookmarks}
+            />
+          )}
+
+          {view === 'conjugator' && (
+            <ConjugatorView userId={userProfile?.uid} isTeacher={isTeacher} />
+          )}
+
+          {view === 'gardans' && (
+            <TayseerGardanView
+              initialVerbId={selectedGardanVerbId}
+              onOpenIjra={() => handleNavigate('ijra')}
+            />
+          )}
+
+          {view === 'ijra' && (
+            <ConjugatorView
+              userId={userProfile?.uid}
+              isTeacher={isTeacher}
+              initialPage="seegha_exam"
+            />
+          )}
+
+          {view === 'quiz' && <QuizView userId={userProfile?.uid} />}
+
+          {view === 'dailyQuestions' && <DailyQuestionsView user={userProfile} />}
+
+          {view === 'leaderBoard' && (
+            <LeaderBoardView
+              user={userProfile}
+              onSignIn={() => handleOpenAuth('signin')}
+            />
+          )}
+
+          {view === 'tests' && (
+            <StudentTestView
+              user={userProfile}
+              isTeacher={isTeacher}
+              onSignIn={() => handleOpenAuth('signin')}
+            />
+          )}
+
+          {view === 'mistakes' && (
+            <MistakeNotebookView
+              userId={userProfile?.uid}
+              lang={lang}
+              t={t}
+              onNavigate={handleNavigate}
+            />
+          )}
+
+          {view === 'standings' && (
+            <StandingsView
+              user={userProfile}
+              isTeacher={isTeacher}
+              lang={lang}
+              t={t}
+              onSignIn={() => handleOpenAuth('signin')}
+              onNavigate={handleNavigate}
+            />
+          )}
+
+          {view === 'certificate' && (
+            <CertificateView
+              user={userProfile}
+              attempts={attempts}
+              submissions={submissions}
+              onSignIn={() => handleOpenAuth('signin')}
+              onNavigate={handleNavigate}
+            />
+          )}
+
+          {view === 'teacher' && (
+            isTeacher ? (
+              <TeacherDashboardView
+                user={userProfile}
+                isTeacher={isTeacher}
+                onSignIn={() => handleOpenAuth('signin')}
+              />
+            ) : (
+              <HomeView
+                user={userProfile}
+                isTeacher={false}
+                lang={lang}
+                t={t}
+                onNavigate={handleNavigate}
+                onOpenChapter={handleOpenChapter}
+                onOpenAuth={handleOpenAuth}
+              />
+            )
+          )}
+
+          {view === 'auth' && (
+            <AuthView
+              initialTab={authInitialTab}
+              onSignupMeta={(uname) => {
+                pendingUsernameRef.current = uname;
+              }}
+              onSuccess={handleAuthSuccess}
+              onBack={() => handleNavigate('home')}
+            />
+          )}
+
+          {view === 'profile' && userProfile && (
+            <ProfileView
+              user={userProfile}
+              isTeacher={isTeacher}
+              attempts={attempts}
+              submissions={submissions}
+              theme={theme}
+              onToggleTheme={toggleTheme}
+              accent={accent}
+              onSelectAccent={setAccent}
+              fontFamily={fontFamily}
+              onSelectFont={setFontFamily}
+              onUserUpdated={setUserProfile}
+              onNavigate={handleNavigate}
+              onOpenChapter={handleOpenChapter}
+              onSignOut={handleSignOut}
+            />
+          )}
+        </Suspense>
       </main>
 
       <footer className="border-t border-[#DED9CC] dark:border-[#1E332E] bg-[#EFECE4]/70 dark:bg-[#0B1412]/80 backdrop-blur-sm py-6 px-4 sm:px-6 no-print transition-colors">

@@ -25,7 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { DailyCard } from './DailyCard';
-import { loadQuizWallet } from './QuizView';
+import { loadQuizWallet } from '../lib/quizWallet';
 import { KNOWLEDGE_SLIDES } from '../data/knowledgeGallery';
 import { usePWAInstall } from '../hooks/usePWA';
 import { getLocalDateKey, loadLocalDailyAttempt } from '../lib/dailyQuestions';
