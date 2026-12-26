@@ -10,7 +10,6 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
 import { HomeView } from './components/HomeView';
 import { AuthView } from './components/AuthView';
-import { AIChatFloatingButton } from './components/AIChatFloatingButton';
 import { ViewLoadingFallback } from './components/ViewLoadingFallback';
 
 const GuideView = lazy(() =>
@@ -648,13 +647,6 @@ function MainApp() {
           <AIChatModal open={aiChatOpen} onClose={() => setAiChatOpen(false)} lang={lang} t={t} />
         </Suspense>
       )}
-      <AIChatFloatingButton
-        onClick={() => {
-          setAiChatMounted(true);
-          setAiChatOpen(true);
-        }}
-        lang={lang}
-      />
 
       {searchOpen && (
         <Suspense fallback={null}>
