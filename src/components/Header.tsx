@@ -72,13 +72,13 @@ export function Header({
   }, []);
 
   const navItems: { id: AppView; label: string }[] = [
-    { id: 'guide', label: t.navGuide },
-    { id: 'levels', label: t.navStages },
-    { id: 'books', label: t.navBooks },
-    { id: 'conjugator', label: t.navConjugator },
-    { id: 'mistakes', label: t.navMistakes },
-    { id: 'standings', label: t.navStandings },
-    ...(isTeacher ? [{ id: 'teacher' as AppView, label: t.navTeacher }] : []),
+    { id: 'guide', label: 'Guide' },
+    { id: 'levels', label: 'Levels' },
+    { id: 'books', label: 'Books' },
+    { id: 'conjugator', label: 'Gardanein' },
+    { id: 'mistakes', label: 'Mistakes' },
+    { id: 'standings', label: 'Leaderboard' },
+    ...(isTeacher ? [{ id: 'teacher' as AppView, label: 'Control Panel' }] : []),
   ];
 
   const handleNav = (id: AppView) => {

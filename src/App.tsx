@@ -753,6 +753,10 @@ function MainApp() {
               onNavigate={handleNavigate}
               onOpenChapter={handleOpenChapter}
               onOpenAuth={handleOpenAuth}
+              onOpenAIChat={() => {
+                setAiChatMounted(true);
+                setAiChatOpen(true);
+              }}
             />
           )}
 
@@ -908,6 +912,10 @@ function MainApp() {
                 onNavigate={handleNavigate}
                 onOpenChapter={handleOpenChapter}
                 onOpenAuth={handleOpenAuth}
+                onOpenAIChat={() => {
+                  setAiChatMounted(true);
+                  setAiChatOpen(true);
+                }}
               />
             )
           )}

@@ -21,6 +21,7 @@ import {
   Settings,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Trophy,
   X,
 } from 'lucide-react';
@@ -44,6 +45,7 @@ interface HomeViewProps {
   onNavigate: (view: AppView) => void;
   onOpenChapter?: (chapterId: string) => void;
   onOpenAuth: (tab: 'signin' | 'signup') => void;
+  onOpenAIChat?: () => void;
 }
 
 interface FolderItem {
@@ -63,6 +65,7 @@ export function HomeView({
   t,
   notifications = [],
   onNavigate,
+  onOpenAIChat,
 }: HomeViewProps) {
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -277,13 +280,21 @@ export function HomeView({
           {
             key: 'teacher',
             onClick: () => onNavigate('teacher'),
-            title: 'استاد پینل',
+            title: 'Control Panel',
             subtitle: 'طلباء، ٹیسٹ اور جانچ',
             icon: ShieldCheck,
             iconClass: 'bg-[#1E3A5F]/12 dark:bg-[#1E3A5F]/45 text-[#1E3A5F] dark:text-[#98C2F0]',
           },
         ]
       : []),
+    {
+      key: 'geminiAi',
+      onClick: () => onOpenAIChat?.(),
+      title: 'Gemini AI',
+      subtitle: 'Ask from Sarf Bhutral',
+      icon: Sparkles,
+      iconClass: 'bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#F2D58C]',
+    },
   ];
 
   return (
