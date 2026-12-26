@@ -290,7 +290,7 @@ export function HomeView({
     {
       key: 'geminiAi',
       onClick: () => onOpenAIChat?.(),
-      title: 'Gemini AI',
+      title: 'Help by Maktab-e-sarf AI',
       subtitle: 'Ask from Sarf Bhutral',
       icon: Sparkles,
       iconClass: 'bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#F2D58C]',
