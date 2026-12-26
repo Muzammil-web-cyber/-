@@ -15,12 +15,12 @@ import {
 import { GHAIR_SAHIH_SPECS } from './tayseerGhairSahih';
 
 export const TAYSEER_CATEGORIES: { id: TayseerCategoryId; title: string }[] = [
-  { id: 'thulathi_mujarrad', title: 'ثلاثی مجرد (۶)' },
-  { id: 'thulathi_mazeed', title: 'ثلاثی مزید فیہ (۸)' },
-  { id: 'rubai_mujarrad', title: 'رباعی مجرد (۱)' },
-  { id: 'rubai_mazeed', title: 'رباعی مزید فیہ (۳)' },
-  { id: 'mulhaq', title: 'ملحق برباعی (۱)' },
-  { id: 'ghair_sahih', title: 'غیر صحیح (۱۲)' },
+  { id: 'thulathi_mujarrad', title: 'ثلاثی مجرد (6)' },
+  { id: 'thulathi_mazeed', title: 'ثلاثی مزید فیہ (8)' },
+  { id: 'rubai_mujarrad', title: 'رباعی مجرد (1)' },
+  { id: 'rubai_mazeed', title: 'رباعی مزید فیہ (3)' },
+  { id: 'mulhaq', title: 'ملحق برباعی (1)' },
+  { id: 'ghair_sahih', title: 'غیر صحیح (12)' },
 ];
 
 function soundVerb(cfg: {

@@ -537,8 +537,8 @@ export function ConjugatorView({
   const passedCount = progress.passedIds.length;
 
   const SUB_PAGE_TITLES: Record<Exclude<MainPage, 'menu'>, string> = {
-    maadi_lesson: 'ماضی کی ۶ اقسام',
-    gardans: 'گردانیں (۲۲ ابواب)',
+    maadi_lesson: 'ماضی کی 6 اقسام',
+    gardans: 'گردانیں (22 ابواب)',
     seegha_exam: 'صیغے حل کریں',
   };
 
@@ -576,30 +576,30 @@ export function ConjugatorView({
       </div>
 
       {/* ──────────────────────────────────────────────
-          MENU HUB: گردان و اجراء کے ۳ صفحات
+          MENU HUB: گردان و اجراء کے 3 صفحات
           ────────────────────────────────────────────── */}
       {page === 'menu' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 pt-1">
           {[
             {
               id: 'maadi_lesson' as const,
-              order: '۱',
-              title: 'ماضی کی ۶ اقسام',
-              desc: 'ماضی مطلق، قریب، بعید، استمراری، احتمالی اور تمنائی کے قواعد اور ۱۴ صیغوں کی مثالیں۔',
+              order: '1',
+              title: 'ماضی کی 6 اقسام',
+              desc: 'ماضی مطلق، قریب، بعید، استمراری، احتمالی اور تمنائی کے قواعد اور 14 صیغوں کی مثالیں۔',
               action: 'اسباق کھولیں',
               icon: BookOpen,
             },
             {
               id: 'gardans' as const,
-              order: '۲',
-              title: 'گردانیں (۲۲ ابواب)',
-              desc: 'ثلاثی مجرد، مزید فیہ، رباعی مجرد اور رباعی مزید فیہ کے تمام ۲۲ ابواب کی مکمل گردانیں۔',
+              order: '2',
+              title: 'گردانیں (22 ابواب)',
+              desc: 'ثلاثی مجرد، مزید فیہ، رباعی مجرد اور رباعی مزید فیہ کے تمام 22 ابواب کی مکمل گردانیں۔',
               action: 'گردانیں دیکھیں',
               icon: BookOpenCheck,
             },
             {
               id: 'seegha_exam' as const,
-              order: '۳',
+              order: '3',
               title: 'صیغے حل کریں',
               desc: 'بر وزن، صیغہ، بحث، شش اقسام، ہفت اقسام اور از باب کی تحریری و صوتی مشق اور امتحان۔',
               action: 'مشق شروع کریں',
@@ -644,7 +644,7 @@ export function ConjugatorView({
       )}
 
       {/* ──────────────────────────────────────────────
-          PAGE 1: ماضی کی ۶ اقسام (سبق اور بنانے کا طریقہ)
+          PAGE 1: ماضی کی 6 اقسام (سبق اور بنانے کا طریقہ)
           ────────────────────────────────────────────── */}
       {page === 'maadi_lesson' && (
         <div className="space-y-4">
@@ -743,7 +743,7 @@ export function ConjugatorView({
       )}
 
       {/* ──────────────────────────────────────────────
-          PAGE 2: گردانیں (۲۲ ابواب — بغیر لمبی سکرول کے)
+          PAGE 2: گردانیں (22 ابواب — بغیر لمبی سکرول کے)
           ────────────────────────────────────────────── */}
       {page === 'gardans' && (
         <div className="space-y-4">
@@ -928,7 +928,7 @@ export function ConjugatorView({
                 onClick={() => setPage('seegha_exam')}
                 className="px-5 py-2 bg-[#1E3A5F] hover:bg-[#274A78] text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer"
               >
-                اب اس باب کے ۵ صیغے حل کریں ←
+                اب اس باب کے 5 صیغے حل کریں ←
               </button>
             </div>
           </div>
@@ -1328,7 +1328,7 @@ export function ConjugatorView({
                   <p className="font-bold text-sm sm:text-base">
                     {submittedResult.passed
                       ? `ماشاءاللہ! آپ کامیاب ہو گئے (${toUrduDigits(submittedResult.percent)}٪)`
-                      : `ابھی ۹۰٪ مکمل نہیں ہوا (${toUrduDigits(submittedResult.percent)}٪)`}
+                      : `ابھی 90٪ مکمل نہیں ہوا (${toUrduDigits(submittedResult.percent)}٪)`}
                   </p>
                   <p className="text-sm">
                     درست خانے:{' '}

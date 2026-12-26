@@ -72,9 +72,9 @@ export function PWAInstallBanner() {
               آئی فون پر ایپ انسٹال کریں
             </h3>
             <p className="text-sm text-[#343E3B] leading-[2.2]">
-              ۱۔ سفاری براؤزر میں نیچے <strong>شیئر</strong> بٹن دبائیں۔
+              1۔ سفاری براؤزر میں نیچے <strong>شیئر</strong> بٹن دبائیں۔
               <br />
-              ۲۔ پھر <strong>Add to Home Screen</strong> منتخب کریں۔
+              2۔ پھر <strong>Add to Home Screen</strong> منتخب کریں۔
             </p>
             <button
               type="button"

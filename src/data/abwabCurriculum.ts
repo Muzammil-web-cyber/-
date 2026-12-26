@@ -43,10 +43,10 @@ export interface GardanBab {
 }
 
 export const BAB_CATEGORIES: { id: BabCategory; title: string; countLabel: string }[] = [
-  { id: 'thulathi_mujarrad', title: 'ثلاثی مجرد', countLabel: '۶ ابواب' },
-  { id: 'thulathi_mazeed', title: 'ثلاثی مزید فیہ', countLabel: '۱۲ ابواب' },
-  { id: 'rubai_mujarrad', title: 'رباعی مجرد', countLabel: '۱ باب' },
-  { id: 'rubai_mazeed', title: 'رباعی مزید فیہ', countLabel: '۳ ابواب' },
+  { id: 'thulathi_mujarrad', title: 'ثلاثی مجرد', countLabel: '6 ابواب' },
+  { id: 'thulathi_mazeed', title: 'ثلاثی مزید فیہ', countLabel: '12 ابواب' },
+  { id: 'rubai_mujarrad', title: 'رباعی مجرد', countLabel: '1 باب' },
+  { id: 'rubai_mazeed', title: 'رباعی مزید فیہ', countLabel: '3 ابواب' },
 ];
 
 function buildMaadi14(stem: string): { seegha: string; label: string }[] {
@@ -195,7 +195,7 @@ function build5Questions(params: {
 }
 
 export const ALL_ABWAB_GARDAN: GardanBab[] = [
-  // ── 1. ثلاثی مجرد کے ۶ ابواب ──
+  // ── 1. ثلاثی مجرد کے 6 ابواب ──
   {
     id: 'tm_nasara',
     order: 1,
@@ -425,14 +425,14 @@ export const ALL_ABWAB_GARDAN: GardanBab[] = [
     }),
   },
 
-  // ── 2. ثلاثی مزید فیہ کے ۱۲ ابواب (تیسیر ابواب الصرف ترتیب) ──
+  // ── 2. ثلاثی مزید فیہ کے 12 ابواب (تیسیر ابواب الصرف ترتیب) ──
   {
     id: 'tz_ifal',
     order: 7,
     category: 'thulathi_mazeed',
     categoryLabel: 'ثلاثی مزید فیہ',
     babName: 'إِفْعَال',
-    babCode: '۱',
+    babCode: '1',
     root: 'ك - ر - م',
     maadi: 'أَكْرَمَ',
     mudari: 'يُكْرِمُ',
@@ -470,7 +470,7 @@ export const ALL_ABWAB_GARDAN: GardanBab[] = [
     category: 'thulathi_mazeed',
     categoryLabel: 'ثلاثی مزید فیہ',
     babName: 'تَفْعِيل',
-    babCode: '۲',
+    babCode: '2',
     root: 'ص - ر - ف',
     maadi: 'صَرَّفَ',
     mudari: 'يُصَرِّفُ',
@@ -508,7 +508,7 @@ export const ALL_ABWAB_GARDAN: GardanBab[] = [
     category: 'thulathi_mazeed',
     categoryLabel: 'ثلاثی مزید فیہ',
     babName: 'مُفَاعَلَة',
-    babCode: '۳',
+    babCode: '3',
     root: 'ق - ت - ل',
     maadi: 'قَاتَلَ',
     mudari: 'يُقَاتِلُ',
@@ -546,7 +546,7 @@ export const ALL_ABWAB_GARDAN: GardanBab[] = [
     category: 'thulathi_mazeed',
     categoryLabel: 'ثلاثی مزید فیہ',
     babName: 'اِفْتِعَال',
-    babCode: '۴',
+    babCode: '4',
     root: 'ج - ن - ب',
     maadi: 'اِجْتَنَبَ',
     mudari: 'يَجْتَنِبُ',
@@ -584,7 +584,7 @@ export const ALL_ABWAB_GARDAN: GardanBab[] = [
     category: 'thulathi_mazeed',
     categoryLabel: 'ثلاثی مزید فیہ',
     babName: 'اِنْفِعَال',
-    babCode: '۵',
+    babCode: '5',
     root: 'ف - ط - ر',
     maadi: 'اِنْفَطَرَ',
     mudari: 'يَنْفَطِرُ',
@@ -622,7 +622,7 @@ export const ALL_ABWAB_GARDAN: GardanBab[] = [
     category: 'thulathi_mazeed',
     categoryLabel: 'ثلاثی مزید فیہ',
     babName: 'اِفْعِلَال',
-    babCode: '۶',
+    babCode: '6',
     root: 'ح - م - ر',
     maadi: 'اِحْمَرَّ',
     mudari: 'يَحْمَرُّ',
@@ -650,7 +650,7 @@ export const ALL_ABWAB_GARDAN: GardanBab[] = [
     category: 'thulathi_mazeed',
     categoryLabel: 'ثلاثی مزید فیہ',
     babName: 'تَفَعُّل',
-    babCode: '۷',
+    babCode: '7',
     root: 'ق - ب - ل',
     maadi: 'تَقَبَّلَ',
     mudari: 'يَتَقَبَّلُ',
@@ -688,7 +688,7 @@ export const ALL_ABWAB_GARDAN: GardanBab[] = [
     category: 'thulathi_mazeed',
     categoryLabel: 'ثلاثی مزید فیہ',
     babName: 'تَفَاعُل',
-    babCode: '۸',
+    babCode: '8',
     root: 'ق - ب - ل',
     maadi: 'تَقَابَلَ',
     mudari: 'يَتَقَابَلُ',
@@ -726,7 +726,7 @@ export const ALL_ABWAB_GARDAN: GardanBab[] = [
     category: 'thulathi_mazeed',
     categoryLabel: 'ثلاثی مزید فیہ',
     babName: 'اِسْتِفْعَال',
-    babCode: '۹',
+    babCode: '9',
     root: 'ن - ص - ر',
     maadi: 'اِسْتَنْصَرَ',
     mudari: 'يَسْتَنْصِرُ',
@@ -764,7 +764,7 @@ export const ALL_ABWAB_GARDAN: GardanBab[] = [
     category: 'thulathi_mazeed',
     categoryLabel: 'ثلاثی مزید فیہ',
     babName: 'اِفْعِيْعَال',
-    babCode: '۱۰',
+    babCode: '10',
     root: 'خ - ش - ن',
     maadi: 'اِخْشَوْشَنَ',
     mudari: 'يَخْشَوْشِنُ',
@@ -802,7 +802,7 @@ export const ALL_ABWAB_GARDAN: GardanBab[] = [
     category: 'thulathi_mazeed',
     categoryLabel: 'ثلاثی مزید فیہ',
     babName: 'اِفْعِيْلَال',
-    babCode: '۱۱',
+    babCode: '11',
     root: 'ح - م - ر',
     maadi: 'اِحْمَارَّ',
     mudari: 'يَحْمَارُّ',
@@ -830,7 +830,7 @@ export const ALL_ABWAB_GARDAN: GardanBab[] = [
     category: 'thulathi_mazeed',
     categoryLabel: 'ثلاثی مزید فیہ',
     babName: 'اِفْعِوَّال',
-    babCode: '۱۲',
+    babCode: '12',
     root: 'ج - ل - ذ',
     maadi: 'اِجْلَوَّذَ',
     mudari: 'يَجْلَوِّذُ',
@@ -863,14 +863,14 @@ export const ALL_ABWAB_GARDAN: GardanBab[] = [
     }),
   },
 
-  // ── 3. رباعی مجرد کا ۱ باب ──
+  // ── 3. رباعی مجرد کا 1 باب ──
   {
     id: 'rm_falala',
     order: 19,
     category: 'rubai_mujarrad',
     categoryLabel: 'رباعی مجرد',
     babName: 'فَعْلَلَة',
-    babCode: '۱',
+    babCode: '1',
     root: 'ب - ع - ث - ر',
     maadi: 'بَعْثَرَ',
     mudari: 'يُبَعْثِرُ',
@@ -903,14 +903,14 @@ export const ALL_ABWAB_GARDAN: GardanBab[] = [
     }),
   },
 
-  // ── 4. رباعی مزید فیہ کے ۳ مشہور ابواب ──
+  // ── 4. رباعی مزید فیہ کے 3 مشہور ابواب ──
   {
     id: 'rz_tafalul',
     order: 20,
     category: 'rubai_mazeed',
     categoryLabel: 'رباعی مزید فیہ',
     babName: 'تَفَعْلُل',
-    babCode: '۱',
+    babCode: '1',
     root: 'ب - ع - ث - ر',
     maadi: 'تَبَعْثَرَ',
     mudari: 'يَتَبَعْثَرُ',
@@ -948,7 +948,7 @@ export const ALL_ABWAB_GARDAN: GardanBab[] = [
     category: 'rubai_mazeed',
     categoryLabel: 'رباعی مزید فیہ',
     babName: 'اِفْعِلَّال',
-    babCode: '۲',
+    babCode: '2',
     root: 'ق - ش - ع - ر',
     maadi: 'اِقْشَعَرَّ',
     mudari: 'يَقْشَعِرُّ',
@@ -976,7 +976,7 @@ export const ALL_ABWAB_GARDAN: GardanBab[] = [
     category: 'rubai_mazeed',
     categoryLabel: 'رباعی مزید فیہ',
     babName: 'اِفْعِنْلَال',
-    babCode: '۳',
+    babCode: '3',
     root: 'ح - ر - ج - م',
     maadi: 'اِحْرَنْجَمَ',
     mudari: 'يَحْرَنْجِمُ',
@@ -1064,10 +1064,10 @@ export interface SarfMatchResult {
 }
 
 const URDU_ARABIC_DIGITS: Record<string, string> = {
-  '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4',
-  '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
-  '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
-  '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+  '\u06F0': '0', '\u06F1': '1', '\u06F2': '2', '\u06F3': '3', '\u06F4': '4',
+  '\u06F5': '5', '\u06F6': '6', '\u06F7': '7', '\u06F8': '8', '\u06F9': '9',
+  '\u0660': '0', '\u0661': '1', '\u0662': '2', '\u0663': '3', '\u0664': '4',
+  '\u0665': '5', '\u0666': '6', '\u0667': '7', '\u0668': '8', '\u0669': '9',
 };
 
 /**
@@ -1086,7 +1086,7 @@ export function normalizeSarfAnswer(raw: string): string {
     .replace(/ك/g, 'ک')
     .replace(/[هةۃھ]/g, 'ہ')
     .replace(/ؤ/g, 'و')
-    .replace(/[۰-۹٠-٩]/g, (d) => URDU_ARABIC_DIGITS[d] ?? d)
+    .replace(/[0-90-9]/g, (d) => URDU_ARABIC_DIGITS[d] ?? d)
     .replace(/[\s،,۔.\-—:/()«»'"؛;؟?!]/g, '')
     .toLowerCase();
 }

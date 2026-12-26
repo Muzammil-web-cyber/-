@@ -147,7 +147,7 @@ export function QuizView({ userId }: QuizViewProps) {
             ذہنی آزمائش
           </h1>
           <p className="text-xs text-[#525E59] dark:text-[#B5C4BE]">
-            ہر درست سوال کے جواب پر ۵ کوائن اس ذہنی آزمائش فولڈر میں جمع ہوتے ہیں اور فوراً درست یا غلط کا پتہ چلتا ہے۔
+            ہر درست سوال کے جواب پر 5 کوائن اس ذہنی آزمائش فولڈر میں جمع ہوتے ہیں اور فوراً درست یا غلط کا پتہ چلتا ہے۔
           </p>
         </div>
 
@@ -283,7 +283,7 @@ export function QuizView({ userId }: QuizViewProps) {
                 {justAwarded && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#D4AF5A] text-[#0F3D34] text-[11px] font-bold star-pop">
                     <Coins className="w-3 h-3" />
-                    +۵ کوائن جمع!
+                    +5 کوائن جمع!
                   </span>
                 )}
               </div>

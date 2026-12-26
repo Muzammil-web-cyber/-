@@ -3,11 +3,11 @@ import type { TestLevelId } from '../types/sarf';
 
 export const TEST_LEVEL_OPTIONS: { id: TestLevelId; label: string; shortLabel: string }[] = [
   { id: 'all', label: 'تمام درجات (سب طلباء)', shortLabel: 'تمام درجات' },
-  { id: 'stage-1', label: 'درجہ ۱: بنیاد', shortLabel: 'درجہ ۱' },
-  { id: 'stage-2', label: 'درجہ ۲: بنیادی افعال و مشتقات', shortLabel: 'درجہ ۲' },
-  { id: 'stage-3', label: 'درجہ ۳: ابوابِ ثلاثی و رباعی', shortLabel: 'درجہ ۳' },
-  { id: 'stage-4', label: 'درجہ ۴: صرفی قوانین', shortLabel: 'درجہ ۴' },
-  { id: 'stage-5', label: 'درجہ ۵: تعلیلات و غیرِ صحیح', shortLabel: 'درجہ ۵' },
+  { id: 'stage-1', label: 'درجہ 1: بنیاد', shortLabel: 'درجہ 1' },
+  { id: 'stage-2', label: 'درجہ 2: بنیادی افعال و مشتقات', shortLabel: 'درجہ 2' },
+  { id: 'stage-3', label: 'درجہ 3: ابوابِ ثلاثی و رباعی', shortLabel: 'درجہ 3' },
+  { id: 'stage-4', label: 'درجہ 4: صرفی قوانین', shortLabel: 'درجہ 4' },
+  { id: 'stage-5', label: 'درجہ 5: تعلیلات و غیرِ صحیح', shortLabel: 'درجہ 5' },
 ];
 
 export function getTestLevelLabel(level: string, short = false): string {
@@ -46,7 +46,7 @@ export function formatDeadlineUrdu(deadlineIso: string): string {
   const d = new Date(deadlineIso);
   if (Number.isNaN(d.getTime())) return deadlineIso;
   try {
-    return new Intl.DateTimeFormat('ur-PK', {
+    return new Intl.DateTimeFormat('ur-PK-u-nu-latn', {
       day: '2-digit',
       month: 'short',
       year: 'numeric',
@@ -54,7 +54,7 @@ export function formatDeadlineUrdu(deadlineIso: string): string {
       minute: '2-digit',
     }).format(d);
   } catch {
-    return d.toLocaleString();
+    return d.toLocaleString('en-US');
   }
 }
 
@@ -63,7 +63,7 @@ export function formatDateUrdu(dateStr: string): string {
   const d = new Date(dateStr);
   if (Number.isNaN(d.getTime())) return dateStr;
   try {
-    return new Intl.DateTimeFormat('ur-PK', {
+    return new Intl.DateTimeFormat('ur-PK-u-nu-latn', {
       day: '2-digit',
       month: 'short',
       year: 'numeric',

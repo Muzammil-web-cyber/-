@@ -428,7 +428,7 @@ export function isWeekendDisplayDay(date: Date = new Date()): boolean {
 
 export function getDefaultWeekLabel(date: Date = new Date()): string {
   try {
-    const formatted = new Intl.DateTimeFormat('ur-PK', {
+    const formatted = new Intl.DateTimeFormat('ur-PK-u-nu-latn', {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
@@ -1526,3 +1526,21 @@ export async function gradeTestSubmission(params: {
   };
 }
 
+export async function saveFileSearchConfig(params: {
+  storeName: string;
+  bookTitle: string;
+  fileName: string;
+  teacherUid: string;
+}): Promise<void> {
+  try {
+    await setDoc(doc(db, 'appConfig', 'fileSearch'), {
+      storeName: params.storeName.trim().slice(0, 160),
+      bookTitle: (params.bookTitle || 'مترجم صرف بھترال').trim().slice(0, 120),
+      fileName: (params.fileName || 'sarf-bhutral.pdf').trim().slice(0, 180),
+      updatedBy: params.teacherUid,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'appConfig/fileSearch');
+  }
+}

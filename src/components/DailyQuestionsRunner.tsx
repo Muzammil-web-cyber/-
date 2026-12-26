@@ -187,7 +187,7 @@ export function DailyQuestionsRunner({
 
         <div className="space-y-1">
           <p className="text-xs font-bold text-[#F5E0A3]">
-            ما شاء اللہ! آج کے ۵ سوالات مکمل ہو گئے
+            ما شاء اللہ! آج کے 5 سوالات مکمل ہو گئے
           </p>
           <h3 className="font-editorial text-2xl sm:text-3xl font-bold text-[#FFF4CE]">
             آج کا نتیجہ
@@ -216,7 +216,7 @@ export function DailyQuestionsRunner({
         </div>
 
         <p className="text-xs sm:text-sm text-[#EAF2EF] leading-[2] max-w-md mx-auto">
-          کل نئے ۵ سوالات ان شاء اللہ پھر ملیں گے۔ ہر ہفتے انہی جمع شدہ کوائن کی بنیاد پر استادِ محترم کی جانب سے <strong>نمایاں طالب علم</strong> کا انتخاب کیا جاتا ہے۔
+          کل نئے 5 سوالات ان شاء اللہ پھر ملیں گے۔ ہر ہفتے انہی جمع شدہ کوائن کی بنیاد پر استادِ محترم کی جانب سے <strong>نمایاں طالب علم</strong> کا انتخاب کیا جاتا ہے۔
         </p>
       </div>
     );

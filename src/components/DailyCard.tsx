@@ -207,13 +207,13 @@ export function DailyCard({ lang, t }: DailyCardProps) {
         <div className="bg-[#FAF8F2] dark:bg-[#0E1A18] border border-[#E5DEC9] dark:border-[#223833] rounded-xl px-4 py-3 space-y-1.5">
           <div className="flex items-start justify-between gap-2">
             <p className="text-xs sm:text-sm font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[2.1]">
-              سوال ۱: اسم فاعل کے شروع میں ھٰذا اور اسم مفعول کے شروع میں ذٰلک لانے کی کیا وجہ ہے؟
+              سوال 1: اسم فاعل کے شروع میں ھٰذا اور اسم مفعول کے شروع میں ذٰلک لانے کی کیا وجہ ہے؟
             </p>
             <button
               type="button"
               onClick={() =>
                 speakUrdu(
-                  'سوال ۱: اسم فاعل کے شروع میں ھٰذا اور اسم مفعول کے شروع میں ذٰلک لانے کی کیا وجہ ہے؟ جواب: ضَارِبٌ اور مَضْرُوبٌ (اسم فاعل اور اسم مفعول) صفت ہیں، اور صفت کے لیے موصوف کا ہونا ضروری ہے، ھٰذا اور ذٰلک موصوف ہے۔'
+                  'سوال 1: اسم فاعل کے شروع میں ھٰذا اور اسم مفعول کے شروع میں ذٰلک لانے کی کیا وجہ ہے؟ جواب: ضَارِبٌ اور مَضْرُوبٌ (اسم فاعل اور اسم مفعول) صفت ہیں، اور صفت کے لیے موصوف کا ہونا ضروری ہے، ھٰذا اور ذٰلک موصوف ہے۔'
                 )
               }
               aria-label={t.listenAudio}
@@ -231,13 +231,13 @@ export function DailyCard({ lang, t }: DailyCardProps) {
         <div className="bg-[#FAF8F2] dark:bg-[#0E1A18] border border-[#E5DEC9] dark:border-[#223833] rounded-xl px-4 py-3 space-y-1.5">
           <div className="flex items-start justify-between gap-2">
             <p className="text-xs sm:text-sm font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[2.1]">
-              سوال ۲: اسم فاعل کے لیے ھٰذا اور اسم مفعول کے لیے ذٰلک کیوں استعمال ہوتا ہے؟
+              سوال 2: اسم فاعل کے لیے ھٰذا اور اسم مفعول کے لیے ذٰلک کیوں استعمال ہوتا ہے؟
             </p>
             <button
               type="button"
               onClick={() =>
                 speakUrdu(
-                  'سوال ۲: اسم فاعل کے لیے ھٰذا اور اسم مفعول کے لیے ذٰلک کیوں استعمال ہوتا ہے؟ جواب: ذٰلک اسم اشارہ بعید کے لیے ہے اور مفعول بھی بعید ہوتا ہے، جبکہ فاعل قریب ہوتا ہے، اسی مناسبت سے اسم فاعل کے لیے ھٰذا اور اسم مفعول کے لیے ذٰلک لایا گیا۔'
+                  'سوال 2: اسم فاعل کے لیے ھٰذا اور اسم مفعول کے لیے ذٰلک کیوں استعمال ہوتا ہے؟ جواب: ذٰلک اسم اشارہ بعید کے لیے ہے اور مفعول بھی بعید ہوتا ہے، جبکہ فاعل قریب ہوتا ہے، اسی مناسبت سے اسم فاعل کے لیے ھٰذا اور اسم مفعول کے لیے ذٰلک لایا گیا۔'
                 )
               }
               aria-label={t.listenAudio}

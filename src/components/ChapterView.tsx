@@ -253,7 +253,7 @@ export function ChapterView({
         text: hasWriteError
           ? `انتباہ: کچھ جوابات سرور پر محفوظ نہیں ہو سکے (${!savedRemote ? 'معروضی نتیجہ محفوظ نہیں ہوا' : ''}${!savedRemote && writtenFailed > 0 ? ' · ' : ''}${writtenFailed > 0 ? `${writtenFailed} مشقی جوابات ناکام` : ''})۔ براہ کرم انٹرنیٹ چیک کریں اور دوبارہ کوشش کریں۔`
           : triggeredByTimer
-            ? `۴۵ منٹ مکمل ہونے پر امتحان خودکار جمع ہو گیا! معروضی: ${objScore}/${objTotal} · مشقی جمع شدہ: ${writtenSent}`
+            ? `45 منٹ مکمل ہونے پر امتحان خودکار جمع ہو گیا! معروضی: ${objScore}/${objTotal} · مشقی جمع شدہ: ${writtenSent}`
             : `مکمل امتحان جمع ہو گیا! معروضی: ${objScore}/${objTotal} · مشقی جمع شدہ: ${writtenSent}`,
       });
     },
@@ -426,7 +426,7 @@ export function ChapterView({
       <div className="bg-white border border-[#DED9CC] rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
         <div className="space-y-1">
           <p className="text-xs text-[#525E59]">
-            {chapter.stageTitle} · {chapter.difficulty} · ۵ معروضی + ۱۵ مشقی (۲۰ سوالات · ۴۵ منٹ)
+            {chapter.stageTitle} · {chapter.difficulty} · 5 معروضی + 15 مشقی (20 سوالات · 45 منٹ)
           </p>
           <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1A211F]">
             {chapter.title}
@@ -452,7 +452,7 @@ export function ChapterView({
                 : 'text-[#525E59] hover:text-[#1A211F]'
             }`}
           >
-            ⏱️ مکمل امتحان (۲۰ · ۴۵ منٹ)
+            ⏱️ مکمل امتحان (20 · 45 منٹ)
           </button>
         </div>
       </div>
@@ -631,22 +631,22 @@ export function ChapterView({
             باب {chapter.number} کا مکمل امتحان
           </h2>
           <p className="text-sm sm:text-base text-[#525E59] max-w-lg mx-auto leading-[2]">
-            اس امتحان میں کل <strong>۲۰ سوالات</strong> ایک ہی وقت میں حل کرنے ہیں:{' '}
-            <strong>۵ معروضی سوالات</strong> اور <strong>۱۵ مشقی/تحریری سوالات</strong>۔
-            کل مقررہ وقت صرف <strong>۴۵ منٹ</strong> ہے۔ وقت ختم ہونے پر حل شدہ سوالات خودکار جمع ہو جائیں گے۔
+            اس امتحان میں کل <strong>20 سوالات</strong> ایک ہی وقت میں حل کرنے ہیں:{' '}
+            <strong>5 معروضی سوالات</strong> اور <strong>15 مشقی/تحریری سوالات</strong>۔
+            کل مقررہ وقت صرف <strong>45 منٹ</strong> ہے۔ وقت ختم ہونے پر حل شدہ سوالات خودکار جمع ہو جائیں گے۔
           </p>
           <div className="grid grid-cols-3 gap-3 max-w-md mx-auto text-xs sm:text-sm">
             <div className="bg-[#F6F4EE] border border-[#DED9CC] rounded-xl p-3">
               <p className="text-[#525E59]">معروضی</p>
-              <p className="font-bold text-[#0F3D34] text-lg tabular-nums">۵</p>
+              <p className="font-bold text-[#0F3D34] text-lg tabular-nums">5</p>
             </div>
             <div className="bg-[#F6F4EE] border border-[#DED9CC] rounded-xl p-3">
               <p className="text-[#525E59]">مشقی</p>
-              <p className="font-bold text-[#0F3D34] text-lg tabular-nums">۱۵</p>
+              <p className="font-bold text-[#0F3D34] text-lg tabular-nums">15</p>
             </div>
             <div className="bg-[#F6F4EE] border border-[#DED9CC] rounded-xl p-3">
               <p className="text-[#525E59]">مقررہ وقت</p>
-              <p className="font-bold text-[#A67C2E] text-lg tabular-nums">۴۵ منٹ</p>
+              <p className="font-bold text-[#A67C2E] text-lg tabular-nums">45 منٹ</p>
             </div>
           </div>
           <div className="pt-2">
@@ -658,7 +658,7 @@ export function ChapterView({
               }}
               className="px-7 py-3 bg-[#0F3D34] hover:bg-[#175246] text-white text-sm font-semibold rounded-xl cursor-pointer shadow-sm"
             >
-              ⏱️ امتحان شروع کریں (۴۵:۰۰)
+              ⏱️ امتحان شروع کریں (45:00)
             </button>
           </div>
         </div>
@@ -779,7 +779,7 @@ export function ChapterView({
             <div className="bg-white border border-[#DED9CC] rounded-2xl p-5 sm:p-7 space-y-4 shadow-xs">
               <div className="flex items-center justify-between text-xs text-[#6B4E16]">
                 <span className="font-bold">
-                  حصہ اول: معروضی سوال {examStep + 1} / ۵ (کل سوال {examStep + 1} / ۲۰)
+                  حصہ اول: معروضی سوال {examStep + 1} / 5 (کل سوال {examStep + 1} / 20)
                 </span>
               </div>
               <p className="text-base sm:text-lg font-semibold text-[#1A211F] leading-relaxed">
@@ -1071,7 +1071,7 @@ function WrittenQuestionCard({
     <div className="bg-white border border-[#DED9CC] rounded-2xl p-5 sm:p-6 space-y-4 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#525E59]">
         <span className="font-bold text-[#0F3D34] tabular-nums">
-          حصہ دوم: مشقی سوال {question.index} / ۱۵ (کل سوال {question.index + 5} / ۲۰)
+          حصہ دوم: مشقی سوال {question.index} / 15 (کل سوال {question.index + 5} / 20)
         </span>
         {existingSub && (
           <span className="font-semibold text-[#0F3D34]">

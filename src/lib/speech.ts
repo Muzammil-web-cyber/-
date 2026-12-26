@@ -96,7 +96,7 @@ export function formatTimestampUrdu(ts?: { seconds: number; nanoseconds: number 
   }
   try {
     const date = new Date(ts.seconds * 1000);
-    return new Intl.DateTimeFormat('ur-PK', {
+    return new Intl.DateTimeFormat('ur-PK-u-nu-latn', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',

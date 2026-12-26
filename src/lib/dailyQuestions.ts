@@ -231,7 +231,7 @@ export function hideDailyPopupToday(uid: string | undefined, dateKey: string): v
 
 export function formatUrduDateLabel(date: Date = new Date()): string {
   try {
-    return new Intl.DateTimeFormat('ur-PK', {
+    return new Intl.DateTimeFormat('ur-PK-u-nu-latn', {
       weekday: 'long',
       day: 'numeric',
       month: 'long',

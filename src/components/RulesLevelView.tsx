@@ -393,7 +393,7 @@ export function RulesLevelView({
             <div className="space-y-1 flex-1">
               <p className="inline-flex items-center gap-2 font-bold text-[#0F3D34] text-lg">
                 <Award className="w-6 h-6 shrink-0" />
-                <span>ماشاءاللہ! درجہ ۴ مکمل ہو گیا</span>
+                <span>ماشاءاللہ! درجہ 4 مکمل ہو گیا</span>
               </p>
               <p className="text-[#1A211F] leading-[2.1]">{QAWANIN_CONCLUSION}</p>
             </div>
@@ -806,8 +806,8 @@ export function RulesLevelView({
                   {babTestResult.passed
                     ? activeBab.id < QAWANIN_ABWAB.length
                       ? `ماشاءاللہ! آپ باب ${activeBab.id} کا مشترکہ ٹیسٹ پاس کر چکے ہیں۔ اب باب ${activeBab.id + 1} کھل گیا ہے۔`
-                      : 'ماشاءاللہ! آپ نے تمام ابواب مکمل کر لیے ہیں۔ اب درجہ ۵ کھل گیا ہے۔'
-                    : `ابھی ۹۰٪ نمبر مکمل نہیں ہوئے۔ کم از کم ${toUrduDigits(combinedRequired)} درست جوابات درکار ہیں۔ وضاحت پڑھیں اور دوبارہ کوشش کریں۔`}
+                      : 'ماشاءاللہ! آپ نے تمام ابواب مکمل کر لیے ہیں۔ اب درجہ 5 کھل گیا ہے۔'
+                    : `ابھی 90٪ نمبر مکمل نہیں ہوئے۔ کم از کم ${toUrduDigits(combinedRequired)} درست جوابات درکار ہیں۔ وضاحت پڑھیں اور دوبارہ کوشش کریں۔`}
                 </p>
                 <div className="flex flex-wrap gap-3">
                   {babTestResult.passed && activeBab.id < QAWANIN_ABWAB.length && (

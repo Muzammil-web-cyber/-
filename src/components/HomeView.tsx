@@ -189,7 +189,7 @@ export function HomeView({
       key: 'dailyQuestions',
       onClick: () => onNavigate('dailyQuestions'),
       title: 'آج کے سوالات',
-      subtitle: dailyDoneToday ? 'آج مکمل شدہ ✓' : 'روزانہ ۵ نئے سوالات',
+      subtitle: dailyDoneToday ? 'آج مکمل شدہ ✓' : 'روزانہ 5 نئے سوالات',
       icon: HelpCircle,
       iconClass: 'bg-[#E6F3F4] dark:bg-[#14363A] text-[#145259] dark:text-[#8FD7DE]',
       badgeText: dailyDoneToday ? undefined : toUrduDigits(5),
@@ -530,8 +530,8 @@ export function HomeView({
                   <Smartphone className="w-4 h-4 shrink-0" />
                   <span>آئی فون (Safari) کا طریقہ:</span>
                 </p>
-                <p>۱۔ نیچے Share (شیئر) والا بٹن دبائیں۔</p>
-                <p>۲۔ فہرست میں Add to Home Screen منتخب کریں۔</p>
+                <p>1۔ نیچے Share (شیئر) والا بٹن دبائیں۔</p>
+                <p>2۔ فہرست میں Add to Home Screen منتخب کریں۔</p>
               </div>
             ) : (
               <div className="bg-[#FAF8F2] dark:bg-[#0D1816] border border-[#E5DEC9] dark:border-[#243B35] rounded-xl p-3.5 text-xs sm:text-sm text-[#2A3330] dark:text-[#E5E2D8] leading-[2.05] text-start space-y-1.5">
@@ -539,8 +539,8 @@ export function HomeView({
                   <Smartphone className="w-4 h-4 shrink-0" />
                   <span>موبائل یا کمپیوٹر پر طریقہ:</span>
                 </p>
-                <p>۱۔ براؤزر کے اوپر کونے میں تین نقطے (⋮) یا مینو دبائیں۔</p>
-                <p>۲۔ «ایپ انسٹال کریں» یا Add to Home screen منتخب کریں۔</p>
+                <p>1۔ براؤزر کے اوپر کونے میں تین نقطے (⋮) یا مینو دبائیں۔</p>
+                <p>2۔ «ایپ انسٹال کریں» یا Add to Home screen منتخب کریں۔</p>
               </div>
             )}
 

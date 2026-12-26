@@ -126,7 +126,7 @@ export function DailyQuestionsView({ user }: DailyQuestionsViewProps) {
             ہر غلط جواب پر <strong>-{DAILY_WRONG_PENALTY} کوائن</strong> کٹ جاتا ہے اور غلط سوال خودکار آپ کی <strong>غلطیوں کی بیاض</strong> میں محفوظ ہو جاتا ہے۔
           </li>
           <li>
-            ہر طالب علم دن میں صرف ایک بار آج کے ۵ سوالات مکمل کر سکتا ہے تاکہ مقابلہ سب کے لیے منصفانہ رہے۔
+            ہر طالب علم دن میں صرف ایک بار آج کے 5 سوالات مکمل کر سکتا ہے تاکہ مقابلہ سب کے لیے منصفانہ رہے۔
           </li>
           <li>
             ہر ہفتے کے آخر میں انہی جمع شدہ <strong>ہفتہ وار کوائن</strong> کی بنیاد پر استادِ محترم کی جانب سے <strong>نمایاں طالب علم (پہلی پوزیشن)</strong> کا اعلان کیا جاتا ہے، جو ہفتہ اور اتوار کو ڈسپلے پر نمایاں رہتا ہے۔
@@ -152,7 +152,7 @@ export function DailyQuestionsView({ user }: DailyQuestionsViewProps) {
         ) : history.length === 0 ? (
           <div className="glass-card border border-[#DED9CC] dark:border-[#243B35] rounded-xl p-6 text-center text-xs sm:text-sm text-[#525E59] dark:text-[#A8B6B0] flex flex-col items-center gap-2">
             <BookOpen className="w-6 h-6 text-[#A67C2E]/70" />
-            <span>ابھی تک کوئی روزانہ کوئز ریکارڈ نہیں ہے۔ آج کے ۵ سوالات حل کر کے آغاز کریں!</span>
+            <span>ابھی تک کوئی روزانہ کوئز ریکارڈ نہیں ہے۔ آج کے 5 سوالات حل کر کے آغاز کریں!</span>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

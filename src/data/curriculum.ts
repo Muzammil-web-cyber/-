@@ -51,23 +51,23 @@ export const CURRICULUM_STAGES: StageMeta[] = [
   {
     id: 'rules',
     levelNumber: 4,
-    title: 'درجہ ۴: صرفی قوانین',
+    title: 'درجہ 4: صرفی قوانین',
     subtitle: 'صرفی قوانین کو ترتیب سے سمجھیں اور ہر قانون کی مشق و امتحان حل کریں',
     goal: 'طالب علم قانون سمجھ کر خود تعلیل کر سکے، رٹا نہ لگائے۔',
     revisionHint: 'پچھلے درجے کے ابواب اور ان کی علامات ذہن میں تازہ کر لیں۔',
     difficulty: 'درمیانی تا ماہرانہ',
-    chapterRange: '۸ ابواب',
+    chapterRange: '8 ابواب',
     isRulesLevel: true,
   },
   {
     id: 'advanced',
     levelNumber: 5,
-    title: 'درجہ ۵: تعلیلات و غیرِ صحیح',
+    title: 'درجہ 5: تعلیلات و غیرِ صحیح',
     subtitle: 'مہموز، مضاعف، مثال، اجوف، ناقص اور لفیف کی مکمل گردانیں اور صیغہ پہچان',
     goal: 'طالب علم کسی بھی صیغے کو حل کر سکے۔',
     revisionHint: 'پچھلے درجے کے صرفی قوانین کا خلاصہ دہرا کر مشق شروع کریں۔',
     difficulty: 'ماہرانہ',
-    chapterRange: 'اسباق ۱۰ تا ۱۲',
+    chapterRange: 'اسباق 10 تا 12',
   },
 ];
 

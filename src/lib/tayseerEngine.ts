@@ -361,7 +361,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   // ——— 1..14: ماضی کی گردانیں ———
   tables.push({
     id: 'maadi_mutlaq_pos_act',
-    number: '۱',
+    number: '1',
     group: 'maadi',
     title: 'ماضی مطلق مثبت معروف',
     forms: map14(spec.maadiActive14, '', spec.meaning),
@@ -370,7 +370,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.maadiPassive14) {
     tables.push({
       id: 'maadi_mutlaq_pos_pass',
-      number: '۲',
+      number: '2',
       group: 'maadi',
       title: 'ماضی مطلق مثبت مجہول',
       forms: map14(spec.maadiPassive14),
@@ -378,7 +378,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   } else if (spec.lazimNote) {
     tables.push({
       id: 'maadi_mutlaq_pos_pass',
-      number: '۲',
+      number: '2',
       group: 'maadi',
       title: 'ماضی مطلق مثبت مجہول',
       note: spec.lazimNote,
@@ -388,7 +388,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'maadi_mutlaq_neg_act',
-    number: '۳',
+    number: '3',
     group: 'maadi',
     title: 'ماضی مطلق منفی معروف',
     forms: map14(spec.maadiActive14, 'مَا'),
@@ -397,7 +397,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.maadiPassive14) {
     tables.push({
       id: 'maadi_mutlaq_neg_pass',
-      number: '۴',
+      number: '4',
       group: 'maadi',
       title: 'ماضی مطلق منفی مجہول',
       forms: map14(spec.maadiPassive14, 'مَا'),
@@ -406,7 +406,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'maadi_qareeb_pos_act',
-    number: '۵ (أ)',
+    number: '5 (أ)',
     group: 'maadi',
     title: 'ماضی قریب مثبت معروف',
     forms: map14(spec.maadiActive14, 'قَدْ'),
@@ -415,7 +415,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.maadiPassive14) {
     tables.push({
       id: 'maadi_qareeb_pos_pass',
-      number: '۵ (ب)',
+      number: '5 (ب)',
       group: 'maadi',
       title: 'ماضی قریب مثبت مجہول',
       forms: map14(spec.maadiPassive14, 'قَدْ'),
@@ -424,7 +424,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'maadi_qareeb_neg_act',
-    number: '۶ (أ)',
+    number: '6 (أ)',
     group: 'maadi',
     title: 'ماضی قریب منفی معروف',
     note: 'درسی اصطلاح کے مطابق «قَدْ مَا» کے ساتھ ماضی قریب منفی۔',
@@ -434,7 +434,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.maadiPassive14) {
     tables.push({
       id: 'maadi_qareeb_neg_pass',
-      number: '۶ (ب)',
+      number: '6 (ب)',
       group: 'maadi',
       title: 'ماضی قریب منفی مجہول',
       forms: map14(spec.maadiPassive14, 'قَدْ مَا'),
@@ -443,7 +443,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'maadi_baeed_pos_act',
-    number: '۷ (أ)',
+    number: '7 (أ)',
     group: 'maadi',
     title: 'ماضی بعید مثبت معروف',
     forms: mapPair14(KAANA_14, spec.maadiActive14),
@@ -452,7 +452,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.maadiPassive14) {
     tables.push({
       id: 'maadi_baeed_pos_pass',
-      number: '۷ (ب)',
+      number: '7 (ب)',
       group: 'maadi',
       title: 'ماضی بعید مثبت مجہول',
       forms: mapPair14(KAANA_14, spec.maadiPassive14),
@@ -461,7 +461,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'maadi_baeed_neg_act',
-    number: '۸ (أ)',
+    number: '8 (أ)',
     group: 'maadi',
     title: 'ماضی بعید منفی معروف',
     forms: mapPair14(KAANA_14, spec.maadiActive14, 'مَا'),
@@ -470,7 +470,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.maadiPassive14) {
     tables.push({
       id: 'maadi_baeed_neg_pass',
-      number: '۸ (ب)',
+      number: '8 (ب)',
       group: 'maadi',
       title: 'ماضی بعید منفی مجہول',
       forms: mapPair14(KAANA_14, spec.maadiPassive14, 'مَا'),
@@ -479,7 +479,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'maadi_istimrari_pos_act',
-    number: '۹ (أ)',
+    number: '9 (أ)',
     group: 'maadi',
     title: 'ماضی استمراری مثبت معروف',
     forms: mapPair14(KAANA_14, spec.mudariActive14),
@@ -488,7 +488,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.mudariPassive14) {
     tables.push({
       id: 'maadi_istimrari_pos_pass',
-      number: '۹ (ب)',
+      number: '9 (ب)',
       group: 'maadi',
       title: 'ماضی استمراری مثبت مجہول',
       forms: mapPair14(KAANA_14, spec.mudariPassive14),
@@ -497,7 +497,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'maadi_istimrari_neg_act',
-    number: '۱۰ (أ)',
+    number: '10 (أ)',
     group: 'maadi',
     title: 'ماضی استمراری منفی معروف',
     forms: mapPair14(KAANA_14, spec.mudariActive14, 'مَا'),
@@ -506,7 +506,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.mudariPassive14) {
     tables.push({
       id: 'maadi_istimrari_neg_pass',
-      number: '۱۰ (ب)',
+      number: '10 (ب)',
       group: 'maadi',
       title: 'ماضی استمراری منفی مجہول',
       forms: mapPair14(KAANA_14, spec.mudariPassive14, 'مَا'),
@@ -515,7 +515,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'maadi_ihtimali_pos_act',
-    number: '۱۱ (أ)',
+    number: '11 (أ)',
     group: 'maadi',
     title: 'ماضی احتمالی مثبت معروف',
     forms: map14(spec.maadiActive14, 'لَعَلَّمَا'),
@@ -524,7 +524,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.maadiPassive14) {
     tables.push({
       id: 'maadi_ihtimali_pos_pass',
-      number: '۱۱ (ب)',
+      number: '11 (ب)',
       group: 'maadi',
       title: 'ماضی احتمالی مثبت مجہول',
       forms: map14(spec.maadiPassive14, 'لَعَلَّمَا'),
@@ -533,7 +533,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'maadi_ihtimali_neg_act',
-    number: '۱۲ (أ)',
+    number: '12 (أ)',
     group: 'maadi',
     title: 'ماضی احتمالی منفی معروف',
     forms: map14(spec.maadiActive14, 'لَعَلَّمَا مَا'),
@@ -542,7 +542,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.maadiPassive14) {
     tables.push({
       id: 'maadi_ihtimali_neg_pass',
-      number: '۱۲ (ب)',
+      number: '12 (ب)',
       group: 'maadi',
       title: 'ماضی احتمالی منفی مجہول',
       forms: map14(spec.maadiPassive14, 'لَعَلَّمَا مَا'),
@@ -551,7 +551,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'maadi_tamannai_pos_act',
-    number: '۱۳ (أ)',
+    number: '13 (أ)',
     group: 'maadi',
     title: 'ماضی تمنائی مثبت معروف',
     forms: map14(spec.maadiActive14, 'لَيْتَمَا'),
@@ -560,7 +560,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.maadiPassive14) {
     tables.push({
       id: 'maadi_tamannai_pos_pass',
-      number: '۱۳ (ب)',
+      number: '13 (ب)',
       group: 'maadi',
       title: 'ماضی تمنائی مثبت مجہول',
       forms: map14(spec.maadiPassive14, 'لَيْتَمَا'),
@@ -569,7 +569,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'maadi_tamannai_neg_act',
-    number: '۱۴ (أ)',
+    number: '14 (أ)',
     group: 'maadi',
     title: 'ماضی تمنائی منفی معروف',
     forms: map14(spec.maadiActive14, 'لَيْتَمَا مَا'),
@@ -578,7 +578,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.maadiPassive14) {
     tables.push({
       id: 'maadi_tamannai_neg_pass',
-      number: '۱۴ (ب)',
+      number: '14 (ب)',
       group: 'maadi',
       title: 'ماضی تمنائی منفی مجہول',
       forms: map14(spec.maadiPassive14, 'لَيْتَمَا مَا'),
@@ -588,7 +588,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   // ——— 15..25: مضارع کی گردانیں ———
   tables.push({
     id: 'mudari_pos_act',
-    number: '۱۵',
+    number: '15',
     group: 'mudari',
     title: 'مضارع مثبت معروف',
     forms: map14(spec.mudariActive14, '', spec.meaning),
@@ -597,7 +597,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.mudariPassive14) {
     tables.push({
       id: 'mudari_pos_pass',
-      number: '۱۶',
+      number: '16',
       group: 'mudari',
       title: 'مضارع مثبت مجہول',
       forms: map14(spec.mudariPassive14),
@@ -606,7 +606,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'mudari_neg_act',
-    number: '۱۷',
+    number: '17',
     group: 'mudari',
     title: 'مضارع منفی معروف',
     forms: map14(spec.mudariActive14, 'لَا'),
@@ -615,7 +615,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.mudariPassive14) {
     tables.push({
       id: 'mudari_neg_pass',
-      number: '۱۸',
+      number: '18',
       group: 'mudari',
       title: 'مضارع منفی مجہول',
       forms: map14(spec.mudariPassive14, 'لَا'),
@@ -624,7 +624,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'nafi_jahd_act',
-    number: '۱۹',
+    number: '19',
     group: 'mudari',
     title: 'نفی جحد بلم جازمہ معروف',
     forms: map14(spec.mudariJazmActive14, 'لَمْ'),
@@ -633,7 +633,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.mudariJazmPassive14) {
     tables.push({
       id: 'nafi_jahd_pass',
-      number: '۲۰',
+      number: '20',
       group: 'mudari',
       title: 'نفی جحد بلم جازمہ مجہول',
       forms: map14(spec.mudariJazmPassive14, 'لَمْ'),
@@ -642,7 +642,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'nafi_takeed_act',
-    number: '۲۱',
+    number: '21',
     group: 'mudari',
     title: 'نفی تاکید بلن ناصبہ معروف',
     forms: map14(spec.mudariNasbActive14, 'لَنْ'),
@@ -651,7 +651,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.mudariNasbPassive14) {
     tables.push({
       id: 'nafi_takeed_pass',
-      number: '۲۲',
+      number: '22',
       group: 'mudari',
       title: 'نفی تاکید بلن ناصبہ مجہول',
       forms: map14(spec.mudariNasbPassive14, 'لَنْ'),
@@ -660,7 +660,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'lam_thaqeel_act',
-    number: '۲۳',
+    number: '23',
     group: 'mudari',
     title: 'لام تاکید با نون تاکید ثقیلہ معروف',
     forms: map14(spec.mudariThaqeelActive14),
@@ -669,7 +669,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.mudariThaqeelPassive14) {
     tables.push({
       id: 'lam_thaqeel_pass',
-      number: '۲۴',
+      number: '24',
       group: 'mudari',
       title: 'لام تاکید با نون تاکید ثقیلہ مجہول',
       forms: map14(spec.mudariThaqeelPassive14),
@@ -679,20 +679,20 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   const khafeefLabels = KHAFIYAH_8_INDICES.map((i) => SEEGHA_14_LABELS[i]);
   tables.push({
     id: 'lam_khafeef_act',
-    number: '۲۵ (أ)',
+    number: '25 (أ)',
     group: 'mudari',
     title: 'لام تاکید با نون تاکید خفیفہ معروف',
-    note: 'نونِ خفیفہ تثنیہ اور جمع مؤنث کے ساتھ نہیں آتا، اس لیے درست ۸ صیغے دیے گئے ہیں۔',
+    note: 'نونِ خفیفہ تثنیہ اور جمع مؤنث کے ساتھ نہیں آتا، اس لیے درست 8 صیغے دیے گئے ہیں۔',
     forms: map8(spec.mudariKhafeefActive8, khafeefLabels),
   });
 
   if (spec.mudariKhafeefPassive8) {
     tables.push({
       id: 'lam_khafeef_pass',
-      number: '۲۵ (ب)',
+      number: '25 (ب)',
       group: 'mudari',
       title: 'لام تاکید با نون تاکید خفیفہ مجہول',
-      note: 'نونِ خفیفہ کے درست ۸ صیغے۔',
+      note: 'نونِ خفیفہ کے درست 8 صیغے۔',
       forms: map8(spec.mudariKhafeefPassive8, khafeefLabels),
     });
   }
@@ -700,9 +700,9 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   // ——— 26..33: امر و نہی کی گردانیں ———
   tables.push({
     id: 'amr_hadir_act',
-    number: '۲۶',
+    number: '26',
     group: 'amr_nahi',
-    title: 'امر حاضر معروف (۶ صیغے)',
+    title: 'امر حاضر معروف (6 صیغے)',
     forms: spec.amrHadirActive6.map((arabic, i) => ({
       arabic,
       label: AMR_HADIR_6_LABELS[i],
@@ -713,9 +713,9 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.amrHadirPassive6) {
     tables.push({
       id: 'amr_hadir_pass',
-      number: '۲۷',
+      number: '27',
       group: 'amr_nahi',
-      title: 'امر حاضر مجہول (۶ صیغے)',
+      title: 'امر حاضر مجہول (6 صیغے)',
       forms: spec.amrHadirPassive6.map((arabic, i) => ({
         arabic,
         label: AMR_HADIR_6_LABELS[i],
@@ -727,9 +727,9 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   const ghaibMutIndices = [0, 1, 2, 3, 4, 5, 12, 13];
   tables.push({
     id: 'amr_ghaib_act',
-    number: '۲۸',
+    number: '28',
     group: 'amr_nahi',
-    title: 'امر غائب و متکلم معروف (۸ صیغے)',
+    title: 'امر غائب و متکلم معروف (8 صیغے)',
     forms: ghaibMutIndices.map((idx, i) => ({
       arabic: `لِ${spec.mudariJazmActive14[idx]}`,
       label: GHAIB_MUTAKALLIM_8_LABELS[i],
@@ -740,9 +740,9 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.mudariJazmPassive14) {
     tables.push({
       id: 'amr_ghaib_pass',
-      number: '۲۹',
+      number: '29',
       group: 'amr_nahi',
-      title: 'امر غائب و متکلم مجہول (۸ صیغے)',
+      title: 'امر غائب و متکلم مجہول (8 صیغے)',
       forms: ghaibMutIndices.map((idx, i) => ({
         arabic: `لِ${spec.mudariJazmPassive14![idx]}`,
         label: GHAIB_MUTAKALLIM_8_LABELS[i],
@@ -753,9 +753,9 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'amr_thaqeel_6',
-    number: '۳۰',
+    number: '30',
     group: 'amr_nahi',
-    title: 'امر حاضر با نون تاکید ثقیلہ (۶ صیغے)',
+    title: 'امر حاضر با نون تاکید ثقیلہ (6 صیغے)',
     forms: spec.amrThaqeelHadir6.map((arabic, i) => ({
       arabic,
       label: AMR_HADIR_6_LABELS[i],
@@ -765,10 +765,10 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'amr_khafeef_3',
-    number: '۳۱',
+    number: '31',
     group: 'amr_nahi',
-    title: 'امر حاضر با نون تاکید خفیفہ (۳ صیغے)',
-    note: 'تثنیہ اور جمع مؤنث پر نونِ خفیفہ داخل نہیں ہوتا، اس لیے امر حاضر کے ۳ صیغے دیے گئے ہیں۔',
+    title: 'امر حاضر با نون تاکید خفیفہ (3 صیغے)',
+    note: 'تثنیہ اور جمع مؤنث پر نونِ خفیفہ داخل نہیں ہوتا، اس لیے امر حاضر کے 3 صیغے دیے گئے ہیں۔',
     forms: spec.amrKhafeefHadir3.map((arabic, i) => ({
       arabic,
       label: ['واحد مذکر حاضر', 'جمع مذکر حاضر', 'واحد مؤنث حاضر'][i],
@@ -778,7 +778,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'nahi_act',
-    number: '۳۲',
+    number: '32',
     group: 'amr_nahi',
     title: 'فعل مضارع نہی معروف',
     forms: map14(spec.mudariJazmActive14, 'لَا'),
@@ -787,7 +787,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.mudariJazmPassive14) {
     tables.push({
       id: 'nahi_pass',
-      number: '۳۳',
+      number: '33',
       group: 'amr_nahi',
       title: 'فعل مضارع نہی مجہول',
       forms: map14(spec.mudariJazmPassive14, 'لَا'),
@@ -798,7 +798,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.sifatMushabbaha6) {
     tables.push({
       id: 'sifat_mushabbaha',
-      number: '۳۶',
+      number: '36',
       group: 'mushtaq',
       title: 'صفت مشبہہ (اسم فاعل نہیں)',
       note:
@@ -813,7 +813,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   } else if (spec.ismFail6) {
     tables.push({
       id: 'ism_fail',
-      number: '۳۴',
+      number: '34',
       group: 'mushtaq',
       title: 'اسم فاعل — مکمل گردان',
       note: spec.ismFailNote,
@@ -828,7 +828,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   if (spec.ismMafool6) {
     tables.push({
       id: 'ism_mafool',
-      number: '۳۵',
+      number: '35',
       group: 'mushtaq',
       title: 'اسم مفعول — مکمل گردان',
       note: spec.ismMafoolNote,
@@ -841,7 +841,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
   } else if (!hasPassive && spec.ismMafoolNote) {
     tables.push({
       id: 'ism_mafool',
-      number: '۳۵',
+      number: '35',
       group: 'mushtaq',
       title: 'اسم مفعول',
       note: spec.ismMafoolNote,
@@ -851,7 +851,7 @@ export function buildTayseerTables(spec: TayseerVerbSpec): TayseerTable[] {
 
   tables.push({
     id: 'masdar',
-    number: '۳۷',
+    number: '37',
     group: 'mushtaq',
     title: 'مصدر',
     forms: [{ arabic: spec.masdar, label: 'مصدر', meaningHint: spec.meaning }],

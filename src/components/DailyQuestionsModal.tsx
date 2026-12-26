@@ -54,7 +54,7 @@ export function DailyQuestionsModal({
         <div className="text-center space-y-1 pt-1">
           <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-[#A67C2E] dark:text-[#E5BC5E]">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>روزانہ ۵ نئے سوالات · ہفتہ وار نمایاں طالب علم مقابلہ</span>
+            <span>روزانہ 5 نئے سوالات · ہفتہ وار نمایاں طالب علم مقابلہ</span>
           </div>
           <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#0F3D34] dark:text-[#F2D58C] py-0.5">
             آج کے سوالات

@@ -33,7 +33,7 @@ export function GlobalSearchModal({
   const allItems = useMemo<SearchHit[]>(() => {
     const folders: SearchHit[] = [
       { id: 'f-guide', type: 'folder', title: 'استعمال کا طریقہ', subtitle: 'فولڈر', action: () => onNavigate('guide') },
-      { id: 'f-levels', type: 'folder', title: '۵ درجات', subtitle: 'اسباق و امتحانات', action: () => onNavigate('levels') },
+      { id: 'f-levels', type: 'folder', title: '5 درجات', subtitle: 'اسباق و امتحانات', action: () => onNavigate('levels') },
       { id: 'f-gardans', type: 'folder', title: 'گردانیں', subtitle: 'تيسير أبواب الصرف', action: () => onNavigate('gardans') },
       { id: 'f-ijra', type: 'folder', title: 'اجراء', subtitle: 'صیغہ پہچان مشق', action: () => onNavigate('ijra') },
       { id: 'f-quiz', type: 'folder', title: 'کوئز', subtitle: 'سوالات و کوائن', action: () => onNavigate('quiz') },

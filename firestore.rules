@@ -914,5 +914,42 @@ service cloud.firestore {
         );
       allow delete: if isTeacher() && isValidWeeklyScoreId(scoreId);
     }
+
+    // ------------------------------------------------------------------
+    // 16. appConfig/{configId} — Teacher-Managed File Search Store Pointer
+    // ------------------------------------------------------------------
+    function isValidFileSearchConfig(data) {
+      return data.keys().hasAll([
+        'storeName', 'bookTitle', 'fileName', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'storeName', 'bookTitle', 'fileName', 'updatedBy', 'updatedAt'
+      ]) &&
+      isSafeString(data.storeName, 18, 160) &&
+      data.storeName.matches('^fileSearchStores\\/[a-zA-Z0-9_\\-]+$') &&
+      isSafeString(data.bookTitle, 1, 120) &&
+      isSafeString(data.fileName, 1, 180) &&
+      isValidId(data.updatedBy) &&
+      data.updatedAt is timestamp;
+    }
+
+    match /appConfig/{configId} {
+      allow get: if configId == 'fileSearch';
+      allow list: if false;
+      allow create: if isTeacher() &&
+        configId == 'fileSearch' &&
+        isValidFileSearchConfig(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isTeacher() &&
+        configId == 'fileSearch' &&
+        isValidFileSearchConfig(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'storeName', 'bookTitle', 'fileName', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isTeacher() && configId == 'fileSearch';
+    }
   }
 }

@@ -295,7 +295,7 @@ export function TeacherFeaturedPanel({
               نمایاں طالب علم کی نامزدگی اور ہفتہ وار پہلی پوزیشن
             </h2>
             <p className="text-xs sm:text-sm text-[#F5E4BE]/95 leading-[1.95] max-w-2xl">
-              مکمل فہرست صرف آپ کو یہاں نظر آتی ہے۔ دیگر تمام طلباء کو صرف وہی نام دکھائی دیتے ہیں جنہیں آپ نامزد کریں۔ ہوم ڈسپلے پر یہ نام ہفتہ اور اتوار (۲ دن) خودکار نظر آتے ہیں، اور «نمایاں طالب علم» فولڈر میں پہلی پوزیشن والے طالب علم کا نام خوبصورت انداز میں نمایاں رہتا ہے۔
+              مکمل فہرست صرف آپ کو یہاں نظر آتی ہے۔ دیگر تمام طلباء کو صرف وہی نام دکھائی دیتے ہیں جنہیں آپ نامزد کریں۔ ہوم ڈسپلے پر یہ نام ہفتہ اور اتوار (2 دن) خودکار نظر آتے ہیں، اور «نمایاں طالب علم» فولڈر میں پہلی پوزیشن والے طالب علم کا نام خوبصورت انداز میں نمایاں رہتا ہے۔
             </p>
           </div>
           <div
@@ -356,7 +356,7 @@ export function TeacherFeaturedPanel({
 
         {sortedFeatured.length === 0 ? (
           <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-8 text-center text-sm text-[#525E59] dark:text-[#C5D1CC]">
-            ابھی کوئی طالب علم نامزد نہیں ہے۔ نیچے مکمل فہرست سے «پوزیشن ۱» یا «نامزد کریں» دبائیں تاکہ وہ «نمایاں طالب علم» فولڈر اور ہفتہ / اتوار کے ڈسپلے پر ظاہر ہو۔
+            ابھی کوئی طالب علم نامزد نہیں ہے۔ نیچے مکمل فہرست سے «پوزیشن 1» یا «نامزد کریں» دبائیں تاکہ وہ «نمایاں طالب علم» فولڈر اور ہفتہ / اتوار کے ڈسپلے پر ظاہر ہو۔
           </div>
         ) : (
           <div className="space-y-3">
@@ -430,7 +430,7 @@ export function TeacherFeaturedPanel({
                 <tr className="bg-[#EFECE4] dark:bg-[#192A26] border-b border-[#DED9CC] dark:border-[#243B35]">
                   <th className="py-3 px-4 text-right font-semibold">درجہ</th>
                   <th className="py-3 px-4 text-right font-semibold">طالب علم</th>
-                  <th className="py-3 px-4 text-right font-semibold">ہفتہ وار کوائن (۷ دن)</th>
+                  <th className="py-3 px-4 text-right font-semibold">ہفتہ وار کوائن (7 دن)</th>
                   <th className="py-3 px-4 text-right font-semibold">علمی مقام</th>
                   <th className="py-3 px-4 text-right font-semibold">مکمل اسباق</th>
                   <th className="py-3 px-4 text-right font-semibold">مہریں</th>

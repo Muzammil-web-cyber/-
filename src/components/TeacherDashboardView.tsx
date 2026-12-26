@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Award,
+  BookOpen,
   Camera,
   CheckCircle2,
   Eye,
@@ -30,9 +31,11 @@ import {
   fetchWeeklyDailyQuizAttemptsForTeacher,
   gradeSubmission,
   reviewCertificateRequest,
+  saveFileSearchConfig,
   sendDirectTeacherMessage,
   syncWeeklyDailyScoresForTeacher,
 } from '../lib/firestoreService';
+import { auth } from '../lib/firebase';
 import { getWeeklyCutoffDateKey, getWeekStartDateKey } from '../lib/dailyQuestions';
 import { getRankForLights } from '../lib/ranks';
 import { formatTimestampUrdu } from '../lib/speech';
@@ -97,6 +100,72 @@ export function TeacherDashboardView({
   const [msgSending, setMsgSending] = useState(false);
   const [msgStatus, setMsgStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
+  // One-time Sarf Bhutral File Search upload (teacher only)
+  const bookFileInputRef = useRef<HTMLInputElement>(null);
+  const [bookUploading, setBookUploading] = useState(false);
+  const [bookStatus, setBookStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const handleBookFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !user || !isTeacher || bookUploading) return;
+
+    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      setBookStatus({ type: 'err', text: 'صرف PDF فائل منتخب کریں۔' });
+      return;
+    }
+
+    setBookUploading(true);
+    setBookStatus(null);
+    try {
+      const idToken = await auth.currentUser?.getIdToken(true);
+      if (!idToken) {
+        setBookStatus({ type: 'err', text: 'دوبارہ لاگ ان کر کے کوشش کریں۔' });
+        return;
+      }
+
+      const res = await fetch('/api/gemini/upload-book', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          'Content-Type': 'application/pdf',
+          'X-File-Name': encodeURIComponent(file.name),
+        },
+        body: file,
+      });
+
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await res.json() : null;
+
+      if (!res.ok || !data?.storeName) {
+        setBookStatus({
+          type: 'err',
+          text: data?.error || `کتاب شامل نہیں ہو سکی (کوڈ: ${res.status})۔`,
+        });
+        return;
+      }
+
+      await saveFileSearchConfig({
+        storeName: String(data.storeName),
+        bookTitle: String(data.bookTitle || 'مترجم صرف بھترال'),
+        fileName: String(data.fileName || file.name),
+        teacherUid: user.uid,
+      });
+
+      setBookStatus({
+        type: 'ok',
+        text: 'کتاب «مترجم صرف بھترال» کامیابی سے شامل اور محفوظ کر دی گئی ہے۔',
+      });
+    } catch {
+      setBookStatus({
+        type: 'err',
+        text: 'کتاب اپلوڈ کرنے میں مسئلہ پیش آیا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔',
+      });
+    } finally {
+      setBookUploading(false);
+    }
+  };
+
   const getStudentCurrentLevel = (completed: string[] = []): string => {
     for (let i = 0; i < CURRICULUM_STAGES.length; i++) {
       const stage = CURRICULUM_STAGES[i];
@@ -111,7 +180,7 @@ export function TeacherDashboardView({
         }
       }
     }
-    return 'مکمل (۵/۵)';
+    return 'مکمل (5/5)';
   };
 
   const handleSendDirectMessage = async () => {
@@ -331,6 +400,22 @@ export function TeacherDashboardView({
             <FileText className="w-3.5 h-3.5" />
             <span>ٹیسٹ / نیا ٹیسٹ بنائیں</span>
           </button>
+          <input
+            ref={bookFileInputRef}
+            type="file"
+            accept="application/pdf"
+            onChange={handleBookFileSelected}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => bookFileInputRef.current?.click()}
+            disabled={bookUploading}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white rounded-lg transition-colors cursor-pointer"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>{bookUploading ? 'کتاب اپلوڈ ہو رہی ہے...' : 'صرف بھترال کتاب شامل کریں'}</span>
+          </button>
           <button
             onClick={loadData}
             disabled={loading}
@@ -341,6 +426,18 @@ export function TeacherDashboardView({
           </button>
         </div>
       </div>
+
+      {bookStatus && (
+        <div
+          className={`p-3.5 rounded-lg border text-xs sm:text-sm font-semibold ${
+            bookStatus.type === 'ok'
+              ? 'bg-[#E7F0ED] border-[#0F3D34]/25 text-[#0F3D34]'
+              : 'bg-[#FAF0F0] border-[#9A3434]/30 text-[#9A3434]'
+          }`}
+        >
+          {bookStatus.text}
+        </div>
+      )}
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
@@ -1162,7 +1259,7 @@ function TeacherSubmissionCard({
       <div className="pt-4 border-t border-[#EFECE4] space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="flex items-center gap-2 shrink-0">
-            <label className="text-xs font-semibold text-[#1A211F]">نمبر (از ۱۰):</label>
+            <label className="text-xs font-semibold text-[#1A211F]">نمبر (از 10):</label>
             <input
               type="range"
               min={0}

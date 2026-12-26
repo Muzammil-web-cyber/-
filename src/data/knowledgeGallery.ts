@@ -102,7 +102,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 11,
     image: '/src/assets/images/hero_sarf_calligraphy_1797782042063.jpg',
-    alt: 'علم الصرف قاعده ۱',
+    alt: 'علم الصرف قاعده 1',
     category: 'قواعدِ صرف',
     arabic: 'الصَّرْفُ أُمُّ الْعُلُومِ وَالنَّحْوُ أَبُوهَا',
     urdu: 'علم الصرف تمام علوم کی ماں ہے اور نحو اس کا باپ ہے۔',
@@ -111,7 +111,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 12,
     image: '/src/assets/images/knowledge_quran_light_1797852836292.jpg',
-    alt: 'علم الصرف قاعده ۲',
+    alt: 'علم الصرف قاعده 2',
     category: 'قواعدِ صرف',
     arabic: 'الْفِعْلُ الثَّلَاثِيِّ الْمُجَرَّدِ لَهُ سِتَّةُ أَبْوَابٍ',
     urdu: 'ثلاثی مجرد کے کل چھ ابواب ہیں۔',
@@ -120,7 +120,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 13,
     image: '/src/assets/images/knowledge_brass_lantern_1797852836432.jpg',
-    alt: 'علم الصرف قاعده ۳',
+    alt: 'علم الصرف قاعده 3',
     category: 'قواعدِ صرف',
     arabic: 'أَبْوَابُ الثَّلَاثِيِّ الْمَزِيدِ فِيهِ اثْنَا عَشَرَ بَابًا',
     urdu: 'ثلاثی مزید فیہ کے بارہ ابواب ہیں۔',
@@ -129,7 +129,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 14,
     image: '/src/assets/images/knowledge_reed_qalam_1797852837894.jpg',
-    alt: 'علم الصرف قاعده ۴',
+    alt: 'علم الصرف قاعده 4',
     category: 'قواعدِ صرف',
     arabic: 'الْبِْنَاءُ الصَّحِيحُ مَا خَلَا عَنْ حُرُوفِ الْعِلَّةِ',
     urdu: 'صحیح فعل وہ ہے جس کے حروف اصلیہ میں کوئی حرف علت نہ ہو۔',
@@ -138,7 +138,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 15,
     image: '/src/assets/images/library_abwab_banner_1797782043563.jpg',
-    alt: 'علم الصرف قاعده ۵',
+    alt: 'علم الصرف قاعده 5',
     category: 'قواعدِ صرف',
     arabic: 'حُرُوفُ الْعِلَّةِ ثَلَاثَةٌ: الْأَالِفُ وَالْوَاوُ وَالْيَاءُ',
     urdu: 'حروفِ علت تین ہیں: الف، واو اور یاء۔',
@@ -147,7 +147,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 16,
     image: '/src/assets/images/knowledge_mosque_courtyard_1797852837575.jpg',
-    alt: 'حدیث نبوی ﷺ ۶',
+    alt: 'حدیث نبوی ﷺ 6',
     category: 'حدیثِ نبوی ﷺ',
     arabic: 'الدِّينُ النَّصِيحَةُ',
     urdu: 'دين خیر خواہی کا نام ہے۔',
@@ -156,7 +156,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 17,
     image: '/src/assets/images/notebook_register_guide_1797782043694.jpg',
-    alt: 'حدیث نبوی ﷺ ۷',
+    alt: 'حدیث نبوی ﷺ 7',
     category: 'حدیثِ نبوی ﷺ',
     arabic: 'الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ',
     urdu: 'سچا مسلمان وہ ہے جس کی زبان اور ہاتھ سے دوسرے مسلمان محفوظ رہیں۔',
@@ -165,7 +165,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 18,
     image: '/src/assets/images/knowledge_library_domes_1797852837923.jpg',
-    alt: 'حدیث نبوی ﷺ ۸',
+    alt: 'حدیث نبوی ﷺ 8',
     category: 'حدیثِ نبوی ﷺ',
     arabic: 'لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ',
     urdu: 'تم میں سے کوئی اس وقت تک کامل مومن نہیں ہو سکتا جب تک اپنے بھائی کے لیے بھی وہی پسند نہ کرے جو اپنے لیے پسند کرتا ہے۔',
@@ -174,7 +174,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 19,
     image: '/src/assets/images/seal_scholarly_emblem_1797782043697.jpg',
-    alt: 'حدیث نبوی ﷺ ۹',
+    alt: 'حدیث نبوی ﷺ 9',
     category: 'حدیثِ نبوی ﷺ',
     arabic: 'تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ',
     urdu: 'اپنے بھائی کے سامنے مسکرانا بھی صدقہ ہے۔',
@@ -183,7 +183,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 20,
     image: '/src/assets/images/knowledge_garden_fountain_1797852839100.jpg',
-    alt: 'حدیث نبوی ﷺ ۱۰',
+    alt: 'حدیث نبوی ﷺ 10',
     category: 'حدیثِ نبوی ﷺ',
     arabic: 'الطُّهُورُ شَطْرُ الْإِيمَانِ',
     urdu: 'پاکیزگی آدھا ایمان ہے۔',
@@ -192,7 +192,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 21,
     image: '/src/assets/images/hero_sarf_calligraphy_1797782042063.jpg',
-    alt: 'قاعدہ صرف ۲۱',
+    alt: 'قاعدہ صرف 21',
     category: 'قواعدِ صرف',
     arabic: 'الْمِثَالُ مَا كَانَ فَاؤُهُ حَرْفَ عِلَّةٍ',
     urdu: 'فعل مثال وہ ہے جس کا فاء کلمہ حرفِ علت ہو۔',
@@ -201,7 +201,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 22,
     image: '/src/assets/images/knowledge_quran_light_1797852836292.jpg',
-    alt: 'قاعدہ صرف ۲۲',
+    alt: 'قاعدہ صرف 22',
     category: 'قواعدِ صرف',
     arabic: 'الْأَجْوَفُ مَا كَانَ عَيْنُهُ حَرْفَ عِلَّةٍ',
     urdu: 'فعل اجوف وہ ہے جس کا عینہ کلمہ حرفِ علت ہو۔',
@@ -210,7 +210,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 23,
     image: '/src/assets/images/knowledge_brass_lantern_1797852836432.jpg',
-    alt: 'قاعدہ صرف ۲۳',
+    alt: 'قاعدہ صرف 23',
     category: 'قواعدِ صرف',
     arabic: 'النَّاقِصُ مَا كَانَ لَامُهُ حَرْفَ عِلَّةٍ',
     urdu: 'فعل ناقص وہ ہے جس کا لام کلمہ حرفِ علت ہو۔',
@@ -219,7 +219,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 24,
     image: '/src/assets/images/knowledge_reed_qalam_1797852837894.jpg',
-    alt: 'قاعدہ صرف ۲۴',
+    alt: 'قاعدہ صرف 24',
     category: 'قواعدِ صرف',
     arabic: 'اللَّفِيفُ مَا كَانَ فِيهِ حَرْفَانِ مِنْ حُرُوفِ الْعِلَّةِ',
     urdu: 'فعل لفیف وہ ہے جس میں دو حروفِ علت ہوں۔',
@@ -228,7 +228,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 25,
     image: '/src/assets/images/library_abwab_banner_1797782043563.jpg',
-    alt: 'قاعدہ صرف ۲۵',
+    alt: 'قاعدہ صرف 25',
     category: 'قواعدِ صرف',
     arabic: 'الْمُضَاعَفُ مَا كَانَتْ عَيْنُهُ وَلَامُهُ مِنْ جِنْسٍ وَاحِدٍ',
     urdu: 'فعل مضافع وہ ہے جس کا عینہ اور لام کلمہ ایک جنس سے ہو۔',
@@ -237,7 +237,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 26,
     image: '/src/assets/images/knowledge_mosque_courtyard_1797852837575.jpg',
-    alt: 'قاعدہ صرف ۲۶',
+    alt: 'قاعدہ صرف 26',
     category: 'قواعدِ صرف',
     arabic: 'الْمَهْمُوزُ مَا كَانَ أَحَدُ أُصُولِهِ هَمْزَةً',
     urdu: 'فعل مہموز وہ ہے جس کے حروفِ اصلیہ میں کوئی حمزہ ہو۔',
@@ -246,7 +246,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 27,
     image: '/src/assets/images/notebook_register_guide_1797782043694.jpg',
-    alt: 'قاعدہ صرف ۲۷',
+    alt: 'قاعدہ صرف 27',
     category: 'قواعدِ صرف',
     arabic: 'التَّعْلِيلُ قَلْبُ حَرْفِ الْعِلَّةِ أَوْ حَذْفُهُ أَوْ إِسْكَانُهُ',
     urdu: 'تعلیل کا مطلب ہے حرفِ علت کوقلب کرنا، حذف کرنا یا ساکن کرنا۔',
@@ -255,7 +255,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 28,
     image: '/src/assets/images/knowledge_library_domes_1797852837923.jpg',
-    alt: 'قاعدہ صرف ۲۸',
+    alt: 'قاعدہ صرف 28',
     category: 'قواعدِ صرف',
     arabic: 'إِذَا تَحَرَّكَ الْوَاوُ وَانْفَتَحَ مَا قَبْلَهَا قُلِبَتْ أَلِفًا',
     urdu: 'جب واو متحرک ہو اور اس کا ماقبل مفتوح ہو تو وہ الف سے بدل جاتی ہے۔',
@@ -264,7 +264,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 29,
     image: '/src/assets/images/seal_scholarly_emblem_1797782043697.jpg',
-    alt: 'قاعدہ صرف ۲۹',
+    alt: 'قاعدہ صرف 29',
     category: 'قواعدِ صرف',
     arabic: 'إِذَا اجْتَمَعَ السَّاكِنَانِ حُذِفَ الْأَوَّلُ مِنْهُمَا',
     urdu: 'جب دو ساکن جمع ہو جائیں تو پہلا ساکن حذف کر دیا جاتا ہے۔',
@@ -273,7 +273,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 30,
     image: '/src/assets/images/knowledge_garden_fountain_1797852839100.jpg',
-    alt: 'قاعدہ صرف ۳۰',
+    alt: 'قاعدہ صرف 30',
     category: 'قواعدِ صرف',
     arabic: 'الْإِدْغَامُ إِدْخَالُ حَرْفٍ فِي حَرْفٍ آخَرَ',
     urdu: 'ادغام کا مطلب ہے ایک حرف کو دوسرے حرف میں داخل کر دینا۔',
@@ -282,7 +282,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 31,
     image: '/src/assets/images/hero_sarf_calligraphy_1797782042063.jpg',
-    alt: 'قرآن مجید ۳۱',
+    alt: 'قرآن مجید 31',
     category: 'قرآنِ مجید',
     arabic: 'إِنَّا أَنْزَلْنَاهُ قُرْآنًا عَرَبِيًّا لَعَلَّكُمْ تَعْقِلُونَ',
     urdu: 'بے شک ہم نے اسے عربی قرآن کی صورت میں نازل فرمایا تاکہ تم عقل سے کام لو۔',
@@ -291,7 +291,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 32,
     image: '/src/assets/images/knowledge_quran_light_1797852836292.jpg',
-    alt: 'قرآن مجید ۳۲',
+    alt: 'قرآن مجید 32',
     category: 'قرآنِ مجید',
     arabic: 'وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِنْ مُدَّكِرٍ',
     urdu: 'اور یقیناً ہم نے قرآن کو سمجھنے کے لیے آسان کر دیا ہے، تو کیا کوئی ہے جو نصیحت حاصل کرے؟',
@@ -300,7 +300,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 33,
     image: '/src/assets/images/knowledge_brass_lantern_1797852836432.jpg',
-    alt: 'قرآن مجید ۳۳',
+    alt: 'قرآن مجید 33',
     category: 'قرآنِ مجید',
     arabic: 'هَذَا بَيَانٌ لِلنَّاسِ وَهُدًى وَمَوْعِظَةٌ لِلْمُتَّقِينَ',
     urdu: 'یہ لوگوں کے لیے واضح بیان ہے اور پرہیزگاروں کے لیے ہدایت و نصیحت ہے۔',
@@ -309,7 +309,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 34,
     image: '/src/assets/images/knowledge_reed_qalam_1797852837894.jpg',
-    alt: 'قرآن مجید ۳۴',
+    alt: 'قرآن مجید 34',
     category: 'قرآنِ مجید',
     arabic: 'وَقُلْ رَبِّ زِدْنِي عِلْمًا',
     urdu: 'اور عرض کیجیے: اے میرے رب! میرے علم میں مزید برکت عطا فرما۔',
@@ -318,7 +318,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 35,
     image: '/src/assets/images/library_abwab_banner_1797782043563.jpg',
-    alt: 'قرآن مجید ۳۵',
+    alt: 'قرآن مجید 35',
     category: 'قرآنِ مجید',
     arabic: 'يَأُيُّهَا الَّذِينَ آمَنُوا اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ',
     urdu: 'اے ایمان والو! صبر اور نماز کے ذریعے مدد چاہو۔',
@@ -327,7 +327,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 36,
     image: '/src/assets/images/knowledge_mosque_courtyard_1797852837575.jpg',
-    alt: 'حدیث نبوی ﷺ ۳۶',
+    alt: 'حدیث نبوی ﷺ 36',
     category: 'حدیثِ نبوی ﷺ',
     arabic: 'الدُّعَاءُ هُوَ الْعِبَادَةُ',
     urdu: 'دعا ہی اصل عبادت ہے۔',
@@ -336,7 +336,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 37,
     image: '/src/assets/images/notebook_register_guide_1797782043694.jpg',
-    alt: 'حدیث نبوی ﷺ ۳۷',
+    alt: 'حدیث نبوی ﷺ 37',
     category: 'حدیثِ نبوی ﷺ',
     arabic: 'الرَّاحِمُونَ يَرْحَمُهُمُ الرَّحْمَنُ',
     urdu: 'رحم کرنے والوں پر رحمان بھی رحم فرماتا ہے۔',
@@ -345,7 +345,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 38,
     image: '/src/assets/images/knowledge_library_domes_1797852837923.jpg',
-    alt: 'حدیث نبوی ﷺ ۳۸',
+    alt: 'حدیث نبوی ﷺ 38',
     category: 'حدیثِ نبوی ﷺ',
     arabic: 'الْمُؤْمِنُ مَأْلَفٌ وَلَا خَيْرَ فِيمَنْ لَا يَأْلَفُ وَلَا يُؤْلَفُ',
     urdu: 'مومن محبت کرنے والا ہوتا ہے، اور اس شخص میں کوئی بھلائی نہیں جو نہ محبت کرے اور نہ محبت کیا جائے۔',
@@ -354,7 +354,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 39,
     image: '/src/assets/images/seal_scholarly_emblem_1797782043697.jpg',
-    alt: 'حدیث نبوی ﷺ ۳۹',
+    alt: 'حدیث نبوی ﷺ 39',
     category: 'حدیثِ نبوی ﷺ',
     arabic: 'اِسْتَفْتِ قَلْبَكَ وَإِنْ أَفْتَاكَ النَّاسُ',
     urdu: 'اپنے دل سے فتویٰ لو اگرچہ لوگ تمہیں فتویٰ دیں۔',
@@ -363,7 +363,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 40,
     image: '/src/assets/images/knowledge_garden_fountain_1797852839100.jpg',
-    alt: 'حدیث نبوی ﷺ ۴۰',
+    alt: 'حدیث نبوی ﷺ 40',
     category: 'حدیثِ نبوی ﷺ',
     arabic: 'يَسِّروا وَلَا تُعَسِّروا، وَسَكِّنُوا وَلَا تُنَفِّرُوا',
     urdu: 'آسانیاں پیدا کرو، تنگی نہ کرو؛ سکون دو، نفرت نہ دلاؤ۔',
@@ -372,7 +372,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 41,
     image: '/src/assets/images/hero_sarf_calligraphy_1797782042063.jpg',
-    alt: 'قاعدہ صرف ۴۱',
+    alt: 'قاعدہ صرف 41',
     category: 'قواعدِ صرف',
     arabic: 'الْفِعْلُ الْمَاضِي مَبْنِيٌّ دَائِمًا',
     urdu: 'فعل ماضی ہمیشہ مبنی ہوتا ہے۔',
@@ -381,7 +381,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 42,
     image: '/src/assets/images/knowledge_quran_light_1797852836292.jpg',
-    alt: 'قاعدہ صرف ۴۲',
+    alt: 'قاعدہ صرف 42',
     category: 'قواعدِ صرف',
     arabic: 'فِعْلُ الْأَمْرِ مَبْنِيٌّ عَلَى السُّكُونِ أَوْ حَذْفِ حَرْفِ الْعِلَّةِ',
     urdu: 'فعل امر سکون یا حرفِ علت کے حذف پر مبنی ہوتا ہے۔',
@@ -390,7 +390,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 43,
     image: '/src/assets/images/knowledge_brass_lantern_1797852836432.jpg',
-    alt: 'قاعدہ صرف ۴۳',
+    alt: 'قاعدہ صرف 43',
     category: 'قواعدِ صرف',
     arabic: 'الْمُضَارِعُ مُعْرَبٌ إِلَّا إِذَا اتَّصَلَتْ به نُونُ الإِنَاثِ أَوْ نُونَا التَّوْكِيدِ',
     urdu: 'فعل مضارع معرب ہوتا ہے سوائے اس کے کہ اس سے نونِ نسوہ یا نونِ توکید جڑے ہوں۔',
@@ -399,7 +399,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 44,
     image: '/src/assets/images/knowledge_reed_qalam_1797852837894.jpg',
-    alt: 'قاعدہ صرف ۴۴',
+    alt: 'قاعدہ صرف 44',
     category: 'قواعدِ صرف',
     arabic: 'اِسْمُ الْفَاعِلِ يَدُلُّ عَلَى مَنْ فَعَلَ الْفِعْلَ',
     urdu: 'اسم فاعل اس ذات پر دلالت کرتا ہے جس نے فعل انجام دیا۔',
@@ -408,7 +408,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 45,
     image: '/src/assets/images/library_abwab_banner_1797782043563.jpg',
-    alt: 'قاعدہ صرف ۴۵',
+    alt: 'قاعدہ صرف 45',
     category: 'قواعدِ صرف',
     arabic: 'اِسْمُ الْمَفْعُولِ يَدُلُّ عَلَى مَنْ وُقِعَ عَلَيْهِ الْفِعْلُ',
     urdu: 'اسم مفعول اس ذات پر دلالت کرتا ہے جس پر فعل واقع ہوا۔',
@@ -417,7 +417,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 46,
     image: '/src/assets/images/knowledge_mosque_courtyard_1797852837575.jpg',
-    alt: 'قاعدہ صرف ۴۶',
+    alt: 'قاعدہ صرف 46',
     category: 'قواعدِ صرف',
     arabic: 'صِفَةُ مُشَبَّهَةٍ تَدُلُّ عَلَى الثَّبُوتِ وَالدَّوَامِ',
     urdu: 'صفت مشبہہ ثبوت اور دوام پر دلالت کرتی ہے۔',
@@ -426,7 +426,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 47,
     image: '/src/assets/images/notebook_register_guide_1797782043694.jpg',
-    alt: 'قاعدہ صرف ۴۷',
+    alt: 'قاعدہ صرف 47',
     category: 'قواعدِ صرف',
     arabic: 'اِسْمُ الزَّمَانِ وَالْمَكَانِ يَدُلَّانِ عَلَى زَمَانِ الْفِعْلِ أَوْ مَكَانِهِ',
     urdu: 'اسم ظرف زمان اور مکان فعل کے وقت یا جگہ پر دلالت کرتے ہیں۔',
@@ -435,7 +435,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 48,
     image: '/src/assets/images/knowledge_library_domes_1797852837923.jpg',
-    alt: 'قاعدہ صرف ۴۸',
+    alt: 'قاعدہ صرف 48',
     category: 'قواعدِ صرف',
     arabic: 'اِسْمُ الْآلَةِ يَدُلُّ عَلَى الْأَدَاةِ الَّتِي حَصَلَ بِهَا الْفِعْلُ',
     urdu: 'اسم آلہ اس اوزار پر دلالت کرتا ہے جس سے فعل صادر ہو۔',
@@ -444,7 +444,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 49,
     image: '/src/assets/images/seal_scholarly_emblem_1797782043697.jpg',
-    alt: 'قاعدہ صرف ۴۹',
+    alt: 'قاعدہ صرف 49',
     category: 'قواعدِ صرف',
     arabic: 'الْمَصْدَرُ أَصْلُ الْمُشْتَقَّاتِ عِنْدَ الْبَصْرِيِّينَ',
     urdu: 'بصری النحو کے نزدیک مصدر تمام مشتقات کی اصل ہے۔',
@@ -453,7 +453,7 @@ export const KNOWLEDGE_SLIDES: KnowledgeSlide[] = [
   {
     id: 50,
     image: '/src/assets/images/knowledge_garden_fountain_1797852839100.jpg',
-    alt: 'قاعدہ صرف ۵۰',
+    alt: 'قاعدہ صرف 50',
     category: 'قواعدِ صرف',
     arabic: 'خَيْرُ الْكَلَامِ مَا قَلَّ وَدَلَّ',
     urdu: 'بہترین کلام وہ ہے جو مختصر ہو اور مدلل ہو۔',

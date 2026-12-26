@@ -16,27 +16,27 @@ const STAGE_THEME: Record<
   foundation: {
     accent: 'text-[#0F3D34]',
     softBg: 'from-[#0F3D34]/90 via-[#0F3D34]/75 to-[#175246]/55',
-    levelNum: 'درجہ ۱',
+    levelNum: 'درجہ 1',
   },
   core: {
     accent: 'text-[#144c41]',
     softBg: 'from-[#144c41]/92 via-[#0F3D34]/75 to-[#2c5c50]/55',
-    levelNum: 'درجہ ۲',
+    levelNum: 'درجہ 2',
   },
   abwab: {
     accent: 'text-[#6e521e]',
     softBg: 'from-[#3a2d12]/92 via-[#524019]/75 to-[#0F3D34]/55',
-    levelNum: 'درجہ ۳',
+    levelNum: 'درجہ 3',
   },
   rules: {
     accent: 'text-[#5B2333]',
     softBg: 'from-[#461926]/94 via-[#5B2333]/80 to-[#0F3D34]/55',
-    levelNum: 'درجہ ۴',
+    levelNum: 'درجہ 4',
   },
   advanced: {
     accent: 'text-[#1A211F]',
     softBg: 'from-[#182120]/95 via-[#0F3D34]/80 to-[#223431]/60',
-    levelNum: 'درجہ ۵',
+    levelNum: 'درجہ 5',
   },
 };
 
@@ -365,7 +365,7 @@ export function StagePageView({
                   <span>22 ابواب صیغہ پہچان کی عملی مشق</span>
                 </p>
                 <p className="text-[#394B61] leading-[2.1]">
-                  صرف باب نصر ہی نہیں بلکہ تمام ۲۲ ابواب (۶ ثلاثی مجرد، ۱۲ مزید فیہ، ۱ رباعی مجرد، ۳
+                  صرف باب نصر ہی نہیں بلکہ تمام 22 ابواب (6 ثلاثی مجرد، 12 مزید فیہ، 1 رباعی مجرد، 3
                   رباعی مزید فیہ) کی مکمل گردانیں اور صیغہ پہچان کے امتحانات گردان و اجراء میں حل کریں۔
                 </p>
               </div>

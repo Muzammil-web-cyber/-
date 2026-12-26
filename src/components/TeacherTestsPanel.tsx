@@ -1148,7 +1148,7 @@ function TestSubmissionGradeCard({
             <p className="text-[11px] text-[#525E59] dark:text-[#A8B6B0]">
               جمع کروانے کی تاریخ:{' '}
               {submission.submittedAt?.seconds
-                ? new Date(submission.submittedAt.seconds * 1000).toLocaleString()
+                ? new Date(submission.submittedAt.seconds * 1000).toLocaleString('en-US')
                 : '—'}
             </p>
           </div>

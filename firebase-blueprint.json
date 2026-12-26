@@ -275,6 +275,19 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "studentId", "displayName", "weekKey", "coins", "daysCompleted", "correctTotal", "lastDateKey", "isPublic", "updatedAt"]
+    },
+    "AppFileSearchConfig": {
+      "title": "AppFileSearchConfig",
+      "description": "Non-PII teacher-managed Gemini File Search store pointer for the Sarf Bhutral book.",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "minLength": 18, "maxLength": 160, "pattern": "^fileSearchStores\\/[a-zA-Z0-9_\\-]+$" },
+        "bookTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storeName", "bookTitle", "fileName", "updatedBy", "updatedAt"]
     }
   },
   "firestore": {
@@ -337,6 +350,10 @@
     "/dailyWeeklyScores/{scoreId}": {
       "schema": { "$ref": "#/entities/DailyWeeklyScore" },
       "description": "Zero-PII weekly daily-quiz totals updated atomically with dailyQuizAttempts for the weekly Top 3 Leader Board."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AppFileSearchConfig" },
+      "description": "Non-PII teacher-managed Gemini File Search store configuration (single doc 'fileSearch', teacher-only writes)."
     }
   }
 }

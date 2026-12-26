@@ -149,7 +149,7 @@ export function LeaderBoardView({ user, onSignIn }: LeaderBoardViewProps) {
                 <Crown className="w-8 h-8" strokeWidth={1.9} />
               </div>
               <p className="text-xs sm:text-sm font-extrabold text-[#8A651E] dark:text-[#F2D58C]">
-                ۱ — پہلی پوزیشن
+                1 — پہلی پوزیشن
               </p>
               <h2 className="font-editorial text-2xl sm:text-4xl font-bold text-[#0F3D34] dark:text-[#FFF7DC] leading-[2.1] overflow-visible">
                 {first.displayName}
@@ -173,7 +173,7 @@ export function LeaderBoardView({ user, onSignIn }: LeaderBoardViewProps) {
                     <Medal className="w-6 h-6" strokeWidth={1.9} />
                   </div>
                   <p className="text-xs font-extrabold text-[#475569] dark:text-[#CBD5E1]">
-                    ۲ — دوسری پوزیشن
+                    2 — دوسری پوزیشن
                   </p>
                   <h3 className="font-editorial text-xl sm:text-2xl font-bold text-[#1A211F] dark:text-[#F4EFE3] leading-[2.1] overflow-visible">
                     {second.displayName}
@@ -194,7 +194,7 @@ export function LeaderBoardView({ user, onSignIn }: LeaderBoardViewProps) {
                     <Award className="w-6 h-6" strokeWidth={1.9} />
                   </div>
                   <p className="text-xs font-extrabold text-[#8A542A] dark:text-[#E5B88E]">
-                    ۳ — تیسری پوزیشن
+                    3 — تیسری پوزیشن
                   </p>
                   <h3 className="font-editorial text-xl sm:text-2xl font-bold text-[#1A211F] dark:text-[#F4EFE3] leading-[2.1] overflow-visible">
                     {third.displayName}
