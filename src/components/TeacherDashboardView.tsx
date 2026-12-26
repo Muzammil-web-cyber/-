@@ -103,6 +103,7 @@ export function TeacherDashboardView({
   // One-time Sarf Bhutral File Search upload (teacher only)
   const bookFileInputRef = useRef<HTMLInputElement>(null);
   const [bookUploading, setBookUploading] = useState(false);
+  const [bookProgress, setBookProgress] = useState('');
   const [bookStatus, setBookStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const handleBookFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -115,40 +116,194 @@ export function TeacherDashboardView({
       return;
     }
 
+    const MAX_BOOK_BYTES = 100 * 1024 * 1024;
+    if (file.size <= 0 || file.size > MAX_BOOK_BYTES) {
+      setBookStatus({ type: 'err', text: 'PDF فائل کا حجم 100 MB سے کم ہونا چاہیے۔' });
+      return;
+    }
+
     setBookUploading(true);
+    setBookProgress('کتاب اپلوڈ کی تیاری ہو رہی ہے...');
     setBookStatus(null);
     try {
-      const idToken = await auth.currentUser?.getIdToken(true);
+      let idToken = await auth.currentUser?.getIdToken(true);
       if (!idToken) {
         setBookStatus({ type: 'err', text: 'دوبارہ لاگ ان کر کے کوشش کریں۔' });
         return;
       }
 
-      const res = await fetch('/api/gemini/upload-book', {
+      // Step 1: Initialize resumable upload session
+      const initRes = await fetch('/api/gemini/upload-book/init', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${idToken}`,
-          'Content-Type': 'application/pdf',
-          'X-File-Name': encodeURIComponent(file.name),
+          'Content-Type': 'application/json',
         },
-        body: file,
+        body: JSON.stringify({
+          fileName: file.name,
+          fileSize: file.size,
+          mimeType: file.type || 'application/pdf',
+        }),
       });
+      const initCt = initRes.headers.get('content-type') || '';
+      const initData = initCt.includes('application/json') ? await initRes.json() : null;
 
-      const contentType = res.headers.get('content-type') || '';
-      const data = contentType.includes('application/json') ? await res.json() : null;
-
-      if (!res.ok || !data?.storeName) {
+      if (!initRes.ok || !initData?.sessionToken || !initData?.storeName) {
         setBookStatus({
           type: 'err',
-          text: data?.error || `کتاب شامل نہیں ہو سکی (کوڈ: ${res.status})۔`,
+          text: initData?.error || `کتاب شامل نہیں ہو سکی (کوڈ: ${initRes.status})۔`,
+        });
+        return;
+      }
+
+      const sessionToken = String(initData.sessionToken);
+      const chunkSize =
+        typeof initData.chunkSize === 'number' && initData.chunkSize > 0
+          ? initData.chunkSize
+          : 2 * 1024 * 1024;
+
+      // Step 2: Upload file sequentially in small chunks (under serverless request limits)
+      let offset = 0;
+      let finalData: {
+        done?: boolean;
+        operationName?: string;
+        storeName?: string;
+        bookTitle?: string;
+        fileName?: string;
+        error?: string;
+      } | null = null;
+
+      while (offset < file.size) {
+        const end = Math.min(offset + chunkSize, file.size);
+        const isFinal = end >= file.size;
+        const chunkBlob = file.slice(offset, end);
+        const pct = Math.min(99, Math.round((offset / file.size) * 100));
+        setBookProgress(`کتاب اپلوڈ ہو رہی ہے... ${pct}%`);
+
+        let chunkOk = false;
+        let lastErrText = '';
+        let lastStatus = 0;
+
+        for (let attempt = 0; attempt < 3; attempt += 1) {
+          try {
+            if (attempt > 0) {
+              await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+              if (lastStatus === 401) {
+                const refreshed = await auth.currentUser?.getIdToken(true);
+                if (refreshed) idToken = refreshed;
+              }
+            }
+
+            const chunkRes = await fetch('/api/gemini/upload-book/chunk', {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${idToken}`,
+                'Content-Type': 'application/pdf',
+                'X-Upload-Session': sessionToken,
+                'X-Chunk-Offset': String(offset),
+                'X-Is-Final': isFinal ? '1' : '0',
+              },
+              body: chunkBlob,
+            });
+
+            lastStatus = chunkRes.status;
+            const chunkCt = chunkRes.headers.get('content-type') || '';
+            const chunkJson = chunkCt.includes('application/json') ? await chunkRes.json() : null;
+
+            if (chunkRes.ok && chunkJson?.ok) {
+              chunkOk = true;
+              if (isFinal) {
+                finalData = chunkJson;
+              }
+              break;
+            }
+
+            lastErrText =
+              chunkJson?.error || `کتاب کا حصہ اپلوڈ نہیں ہو سکا (کوڈ: ${chunkRes.status})۔`;
+            if (chunkRes.status >= 400 && chunkRes.status < 500 && chunkRes.status !== 401 && chunkRes.status !== 429) {
+              break;
+            }
+          } catch {
+            lastErrText = 'نیٹ ورک منقطع ہو گیا۔ دوبارہ کوشش کی جا رہی ہے...';
+          }
+        }
+
+        if (!chunkOk) {
+          setBookStatus({
+            type: 'err',
+            text: lastErrText || 'کتاب اپلوڈ کرنے میں مسئلہ پیش آیا۔ دوبارہ کوشش کریں۔',
+          });
+          return;
+        }
+
+        offset = end;
+      }
+
+      if (!finalData?.storeName) {
+        setBookStatus({
+          type: 'err',
+          text: finalData?.error || 'کتاب کی تکمیل کی تصدیق نہیں ہو سکی۔',
+        });
+        return;
+      }
+
+      // Step 3: Poll indexing status until Gemini finishes processing the PDF
+      let isDone = Boolean(finalData.done);
+      const operationName = String(finalData.operationName || '');
+      const storeName = String(finalData.storeName);
+      const savedFileName = String(finalData.fileName || file.name);
+      const savedBookTitle = String(finalData.bookTitle || 'مترجم صرف بھترال');
+
+      if (!isDone && operationName) {
+        setBookProgress('کتاب کی انڈیکسنگ جاری ہے...');
+        const maxPolls = 80;
+        for (let i = 0; i < maxPolls && !isDone; i += 1) {
+          await new Promise((resolve) => setTimeout(resolve, 3000));
+          const refreshed = await auth.currentUser?.getIdToken(false);
+          if (refreshed) idToken = refreshed;
+
+          const statusRes = await fetch('/api/gemini/upload-book/status', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${idToken}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              operationName,
+              storeName,
+              fileName: savedFileName,
+            }),
+          });
+          const statusCt = statusRes.headers.get('content-type') || '';
+          const statusJson = statusCt.includes('application/json') ? await statusRes.json() : null;
+
+          if (!statusRes.ok) {
+            if (statusRes.status >= 500 && i < maxPolls - 1) continue;
+            setBookStatus({
+              type: 'err',
+              text: statusJson?.error || 'کتاب کی انڈیکسنگ مکمل نہیں ہو سکی۔',
+            });
+            return;
+          }
+
+          if (statusJson?.done) {
+            isDone = true;
+          }
+        }
+      }
+
+      if (!isDone && operationName) {
+        setBookStatus({
+          type: 'err',
+          text: 'کتاب اپلوڈ ہو گئی ہے لیکن انڈیکسنگ میں زیادہ وقت لگ رہا ہے۔ چند منٹ بعد دوبارہ چیک کریں۔',
         });
         return;
       }
 
       await saveFileSearchConfig({
-        storeName: String(data.storeName),
-        bookTitle: String(data.bookTitle || 'مترجم صرف بھترال'),
-        fileName: String(data.fileName || file.name),
+        storeName,
+        bookTitle: savedBookTitle,
+        fileName: savedFileName,
         teacherUid: user.uid,
       });
 
@@ -163,6 +318,7 @@ export function TeacherDashboardView({
       });
     } finally {
       setBookUploading(false);
+      setBookProgress('');
     }
   };
 
@@ -414,7 +570,7 @@ export function TeacherDashboardView({
             className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white rounded-lg transition-colors cursor-pointer"
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>{bookUploading ? 'کتاب اپلوڈ ہو رہی ہے...' : 'صرف بھترال کتاب شامل کریں'}</span>
+            <span>{bookUploading ? (bookProgress || 'کتاب اپلوڈ ہو رہی ہے...') : 'صرف بھترال کتاب شامل کریں'}</span>
           </button>
           <button
             onClick={loadData}

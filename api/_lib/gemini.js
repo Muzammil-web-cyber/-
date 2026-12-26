@@ -20,7 +20,7 @@ CRITICAL SOURCE RULE (MANDATORY):
 - When answering from the book, cite the book name ("${BOOK_TITLE}") and the page number / section / bab (صفحہ / باب / فصل) whenever available from the retrieved text.
 - If the answer is NOT found in "${BOOK_TITLE}", respond with EXACTLY this sentence and nothing else invented:
   یہ بات صرف بھترال میں نہیں ملی
-- ALWAYS write all numbers using Western digits 0123456789 only (NEVER use Urdu digits ۰۱۲۳۴۵۶۷۸۹ or Arabic-Indic digits ٠١٢٣٤٥٦٧٨٩).
+- ALWAYS write all numbers using Western digits 0123456789 only (never use Urdu or Arabic-Indic numerals).
 - Keep answers accurate, concise, warm, and well-structured.`;
 
 export const CANDIDATE_MODELS = [
@@ -669,6 +669,413 @@ export async function runGeminiChat(body) {
   } catch (err) {
     const info = extractGeminiError(err);
     console.error('Gemini chat error:', info.code, err instanceof Error ? err.message : String(err));
+    return {
+      status: info.status,
+      payload: { error: info.message, code: info.code },
+    };
+  }
+}
+
+// ------------------------------------------------------------------
+// Stateless Resumable Chunked Upload Helpers (supports PDFs up to 100 MB
+// across serverless 4.5 MB request caps without relying on shared disk)
+// ------------------------------------------------------------------
+export const RESUMABLE_CHUNK_SIZE = 2 * 1024 * 1024; // 2 MB (exact multiple of 256 KB)
+const MAX_CHUNK_BYTES = 4 * 1024 * 1024; // Hard cap per chunk request
+const SESSION_TTL_MS = 60 * 60 * 1000; // 1 hour
+
+function getSessionSigningKey() {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') return null;
+  return crypto.createHash('sha256').update(`maktab-upload-v1:${apiKey}`).digest();
+}
+
+function signUploadSession(payload) {
+  const key = getSessionSigningKey();
+  if (!key) throw new Error('Signing key unavailable.');
+  const body = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', key).update(body).digest('base64url');
+  return `${body}.${sig}`;
+}
+
+function verifyUploadSession(token, expectedUid) {
+  if (typeof token !== 'string' || !token.includes('.')) return null;
+  const key = getSessionSigningKey();
+  if (!key) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [body, sig] = parts;
+  const expectedSig = crypto.createHmac('sha256', key).update(body).digest('base64url');
+  const sigBuf = Buffer.from(sig);
+  const expBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+    if (!parsed || typeof parsed !== 'object') return null;
+    if (typeof parsed.exp !== 'number' || Date.now() > parsed.exp) return null;
+    if (parsed.uid !== expectedUid) return null;
+    if (
+      typeof parsed.uploadUrl !== 'string' ||
+      !parsed.uploadUrl.startsWith('https://generativelanguage.googleapis.com/')
+    ) {
+      return null;
+    }
+    if (typeof parsed.storeName !== 'string' || !STORE_NAME_RE.test(parsed.storeName)) {
+      return null;
+    }
+    if (typeof parsed.totalSize !== 'number' || parsed.totalSize <= 0 || parsed.totalSize > MAX_PDF_BYTES) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+async function getOrCreateStoreName(ai) {
+  const existingInfo = await resolveActiveStoreInfo();
+  if (existingInfo?.storeName && STORE_NAME_RE.test(existingInfo.storeName)) {
+    try {
+      const fetched = await ai.fileSearchStores.get({ name: existingInfo.storeName });
+      if (fetched?.name && STORE_NAME_RE.test(fetched.name)) {
+        return fetched.name;
+      }
+    } catch {
+      // create fresh store below
+    }
+  }
+  const created = await ai.fileSearchStores.create({
+    config: { displayName: DEFAULT_STORE_DISPLAY_NAME },
+  });
+  if (!created?.name || !STORE_NAME_RE.test(created.name)) {
+    throw new Error('File Search store creation failed.');
+  }
+  return created.name;
+}
+
+export async function readRawChunkBuffer(req) {
+  if (Buffer.isBuffer(req.body)) {
+    if (req.body.length > MAX_CHUNK_BYTES) {
+      throw Object.assign(new Error('فائل کا ٹکڑا مقررہ حد سے بڑا ہے۔'), { status: 413 });
+    }
+    return req.body;
+  }
+  const chunks = [];
+  let total = 0;
+  await new Promise((resolve, reject) => {
+    let failed = false;
+    req.on('data', (chunk) => {
+      if (failed) return;
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      total += buf.length;
+      if (total > MAX_CHUNK_BYTES) {
+        failed = true;
+        reject(Object.assign(new Error('فائل کا ٹکڑا مقررہ حد سے بڑا ہے۔'), { status: 413 }));
+        req.destroy();
+        return;
+      }
+      chunks.push(buf);
+    });
+    req.on('end', () => {
+      if (!failed) resolve();
+    });
+    req.on('error', (err) => {
+      if (!failed) {
+        failed = true;
+        reject(err);
+      }
+    });
+  });
+  return Buffer.concat(chunks);
+}
+
+export async function initResumableBookUpload({ fileName, fileSize, mimeType, teacherUid }) {
+  const ai = getGeminiClient();
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!ai || !apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+    return {
+      status: 503,
+      payload: { error: 'سرور پر AI سروس ابھی فعال نہیں ہے۔' },
+    };
+  }
+
+  const size = Number(fileSize);
+  if (!Number.isFinite(size) || size <= 0 || size > MAX_PDF_BYTES) {
+    return {
+      status: 400,
+      payload: { error: 'PDF فائل کا حجم 1 byte سے 100 MB کے درمیان ہونا چاہیے۔' },
+    };
+  }
+
+  const safeName =
+    String(fileName || 'sarf-bhutral.pdf')
+      .replace(/[\r\n]/g, '')
+      .trim()
+      .slice(0, 180) || 'sarf-bhutral.pdf';
+
+  const cleanMime = String(mimeType || '').toLowerCase();
+  if (cleanMime && !cleanMime.includes('pdf') && !safeName.toLowerCase().endsWith('.pdf')) {
+    return {
+      status: 400,
+      payload: { error: 'صرف PDF فائل منتخب کریں۔' },
+    };
+  }
+
+  try {
+    const storeName = await getOrCreateStoreName(ai);
+
+    const initUrl = `https://generativelanguage.googleapis.com/upload/v1beta/${storeName}:uploadToFileSearchStore`;
+    const initRes = await fetch(initUrl, {
+      method: 'POST',
+      headers: {
+        'x-goog-api-key': apiKey,
+        'Content-Type': 'application/json',
+        'X-Goog-Upload-Protocol': 'resumable',
+        'X-Goog-Upload-Command': 'start',
+        'X-Goog-Upload-Header-Content-Length': String(size),
+        'X-Goog-Upload-Header-Content-Type': 'application/pdf',
+        'User-Agent': 'aistudio-build',
+      },
+      body: JSON.stringify({
+        displayName: BOOK_TITLE,
+      }),
+    });
+
+    if (!initRes.ok) {
+      const errText = await initRes.text().catch(() => '');
+      throw new Error(`Resumable init failed (${initRes.status}): ${errText}`);
+    }
+
+    const uploadUrl = initRes.headers.get('x-goog-upload-url');
+    if (!uploadUrl || !uploadUrl.startsWith('https://generativelanguage.googleapis.com/')) {
+      throw new Error('Google did not return a valid resumable upload URL.');
+    }
+
+    const sessionToken = signUploadSession({
+      uploadUrl,
+      storeName,
+      fileName: safeName,
+      totalSize: size,
+      uid: teacherUid,
+      exp: Date.now() + SESSION_TTL_MS,
+    });
+
+    return {
+      status: 200,
+      payload: {
+        ok: true,
+        sessionToken,
+        storeName,
+        bookTitle: BOOK_TITLE,
+        fileName: safeName,
+        chunkSize: RESUMABLE_CHUNK_SIZE,
+      },
+    };
+  } catch (err) {
+    const info = extractGeminiError(err);
+    console.error('Resumable init error:', info.code, err instanceof Error ? err.message : String(err));
+    return {
+      status: info.status,
+      payload: { error: info.message, code: info.code },
+    };
+  }
+}
+
+export async function uploadResumableBookChunk({ sessionToken, offset, isFinal, buffer, teacherUid }) {
+  const session = verifyUploadSession(sessionToken, teacherUid);
+  if (!session) {
+    return {
+      status: 400,
+      payload: { error: 'اپلوڈ سیشن درست نہیں رہا یا اس کی مدت ختم ہو گئی ہے۔ دوبارہ کوشش کریں۔' },
+    };
+  }
+
+  const byteOffset = Number(offset);
+  if (!Number.isInteger(byteOffset) || byteOffset < 0 || byteOffset >= session.totalSize) {
+    return {
+      status: 400,
+      payload: { error: 'فائل کے حصے کی ترتیب درست نہیں ہے۔' },
+    };
+  }
+
+  if (!buffer || buffer.length === 0) {
+    return {
+      status: 400,
+      payload: { error: 'فائل کا حصہ خالی ہے۔' },
+    };
+  }
+
+  if (byteOffset === 0 && buffer.length >= 5 && buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
+    return {
+      status: 400,
+      payload: { error: 'منتخب فائل درست PDF نہیں ہے۔' },
+    };
+  }
+
+  if (byteOffset + buffer.length > session.totalSize) {
+    return {
+      status: 400,
+      payload: { error: 'فائل کا حجم مقررہ مقدار سے بڑھ گیا ہے۔' },
+    };
+  }
+
+  const finalChunk = Boolean(isFinal) || byteOffset + buffer.length === session.totalSize;
+
+  try {
+    const uploadRes = await fetch(session.uploadUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Length': String(buffer.length),
+        'X-Goog-Upload-Offset': String(byteOffset),
+        'X-Goog-Upload-Command': finalChunk ? 'upload, finalize' : 'upload',
+        'User-Agent': 'aistudio-build',
+      },
+      body: buffer,
+    });
+
+    if (!uploadRes.ok) {
+      const errText = await uploadRes.text().catch(() => '');
+      throw new Error(`Resumable chunk failed (${uploadRes.status}): ${errText}`);
+    }
+
+    const uploadStatus = (uploadRes.headers.get('x-goog-upload-status') || '').toLowerCase();
+
+    if (!finalChunk && uploadStatus !== 'final') {
+      return {
+        status: 200,
+        payload: {
+          ok: true,
+          status: 'active',
+          nextOffset: byteOffset + buffer.length,
+        },
+      };
+    }
+
+    const data = await uploadRes.json().catch(() => ({}));
+    const operationName = typeof data?.name === 'string' ? data.name : '';
+    const isDone = Boolean(data?.done);
+
+    if (data?.error) {
+      console.error('File Search upload operation error:', data.error);
+      return {
+        status: 500,
+        payload: { error: 'کتاب کی انڈیکسنگ مکمل نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔' },
+      };
+    }
+
+    if (isDone) {
+      setCachedStoreInfo({
+        storeName: session.storeName,
+        bookTitle: BOOK_TITLE,
+        fileName: session.fileName,
+      });
+    }
+
+    return {
+      status: 200,
+      payload: {
+        ok: true,
+        status: 'final',
+        done: isDone,
+        operationName,
+        storeName: session.storeName,
+        bookTitle: BOOK_TITLE,
+        fileName: session.fileName,
+      },
+    };
+  } catch (err) {
+    const info = extractGeminiError(err);
+    console.error('Resumable chunk error:', info.code, err instanceof Error ? err.message : String(err));
+    return {
+      status: info.status,
+      payload: { error: info.message, code: info.code },
+    };
+  }
+}
+
+export async function checkBookUploadOperationStatus({ operationName, storeName, fileName }) {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+    return {
+      status: 503,
+      payload: { error: 'سرور پر AI سروس ابھی فعال نہیں ہے۔' },
+    };
+  }
+
+  const opName = String(operationName || '').trim();
+  const sName = String(storeName || '').trim();
+  if (
+    !STORE_NAME_RE.test(sName) ||
+    !/^(fileSearchStores\/[a-zA-Z0-9_\-]+\/upload\/operations\/[a-zA-Z0-9_\-]+|fileSearchStores\/[a-zA-Z0-9_\-]+\/operations\/[a-zA-Z0-9_\-]+|operations\/[a-zA-Z0-9_\-]+)$/.test(opName)
+  ) {
+    return {
+      status: 400,
+      payload: { error: 'انڈیکسنگ آپریشن کا حوالہ درست نہیں ہے۔' },
+    };
+  }
+
+  try {
+    const opRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/${opName}`,
+      {
+        headers: {
+          'x-goog-api-key': apiKey,
+          'User-Agent': 'aistudio-build',
+        },
+      }
+    );
+
+    if (!opRes.ok) {
+      const errText = await opRes.text().catch(() => '');
+      throw new Error(`Operation status failed (${opRes.status}): ${errText}`);
+    }
+
+    const op = await opRes.json();
+    if (op?.error) {
+      console.error('File Search indexing operation error:', op.error);
+      return {
+        status: 500,
+        payload: { error: 'کتاب کی انڈیکسنگ مکمل نہیں ہو سکی۔ براہ کرم دوبارہ کوشش کریں۔' },
+      };
+    }
+
+    const safeName =
+      String(fileName || 'sarf-bhutral.pdf')
+        .replace(/[\r\n]/g, '')
+        .trim()
+        .slice(0, 180) || 'sarf-bhutral.pdf';
+
+    if (op?.done) {
+      setCachedStoreInfo({
+        storeName: sName,
+        bookTitle: BOOK_TITLE,
+        fileName: safeName,
+      });
+      return {
+        status: 200,
+        payload: {
+          ok: true,
+          done: true,
+          storeName: sName,
+          bookTitle: BOOK_TITLE,
+          fileName: safeName,
+        },
+      };
+    }
+
+    return {
+      status: 200,
+      payload: {
+        ok: true,
+        done: false,
+      },
+    };
+  } catch (err) {
+    const info = extractGeminiError(err);
+    console.error('Operation status check error:', info.code, err instanceof Error ? err.message : String(err));
     return {
       status: info.status,
       payload: { error: info.message, code: info.code },

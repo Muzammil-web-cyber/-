@@ -6,11 +6,15 @@ import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 import {
   CANDIDATE_MODELS,
+  checkBookUploadOperationStatus,
   getGeminiClient,
+  initResumableBookUpload,
+  readRawChunkBuffer,
   resolveActiveStoreInfo,
   runGeminiChat,
   streamPdfRequestToTempFile,
   uploadBookToFileSearch,
+  uploadResumableBookChunk,
   verifyTeacherAuth,
 } from './api/_lib/gemini.js';
 
@@ -76,6 +80,71 @@ app.post('/api/gemini/upload-book', async (req, res) => {
   } finally {
     temp?.cleanup();
   }
+});
+
+app.post('/api/gemini/upload-book/init', jsonParser, async (req, res) => {
+  const auth = await verifyTeacherAuth(req.headers.authorization);
+  if (!auth.ok) {
+    res.status(auth.status ?? 403).json({ error: auth.message });
+    return;
+  }
+
+  const result = await initResumableBookUpload({
+    fileName: req.body?.fileName,
+    fileSize: req.body?.fileSize,
+    mimeType: req.body?.mimeType,
+    teacherUid: auth.uid,
+  });
+  res.status(result.status).json(result.payload);
+});
+
+app.post('/api/gemini/upload-book/chunk', async (req, res) => {
+  const auth = await verifyTeacherAuth(req.headers.authorization);
+  if (!auth.ok) {
+    res.status(auth.status ?? 403).json({ error: auth.message });
+    return;
+  }
+
+  try {
+    const sessionToken = req.headers['x-upload-session'];
+    const offsetHeader = req.headers['x-chunk-offset'];
+    const isFinalHeader = req.headers['x-is-final'];
+    const buffer = await readRawChunkBuffer(req);
+
+    const result = await uploadResumableBookChunk({
+      sessionToken: typeof sessionToken === 'string' ? sessionToken : '',
+      offset: offsetHeader,
+      isFinal: isFinalHeader === '1' || isFinalHeader === 'true',
+      buffer,
+      teacherUid: auth.uid,
+    });
+    res.status(result.status).json(result.payload);
+  } catch (err: unknown) {
+    const status =
+      typeof (err as { status?: number })?.status === 'number'
+        ? (err as { status: number }).status
+        : 500;
+    const message =
+      err instanceof Error && err.message
+        ? err.message
+        : 'فائل کا حصہ اپلوڈ کرنے میں مسئلہ پیش آیا۔';
+    res.status(status).json({ error: message });
+  }
+});
+
+app.post('/api/gemini/upload-book/status', jsonParser, async (req, res) => {
+  const auth = await verifyTeacherAuth(req.headers.authorization);
+  if (!auth.ok) {
+    res.status(auth.status ?? 403).json({ error: auth.message });
+    return;
+  }
+
+  const result = await checkBookUploadOperationStatus({
+    operationName: req.body?.operationName,
+    storeName: req.body?.storeName,
+    fileName: req.body?.fileName,
+  });
+  res.status(result.status).json(result.payload);
 });
 
 app.post('/api/gemini/chat', jsonParser, async (req, res) => {
