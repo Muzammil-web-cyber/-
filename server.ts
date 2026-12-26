@@ -49,7 +49,7 @@ app.post('/api/gemini/upload-book', async (req, res) => {
     return;
   }
 
-  let temp: { tmpFile: string; cleanup: () => void; size: number } | null = null;
+  let temp: { tmpFile: string; cleanup: () => void; size: number; mimeType: string } | null = null;
   try {
     const rawFileName = req.headers['x-file-name'];
     let decodedName = 'sarf-bhutral.pdf';
@@ -61,10 +61,11 @@ app.post('/api/gemini/upload-book', async (req, res) => {
       }
     }
 
-    temp = await streamPdfRequestToTempFile(req);
+    temp = await streamPdfRequestToTempFile(req, decodedName);
     const result = await uploadBookToFileSearch({
       filePath: temp.tmpFile,
       originalFileName: decodedName,
+      mimeType: temp.mimeType,
     });
     res.status(result.status).json(result.payload);
   } catch (err: unknown) {
@@ -144,6 +145,7 @@ app.post('/api/gemini/upload-book/status', jsonParser, async (req, res) => {
     storeName: req.body?.storeName,
     fileName: req.body?.fileName,
     sessionToken: req.body?.sessionToken,
+    cleanupPrevious: Boolean(req.body?.cleanupPrevious),
     teacherUid: auth.uid,
   });
   res.status(result.status).json(result.payload);

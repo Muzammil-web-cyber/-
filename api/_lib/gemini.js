@@ -17,7 +17,7 @@ CRITICAL SOURCE RULE (MANDATORY):
 - Answer STRICTLY in clear, simple Urdu ONLY from the attached book "${BOOK_TITLE}" retrieved via File Search.
 - Do NOT use outside knowledge, general memory, or other books.
 - Preserve proper Arabic harakaat/اعراب for Arabic words and examples.
-- When answering from the book, cite the book name ("${BOOK_TITLE}") and the page number / section / bab (صفحہ / باب / فصل) whenever available from the retrieved text.
+- When answering from the book, cite the book name ("${BOOK_TITLE}") and the page marker [صفحہ X] / section / bab (صفحہ / باب / فصل) whenever present in the retrieved text.
 - If the answer is NOT found in "${BOOK_TITLE}", respond with EXACTLY this sentence and nothing else invented:
   یہ بات صرف بھترال میں نہیں ملی
 - ALWAYS write all numbers using Western digits 0123456789 only (never use Urdu or Arabic-Indic numerals).
@@ -40,6 +40,106 @@ export function toWesternDigits(value) {
   return String(value ?? '')
     .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
     .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+}
+
+export function resolveSupportedBookType(fileName, mimeType) {
+  const lowerName = String(fileName || '').trim().toLowerCase();
+  const lowerMime = String(mimeType || '').split(';')[0].trim().toLowerCase();
+
+  if (lowerName.endsWith('.pdf')) {
+    return { kind: 'pdf', mimeType: 'application/pdf', ext: '.pdf', defaultName: 'sarf-bhutral.pdf' };
+  }
+  if (lowerName.endsWith('.md') || lowerName.endsWith('.markdown')) {
+    return { kind: 'md', mimeType: 'text/markdown', ext: '.md', defaultName: 'sarf-bhutral.md' };
+  }
+  if (lowerName.endsWith('.txt')) {
+    return { kind: 'txt', mimeType: 'text/plain', ext: '.txt', defaultName: 'sarf-bhutral.txt' };
+  }
+
+  if (lowerMime === 'application/pdf') {
+    return { kind: 'pdf', mimeType: 'application/pdf', ext: '.pdf', defaultName: 'sarf-bhutral.pdf' };
+  }
+  if (lowerMime === 'text/markdown' || lowerMime === 'text/x-markdown') {
+    return { kind: 'md', mimeType: 'text/markdown', ext: '.md', defaultName: 'sarf-bhutral.md' };
+  }
+  if (lowerMime === 'text/plain') {
+    return { kind: 'txt', mimeType: 'text/plain', ext: '.txt', defaultName: 'sarf-bhutral.txt' };
+  }
+
+  return null;
+}
+
+function validateInitialChunkForBookType(buffer, bookType) {
+  if (!buffer || buffer.length === 0) {
+    return { ok: false, code: 'EMPTY_CHUNK', message: 'فائل کا حصہ خالی ہے۔ (کوڈ: EMPTY_CHUNK)' };
+  }
+  if (bookType === 'pdf') {
+    if (buffer.length >= 5 && buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
+      return {
+        ok: false,
+        code: 'INVALID_PDF_HEADER',
+        message: 'منتخب فائل درست PDF نہیں ہے۔ (کوڈ: INVALID_PDF_HEADER)',
+      };
+    }
+    return { ok: true };
+  }
+  // Reject obvious binary files disguised as .txt or .md
+  const probe = buffer.subarray(0, Math.min(buffer.length, 4096));
+  if (probe.includes(0x00)) {
+    return {
+      ok: false,
+      code: 'INVALID_TEXT_FILE',
+      message: 'منتخب ٹیکسٹ/مارک ڈاؤن فائل درست نہیں ہے۔ براہ کرم UTF-8 فائل منتخب کریں۔ (کوڈ: INVALID_TEXT_FILE)',
+    };
+  }
+  return { ok: true };
+}
+
+async function deleteFileSearchStoreSafely(ai, storeName) {
+  const cleanName = typeof storeName === 'string' ? storeName.trim() : '';
+  if (!cleanName || !STORE_NAME_RE.test(cleanName)) return false;
+
+  const envStore = process.env.SARF_BHUTRAL_STORE_NAME?.trim();
+  if (envStore && cleanName === envStore) {
+    console.warn('Skipping deletion of SARF_BHUTRAL_STORE_NAME env store:', cleanName);
+    return false;
+  }
+
+  try {
+    await ai.fileSearchStores.delete({
+      name: cleanName,
+      config: { force: true },
+    });
+    return true;
+  } catch (sdkErr) {
+    // Fall back to direct REST DELETE?force=true in case SDK shape differs across versions
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
+    if (apiKey && apiKey !== 'MY_GEMINI_API_KEY') {
+      try {
+        const delRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/${cleanName}?force=true`,
+          {
+            method: 'DELETE',
+            headers: {
+              'x-goog-api-key': apiKey,
+              'User-Agent': 'aistudio-build',
+            },
+          }
+        );
+        if (delRes.ok || delRes.status === 404) {
+          return true;
+        }
+        const errText = await delRes.text().catch(() => '');
+        console.warn('Failed to delete old File Search store (REST):', cleanName, delRes.status, errText.slice(0, 200));
+        return false;
+      } catch (restErr) {
+        console.warn('Failed to delete old File Search store (REST error):', cleanName, restErr instanceof Error ? restErr.message : String(restErr));
+        return false;
+      }
+    }
+    console.warn('Failed to delete old File Search store:', cleanName, sdkErr instanceof Error ? sdkErr.message : String(sdkErr));
+    return false;
+  }
 }
 
 function getFirebaseConfig() {
@@ -169,7 +269,7 @@ export function extractGeminiError(err) {
     return {
       status: 413,
       code: 'PAYLOAD_TOO_LARGE',
-      message: 'PDF فائل یا اس کا حصہ سرور کی حد سے بڑا ہے۔ (کوڈ: PAYLOAD_TOO_LARGE)',
+      message: 'فائل یا اس کا حصہ سرور کی حد سے بڑا ہے۔ (کوڈ: PAYLOAD_TOO_LARGE)',
       detail: raw.slice(0, 400),
     };
   }
@@ -299,16 +399,18 @@ export async function verifyTeacherAuth(authHeader) {
 }
 
 /**
- * Safely streams an incoming PDF request into a temporary file inside os.tmpdir().
+ * Safely streams an incoming PDF/TXT/MD book request into a temporary file inside os.tmpdir().
  */
-export async function streamPdfRequestToTempFile(req) {
+export async function streamPdfRequestToTempFile(req, originalFileName = '') {
   const contentType = String(req.headers?.['content-type'] || '').toLowerCase();
-  if (!contentType.includes('application/pdf') && !contentType.includes('application/octet-stream')) {
-    throw Object.assign(new Error('صرف PDF فائل منتخب کریں۔'), { status: 400 });
+  const bookType = resolveSupportedBookType(originalFileName, contentType);
+  if (!bookType && !contentType.includes('application/octet-stream')) {
+    throw Object.assign(new Error('صرف PDF، TXT یا MD فائل منتخب کریں۔'), { status: 400 });
   }
+  const effectiveType = bookType || { kind: 'pdf', mimeType: 'application/pdf', ext: '.pdf', defaultName: 'sarf-bhutral.pdf' };
 
   const tmpDir = path.resolve(os.tmpdir());
-  const tmpFile = path.resolve(tmpDir, `sarf-bhutral-${crypto.randomUUID()}.pdf`);
+  const tmpFile = path.resolve(tmpDir, `sarf-bhutral-${crypto.randomUUID()}${effectiveType.ext}`);
   if (!tmpFile.startsWith(tmpDir + path.sep)) {
     throw Object.assign(new Error('فائل کا راستہ درست نہیں ہے۔'), { status: 400 });
   }
@@ -325,16 +427,18 @@ export async function streamPdfRequestToTempFile(req) {
     // Handle pre-buffered Buffer (e.g. serverless runtimes) or Node stream
     if (Buffer.isBuffer(req.body) && req.body.length > 0) {
       if (req.body.length > MAX_PDF_BYTES) {
-        throw Object.assign(new Error('PDF فائل کا حجم بہت زیادہ ہے (زیادہ سے زیادہ 100 MB)۔'), { status: 413 });
+        throw Object.assign(new Error('فائل کا حجم بہت زیادہ ہے (زیادہ سے زیادہ 100 MB)۔'), { status: 413 });
       }
-      if (req.body.subarray(0, 5).toString('ascii') !== '%PDF-') {
-        throw Object.assign(new Error('منتخب فائل درست PDF نہیں ہے۔'), { status: 400 });
+      const headerCheck = validateInitialChunkForBookType(req.body, effectiveType.kind);
+      if (!headerCheck.ok) {
+        throw Object.assign(new Error(headerCheck.message), { status: 400 });
       }
       await fs.promises.writeFile(tmpFile, req.body);
-      return { tmpFile, cleanup, size: req.body.length };
+      return { tmpFile, cleanup, size: req.body.length, mimeType: effectiveType.mimeType };
     }
 
     let totalBytes = 0;
+    let headerChecked = false;
     let headerBuf = Buffer.alloc(0);
     const writeStream = fs.createWriteStream(tmpFile);
 
@@ -352,16 +456,20 @@ export async function streamPdfRequestToTempFile(req) {
         const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
         totalBytes += buf.length;
         if (totalBytes > MAX_PDF_BYTES) {
-          fail(Object.assign(new Error('PDF فائل کا حجم بہت زیادہ ہے (زیادہ سے زیادہ 100 MB)۔'), { status: 413 }));
+          fail(Object.assign(new Error('فائل کا حجم بہت زیادہ ہے (زیادہ سے زیادہ 100 MB)۔'), { status: 413 }));
           req.destroy();
           return;
         }
-        if (headerBuf.length < 5) {
-          headerBuf = Buffer.concat([headerBuf, buf.subarray(0, 5 - headerBuf.length)]);
-          if (headerBuf.length >= 5 && headerBuf.subarray(0, 5).toString('ascii') !== '%PDF-') {
-            fail(Object.assign(new Error('منتخب فائل درست PDF نہیں ہے۔'), { status: 400 }));
-            req.destroy();
-            return;
+        if (!headerChecked) {
+          headerBuf = Buffer.concat([headerBuf, buf.subarray(0, Math.max(0, 4096 - headerBuf.length))]);
+          if (effectiveType.kind !== 'pdf' || headerBuf.length >= 5) {
+            const check = validateInitialChunkForBookType(headerBuf, effectiveType.kind);
+            if (!check.ok) {
+              fail(Object.assign(new Error(check.message), { status: 400 }));
+              req.destroy();
+              return;
+            }
+            headerChecked = true;
           }
         }
         if (!writeStream.write(buf)) {
@@ -374,8 +482,17 @@ export async function streamPdfRequestToTempFile(req) {
 
       req.on('end', () => {
         if (aborted) return;
-        if (totalBytes < 5 || headerBuf.subarray(0, 5).toString('ascii') !== '%PDF-') {
+        if (totalBytes === 0) {
+          fail(Object.assign(new Error('منتخب فائل خالی ہے۔'), { status: 400 }));
+          return;
+        }
+        const finalCheck = validateInitialChunkForBookType(headerBuf, effectiveType.kind);
+        if (effectiveType.kind === 'pdf' && totalBytes < 5) {
           fail(Object.assign(new Error('منتخب فائل درست PDF نہیں ہے یا خالی ہے۔'), { status: 400 }));
+          return;
+        }
+        if (!finalCheck.ok) {
+          fail(Object.assign(new Error(finalCheck.message), { status: 400 }));
           return;
         }
         writeStream.end(() => resolve());
@@ -385,14 +502,14 @@ export async function streamPdfRequestToTempFile(req) {
       writeStream.on('error', (err) => fail(err));
     });
 
-    return { tmpFile, cleanup, size: totalBytes };
+    return { tmpFile, cleanup, size: totalBytes, mimeType: effectiveType.mimeType };
   } catch (err) {
     cleanup();
     throw err;
   }
 }
 
-export async function uploadBookToFileSearch({ filePath, originalFileName }) {
+export async function uploadBookToFileSearch({ filePath, originalFileName, mimeType }) {
   const ai = getGeminiClient();
   if (!ai) {
     return {
@@ -401,33 +518,33 @@ export async function uploadBookToFileSearch({ filePath, originalFileName }) {
     };
   }
 
-  const safeFileName = String(originalFileName || 'sarf-bhutral.pdf')
-    .replace(/[\r\n]/g, '')
-    .trim()
-    .slice(0, 180) || 'sarf-bhutral.pdf';
+  const bookType = resolveSupportedBookType(originalFileName, mimeType);
+  if (!bookType) {
+    return {
+      status: 400,
+      payload: { error: 'صرف PDF، TXT یا MD فائل منتخب کریں۔ (کوڈ: INVALID_FILE_TYPE)', code: 'INVALID_FILE_TYPE' },
+    };
+  }
+
+  const safeFileName =
+    String(originalFileName || bookType.defaultName)
+      .replace(/[\r\n]/g, '')
+      .trim()
+      .slice(0, 180) || bookType.defaultName;
 
   try {
-    // Reuse existing store if valid, otherwise create one
+    // Capture previous store so it can be cleanly replaced after the new book finishes indexing
     const existingInfo = await resolveActiveStoreInfo();
-    let storeName = null;
+    const previousStoreName =
+      existingInfo?.storeName && STORE_NAME_RE.test(existingInfo.storeName)
+        ? existingInfo.storeName
+        : '';
 
-    if (existingInfo?.storeName && STORE_NAME_RE.test(existingInfo.storeName)) {
-      try {
-        const fetched = await ai.fileSearchStores.get({ name: existingInfo.storeName });
-        if (fetched?.name && STORE_NAME_RE.test(fetched.name)) {
-          storeName = fetched.name;
-        }
-      } catch {
-        storeName = null;
-      }
-    }
-
-    if (!storeName) {
-      const created = await ai.fileSearchStores.create({
-        config: { displayName: DEFAULT_STORE_DISPLAY_NAME },
-      });
-      storeName = created?.name;
-    }
+    // Always create a fresh store so chat answers strictly from the newly uploaded book only
+    const created = await ai.fileSearchStores.create({
+      config: { displayName: DEFAULT_STORE_DISPLAY_NAME },
+    });
+    const storeName = created?.name;
 
     if (!storeName || !STORE_NAME_RE.test(storeName)) {
       throw new Error('File Search store creation failed.');
@@ -438,7 +555,7 @@ export async function uploadBookToFileSearch({ filePath, originalFileName }) {
       fileSearchStoreName: storeName,
       config: {
         displayName: BOOK_TITLE,
-        mimeType: 'application/pdf',
+        mimeType: bookType.mimeType,
       },
     });
 
@@ -461,6 +578,7 @@ export async function uploadBookToFileSearch({ filePath, originalFileName }) {
 
     if (operation.error) {
       console.error('File Search indexing error:', operation.error);
+      await deleteFileSearchStoreSafely(ai, storeName);
       return {
         status: 500,
         payload: {
@@ -471,6 +589,10 @@ export async function uploadBookToFileSearch({ filePath, originalFileName }) {
 
     setCachedStoreInfo({ storeName, bookTitle: BOOK_TITLE, fileName: safeFileName });
 
+    if (previousStoreName && previousStoreName !== storeName) {
+      await deleteFileSearchStoreSafely(ai, previousStoreName);
+    }
+
     return {
       status: 200,
       payload: {
@@ -478,6 +600,7 @@ export async function uploadBookToFileSearch({ filePath, originalFileName }) {
         storeName,
         bookTitle: BOOK_TITLE,
         fileName: safeFileName,
+        replacedPrevious: Boolean(previousStoreName && previousStoreName !== storeName),
       },
     };
   } catch (err) {
@@ -770,18 +893,7 @@ function verifyUploadSession(token, expectedUid) {
   }
 }
 
-async function getOrCreateStoreName(ai) {
-  const existingInfo = await resolveActiveStoreInfo();
-  if (existingInfo?.storeName && STORE_NAME_RE.test(existingInfo.storeName)) {
-    try {
-      const fetched = await ai.fileSearchStores.get({ name: existingInfo.storeName });
-      if (fetched?.name && STORE_NAME_RE.test(fetched.name)) {
-        return fetched.name;
-      }
-    } catch {
-      // create fresh store below
-    }
-  }
+async function createFreshStoreName(ai) {
   const created = await ai.fileSearchStores.create({
     config: { displayName: DEFAULT_STORE_DISPLAY_NAME },
   });
@@ -841,26 +953,37 @@ export async function initResumableBookUpload({ fileName, fileSize, mimeType, te
   if (!Number.isFinite(size) || size <= 0 || size > MAX_PDF_BYTES) {
     return {
       status: 400,
-      payload: { error: 'PDF فائل کا حجم 1 byte سے 100 MB کے درمیان ہونا چاہیے۔' },
+      payload: { error: 'فائل کا حجم 1 byte سے 100 MB کے درمیان ہونا چاہیے۔ (کوڈ: FILE_TOO_LARGE)', code: 'FILE_TOO_LARGE' },
+    };
+  }
+
+  const bookType = resolveSupportedBookType(fileName, mimeType);
+  if (!bookType) {
+    return {
+      status: 400,
+      payload: {
+        error: 'صرف PDF، TXT یا MD فائل منتخب کریں۔ (کوڈ: INVALID_FILE_TYPE)',
+        code: 'INVALID_FILE_TYPE',
+      },
     };
   }
 
   const safeName =
-    String(fileName || 'sarf-bhutral.pdf')
+    String(fileName || bookType.defaultName)
       .replace(/[\r\n]/g, '')
       .trim()
-      .slice(0, 180) || 'sarf-bhutral.pdf';
-
-  const cleanMime = String(mimeType || '').toLowerCase();
-  if (cleanMime && !cleanMime.includes('pdf') && !safeName.toLowerCase().endsWith('.pdf')) {
-    return {
-      status: 400,
-      payload: { error: 'صرف PDF فائل منتخب کریں۔' },
-    };
-  }
+      .slice(0, 180) || bookType.defaultName;
 
   try {
-    const storeName = await getOrCreateStoreName(ai);
+    // Remember current store so it can be deleted cleanly AFTER the new book is active & saved
+    const existingInfo = await resolveActiveStoreInfo();
+    const previousStoreName =
+      existingInfo?.storeName && STORE_NAME_RE.test(existingInfo.storeName)
+        ? existingInfo.storeName
+        : '';
+
+    // Always create a fresh empty File Search store so old scanned docs never mix with the new book
+    const storeName = await createFreshStoreName(ai);
 
     const initUrl = `https://generativelanguage.googleapis.com/upload/v1beta/${storeName}:uploadToFileSearchStore`;
     const initRes = await fetch(initUrl, {
@@ -871,7 +994,7 @@ export async function initResumableBookUpload({ fileName, fileSize, mimeType, te
         'X-Goog-Upload-Protocol': 'resumable',
         'X-Goog-Upload-Command': 'start',
         'X-Goog-Upload-Header-Content-Length': String(size),
-        'X-Goog-Upload-Header-Content-Type': 'application/pdf',
+        'X-Goog-Upload-Header-Content-Type': bookType.mimeType,
         'User-Agent': 'aistudio-build',
       },
       body: JSON.stringify({
@@ -893,7 +1016,11 @@ export async function initResumableBookUpload({ fileName, fileSize, mimeType, te
     const sessionToken = signUploadSession({
       uploadUrl,
       storeName,
+      previousStoreName,
+      freshStore: true,
       fileName: safeName,
+      mimeType: bookType.mimeType,
+      bookKind: bookType.kind,
       totalSize: size,
       startedAtMs,
       uid: teacherUid,
@@ -907,6 +1034,8 @@ export async function initResumableBookUpload({ fileName, fileSize, mimeType, te
         uploadUrl,
         sessionToken,
         storeName,
+        previousStoreName,
+        mimeType: bookType.mimeType,
         bookTitle: BOOK_TITLE,
         fileName: safeName,
         chunkSize: RESUMABLE_CHUNK_SIZE,
@@ -955,14 +1084,18 @@ export async function uploadResumableBookChunk({ sessionToken, offset, isFinal, 
     };
   }
 
-  if (byteOffset === 0 && buffer.length >= 5 && buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
-    return {
-      status: 400,
-      payload: {
-        error: 'منتخب فائل درست PDF نہیں ہے۔ (کوڈ: INVALID_PDF_HEADER)',
-        code: 'INVALID_PDF_HEADER',
-      },
-    };
+  if (byteOffset === 0) {
+    const kind = session.bookKind || (session.mimeType === 'application/pdf' ? 'pdf' : 'txt');
+    const check = validateInitialChunkForBookType(buffer, kind);
+    if (!check.ok) {
+      return {
+        status: 400,
+        payload: {
+          error: check.message,
+          code: check.code,
+        },
+      };
+    }
   }
 
   if (byteOffset + buffer.length > session.totalSize) {
@@ -997,10 +1130,11 @@ export async function uploadResumableBookChunk({ sessionToken, offset, isFinal, 
 
   try {
     const endByte = byteOffset + buffer.length - 1;
+    const uploadMimeType = session.mimeType || 'application/pdf';
     const uploadRes = await fetch(session.uploadUrl, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/pdf',
+        'Content-Type': uploadMimeType,
         'Content-Length': String(buffer.length),
         'Content-Range': `bytes ${byteOffset}-${endByte}/${session.totalSize}`,
         'X-Goog-Upload-Offset': String(byteOffset),
@@ -1078,6 +1212,7 @@ export async function checkBookUploadOperationStatus({
   storeName,
   fileName,
   sessionToken,
+  cleanupPrevious,
   teacherUid,
 }) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -1099,6 +1234,50 @@ export async function checkBookUploadOperationStatus({
 
   const opName = String(operationName || '').trim();
   const sName = String(storeName || '').trim();
+
+  // Optional post-save cleanup step: delete the old File Search store only AFTER Firestore
+  // points to the fresh store (prevents broken chat pointer if Firestore write fails).
+  if (cleanupPrevious) {
+    const session = verifyUploadSession(sessionToken, teacherUid);
+    if (!session || (sName && sName !== session.storeName)) {
+      return {
+        status: 400,
+        payload: {
+          error: 'اپلوڈ سیشن درست نہیں رہا یا اس کی مدت ختم ہو گئی ہے۔ (کوڈ: INVALID_SESSION)',
+          code: 'INVALID_SESSION',
+        },
+      };
+    }
+
+    setCachedStoreInfo({
+      storeName: session.storeName,
+      bookTitle: BOOK_TITLE,
+      fileName: session.fileName || safeName,
+    });
+
+    const prevStore =
+      typeof session.previousStoreName === 'string' && STORE_NAME_RE.test(session.previousStoreName)
+        ? session.previousStoreName
+        : '';
+
+    let deletedPrevious = false;
+    if (prevStore && prevStore !== session.storeName) {
+      const ai = getGeminiClient();
+      if (ai) {
+        deletedPrevious = await deleteFileSearchStoreSafely(ai, prevStore);
+      }
+    }
+
+    return {
+      status: 200,
+      payload: {
+        ok: true,
+        cleanedUp: deletedPrevious,
+        storeName: session.storeName,
+        previousStoreName: prevStore,
+      },
+    };
+  }
 
   // Path A: Poll explicit upload operation name when returned directly
   if (opName) {
@@ -1275,7 +1454,8 @@ export async function checkBookUploadOperationStatus({
       candidates.find((d) => {
         const createdMs = Date.parse(d.createTime || '') || 0;
         return startedMs > 0 && createdMs >= startedMs - 30000;
-      });
+      }) ||
+      (session.freshStore && candidates.length > 0 ? candidates[0] : undefined);
 
     if (!matchedDoc) {
       return {
@@ -1295,7 +1475,7 @@ export async function checkBookUploadOperationStatus({
       return {
         status: 500,
         payload: {
-          error: 'کتاب کی انڈیکسنگ ناکام ہو گئی۔ براہ کرم PDF چیک کر کے دوبارہ کوشش کریں۔ (کوڈ: INDEXING_FAILED)',
+          error: 'کتاب کی انڈیکسنگ ناکام ہو گئی۔ براہ کرم فائل چیک کر کے دوبارہ کوشش کریں۔ (کوڈ: INDEXING_FAILED)',
           code: 'INDEXING_FAILED',
         },
       };

@@ -119,6 +119,18 @@ export function TeacherDashboardView({
     return `${mb} MB (${bytes.toLocaleString('en-US')} bytes)`;
   };
 
+  const resolveBookFileMeta = (file: File): { kind: 'pdf' | 'txt' | 'md'; mimeType: string } | null => {
+    const lowerName = file.name.trim().toLowerCase();
+    const lowerMime = (file.type || '').split(';')[0].trim().toLowerCase();
+    if (lowerName.endsWith('.pdf')) return { kind: 'pdf', mimeType: 'application/pdf' };
+    if (lowerName.endsWith('.md') || lowerName.endsWith('.markdown')) return { kind: 'md', mimeType: 'text/markdown' };
+    if (lowerName.endsWith('.txt')) return { kind: 'txt', mimeType: 'text/plain' };
+    if (lowerMime === 'application/pdf') return { kind: 'pdf', mimeType: 'application/pdf' };
+    if (lowerMime === 'text/markdown' || lowerMime === 'text/x-markdown') return { kind: 'md', mimeType: 'text/markdown' };
+    if (lowerMime === 'text/plain') return { kind: 'txt', mimeType: 'text/plain' };
+    return null;
+  };
+
   const handleBookFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null;
     if (!file) {
@@ -128,10 +140,11 @@ export function TeacherDashboardView({
     if (!user || !isTeacher || bookUploading) return;
 
     setBookStatus(null);
-    if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+    const meta = resolveBookFileMeta(file);
+    if (!meta) {
       setSelectedBookFile(null);
       e.target.value = '';
-      setBookStatus({ type: 'err', text: 'صرف PDF فائل منتخب کریں۔ (کوڈ: INVALID_FILE_TYPE)' });
+      setBookStatus({ type: 'err', text: 'صرف PDF، TXT یا MD فائل منتخب کریں۔ (کوڈ: INVALID_FILE_TYPE)' });
       return;
     }
 
@@ -139,19 +152,33 @@ export function TeacherDashboardView({
     if (file.size <= 0 || file.size > MAX_BOOK_BYTES) {
       setSelectedBookFile(null);
       e.target.value = '';
-      setBookStatus({ type: 'err', text: 'PDF فائل کا حجم 100 MB سے کم ہونا چاہیے۔ (کوڈ: FILE_TOO_LARGE)' });
+      setBookStatus({ type: 'err', text: 'فائل کا حجم 1 byte سے 100 MB کے درمیان ہونا چاہیے۔ (کوڈ: FILE_TOO_LARGE)' });
       return;
     }
 
-    // Validate PDF magic header locally before enabling upload
     try {
-      const headerBytes = new Uint8Array(await file.slice(0, 5).arrayBuffer());
-      const headerText = String.fromCharCode(...headerBytes);
-      if (headerText !== '%PDF-') {
-        setSelectedBookFile(null);
-        e.target.value = '';
-        setBookStatus({ type: 'err', text: 'منتخب فائل درست PDF نہیں ہے۔ (کوڈ: INVALID_PDF_HEADER)' });
-        return;
+      if (meta.kind === 'pdf') {
+        // Validate PDF magic header locally before enabling upload
+        const headerBytes = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+        const headerText = String.fromCharCode(...headerBytes);
+        if (headerText !== '%PDF-') {
+          setSelectedBookFile(null);
+          e.target.value = '';
+          setBookStatus({ type: 'err', text: 'منتخب فائل درست PDF نہیں ہے۔ (کوڈ: INVALID_PDF_HEADER)' });
+          return;
+        }
+      } else {
+        // Reject obvious binary files renamed to .txt or .md
+        const probeBytes = new Uint8Array(await file.slice(0, Math.min(file.size, 4096)).arrayBuffer());
+        if (probeBytes.includes(0)) {
+          setSelectedBookFile(null);
+          e.target.value = '';
+          setBookStatus({
+            type: 'err',
+            text: 'منتخب ٹیکسٹ/مارک ڈاؤن فائل درست نہیں ہے۔ براہ کرم UTF-8 فائل منتخب کریں۔ (کوڈ: INVALID_TEXT_FILE)',
+          });
+          return;
+        }
       }
     } catch {
       setSelectedBookFile(null);
@@ -177,7 +204,13 @@ export function TeacherDashboardView({
         return;
       }
 
-      // Step 1: Initialize resumable upload session server-side (API key stays strictly on server)
+      const selectedMeta = resolveBookFileMeta(file);
+      if (!selectedMeta) {
+        setBookStatus({ type: 'err', text: 'صرف PDF، TXT یا MD فائل منتخب کریں۔ (کوڈ: INVALID_FILE_TYPE)' });
+        return;
+      }
+
+      // Step 1: Initialize resumable upload session server-side (creates a fresh store; API key stays strictly on server)
       const initRes = await fetch('/api/gemini/upload-book/init', {
         method: 'POST',
         headers: {
@@ -187,7 +220,7 @@ export function TeacherDashboardView({
         body: JSON.stringify({
           fileName: file.name,
           fileSize: file.size,
-          mimeType: file.type || 'application/pdf',
+          mimeType: selectedMeta.mimeType,
         }),
       });
       const initCt = initRes.headers.get('content-type') || '';
@@ -205,6 +238,8 @@ export function TeacherDashboardView({
       const uploadUrl = String(initData.uploadUrl);
       const sessionToken = String(initData.sessionToken);
       const storeName = String(initData.storeName);
+      const previousStoreName = typeof initData.previousStoreName === 'string' ? initData.previousStoreName : '';
+      const uploadMimeType = String(initData.mimeType || selectedMeta.mimeType);
       const savedFileName = String(initData.fileName || file.name);
       const savedBookTitle = String(initData.bookTitle || 'مترجم صرف بھترال');
 
@@ -265,7 +300,7 @@ export function TeacherDashboardView({
             const uploadRes = await fetch(uploadUrl, {
               method: 'POST',
               headers: {
-                'Content-Type': 'application/pdf',
+                'Content-Type': uploadMimeType,
                 'X-Goog-Upload-Offset': String(offset),
                 'X-Goog-Upload-Command': isFinal ? 'upload, finalize' : 'upload',
               },
@@ -422,9 +457,39 @@ export function TeacherDashboardView({
         return;
       }
 
+      // Step 5: Best-effort cleanup of the previous File Search store now that Firestore points to the fresh store
+      let replacedOld = false;
+      if (previousStoreName && previousStoreName !== storeName) {
+        try {
+          const refreshed = await auth.currentUser?.getIdToken(false);
+          if (refreshed) idToken = refreshed;
+          const cleanupRes = await fetch('/api/gemini/upload-book/status', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${idToken}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              cleanupPrevious: true,
+              sessionToken,
+              storeName,
+              fileName: savedFileName,
+            }),
+          });
+          if (cleanupRes.ok) {
+            const cleanupJson = await cleanupRes.json().catch(() => null);
+            replacedOld = Boolean(cleanupJson?.cleanedUp);
+          }
+        } catch {
+          // Non-fatal: the fresh store is already active and saved in Firestore
+        }
+      }
+
       setBookStatus({
         type: 'ok',
-        text: 'کتاب «مترجم صرف بھترال» کامیابی سے شامل اور محفوظ کر دی گئی ہے۔',
+        text: replacedOld
+          ? 'نئی کتاب «مترجم صرف بھترال» کامیابی سے شامل ہو گئی اور پرانی کتاب ہٹا دی گئی ہے۔'
+          : 'کتاب «مترجم صرف بھترال» کامیابی سے شامل اور محفوظ کر دی گئی ہے۔',
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : '';
@@ -1285,20 +1350,20 @@ export function TeacherDashboardView({
                   htmlFor="sarf-bhutral-pdf-input"
                   className="block text-xs sm:text-sm font-bold text-[#1A211F] dark:text-[#F0ECE1]"
                 >
-                  مترجم صرف بھترال PDF فائل منتخب کریں
+                  مترجم صرف بھترال فائل منتخب کریں (PDF, TXT, MD)
                 </label>
                 <input
                   id="sarf-bhutral-pdf-input"
                   ref={bookFileInputRef}
                   type="file"
-                  accept="application/pdf,.pdf"
-                  aria-label="مترجم صرف بھترال PDF فائل منتخب کریں"
+                  accept="application/pdf,.pdf,text/plain,.txt,text/markdown,.md"
+                  aria-label="مترجم صرف بھترال فائل منتخب کریں (PDF, TXT, MD)"
                   disabled={bookUploading}
                   onChange={handleBookFileSelected}
                   className="block w-full text-xs sm:text-sm text-[#1A211F] dark:text-[#F0ECE1] bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] rounded-xl p-2.5 cursor-pointer disabled:opacity-60 file:ml-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#0F3D34] file:text-white hover:file:bg-[#175246] file:cursor-pointer"
                 />
                 <p className="text-[11px] text-[#525E59] dark:text-[#C5D1CC]">
-                  صرف PDF فائل (زیادہ سے زیادہ 100 MB)۔
+                  PDF، TXT یا MD فائل (زیادہ سے زیادہ 100 MB)۔ نئی فائل پرانی کتاب کی جگہ شامل ہوگی۔
                 </p>
               </div>
 

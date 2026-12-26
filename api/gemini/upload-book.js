@@ -29,10 +29,11 @@ export default async function handler(req, res) {
       }
     }
 
-    temp = await streamPdfRequestToTempFile(req);
+    temp = await streamPdfRequestToTempFile(req, decodedName);
     const result = await uploadBookToFileSearch({
       filePath: temp.tmpFile,
       originalFileName: decodedName,
+      mimeType: temp.mimeType,
     });
     res.status(result.status).json(result.payload);
   } catch (err) {
