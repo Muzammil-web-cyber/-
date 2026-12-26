@@ -31,8 +31,9 @@ import {
   gradeSubmission,
   reviewCertificateRequest,
   sendDirectTeacherMessage,
+  syncWeeklyDailyScoresForTeacher,
 } from '../lib/firestoreService';
-import { getWeeklyCutoffDateKey } from '../lib/dailyQuestions';
+import { getWeeklyCutoffDateKey, getWeekStartDateKey } from '../lib/dailyQuestions';
 import { getRankForLights } from '../lib/ranks';
 import { formatTimestampUrdu } from '../lib/speech';
 import { StudentAvatar } from './StudentAvatar';
@@ -203,6 +204,7 @@ export function TeacherDashboardView({
 
     if (dailyRes.status === 'fulfilled') {
       setWeeklyDailyAttempts(dailyRes.value);
+      void syncWeeklyDailyScoresForTeacher(dailyRes.value, getWeekStartDateKey()).catch(() => {});
     }
 
     if (errors.length > 0) {

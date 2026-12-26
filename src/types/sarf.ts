@@ -99,6 +99,19 @@ export interface DailyQuizAttempt {
   completedAt?: { seconds: number; nanoseconds: number } | null;
 }
 
+export interface DailyWeeklyScore {
+  id: string;
+  studentId: string;
+  displayName: string;
+  weekKey: string;
+  coins: number;
+  daysCompleted: number;
+  correctTotal: number;
+  lastDateKey: string;
+  isPublic: boolean;
+  updatedAt?: { seconds: number; nanoseconds: number } | null;
+}
+
 export interface ObjectiveAttempt {
   id: string;
   studentId: string;
@@ -288,6 +301,7 @@ export type AppView =
   | 'ijra'
   | 'quiz'
   | 'dailyQuestions'
+  | 'leaderBoard'
   | 'mistakes'
   | 'standings'
   | 'teacher'

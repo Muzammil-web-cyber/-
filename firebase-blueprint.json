@@ -257,6 +257,24 @@
         "completedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "studentId", "studentName", "dateKey", "correctCount", "wrongCount", "coinsEarned", "questionIds", "completedAt"]
+    },
+    "DailyWeeklyScore": {
+      "title": "DailyWeeklyScore",
+      "description": "Zero-PII weekly aggregate of daily 5-question coins used for the weekly Top 3 Leader Board.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 145, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "weekKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "coins": { "type": "integer" },
+        "daysCompleted": { "type": "integer" },
+        "correctTotal": { "type": "integer" },
+        "lastDateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "isPublic": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "displayName", "weekKey", "coins", "daysCompleted", "correctTotal", "lastDateKey", "isPublic", "updatedAt"]
     }
   },
   "firestore": {
@@ -315,6 +333,10 @@
     "/dailyQuizAttempts/{attemptId}": {
       "schema": { "$ref": "#/entities/DailyQuizAttempt" },
       "description": "One immutable daily 5-question attempt per student per day; readable by owner and teachers for weekly top student calculation."
+    },
+    "/dailyWeeklyScores/{scoreId}": {
+      "schema": { "$ref": "#/entities/DailyWeeklyScore" },
+      "description": "Zero-PII weekly daily-quiz totals updated atomically with dailyQuizAttempts for the weekly Top 3 Leader Board."
     }
   }
 }

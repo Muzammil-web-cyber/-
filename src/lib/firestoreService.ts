@@ -22,6 +22,7 @@ import {
   handleFirestoreError,
   OperationType,
 } from './firebase';
+import { getWeekStartDateKey, parseLocalDateKey } from './dailyQuestions';
 import { computeUpdatedStreak, getRankForLights } from './ranks';
 import {
   formatDeadlineUrdu,
@@ -33,6 +34,7 @@ import type {
   CertificateRequest,
   CertificateStatus,
   DailyQuizAttempt,
+  DailyWeeklyScore,
   FeaturedStudent,
   LeaderboardEntry,
   ObjectiveAttempt,
@@ -579,10 +581,11 @@ export async function submitDailyQuizAttempt(params: {
   const correctCount = Math.max(0, Math.min(5, Math.round(params.correctCount)));
   const wrongCount = 5 - correctCount;
   const coinsEarned = correctCount * 5 - wrongCount;
+  const safeName = (params.studentName || 'طالب علم').trim().slice(0, 80);
   const payload = {
     id: attemptId,
     studentId: safeUid,
-    studentName: (params.studentName || 'طالب علم').trim().slice(0, 80),
+    studentName: safeName,
     dateKey: safeDate,
     correctCount,
     wrongCount,
@@ -590,16 +593,151 @@ export async function submitDailyQuizAttempt(params: {
     questionIds: params.questionIds.slice(0, 5).map((q) => String(q).slice(0, 40)),
   };
 
+  const weekKey = getWeekStartDateKey(parseLocalDateKey(safeDate));
+  const scoreId = `${safeUid}__${weekKey}`;
+  const scoreRef = doc(db, 'dailyWeeklyScores', scoreId);
+  const attemptRef = doc(db, 'dailyQuizAttempts', attemptId);
+
   try {
-    await setDoc(doc(db, 'dailyQuizAttempts', attemptId), {
+    const existingSnap = await getDoc(scoreRef);
+    const batch = writeBatch(db);
+    batch.set(attemptRef, {
       ...payload,
       completedAt: serverTimestamp(),
     });
+
+    if (existingSnap.exists()) {
+      const prev = existingSnap.data() as DailyWeeklyScore;
+      if (prev.lastDateKey !== safeDate) {
+        batch.update(scoreRef, {
+          displayName: safeName,
+          coins: Math.max(-35, Math.min(175, (prev.coins || 0) + coinsEarned)),
+          daysCompleted: Math.max(1, Math.min(7, (prev.daysCompleted || 0) + 1)),
+          correctTotal: Math.max(0, Math.min(35, (prev.correctTotal || 0) + correctCount)),
+          lastDateKey: safeDate,
+          isPublic: true,
+          updatedAt: serverTimestamp(),
+        });
+      }
+    } else {
+      batch.set(scoreRef, {
+        id: scoreId,
+        studentId: safeUid,
+        displayName: safeName,
+        weekKey,
+        coins: coinsEarned,
+        daysCompleted: 1,
+        correctTotal: correctCount,
+        lastDateKey: safeDate,
+        isPublic: true,
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, `dailyQuizAttempts/${attemptId}`);
   }
 
   return payload;
+}
+
+export async function fetchWeeklyLeaderBoardTop3(
+  weekKey: string = getWeekStartDateKey()
+): Promise<DailyWeeklyScore[]> {
+  try {
+    const snap = await getDocs(
+      query(
+        collection(db, 'dailyWeeklyScores'),
+        where('weekKey', '==', weekKey),
+        where('isPublic', '==', true),
+        limit(100)
+      )
+    );
+    const items = snap.docs.map((d) => d.data() as DailyWeeklyScore);
+    items.sort(
+      (a, b) =>
+        b.coins - a.coins ||
+        b.correctTotal - a.correctTotal ||
+        b.daysCompleted - a.daysCompleted ||
+        a.displayName.localeCompare(b.displayName)
+    );
+    return items.slice(0, 3);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'dailyWeeklyScores');
+  }
+}
+
+export async function syncWeeklyDailyScoresForTeacher(
+  attempts: DailyQuizAttempt[],
+  weekKey: string = getWeekStartDateKey()
+): Promise<void> {
+  const weekAttempts = attempts.filter((a) => a.dateKey >= weekKey);
+  if (weekAttempts.length === 0) return;
+
+  const agg = new Map<
+    string,
+    {
+      studentId: string;
+      displayName: string;
+      coins: number;
+      daysCompleted: number;
+      correctTotal: number;
+      lastDateKey: string;
+    }
+  >();
+
+  for (const att of weekAttempts) {
+    const safeUid = att.studentId.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
+    const prev = agg.get(safeUid);
+    if (!prev) {
+      agg.set(safeUid, {
+        studentId: safeUid,
+        displayName: (att.studentName || 'طالب علم').trim().slice(0, 80),
+        coins: att.coinsEarned || 0,
+        daysCompleted: 1,
+        correctTotal: att.correctCount || 0,
+        lastDateKey: att.dateKey,
+      });
+    } else {
+      prev.coins += att.coinsEarned || 0;
+      prev.daysCompleted += 1;
+      prev.correctTotal += att.correctCount || 0;
+      if (att.dateKey > prev.lastDateKey) {
+        prev.lastDateKey = att.dateKey;
+        if (att.studentName) {
+          prev.displayName = att.studentName.trim().slice(0, 80);
+        }
+      }
+    }
+  }
+
+  try {
+    const batch = writeBatch(db);
+    let count = 0;
+    for (const row of agg.values()) {
+      if (count >= 400) break;
+      const scoreId = `${row.studentId}__${weekKey}`;
+      batch.set(doc(db, 'dailyWeeklyScores', scoreId), {
+        id: scoreId,
+        studentId: row.studentId,
+        displayName: row.displayName,
+        weekKey,
+        coins: Math.max(-35, Math.min(175, row.coins)),
+        daysCompleted: Math.max(1, Math.min(7, row.daysCompleted)),
+        correctTotal: Math.max(0, Math.min(35, row.correctTotal)),
+        lastDateKey: row.lastDateKey,
+        isPublic: true,
+        updatedAt: serverTimestamp(),
+      });
+      count += 1;
+    }
+    if (count > 0) {
+      await batch.commit();
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'dailyWeeklyScores');
+  }
 }
 
 export async function fetchTeacherSubmissions(): Promise<WrittenSubmission[]> {

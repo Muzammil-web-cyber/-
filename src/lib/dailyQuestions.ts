@@ -25,6 +25,68 @@ export function getWeeklyCutoffDateKey(days: number = 7, now: Date = new Date())
 }
 
 /**
+ * Parse YYYY-MM-DD in local calendar time to avoid UTC offset shifts.
+ */
+export function parseLocalDateKey(dateKey: string): Date {
+  const [y, m, d] = dateKey.split('-').map((n) => Number(n));
+  if (!y || !m || !d) return new Date();
+  return new Date(y, m - 1, d);
+}
+
+/**
+ * Competition week runs Monday 00:00:00 through Sunday 23:59:59 (local time).
+ * Returns the YYYY-MM-DD key of that week's Monday.
+ */
+export function getWeekStartDateKey(date: Date = new Date()): string {
+  const day = date.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
+  const diffToMonday = day === 0 ? 6 : day - 1;
+  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate() - diffToMonday);
+  return getLocalDateKey(monday);
+}
+
+/**
+ * Weekly Top 3 positions are shown every Saturday from 23:55 (11:55 PM)
+ * through Sunday 23:59:59 (ending Sunday night at 12:00 AM midnight).
+ */
+export function isLeaderBoardRevealWindow(now: Date = new Date()): boolean {
+  const day = now.getDay(); // 0=Sun, 6=Sat
+  if (day === 0) return true;
+  if (day === 6) {
+    return now.getHours() * 60 + now.getMinutes() >= 23 * 60 + 55;
+  }
+  return false;
+}
+
+export function getNextRevealCountdown(now: Date = new Date()): {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+} {
+  const day = now.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
+  const daysUntilSaturday = (6 - day + 7) % 7;
+  const target = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + daysUntilSaturday,
+    23,
+    55,
+    0,
+    0
+  );
+  if (target.getTime() <= now.getTime()) {
+    target.setDate(target.getDate() + 7);
+  }
+  const diffMs = Math.max(0, target.getTime() - now.getTime());
+  const totalSec = Math.floor(diffMs / 1000);
+  const days = Math.floor(totalSec / 86400);
+  const hours = Math.floor((totalSec % 86400) / 3600);
+  const minutes = Math.floor((totalSec % 3600) / 60);
+  const seconds = totalSec % 60;
+  return { days, hours, minutes, seconds };
+}
+
+/**
  * Deterministic shuffle order over the full SARF_QUIZ_BANK so each calendar
  * day gets 5 fresh questions without repeating until the full bank cycles.
  */

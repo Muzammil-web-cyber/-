@@ -841,5 +841,78 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if isBootstrappedAdmin() && attemptId is string && attemptId.size() <= 145 && attemptId.matches('^[a-zA-Z0-9_\\-]+$');
     }
+
+    // ------------------------------------------------------------------
+    // 15. dailyWeeklyScores/{scoreId} — Weekly Daily Quiz Leader Board (Zero PII)
+    // ------------------------------------------------------------------
+    function isValidWeeklyScoreId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 145 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDailyWeeklyScore(data, scoreId) {
+      return data.keys().hasAll([
+        'id', 'studentId', 'displayName', 'weekKey', 'coins',
+        'daysCompleted', 'correctTotal', 'lastDateKey', 'isPublic', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'studentId', 'displayName', 'weekKey', 'coins',
+        'daysCompleted', 'correctTotal', 'lastDateKey', 'isPublic', 'updatedAt'
+      ]) &&
+      data.id == scoreId &&
+      isValidWeeklyScoreId(data.id) &&
+      isValidId(data.studentId) &&
+      isSafeString(data.displayName, 1, 80) &&
+      isSafeString(data.weekKey, 10, 10) && data.weekKey.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+      isValidIntRange(data.coins, -35, 175) &&
+      isValidIntRange(data.daysCompleted, 1, 7) &&
+      isValidIntRange(data.correctTotal, 0, 35) &&
+      isSafeString(data.lastDateKey, 10, 10) && data.lastDateKey.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+      data.isPublic == true &&
+      data.updatedAt is timestamp;
+    }
+
+    match /dailyWeeklyScores/{scoreId} {
+      allow get: if isValidWeeklyScoreId(scoreId) && isSignedIn() &&
+        (existing().isPublic == true || existing().studentId == request.auth.uid || isTeacher());
+      allow list: if isSignedIn() && (resource.data.isPublic == true || isTeacher());
+      allow create: if isSignedIn() &&
+        isValidWeeklyScoreId(scoreId) &&
+        isValidDailyWeeklyScore(incoming(), scoreId) &&
+        incoming().id == (incoming().studentId + '__' + incoming().weekKey) &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            incoming().studentId == request.auth.uid &&
+            incoming().daysCompleted == 1 &&
+            existsAfter(/databases/$(database)/documents/dailyQuizAttempts/$(request.auth.uid + '__' + incoming().lastDateKey)) &&
+            incoming().coins == getAfter(/databases/$(database)/documents/dailyQuizAttempts/$(request.auth.uid + '__' + incoming().lastDateKey)).data.coinsEarned &&
+            incoming().correctTotal == getAfter(/databases/$(database)/documents/dailyQuizAttempts/$(request.auth.uid + '__' + incoming().lastDateKey)).data.correctCount
+          ) ||
+          isTeacher()
+        );
+      allow update: if isSignedIn() &&
+        isValidWeeklyScoreId(scoreId) &&
+        isValidDailyWeeklyScore(incoming(), scoreId) &&
+        incoming().id == existing().id &&
+        incoming().studentId == existing().studentId &&
+        incoming().weekKey == existing().weekKey &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            existing().studentId == request.auth.uid &&
+            incoming().lastDateKey != existing().lastDateKey &&
+            incoming().daysCompleted == existing().daysCompleted + 1 &&
+            existsAfter(/databases/$(database)/documents/dailyQuizAttempts/$(request.auth.uid + '__' + incoming().lastDateKey)) &&
+            incoming().coins == existing().coins + getAfter(/databases/$(database)/documents/dailyQuizAttempts/$(request.auth.uid + '__' + incoming().lastDateKey)).data.coinsEarned &&
+            incoming().correctTotal == existing().correctTotal + getAfter(/databases/$(database)/documents/dailyQuizAttempts/$(request.auth.uid + '__' + incoming().lastDateKey)).data.correctCount &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'coins', 'daysCompleted', 'correctTotal',
+              'lastDateKey', 'isPublic', 'updatedAt'
+            ])
+          ) ||
+          isTeacher()
+        );
+      allow delete: if isTeacher() && isValidWeeklyScoreId(scoreId);
+    }
   }
 }

@@ -28,6 +28,7 @@ import { ProfileView } from './components/ProfileView';
 import { WelcomeModal } from './components/WelcomeModal';
 import { DailyQuestionsModal } from './components/DailyQuestionsModal';
 import { DailyQuestionsView } from './components/DailyQuestionsView';
+import { LeaderBoardView } from './components/LeaderBoardView';
 import { FlowerShower } from './components/FlowerShower';
 import { AIChatModal, AIChatFloatingButton } from './components/AIChatModal';
 import {
@@ -773,6 +774,13 @@ function MainApp() {
         {view === 'quiz' && <QuizView userId={userProfile?.uid} />}
 
         {view === 'dailyQuestions' && <DailyQuestionsView user={userProfile} />}
+
+        {view === 'leaderBoard' && (
+          <LeaderBoardView
+            user={userProfile}
+            onSignIn={() => handleOpenAuth('signin')}
+          />
+        )}
 
         {view === 'tests' && (
           <StudentTestView

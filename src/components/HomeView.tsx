@@ -233,6 +233,14 @@ export function HomeView({
           : undefined,
     },
     {
+      key: 'leaderBoard',
+      onClick: () => onNavigate('leaderBoard'),
+      title: 'Leader Board',
+      subtitle: 'ہفتہ وار پوزیشنز',
+      icon: Crown,
+      iconClass: 'bg-[#FFF3D1] dark:bg-[#3B2A0C] text-[#92620A] dark:text-[#FCD34D]',
+    },
+    {
       key: 'standings',
       onClick: () => onNavigate('standings'),
       title: 'نمایاں طالب علم',
