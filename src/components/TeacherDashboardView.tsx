@@ -102,38 +102,64 @@ export function TeacherDashboardView({
 
   // One-time Sarf Bhutral File Search upload (teacher only)
   const bookFileInputRef = useRef<HTMLInputElement>(null);
+  const [bookDialogOpen, setBookDialogOpen] = useState(false);
+  const [selectedBookFile, setSelectedBookFile] = useState<File | null>(null);
   const [bookUploading, setBookUploading] = useState(false);
   const [bookProgress, setBookProgress] = useState('');
   const [bookStatus, setBookStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  const handleBookFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file || !user || !isTeacher || bookUploading) return;
+  const formatBookFileSize = (bytes: number): string => {
+    const mb = (bytes / (1024 * 1024)).toFixed(2);
+    return `${mb} MB (${bytes.toLocaleString('en-US')} bytes)`;
+  };
 
+  const handleBookFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    if (!file) {
+      setSelectedBookFile(null);
+      return;
+    }
+    if (!user || !isTeacher || bookUploading) return;
+
+    setBookStatus(null);
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      setSelectedBookFile(null);
+      e.target.value = '';
       setBookStatus({ type: 'err', text: 'صرف PDF فائل منتخب کریں۔ (کوڈ: INVALID_FILE_TYPE)' });
       return;
     }
 
     const MAX_BOOK_BYTES = 100 * 1024 * 1024;
     if (file.size <= 0 || file.size > MAX_BOOK_BYTES) {
+      setSelectedBookFile(null);
+      e.target.value = '';
       setBookStatus({ type: 'err', text: 'PDF فائل کا حجم 100 MB سے کم ہونا چاہیے۔ (کوڈ: FILE_TOO_LARGE)' });
       return;
     }
 
-    // Validate PDF magic header locally before starting an upload session
+    // Validate PDF magic header locally before enabling upload
     try {
       const headerBytes = new Uint8Array(await file.slice(0, 5).arrayBuffer());
       const headerText = String.fromCharCode(...headerBytes);
       if (headerText !== '%PDF-') {
+        setSelectedBookFile(null);
+        e.target.value = '';
         setBookStatus({ type: 'err', text: 'منتخب فائل درست PDF نہیں ہے۔ (کوڈ: INVALID_PDF_HEADER)' });
         return;
       }
     } catch {
+      setSelectedBookFile(null);
+      e.target.value = '';
       setBookStatus({ type: 'err', text: 'منتخب فائل پڑھی نہیں جا سکی۔ (کوڈ: FILE_READ_ERROR)' });
       return;
     }
+
+    setSelectedBookFile(file);
+  };
+
+  const startBookUpload = async () => {
+    const file = selectedBookFile;
+    if (!file || !user || !isTeacher || bookUploading) return;
 
     setBookUploading(true);
     setBookProgress('کتاب اپلوڈ کی تیاری ہو رہی ہے...');
@@ -641,16 +667,14 @@ export function TeacherDashboardView({
             <FileText className="w-3.5 h-3.5" />
             <span>ٹیسٹ / نیا ٹیسٹ بنائیں</span>
           </button>
-          <input
-            ref={bookFileInputRef}
-            type="file"
-            accept="application/pdf"
-            onChange={handleBookFileSelected}
-            className="hidden"
-          />
           <button
             type="button"
-            onClick={() => bookFileInputRef.current?.click()}
+            onClick={() => {
+              setBookDialogOpen(true);
+              if (!bookUploading) {
+                setBookStatus(null);
+              }
+            }}
             disabled={bookUploading}
             className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white rounded-lg transition-colors cursor-pointer"
           >
@@ -1205,6 +1229,118 @@ export function TeacherDashboardView({
                 alt={lightboxCaption}
                 className="max-w-full max-h-[74vh] object-contain rounded"
               />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Sarf Bhutral PDF Upload Dialog (Teacher Only) */}
+      {isTeacher && bookDialogOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4"
+          onClick={() => {
+            if (!bookUploading) setBookDialogOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="sarf-bhutral-upload-title"
+            className="w-full max-w-lg bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-3.5 bg-[#F6F4EE] dark:bg-[#0D1816] border-b border-[#DED9CC] dark:border-[#243B35] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <BookOpen className="w-4 h-4 text-[#0F3D34] dark:text-[#F2D58C] shrink-0" />
+                <p
+                  id="sarf-bhutral-upload-title"
+                  className="font-bold text-[#0F3D34] dark:text-[#F2D58C] text-sm sm:text-base truncate"
+                >
+                  صرف بھترال کتاب شامل کریں
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBookDialogOpen(false)}
+                disabled={bookUploading}
+                className="p-1.5 text-[#525E59] hover:text-[#1A211F] disabled:opacity-40 rounded cursor-pointer"
+                aria-label="بند کریں"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-5 space-y-4">
+              <div className="space-y-2">
+                <label
+                  htmlFor="sarf-bhutral-pdf-input"
+                  className="block text-xs sm:text-sm font-bold text-[#1A211F] dark:text-[#F0ECE1]"
+                >
+                  مترجم صرف بھترال PDF فائل منتخب کریں
+                </label>
+                <input
+                  id="sarf-bhutral-pdf-input"
+                  ref={bookFileInputRef}
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  aria-label="مترجم صرف بھترال PDF فائل منتخب کریں"
+                  disabled={bookUploading}
+                  onChange={handleBookFileSelected}
+                  className="block w-full text-xs sm:text-sm text-[#1A211F] dark:text-[#F0ECE1] bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] rounded-xl p-2.5 cursor-pointer disabled:opacity-60 file:ml-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#0F3D34] file:text-white hover:file:bg-[#175246] file:cursor-pointer"
+                />
+                <p className="text-[11px] text-[#525E59] dark:text-[#C5D1CC]">
+                  صرف PDF فائل (زیادہ سے زیادہ 100 MB)۔
+                </p>
+              </div>
+
+              {selectedBookFile && (
+                <div className="p-3.5 rounded-xl bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] space-y-1 text-xs sm:text-sm">
+                  <p className="font-bold text-[#1A211F] dark:text-[#F0ECE1] break-all">
+                    فائل: {selectedBookFile.name}
+                  </p>
+                  <p className="text-[#0F3D34] dark:text-[#F2D58C] font-semibold">
+                    فائل کا سائز: <span className="tabular-nums">{formatBookFileSize(selectedBookFile.size)}</span>
+                  </p>
+                </div>
+              )}
+
+              {bookUploading && (
+                <div className="p-3.5 rounded-xl bg-[#E7F0ED] border border-[#0F3D34]/25 text-[#0F3D34] text-xs sm:text-sm font-semibold">
+                  {bookProgress || 'کتاب اپلوڈ ہو رہی ہے...'}
+                </div>
+              )}
+
+              {bookStatus && (
+                <div
+                  role="status"
+                  className={`p-3.5 rounded-xl border text-xs sm:text-sm font-semibold ${
+                    bookStatus.type === 'ok'
+                      ? 'bg-[#E7F0ED] border-[#0F3D34]/25 text-[#0F3D34]'
+                      : 'bg-[#FAF0F0] border-[#9A3434]/30 text-[#9A3434]'
+                  }`}
+                >
+                  {bookStatus.text}
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setBookDialogOpen(false)}
+                  disabled={bookUploading}
+                  className="px-4 py-2 text-xs font-semibold bg-white border border-[#DED9CC] hover:border-[#0F3D34] disabled:opacity-50 text-[#0F3D34] rounded-lg transition-colors cursor-pointer"
+                >
+                  بند کریں
+                </button>
+                <button
+                  type="button"
+                  onClick={startBookUpload}
+                  disabled={!selectedBookFile || bookUploading}
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-50 text-white rounded-lg transition-colors cursor-pointer"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  <span>{bookUploading ? 'اپلوڈ جاری ہے...' : 'اپلوڈ اور شامل کریں'}</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
