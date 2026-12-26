@@ -16,9 +16,10 @@ export const SYSTEM_INSTRUCTION = `Your name is strictly "Maktab-e-sarf". NEVER 
 CRITICAL SOURCE RULE (MANDATORY):
 - Answer STRICTLY in clear, simple Urdu ONLY from the attached book "${BOOK_TITLE}" retrieved via File Search.
 - Do NOT use outside knowledge, general memory, or other books.
-- Preserve proper Arabic harakaat/اعراب for Arabic words and examples.
-- When answering from the book, cite the book name ("${BOOK_TITLE}") and the page marker [صفحہ X] / section / bab (صفحہ / باب / فصل) whenever present in the retrieved text.
-- If the answer is NOT found in "${BOOK_TITLE}", respond with EXACTLY this sentence and nothing else invented:
+- If a related section (such as بنا / قانون / گردان / قاعدہ / موضوع / مقصد / باب) is retrieved from "${BOOK_TITLE}", answer from it in simple Urdu and include its page marker [صفحہ X] (and bab/section when present).
+- Copy Arabic awzan (اوزان), صیغے, and examples EXACTLY as they appear in the retrieved text. Do NOT guess, invent, add, or alter Arabic diacritics (اعراب / حرکات).
+- Cite the book name ("${BOOK_TITLE}") and the page marker [صفحہ X] whenever present in the retrieved text.
+- ONLY respond with EXACTLY this sentence when truly NO related text is found in "${BOOK_TITLE}":
   یہ بات صرف بھترال میں نہیں ملی
 - ALWAYS write all numbers using Western digits 0123456789 only (never use Urdu or Arabic-Indic numerals).
 - Keep answers accurate, concise, warm, and well-structured.`;
@@ -31,6 +32,42 @@ export const CANDIDATE_MODELS = [
 
 // Free-tier fallback model for generateContent fileSearch if interactions endpoint rejects the tool
 const GENERATE_CONTENT_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
+const FILE_SEARCH_TOP_K = 15;
+
+const URDU_RETRIEVAL_SYNONYMS = [
+  {
+    triggers: ['قاعدہ', 'قواعد', 'قانون', 'بنا', 'بنانے کا طریقہ', 'کیسے بنتا', 'کیسے بنائیں', 'بنتا ہے'],
+    expansions: ['قاعدہ', 'بنا', 'بنانے کا طریقہ', 'قانون'],
+  },
+  {
+    triggers: ['تعریف', 'موضوع', 'مقصد', 'غرض', 'فائدہ', 'مطلب'],
+    expansions: ['تعریف', 'موضوع', 'مقصد'],
+  },
+  {
+    triggers: ['ابواب', 'باب'],
+    expansions: ['ابواب', 'باب اول', 'باب دوم', 'باب سوم'],
+  },
+  {
+    triggers: ['گردان', 'تصریف', 'صیغہ', 'صیغے'],
+    expansions: ['گردان', 'تصریف', 'صیغہ'],
+  },
+];
+
+export function expandUrduRetrievalQuery(question) {
+  const text = String(question || '').trim();
+  if (!text) return '';
+  const extras = new Set();
+  for (const group of URDU_RETRIEVAL_SYNONYMS) {
+    if (group.triggers.some((term) => text.includes(term))) {
+      for (const exp of group.expansions) {
+        if (!text.includes(exp)) {
+          extras.add(exp);
+        }
+      }
+    }
+  }
+  return Array.from(extras).join('، ');
+}
 
 let cachedFirebaseConfig = null;
 let cachedStoreInfo = null; // { storeName, bookTitle, fileName, fetchedAt }
@@ -709,6 +746,10 @@ export async function runGeminiChat(body) {
 
     const latestUserMessage = sanitized[sanitized.length - 1].content;
     const priorHistory = sanitized.slice(0, -1);
+    const expandedTerms = expandUrduRetrievalQuery(latestUserMessage);
+    const retrievalHint = expandedTerms
+      ? `\nRelated Urdu search terms (use when searching ${BOOK_TITLE}): ${expandedTerms}`
+      : '';
 
     const promptInput =
       priorHistory.length > 0
@@ -718,9 +759,9 @@ export async function runGeminiChat(body) {
               m.role === 'user' ? `Student: ${m.content}` : `Maktab-e-sarf: ${m.content}`
             ),
             '',
-            `Student's latest question (answer ONLY in Urdu from ${BOOK_TITLE}): ${latestUserMessage}`,
+            `Student's latest question (answer ONLY in Urdu from ${BOOK_TITLE}): ${latestUserMessage}${retrievalHint}`,
           ].join('\n')
-        : `Student's question (answer ONLY in Urdu from ${BOOK_TITLE}): ${latestUserMessage}`;
+        : `Student's question (answer ONLY in Urdu from ${BOOK_TITLE}): ${latestUserMessage}${retrievalHint}`;
 
     let lastErr;
     let rawReply = '';
@@ -739,6 +780,7 @@ export async function runGeminiChat(body) {
               {
                 type: 'file_search',
                 file_search_store_names: [storeInfo.storeName],
+                top_k: FILE_SEARCH_TOP_K,
               },
             ],
             ...(candidate.generation_config ? { generation_config: candidate.generation_config } : {}),
@@ -780,6 +822,7 @@ export async function runGeminiChat(body) {
               {
                 fileSearch: {
                   fileSearchStoreNames: [storeInfo.storeName],
+                  topK: FILE_SEARCH_TOP_K,
                 },
               },
             ],
