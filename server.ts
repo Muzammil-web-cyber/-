@@ -143,6 +143,8 @@ app.post('/api/gemini/upload-book/status', jsonParser, async (req, res) => {
     operationName: req.body?.operationName,
     storeName: req.body?.storeName,
     fileName: req.body?.fileName,
+    sessionToken: req.body?.sessionToken,
+    teacherUid: auth.uid,
   });
   res.status(result.status).json(result.payload);
 });

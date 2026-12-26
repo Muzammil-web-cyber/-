@@ -112,13 +112,26 @@ export function TeacherDashboardView({
     if (!file || !user || !isTeacher || bookUploading) return;
 
     if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      setBookStatus({ type: 'err', text: 'صرف PDF فائل منتخب کریں۔' });
+      setBookStatus({ type: 'err', text: 'صرف PDF فائل منتخب کریں۔ (کوڈ: INVALID_FILE_TYPE)' });
       return;
     }
 
     const MAX_BOOK_BYTES = 100 * 1024 * 1024;
     if (file.size <= 0 || file.size > MAX_BOOK_BYTES) {
-      setBookStatus({ type: 'err', text: 'PDF فائل کا حجم 100 MB سے کم ہونا چاہیے۔' });
+      setBookStatus({ type: 'err', text: 'PDF فائل کا حجم 100 MB سے کم ہونا چاہیے۔ (کوڈ: FILE_TOO_LARGE)' });
+      return;
+    }
+
+    // Validate PDF magic header locally before starting an upload session
+    try {
+      const headerBytes = new Uint8Array(await file.slice(0, 5).arrayBuffer());
+      const headerText = String.fromCharCode(...headerBytes);
+      if (headerText !== '%PDF-') {
+        setBookStatus({ type: 'err', text: 'منتخب فائل درست PDF نہیں ہے۔ (کوڈ: INVALID_PDF_HEADER)' });
+        return;
+      }
+    } catch {
+      setBookStatus({ type: 'err', text: 'منتخب فائل پڑھی نہیں جا سکی۔ (کوڈ: FILE_READ_ERROR)' });
       return;
     }
 
@@ -128,11 +141,11 @@ export function TeacherDashboardView({
     try {
       let idToken = await auth.currentUser?.getIdToken(true);
       if (!idToken) {
-        setBookStatus({ type: 'err', text: 'دوبارہ لاگ ان کر کے کوشش کریں۔' });
+        setBookStatus({ type: 'err', text: 'دوبارہ لاگ ان کر کے کوشش کریں۔ (کوڈ: AUTH_REQUIRED)' });
         return;
       }
 
-      // Step 1: Initialize resumable upload session
+      // Step 1: Initialize resumable upload session server-side (API key stays strictly on server)
       const initRes = await fetch('/api/gemini/upload-book/init', {
         method: 'POST',
         headers: {
@@ -148,30 +161,58 @@ export function TeacherDashboardView({
       const initCt = initRes.headers.get('content-type') || '';
       const initData = initCt.includes('application/json') ? await initRes.json() : null;
 
-      if (!initRes.ok || !initData?.sessionToken || !initData?.storeName) {
+      if (!initRes.ok || !initData?.sessionToken || !initData?.storeName || !initData?.uploadUrl) {
+        const code = initData?.code ? String(initData.code) : `INIT_${initRes.status}`;
         setBookStatus({
           type: 'err',
-          text: initData?.error || `کتاب شامل نہیں ہو سکی (کوڈ: ${initRes.status})۔`,
+          text: initData?.error || `کتاب شامل کرنے کا سیشن شروع نہیں ہو سکا۔ (کوڈ: ${code})`,
         });
         return;
       }
 
+      const uploadUrl = String(initData.uploadUrl);
       const sessionToken = String(initData.sessionToken);
-      const chunkSize =
-        typeof initData.chunkSize === 'number' && initData.chunkSize > 0
-          ? initData.chunkSize
-          : 2 * 1024 * 1024;
+      const storeName = String(initData.storeName);
+      const savedFileName = String(initData.fileName || file.name);
+      const savedBookTitle = String(initData.bookTitle || 'مترجم صرف بھترال');
 
-      // Step 2: Upload file sequentially in small chunks (under serverless request limits)
+      // Gemini File Search requires exact 8388608-byte (8 MB) chunks for every non-final chunk
+      const GEMINI_CHUNK_GRANULARITY = 8 * 1024 * 1024;
+      const chunkSize =
+        typeof initData.chunkSize === 'number' &&
+        initData.chunkSize >= GEMINI_CHUNK_GRANULARITY &&
+        initData.chunkSize % GEMINI_CHUNK_GRANULARITY === 0
+          ? initData.chunkSize
+          : GEMINI_CHUNK_GRANULARITY;
+
+      const checkServerStatus = async (opName: string) => {
+        const refreshed = await auth.currentUser?.getIdToken(false);
+        if (refreshed) idToken = refreshed;
+
+        const statusRes = await fetch('/api/gemini/upload-book/status', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            operationName: opName || undefined,
+            sessionToken,
+            storeName,
+            fileName: savedFileName,
+          }),
+        });
+        const statusCt = statusRes.headers.get('content-type') || '';
+        const statusJson = statusCt.includes('application/json') ? await statusRes.json() : null;
+        return { statusRes, statusJson };
+      };
+
+      // Step 2: Upload directly to Google's single-use resumable URL in 8 MB chunks
+      // (Bypasses Vercel 4.5 MB serverless body limit; no API key in uploadUrl)
       let offset = 0;
-      let finalData: {
-        done?: boolean;
-        operationName?: string;
-        storeName?: string;
-        bookTitle?: string;
-        fileName?: string;
-        error?: string;
-      } | null = null;
+      let operationName = '';
+      let isDone = false;
+      let finalizeSent = false;
 
       while (offset < file.size) {
         const end = Math.min(offset + chunkSize, file.size);
@@ -182,139 +223,183 @@ export function TeacherDashboardView({
 
         let chunkOk = false;
         let lastErrText = '';
-        let lastStatus = 0;
 
         for (let attempt = 0; attempt < 3; attempt += 1) {
           try {
             if (attempt > 0) {
-              await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
-              if (lastStatus === 401) {
-                const refreshed = await auth.currentUser?.getIdToken(true);
-                if (refreshed) idToken = refreshed;
-              }
+              await new Promise((resolve) => setTimeout(resolve, 1200 * attempt));
             }
 
-            const chunkRes = await fetch('/api/gemini/upload-book/chunk', {
+            const uploadRes = await fetch(uploadUrl, {
               method: 'POST',
               headers: {
-                Authorization: `Bearer ${idToken}`,
                 'Content-Type': 'application/pdf',
-                'X-Upload-Session': sessionToken,
-                'X-Chunk-Offset': String(offset),
-                'X-Is-Final': isFinal ? '1' : '0',
+                'X-Goog-Upload-Offset': String(offset),
+                'X-Goog-Upload-Command': isFinal ? 'upload, finalize' : 'upload',
               },
               body: chunkBlob,
             });
 
-            lastStatus = chunkRes.status;
-            const chunkCt = chunkRes.headers.get('content-type') || '';
-            const chunkJson = chunkCt.includes('application/json') ? await chunkRes.json() : null;
-
-            if (chunkRes.ok && chunkJson?.ok) {
-              chunkOk = true;
+            if (uploadRes.ok) {
+              const uploadStatus = (uploadRes.headers.get('x-goog-upload-status') || '').toLowerCase();
               if (isFinal) {
-                finalData = chunkJson;
+                finalizeSent = true;
+                const finJson = await uploadRes.json().catch(() => null);
+                if (finJson?.error) {
+                  lastErrText = 'کتاب کی انڈیکسنگ مکمل نہیں ہو سکی۔ (کوڈ: INDEXING_FAILED)';
+                  break;
+                }
+                if (typeof finJson?.name === 'string') {
+                  operationName = finJson.name;
+                }
+                if (finJson?.done) {
+                  isDone = true;
+                }
+              } else if (uploadStatus === 'cancelled') {
+                lastErrText = 'اپلوڈ منسوخ ہو گیا۔ براہ کرم دوبارہ کوشش کریں۔ (کوڈ: UPLOAD_CANCELLED)';
+                break;
               }
+              chunkOk = true;
               break;
             }
 
-            lastErrText =
-              chunkJson?.error || `کتاب کا حصہ اپلوڈ نہیں ہو سکا (کوڈ: ${chunkRes.status})۔`;
-            if (chunkRes.status >= 400 && chunkRes.status < 500 && chunkRes.status !== 401 && chunkRes.status !== 429) {
+            const errBody = await uploadRes.text().catch(() => '');
+            if (errBody.includes('chunk granularity') || errBody.includes('8388608')) {
+              lastErrText = 'فائل کے حصے کا سائز Gemini کی حد (8 MB) کے مطابق نہیں ہے۔ (کوڈ: CHUNK_GRANULARITY_ERROR)';
+              break;
+            }
+            lastErrText = `کتاب کا حصہ اپلوڈ نہیں ہو سکا۔ (کوڈ: UPLOAD_${uploadRes.status})`;
+            if (uploadRes.status >= 400 && uploadRes.status < 500 && uploadRes.status !== 429) {
               break;
             }
           } catch {
-            lastErrText = 'نیٹ ورک منقطع ہو گیا۔ دوبارہ کوشش کی جا رہی ہے...';
+            // Note: Google's UploadServer omits Access-Control-Allow-Origin on the final
+            // `upload, finalize` response even when all bytes are received & finalized.
+            // Verify server-side via X-Goog-Upload-Command: query before treating as an error.
+            const { statusRes, statusJson } = await checkServerStatus('');
+            if (statusRes.ok && statusJson) {
+              if (statusJson.done) {
+                chunkOk = true;
+                finalizeSent = true;
+                isDone = true;
+                break;
+              }
+              if (statusJson.uploadStatus === 'final') {
+                chunkOk = true;
+                finalizeSent = true;
+                break;
+              }
+              if (
+                typeof statusJson.bytesReceived === 'number' &&
+                statusJson.bytesReceived >= end
+              ) {
+                chunkOk = true;
+                break;
+              }
+              if (
+                typeof statusJson.bytesReceived === 'number' &&
+                statusJson.bytesReceived > offset &&
+                statusJson.bytesReceived < end
+              ) {
+                offset = statusJson.bytesReceived;
+                lastErrText = 'اپلوڈ درمیان میں رک گیا، دوبارہ کوشش کی جا رہی ہے... (کوڈ: UPLOAD_INTERRUPTED)';
+                continue;
+              }
+            }
+            lastErrText = 'نیٹ ورک کنکشن میں مسئلہ آیا۔ دوبارہ کوشش کریں۔ (کوڈ: NETWORK_ERROR)';
           }
         }
 
         if (!chunkOk) {
           setBookStatus({
             type: 'err',
-            text: lastErrText || 'کتاب اپلوڈ کرنے میں مسئلہ پیش آیا۔ دوبارہ کوشش کریں۔',
+            text: lastErrText || 'کتاب اپلوڈ کرنے میں مسئلہ پیش آیا۔ دوبارہ کوشش کریں۔ (کوڈ: UPLOAD_FAILED)',
           });
           return;
+        }
+
+        if (finalizeSent || isDone) {
+          offset = file.size;
+          break;
         }
 
         offset = end;
       }
 
-      if (!finalData?.storeName) {
-        setBookStatus({
-          type: 'err',
-          text: finalData?.error || 'کتاب کی تکمیل کی تصدیق نہیں ہو سکی۔',
-        });
-        return;
-      }
-
-      // Step 3: Poll indexing status until Gemini finishes processing the PDF
-      let isDone = Boolean(finalData.done);
-      const operationName = String(finalData.operationName || '');
-      const storeName = String(finalData.storeName);
-      const savedFileName = String(finalData.fileName || file.name);
-      const savedBookTitle = String(finalData.bookTitle || 'مترجم صرف بھترال');
-
-      if (!isDone && operationName) {
+      // Step 3: Poll server-side until Gemini finishes indexing the PDF into the store
+      if (!isDone) {
         setBookProgress('کتاب کی انڈیکسنگ جاری ہے...');
         const maxPolls = 80;
         for (let i = 0; i < maxPolls && !isDone; i += 1) {
-          await new Promise((resolve) => setTimeout(resolve, 3000));
-          const refreshed = await auth.currentUser?.getIdToken(false);
-          if (refreshed) idToken = refreshed;
-
-          const statusRes = await fetch('/api/gemini/upload-book/status', {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${idToken}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              operationName,
-              storeName,
-              fileName: savedFileName,
-            }),
-          });
-          const statusCt = statusRes.headers.get('content-type') || '';
-          const statusJson = statusCt.includes('application/json') ? await statusRes.json() : null;
+          const { statusRes, statusJson } = await checkServerStatus(operationName);
 
           if (!statusRes.ok) {
-            if (statusRes.status >= 500 && i < maxPolls - 1) continue;
+            if (statusRes.status >= 500 && i < maxPolls - 1) {
+              await new Promise((resolve) => setTimeout(resolve, 3000));
+              continue;
+            }
+            const code = statusJson?.code ? String(statusJson.code) : `STATUS_${statusRes.status}`;
             setBookStatus({
               type: 'err',
-              text: statusJson?.error || 'کتاب کی انڈیکسنگ مکمل نہیں ہو سکی۔',
+              text: statusJson?.error || `کتاب کی انڈیکسنگ کی تصدیق نہیں ہو سکی۔ (کوڈ: ${code})`,
             });
             return;
           }
 
           if (statusJson?.done) {
             isDone = true;
+            break;
           }
+
+          if (statusJson?.uploadStatus === 'cancelled') {
+            setBookStatus({
+              type: 'err',
+              text: statusJson?.error || 'اپلوڈ منسوخ ہو گیا۔ (کوڈ: UPLOAD_CANCELLED)',
+            });
+            return;
+          }
+
+          await new Promise((resolve) => setTimeout(resolve, 3000));
         }
       }
 
-      if (!isDone && operationName) {
+      if (!isDone) {
         setBookStatus({
           type: 'err',
-          text: 'کتاب اپلوڈ ہو گئی ہے لیکن انڈیکسنگ میں زیادہ وقت لگ رہا ہے۔ چند منٹ بعد دوبارہ چیک کریں۔',
+          text: 'کتاب اپلوڈ ہو گئی ہے لیکن انڈیکسنگ میں زیادہ وقت لگ رہا ہے۔ چند منٹ بعد دوبارہ چیک کریں۔ (کوڈ: INDEXING_TIMEOUT)',
         });
         return;
       }
 
-      await saveFileSearchConfig({
-        storeName,
-        bookTitle: savedBookTitle,
-        fileName: savedFileName,
-        teacherUid: user.uid,
-      });
+      // Step 4: Save active File Search store pointer in Firestore (teacher-only rule)
+      try {
+        await saveFileSearchConfig({
+          storeName,
+          bookTitle: savedBookTitle,
+          fileName: savedFileName,
+          teacherUid: user.uid,
+        });
+      } catch (fsErr: unknown) {
+        const rawMsg = fsErr instanceof Error ? fsErr.message : String(fsErr);
+        const lower = rawMsg.toLowerCase();
+        const fsCode = lower.includes('permission') ? 'FIRESTORE_PERMISSION_DENIED' : 'FIRESTORE_SAVE_FAILED';
+        setBookStatus({
+          type: 'err',
+          text: `کتاب انڈیکس ہو گئی ہے لیکن ترتیبات Firestore میں محفوظ نہیں ہو سکیں۔ (کوڈ: ${fsCode})`,
+        });
+        return;
+      }
 
       setBookStatus({
         type: 'ok',
         text: 'کتاب «مترجم صرف بھترال» کامیابی سے شامل اور محفوظ کر دی گئی ہے۔',
       });
-    } catch {
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : '';
+      const code = msg.toLowerCase().includes('network') ? 'NETWORK_ERROR' : 'CLIENT_UPLOAD_ERROR';
       setBookStatus({
         type: 'err',
-        text: 'کتاب اپلوڈ کرنے میں مسئلہ پیش آیا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔',
+        text: `کتاب اپلوڈ کرنے میں مسئلہ پیش آیا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔ (کوڈ: ${code})`,
       });
     } finally {
       setBookUploading(false);

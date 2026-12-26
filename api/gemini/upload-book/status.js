@@ -30,6 +30,8 @@ export default async function handler(req, res) {
     operationName: body?.operationName,
     storeName: body?.storeName,
     fileName: body?.fileName,
+    sessionToken: body?.sessionToken,
+    teacherUid: auth.uid,
   });
 
   res.status(result.status).json(result.payload);
