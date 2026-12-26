@@ -232,7 +232,7 @@ export function AIChatFloatingButton({ onClick, lang }: AIChatFloatingButtonProp
       onClick={onClick}
       aria-label="Help by Maktab-e-sarf AI"
       title="Help by Maktab-e-sarf AI"
-      className="fixed bottom-4 end-3 sm:bottom-5 sm:end-5 z-[100] flex flex-col items-center gap-1 cursor-pointer group no-print"
+      className="fixed bottom-12 end-14 sm:bottom-14 sm:end-[72px] z-[100] flex flex-col items-center gap-1 cursor-pointer group no-print"
     >
       <span
         dir="ltr"
