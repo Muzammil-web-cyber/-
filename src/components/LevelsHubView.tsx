@@ -86,7 +86,8 @@ export function LevelsHubView({
               user?.completedChapters ?? [],
               isTeacher,
               user?.uid,
-              completedLessons
+              completedLessons,
+              user?.teacherUnlockedLevels
             );
             const locked = !lockInfo.unlocked;
             const spineClass = BOOK_SPINES[idx % BOOK_SPINES.length];
@@ -182,12 +183,16 @@ export function LevelsHubView({
                   {locked ? (
                     <span className="text-[#9A3434] dark:text-[#F09A9A] inline-flex items-center gap-1.5 font-bold">
                       <Lock className="w-4 h-4 shrink-0" />
-                      <span>
-                        {t.stageWord} {lockInfo.prevStageNumber}:{' '}
-                        <span dir="ltr">
-                          {lockInfo.passedCount}/{lockInfo.requiredCount}
+                      {lockInfo.teacherLocked ? (
+                        <span>{lang === 'ur' ? 'استاد کی جانب سے بند' : 'Locked by Teacher'}</span>
+                      ) : (
+                        <span>
+                          {t.stageWord} {lockInfo.prevStageNumber}:{' '}
+                          <span dir="ltr">
+                            {lockInfo.passedCount}/{lockInfo.requiredCount}
+                          </span>
                         </span>
-                      </span>
+                      )}
                     </span>
                   ) : (
                     <>

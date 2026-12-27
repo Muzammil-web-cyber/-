@@ -16,6 +16,7 @@
         "lastStudyDate": { "type": "string", "minLength": 0, "maxLength": 20 },
         "completedChapters": { "type": "array", "description": "Max 25 chapter IDs." },
         "earnedSeals": { "type": "array", "description": "Max 50 seal IDs." },
+        "teacherUnlockedLevels": { "type": "object", "description": "Optional teacher-controlled per-level unlock/lock map keyed by StageId (foundation, core, abwab, rules, advanced -> boolean)." },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },

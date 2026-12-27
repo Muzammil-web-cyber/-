@@ -59,6 +59,16 @@ service cloud.firestore {
     // ------------------------------------------------------------------
     // Validation Blueprints (Called on both create and update)
     // ------------------------------------------------------------------
+    function isValidTeacherUnlockedLevels(val) {
+      return val is map &&
+        val.keys().hasOnly(['foundation', 'core', 'abwab', 'rules', 'advanced']) &&
+        (!('foundation' in val) || val.foundation is bool) &&
+        (!('core' in val) || val.core is bool) &&
+        (!('abwab' in val) || val.abwab is bool) &&
+        (!('rules' in val) || val.rules is bool) &&
+        (!('advanced' in val) || val.advanced is bool);
+    }
+
     function isValidUserProfile(data, uid) {
       return data.keys().hasAll([
         'uid', 'displayName', 'email', 'role', 'knowledgeLights',
@@ -68,7 +78,7 @@ service cloud.firestore {
       data.keys().hasOnly([
         'uid', 'username', 'displayName', 'email', 'photoUrl', 'role', 'knowledgeLights',
         'streakDays', 'lastStudyDate', 'completedChapters', 'earnedSeals',
-        'createdAt', 'updatedAt'
+        'teacherUnlockedLevels', 'createdAt', 'updatedAt'
       ]) &&
       data.uid == uid &&
       isValidId(data.uid) &&
@@ -82,6 +92,7 @@ service cloud.firestore {
       isSafeString(data.lastStudyDate, 0, 20) &&
       isBoundedStringList(data.completedChapters, 25) &&
       isBoundedStringList(data.earnedSeals, 50) &&
+      (!('teacherUnlockedLevels' in data) || isValidTeacherUnlockedLevels(data.teacherUnlockedLevels)) &&
       data.createdAt is timestamp &&
       data.updatedAt is timestamp;
     }
@@ -203,6 +214,7 @@ service cloud.firestore {
         isValidId(userId) &&
         isOwner(userId) &&
         isValidUserProfile(incoming(), userId) &&
+        !('teacherUnlockedLevels' in incoming()) &&
         incoming().email == request.auth.token.email &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
@@ -229,7 +241,7 @@ service cloud.firestore {
           (
             isTeacher() &&
             incoming().diff(existing()).affectedKeys().hasOnly([
-              'knowledgeLights', 'earnedSeals', 'updatedAt'
+              'knowledgeLights', 'earnedSeals', 'teacherUnlockedLevels', 'updatedAt'
             ])
           ) ||
           (

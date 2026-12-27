@@ -38,6 +38,7 @@ import type {
   FeaturedStudent,
   LeaderboardEntry,
   ObjectiveAttempt,
+  StageId,
   SubmissionPhoto,
   SubmissionStatus,
   SubmissionType,
@@ -1543,4 +1544,28 @@ export async function saveFileSearchConfig(params: {
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, 'appConfig/fileSearch');
   }
+}
+
+const VALID_STAGE_KEYS: StageId[] = ['foundation', 'core', 'abwab', 'rules', 'advanced'];
+
+export async function updateStudentLevelAccess(params: {
+  studentId: string;
+  teacherUnlockedLevels: Partial<Record<StageId, boolean>>;
+}): Promise<Partial<Record<StageId, boolean>>> {
+  const sanitized: Partial<Record<StageId, boolean>> = {};
+  for (const key of VALID_STAGE_KEYS) {
+    const val = params.teacherUnlockedLevels[key];
+    if (typeof val === 'boolean') {
+      sanitized[key] = val;
+    }
+  }
+  try {
+    await updateDoc(doc(db, 'users', params.studentId), {
+      teacherUnlockedLevels: sanitized,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `users/${params.studentId}`);
+  }
+  return sanitized;
 }

@@ -40,7 +40,7 @@ export function CurriculumView({
         : ALL_CHAPTERS.filter((c) => c.stage === stageFilter);
 
   const showRulesCard = stageFilter === 'all' || stageFilter === 'rules';
-  const rulesLockInfo = getStageLockInfo('rules', completed, isTeacher);
+  const rulesLockInfo = getStageLockInfo('rules', completed, isTeacher, user?.uid, undefined, user?.teacherUnlockedLevels);
   const rulesCompleted = completed.includes(RULES_LEVEL_COMPLETE_ID);
 
   const getBestAttempt = (chapterId: string): ObjectiveAttempt | null => {
@@ -100,7 +100,7 @@ export function CurriculumView({
           تمام درجات
         </button>
         {CURRICULUM_STAGES.map((st) => {
-          const stLock = getStageLockInfo(st.id, completed, isTeacher);
+          const stLock = getStageLockInfo(st.id, completed, isTeacher, user?.uid, undefined, user?.teacherUnlockedLevels);
           return (
             <button
               key={st.id}
@@ -182,7 +182,7 @@ export function CurriculumView({
 
         {filtered.map((chapter) => {
           const isCompleted = completed.includes(chapter.id);
-          const lockInfo = getStageLockInfo(chapter.stage, completed, isTeacher);
+          const lockInfo = getStageLockInfo(chapter.stage, completed, isTeacher, user?.uid, undefined, user?.teacherUnlockedLevels);
           const locked = !lockInfo.unlocked;
           const best = getBestAttempt(chapter.id);
           const written = getWrittenCount(chapter.id);

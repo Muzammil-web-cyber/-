@@ -58,6 +58,7 @@ export interface UserProfile {
   lastStudyDate: string;
   completedChapters: string[];
   earnedSeals: string[];
+  teacherUnlockedLevels?: Partial<Record<StageId, boolean>>;
   createdAt?: unknown;
   updatedAt?: unknown;
 }

@@ -101,7 +101,8 @@ export function StagePageView({
     user?.completedChapters ?? [],
     isTeacher,
     userId,
-    completedLessons
+    completedLessons,
+    user?.teacherUnlockedLevels
   );
   const nextLockInfo = nextStage
     ? getStageLockInfo(
@@ -109,7 +110,8 @@ export function StagePageView({
         user?.completedChapters ?? [],
         isTeacher,
         userId,
-        completedLessons
+        completedLessons,
+        user?.teacherUnlockedLevels
       )
     : null;
 
@@ -197,7 +199,8 @@ export function StagePageView({
               user?.completedChapters ?? [],
               isTeacher,
               userId,
-              completedLessons
+              completedLessons,
+              user?.teacherUnlockedLevels
             );
             return (
               <button
@@ -277,23 +280,31 @@ export function StagePageView({
           <h2 className="font-editorial text-[26px] font-bold text-[#1A211F] dark:text-[#F0ECE1]">
             یہ درجہ ابھی بند ہے
           </h2>
-          <p className="text-[#525E59] dark:text-[#B5C4BE] max-w-xl mx-auto leading-[2.1] tabular-nums">
-            {lockInfo.prevStageShortTitle} کے تمام{' '}
-            <strong>{lockInfo.requiredCount}</strong> اسباق مکمل کریں (
-            <strong dir="ltr">
-              {lockInfo.passedCount}/{lockInfo.requiredCount}
-            </strong>
-            ) تاکہ یہ درجہ کھل سکے۔
-          </p>
-          {lockInfo.prevStageId && (
-            <button
-              type="button"
-              onClick={() => onSelectStage(lockInfo.prevStageId!)}
-              className="touch-btn inline-flex items-center gap-2 px-6 py-3 bg-[#0F3D34] hover:bg-[#175246] text-white font-bold rounded-xl transition-colors cursor-pointer"
-            >
-              <span>{lockInfo.prevStageShortTitle} کھولیں</span>
-              <ArrowLeft className="w-4 h-4 shrink-0" />
-            </button>
+          {lockInfo.teacherLocked ? (
+            <p className="text-[#525E59] dark:text-[#B5C4BE] max-w-xl mx-auto leading-[2.1]">
+              یہ درجہ فی الحال استاد کی جانب سے بند کیا گیا ہے۔ کھولنے کے لیے استاد سے رابطہ کریں۔
+            </p>
+          ) : (
+            <>
+              <p className="text-[#525E59] dark:text-[#B5C4BE] max-w-xl mx-auto leading-[2.1] tabular-nums">
+                {lockInfo.prevStageShortTitle} کے تمام{' '}
+                <strong>{lockInfo.requiredCount}</strong> اسباق مکمل کریں (
+                <strong dir="ltr">
+                  {lockInfo.passedCount}/{lockInfo.requiredCount}
+                </strong>
+                ) تاکہ یہ درجہ کھل سکے۔
+              </p>
+              {lockInfo.prevStageId && (
+                <button
+                  type="button"
+                  onClick={() => onSelectStage(lockInfo.prevStageId!)}
+                  className="touch-btn inline-flex items-center gap-2 px-6 py-3 bg-[#0F3D34] hover:bg-[#175246] text-white font-bold rounded-xl transition-colors cursor-pointer"
+                >
+                  <span>{lockInfo.prevStageShortTitle} کھولیں</span>
+                  <ArrowLeft className="w-4 h-4 shrink-0" />
+                </button>
+              )}
+            </>
           )}
         </div>
       ) : (

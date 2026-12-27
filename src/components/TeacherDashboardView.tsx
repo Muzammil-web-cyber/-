@@ -5,12 +5,14 @@ import {
   Camera,
   CheckCircle2,
   Eye,
+  Lock,
   MessageSquare,
   RefreshCw,
   Search,
   Send,
   ShieldCheck,
   Trophy,
+  Unlock,
   Users,
   X,
   AlertTriangle,
@@ -34,10 +36,12 @@ import {
   saveFileSearchConfig,
   sendDirectTeacherMessage,
   syncWeeklyDailyScoresForTeacher,
+  updateStudentLevelAccess,
 } from '../lib/firestoreService';
 import { auth } from '../lib/firebase';
 import { getWeeklyCutoffDateKey, getWeekStartDateKey } from '../lib/dailyQuestions';
 import { getRankForLights } from '../lib/ranks';
+import { isStudentLevelUnlockedForControlPanel } from '../lib/stageUnlock';
 import { formatTimestampUrdu } from '../lib/speech';
 import { StudentAvatar } from './StudentAvatar';
 import { ViewLoadingFallback } from './ViewLoadingFallback';
@@ -54,6 +58,7 @@ import type {
   FeaturedStudent,
   LeaderboardEntry,
   ObjectiveAttempt,
+  StageId,
   SubmissionStatus,
   Test,
   TestSubmission,
@@ -105,6 +110,10 @@ export function TeacherDashboardView({
   const [msgBody, setMsgBody] = useState('');
   const [msgSending, setMsgSending] = useState(false);
   const [msgStatus, setMsgStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  // Per-student Level 1-5 unlock/lock controls
+  const [savingLevelKey, setSavingLevelKey] = useState<string | null>(null);
+  const [levelAccessMsg, setLevelAccessMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   // One-time Sarf Bhutral File Search upload (teacher only)
   const bookFileInputRef = useRef<HTMLInputElement>(null);
@@ -537,6 +546,49 @@ export function TeacherDashboardView({
       setMsgStatus({ type: 'err', text: 'پیغام ارسال نہیں ہو سکا۔ دوبارہ کوشش کریں۔' });
     } finally {
       setMsgSending(false);
+    }
+  };
+
+  const handleToggleStudentLevel = async (student: UserProfile, stageId: StageId) => {
+    const key = `${student.uid}:${stageId}`;
+    if (savingLevelKey) return;
+    const currentlyUnlocked = isStudentLevelUnlockedForControlPanel(
+      stageId,
+      student.completedChapters ?? [],
+      student.teacherUnlockedLevels
+    );
+    const nextUnlocked = !currentlyUnlocked;
+    const nextMap: Partial<Record<StageId, boolean>> = {
+      ...(student.teacherUnlockedLevels ?? {}),
+      [stageId]: nextUnlocked,
+    };
+
+    setSavingLevelKey(key);
+    setLevelAccessMsg(null);
+    try {
+      const savedMap = await updateStudentLevelAccess({
+        studentId: student.uid,
+        teacherUnlockedLevels: nextMap,
+      });
+      setStudents((prev) =>
+        prev.map((s) =>
+          s.uid === student.uid ? { ...s, teacherUnlockedLevels: savedMap } : s
+        )
+      );
+      const levelNum = CURRICULUM_STAGES.find((st) => st.id === stageId)?.levelNumber ?? '';
+      setLevelAccessMsg({
+        type: 'ok',
+        text: nextUnlocked
+          ? `${student.displayName} کے لیے Level ${levelNum} کھول دیا گیا ہے۔`
+          : `${student.displayName} کے لیے Level ${levelNum} بند کر دیا گیا ہے (سابقہ کارکردگی اور کوائن محفوظ ہیں)۔`,
+      });
+    } catch {
+      setLevelAccessMsg({
+        type: 'err',
+        text: 'درجے کی اجازت محفوظ نہیں ہو سکی۔ براہ کرم انٹرنیٹ یا اجازت چیک کریں۔',
+      });
+    } finally {
+      setSavingLevelKey(null);
     }
   };
 
@@ -1127,94 +1179,153 @@ export function TeacherDashboardView({
       )}
 
       {tab === 'students' && (
-        <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm min-w-[880px]">
-              <thead>
-                <tr className="bg-[#EFECE4] dark:bg-[#192A26] border-b border-[#DED9CC] dark:border-[#243B35]">
-                  <th className="py-3 px-4 text-right font-semibold">طالب علم</th>
-                  <th className="py-3 px-4 text-right font-semibold">موجودہ درجہ</th>
-                  <th className="py-3 px-4 text-right font-semibold">علمی مقام</th>
-                  <th className="py-3 px-4 text-right font-semibold">امتحانات</th>
-                  <th className="py-3 px-4 text-right font-semibold">زیرِ جائزہ کاپیاں</th>
-                  <th className="py-3 px-4 text-right font-semibold">انوارِ علم</th>
-                  <th className="py-3 px-4 text-right font-semibold">مکمل اسباق</th>
-                  <th className="py-3 px-4 text-right font-semibold">پیغام</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EFECE4] dark:divide-[#20332F]">
-                {students.map((st) => {
-                  const objCount = objectiveAttempts.filter((a) => a.studentId === st.uid).length;
-                  const studentPending = submissions.filter(
-                    (s) => s.studentId === st.uid && s.status === 'pending'
-                  ).length;
-                  const levelLabel = getStudentCurrentLevel(st.completedChapters ?? []);
-                  return (
-                    <tr key={st.uid} className="hover:bg-[#F6F4EE]/60 dark:hover:bg-[#192E29]/60">
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-2.5">
-                          <StudentAvatar
-                            name={st.displayName}
-                            photoUrl={st.photoUrl}
-                            size="md"
-                            onZoom={openStudentAvatarLightbox}
-                          />
-                          <div className="min-w-0">
-                            <p className="font-semibold text-[#1A211F] dark:text-[#F0ECE1]">
-                              {st.displayName}
-                            </p>
-                            <p className="text-[11px] text-[#525E59] dark:text-[#A8B6B0]" dir="ltr">
-                              {st.email}
-                            </p>
+        <div className="space-y-3">
+          {levelAccessMsg && (
+            <div
+              className={`px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 ${
+                levelAccessMsg.type === 'ok'
+                  ? 'bg-[#E7F0ED] dark:bg-[#193B33] border-[#0F3D34]/25 text-[#0F3D34] dark:text-[#A9DFCE]'
+                  : 'bg-[#FAF0F0] dark:bg-[#2B1717] border-[#9A3434]/30 text-[#9A3434] dark:text-[#F09A9A]'
+              }`}
+            >
+              <span>{levelAccessMsg.text}</span>
+              <button
+                type="button"
+                onClick={() => setLevelAccessMsg(null)}
+                className="text-xs font-bold hover:underline cursor-pointer shrink-0"
+              >
+                بند کریں
+              </button>
+            </div>
+          )}
+
+          <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm min-w-[1120px]">
+                <thead>
+                  <tr className="bg-[#EFECE4] dark:bg-[#192A26] border-b border-[#DED9CC] dark:border-[#243B35]">
+                    <th className="py-3 px-4 text-right font-semibold">طالب علم</th>
+                    <th className="py-3 px-4 text-right font-semibold">موجودہ درجہ</th>
+                    <th className="py-3 px-4 text-right font-semibold">علمی مقام</th>
+                    <th className="py-3 px-4 text-right font-semibold">امتحانات</th>
+                    <th className="py-3 px-4 text-right font-semibold">زیرِ جائزہ کاپیاں</th>
+                    <th className="py-3 px-4 text-right font-semibold">انوارِ علم</th>
+                    <th className="py-3 px-4 text-right font-semibold">مکمل اسباق</th>
+                    <th className="py-3 px-4 text-right font-semibold">درجات کی اجازت (Level 1–5)</th>
+                    <th className="py-3 px-4 text-right font-semibold">پیغام</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EFECE4] dark:divide-[#20332F]">
+                  {students.map((st) => {
+                    const objCount = objectiveAttempts.filter((a) => a.studentId === st.uid).length;
+                    const studentPending = submissions.filter(
+                      (s) => s.studentId === st.uid && s.status === 'pending'
+                    ).length;
+                    const levelLabel = getStudentCurrentLevel(st.completedChapters ?? []);
+                    return (
+                      <tr key={st.uid} className="hover:bg-[#F6F4EE]/60 dark:hover:bg-[#192E29]/60">
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-2.5">
+                            <StudentAvatar
+                              name={st.displayName}
+                              photoUrl={st.photoUrl}
+                              size="md"
+                              onZoom={openStudentAvatarLightbox}
+                            />
+                            <div className="min-w-0">
+                              <p className="font-semibold text-[#1A211F] dark:text-[#F0ECE1]">
+                                {st.displayName}
+                              </p>
+                              <p className="text-[11px] text-[#525E59] dark:text-[#A8B6B0]" dir="ltr">
+                                {st.email}
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <span className="inline-flex px-2.5 py-0.5 rounded-lg bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE] text-xs font-bold">
-                          {levelLabel}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-[#0F3D34] dark:text-[#C5D1CC] font-medium">
-                        {getRankForLights(st.knowledgeLights).title}
-                      </td>
-                      <td className="py-3 px-4 tabular-nums text-[#1E3A5F] dark:text-[#98C2F0] font-semibold">
-                        {objCount}
-                      </td>
-                      <td className="py-3 px-4 tabular-nums font-semibold">
-                        {studentPending > 0 ? (
-                          <span className="text-[#9A3434] dark:text-[#F09A9A] font-bold">
-                            {studentPending} منتظر
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className="inline-flex px-2.5 py-0.5 rounded-lg bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE] text-xs font-bold">
+                            {levelLabel}
                           </span>
-                        ) : (
-                          <span className="text-[#0F3D34] dark:text-[#9CE0C9]">0</span>
-                        )}
-                      </td>
-                      <td className="py-3 px-4 tabular-nums font-bold text-[#A67C2E] dark:text-[#F2D58C]">
-                        {st.knowledgeLights}
-                      </td>
-                      <td className="py-3 px-4 tabular-nums">
-                        {st.completedChapters?.length ?? 0} / 12
-                      </td>
-                      <td className="py-3 px-4">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMsgTarget(st);
-                            setMsgSubject('استاد کا پیغام');
-                            setMsgBody('');
-                            setMsgStatus(null);
-                          }}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F3D34] hover:bg-[#175246] text-white text-xs font-bold cursor-pointer"
-                        >
-                          <MessageSquare className="w-3.5 h-3.5" />
-                          <span>پیغام</span>
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        </td>
+                        <td className="py-3 px-4 text-[#0F3D34] dark:text-[#C5D1CC] font-medium">
+                          {getRankForLights(st.knowledgeLights).title}
+                        </td>
+                        <td className="py-3 px-4 tabular-nums text-[#1E3A5F] dark:text-[#98C2F0] font-semibold">
+                          {objCount}
+                        </td>
+                        <td className="py-3 px-4 tabular-nums font-semibold">
+                          {studentPending > 0 ? (
+                            <span className="text-[#9A3434] dark:text-[#F09A9A] font-bold">
+                              {studentPending} منتظر
+                            </span>
+                          ) : (
+                            <span className="text-[#0F3D34] dark:text-[#9CE0C9]">0</span>
+                          )}
+                        </td>
+                        <td className="py-3 px-4 tabular-nums font-bold text-[#A67C2E] dark:text-[#F2D58C]">
+                          {st.knowledgeLights}
+                        </td>
+                        <td className="py-3 px-4 tabular-nums">
+                          {st.completedChapters?.length ?? 0} / 12
+                        </td>
+                        <td className="py-3 px-4">
+                          <div className="flex flex-wrap items-center gap-1.5" dir="ltr">
+                            {CURRICULUM_STAGES.map((stage) => {
+                              const unlocked = isStudentLevelUnlockedForControlPanel(
+                                stage.id,
+                                st.completedChapters ?? [],
+                                st.teacherUnlockedLevels
+                              );
+                              const cellKey = `${st.uid}:${stage.id}`;
+                              const isSaving = savingLevelKey === cellKey;
+                              return (
+                                <button
+                                  key={stage.id}
+                                  type="button"
+                                  disabled={Boolean(savingLevelKey)}
+                                  onClick={() => handleToggleStudentLevel(st, stage.id)}
+                                  title={`Level ${stage.levelNumber}: ${unlocked ? 'Unlocked (click to lock)' : 'Locked (click to unlock)'}`}
+                                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-60 ${
+                                    unlocked
+                                      ? 'bg-[#E7F0ED] dark:bg-[#193B33] border-[#0F3D34]/30 dark:border-[#2C6B5B] text-[#0F3D34] dark:text-[#A9DFCE] hover:bg-[#D7E8E2] dark:hover:bg-[#214D43]'
+                                      : 'bg-[#FAF0F0] dark:bg-[#2B1717] border-[#9A3434]/30 dark:border-[#7B3333] text-[#9A3434] dark:text-[#F09A9A] hover:bg-[#F4DFDF] dark:hover:bg-[#3A2020]'
+                                  }`}
+                                >
+                                  {unlocked ? (
+                                    <Unlock className="w-3 h-3 shrink-0" />
+                                  ) : (
+                                    <Lock className="w-3 h-3 shrink-0" />
+                                  )}
+                                  <span>L{stage.levelNumber}</span>
+                                  <span className="text-[10px] opacity-80">
+                                    {isSaving ? '...' : unlocked ? 'Open' : 'Lock'}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </td>
+                        <td className="py-3 px-4">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMsgTarget(st);
+                              setMsgSubject('استاد کا پیغام');
+                              setMsgBody('');
+                              setMsgStatus(null);
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F3D34] hover:bg-[#175246] text-white text-xs font-bold cursor-pointer"
+                          >
+                            <MessageSquare className="w-3.5 h-3.5" />
+                            <span>پیغام</span>
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

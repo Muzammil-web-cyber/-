@@ -5,7 +5,7 @@
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { collection, limit, onSnapshot, query, where } from 'firebase/firestore';
+import { collection, doc, limit, onSnapshot, query, where } from 'firebase/firestore';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
 import { HomeView } from './components/HomeView';
@@ -368,6 +368,23 @@ function MainApp() {
     return unsub;
   }, [authReady, uid]);
 
+  // Live user profile sync so teacher level unlock/lock toggles apply immediately
+  useEffect(() => {
+    if (!authReady || !uid) return;
+    const unsub = onSnapshot(
+      doc(db, 'users', uid),
+      (snap) => {
+        if (snap.exists()) {
+          setUserProfile(snap.data() as UserProfile);
+        }
+      },
+      (err) => {
+        console.warn('Live user profile listener warning:', err);
+      }
+    );
+    return unsub;
+  }, [authReady, uid]);
+
   const handleOpenAuth = (tab: 'signin' | 'signup' | 'reset' = 'signin') => {
     setAuthInitialTab(tab);
     setView('auth');
@@ -449,7 +466,7 @@ function MainApp() {
     const ch = getChapterById(chapterId);
     if (!ch) return;
     const completed = userProfile?.completedChapters ?? [];
-    if (!isChapterUnlocked(chapterId, completed, isTeacher, userProfile?.uid)) {
+    if (!isChapterUnlocked(chapterId, completed, isTeacher, userProfile?.uid, userProfile?.teacherUnlockedLevels)) {
       setAuthError(null);
       setActiveStageId(ch.stage);
       setView('stage');
