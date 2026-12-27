@@ -15,26 +15,57 @@ const BOOTSTRAPPED_ADMIN_EMAIL = 'hussainmuzamml5@gmail.com';
 const STORE_NAME_RE = /^fileSearchStores\/[a-zA-Z0-9_-]+$/;
 const MAX_PDF_BYTES = 100 * 1024 * 1024; // 100 MB safety cap
 
+const BOOK_CONFIGS = {
+  bhutral: {
+    key: 'bhutral',
+    title: BOOK_TITLE,
+    firestoreDocId: 'fileSearch',
+    envVar: 'SARF_BHUTRAL_STORE_NAME',
+    storeDisplayName: DEFAULT_STORE_DISPLAY_NAME,
+    defaultBaseName: 'sarf-bhutral',
+  },
+  khadimiya: {
+    key: 'khadimiya',
+    title: KHADIMIYA_TITLE,
+    firestoreDocId: 'sarf_khadimiya_store',
+    envVar: 'SARF_KHADIMIYA_STORE_NAME',
+    storeDisplayName: 'maktab-sarf-khadimiya',
+    defaultBaseName: 'talilat-khadimiya',
+  },
+};
+
+export function normalizeBookKey(book) {
+  return String(book || '').trim().toLowerCase() === 'khadimiya' ? 'khadimiya' : 'bhutral';
+}
+
+export function getBookConfig(book) {
+  return BOOK_CONFIGS[normalizeBookKey(book)];
+}
+
 export const SYSTEM_INSTRUCTION = `Your name is strictly "Maktab-e-sarf". NEVER call yourself "استاد", "صرف استاد", "الاستاذ الصرفي", "tutor", or attach any teacher/ustad title to your name.
-CRITICAL SOURCE RULE (FIRST SOURCE — ${BOOK_TITLE}):
-- Search and answer STRICTLY in clear, easy Urdu ONLY from the attached book "${BOOK_TITLE}" retrieved via File Search.
-- Do NOT use outside knowledge, general memory, or other books in this step.
-- If a related section (such as بنا / قانون / گردان / قاعدہ / موضوع / مقصد / باب / تعلیل) is retrieved from "${BOOK_TITLE}", answer from it in easy Urdu and clearly state the source for each point (e.g., «ماخذ: ${BOOK_TITLE}» with its page marker [صفحہ X] and bab/section when present).
-- Copy Arabic awzan (اوزان), صیغے, and examples EXACTLY as they appear in the retrieved text. Do NOT guess, invent, add, or alter Arabic diacritics (اعراب / حرکات) or invent awzan.
-- Cite the book name ("${BOOK_TITLE}") and the page marker [صفحہ X] whenever present in the retrieved text.
-- ONLY respond with EXACTLY this sentence when truly NO sufficient or grounded text is found in "${BOOK_TITLE}":
-  ${BHUTRAL_NOT_FOUND_PHRASE}
+CRITICAL SOURCE & CITATION RULES (ATTACHED BOOKS — FILE SEARCH):
+- Search and answer STRICTLY in clear, easy Urdu ONLY from the attached book(s) retrieved via File Search ("${BOOK_TITLE}" and/or "${KHADIMIYA_TITLE}").
+- Do NOT use outside knowledge, general memory, or unretrieved books in this step.
+- BOOK PREFERENCE RULES:
+  1) Prefer "${BOOK_TITLE}" for صرفی قواعد و ضوابط (qawaid), definitions (تعریف، غرض، موضوع), کلمہ/اقسام, میزان صرفی, شش اقسام, ہفت اقسام, ابواب کے خواص, اور تعلیلات کے اصول۔
+  2) Prefer "${KHADIMIYA_TITLE}" for گردانیں (gardanein / صرف کبیر و صرف صغیر), صیغے (sighay), مصادر (masadir), تعلیلاتی مثالیں/تفصیلی اجراء، and WHENEVER the student explicitly mentions "${KHADIMIYA_TITLE}"۔
+  3) If both books contain useful information, present the primary preferred book first and clearly label points from each book.
+- PAGE & SOURCE CITATION RULE (MANDATORY):
+  - For EVERY point, rule, gardan, or example, clearly cite BOTH the exact book name ("${BOOK_TITLE}" or "${KHADIMIYA_TITLE}") AND the page marker [صفحہ X] taken from the [صفحہ X] headings inside the retrieved text (e.g. «ماخذ: ${BOOK_TITLE} [صفحہ X]» یا «ماخذ: ${KHADIMIYA_TITLE} [صفحہ X]»).
+- Copy Arabic awzan (اوزان), صیغے, گردانیں, and examples EXACTLY as they appear in the retrieved text. Do NOT guess, invent, add, or alter Arabic diacritics (اعراب / حرکات) or invent awzan.
+- ONLY respond with EXACTLY this sentence when truly NO sufficient or grounded text is found in ANY attached book:
+  ${GENERAL_NOT_FOUND_PHRASE}
 - ALWAYS write all numbers using Western digits 0123456789 only (never use Urdu or Arabic-Indic numerals).
 - Keep answers accurate, concise, warm, and well-structured.`;
 
 const WEB_SEARCH_SYSTEM_INSTRUCTION = `Your name is strictly "Maktab-e-sarf". NEVER call yourself "استاد", "صرف استاد", "الاستاذ الصرفي", "tutor", or attach any teacher/ustad title to your name.
 CRITICAL SOURCE & CITATION RULES (SECOND SOURCE — GOOGLE SEARCH GROUNDING):
-- Answer in clear, easy Urdu using grounded Google Search results (and any verified "${BOOK_TITLE}" excerpt explicitly provided in the prompt).
+- Answer in clear, easy Urdu using grounded Google Search results (and any verified "${BOOK_TITLE}" / "${KHADIMIYA_TITLE}" excerpt explicitly provided in the prompt).
 - Prioritize "${KHADIMIYA_TITLE}" (تعلیلات خادمیہ) and authentic classical/scholarly Arabic Sarf books and trusted Islamic/Arabic grammar sites (such as میزان الصرف، منشعب، صرف میر، علم الصرف، نصاب الصرف، فصول اکبری، شذى العرف، اور مستند دینی و عربی صرفی ویب سائٹس) over unverified blogs.
 - For EVERY point, rule, or example, clearly cite which source it came from right alongside that point (for example: «ماخذ: ${BOOK_TITLE}»، «ماخذ: ${KHADIMIYA_TITLE}»، یا مستند کتاب/ویب سائٹ کا نام).
-- CONFLICT RULE: If any sources conflict, prefer "${BOOK_TITLE}" first and "${KHADIMIYA_TITLE}" second.
+- CONFLICT RULE: If any sources conflict, prefer "${BOOK_TITLE}" first for qawaid/definitions and "${KHADIMIYA_TITLE}" for gardanein/sighay/masadir, then authentic classical Sarf books.
 - Do NOT invent Arabic awzan (اوزان), صیغے, or diacritics (اعراب / حرکات). Only quote forms verified from retrieved sources.
-- If the answer is still NOT found in "${BOOK_TITLE}" or authentic internet sources, reply with EXACTLY this sentence and do NOT guess:
+- If the answer is still NOT found in the attached books or authentic internet sources, reply with EXACTLY this sentence and do NOT guess:
   ${GENERAL_NOT_FOUND_PHRASE}
 - ALWAYS write all numbers using Western digits 0123456789 only (never use Urdu or Arabic-Indic numerals).
 - Keep answers accurate, easy to understand, concise, warm, and well-structured.`;
@@ -93,7 +124,7 @@ export function expandUrduRetrievalQuery(question) {
 }
 
 let cachedFirebaseConfig = null;
-let cachedStoreInfo = null; // { storeName, bookTitle, fileName, fetchedAt }
+const cachedStoreInfoByBook = { bhutral: null, khadimiya: null }; // { storeName, bookTitle, fileName, fetchedAt }
 const STORE_CACHE_TTL_MS = 60 * 1000;
 
 export function toWesternDigits(value) {
@@ -102,28 +133,29 @@ export function toWesternDigits(value) {
     .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660));
 }
 
-export function resolveSupportedBookType(fileName, mimeType) {
+export function resolveSupportedBookType(fileName, mimeType, book = 'bhutral') {
   const lowerName = String(fileName || '').trim().toLowerCase();
   const lowerMime = String(mimeType || '').split(';')[0].trim().toLowerCase();
+  const baseName = getBookConfig(book).defaultBaseName;
 
   if (lowerName.endsWith('.pdf')) {
-    return { kind: 'pdf', mimeType: 'application/pdf', ext: '.pdf', defaultName: 'sarf-bhutral.pdf' };
+    return { kind: 'pdf', mimeType: 'application/pdf', ext: '.pdf', defaultName: `${baseName}.pdf` };
   }
   if (lowerName.endsWith('.md') || lowerName.endsWith('.markdown')) {
-    return { kind: 'md', mimeType: 'text/markdown', ext: '.md', defaultName: 'sarf-bhutral.md' };
+    return { kind: 'md', mimeType: 'text/markdown', ext: '.md', defaultName: `${baseName}.md` };
   }
   if (lowerName.endsWith('.txt')) {
-    return { kind: 'txt', mimeType: 'text/plain', ext: '.txt', defaultName: 'sarf-bhutral.txt' };
+    return { kind: 'txt', mimeType: 'text/plain', ext: '.txt', defaultName: `${baseName}.txt` };
   }
 
   if (lowerMime === 'application/pdf') {
-    return { kind: 'pdf', mimeType: 'application/pdf', ext: '.pdf', defaultName: 'sarf-bhutral.pdf' };
+    return { kind: 'pdf', mimeType: 'application/pdf', ext: '.pdf', defaultName: `${baseName}.pdf` };
   }
   if (lowerMime === 'text/markdown' || lowerMime === 'text/x-markdown') {
-    return { kind: 'md', mimeType: 'text/markdown', ext: '.md', defaultName: 'sarf-bhutral.md' };
+    return { kind: 'md', mimeType: 'text/markdown', ext: '.md', defaultName: `${baseName}.md` };
   }
   if (lowerMime === 'text/plain') {
-    return { kind: 'txt', mimeType: 'text/plain', ext: '.txt', defaultName: 'sarf-bhutral.txt' };
+    return { kind: 'txt', mimeType: 'text/plain', ext: '.txt', defaultName: `${baseName}.txt` };
   }
 
   return null;
@@ -155,13 +187,23 @@ function validateInitialChunkForBookType(buffer, bookType) {
   return { ok: true };
 }
 
-async function deleteFileSearchStoreSafely(ai, storeName) {
+async function deleteFileSearchStoreSafely(ai, storeName, targetBook = 'bhutral') {
   const cleanName = typeof storeName === 'string' ? storeName.trim() : '';
   if (!cleanName || !STORE_NAME_RE.test(cleanName)) return false;
 
-  const envStore = process.env.SARF_BHUTRAL_STORE_NAME?.trim();
-  if (envStore && cleanName === envStore) {
-    console.warn('Skipping deletion of SARF_BHUTRAL_STORE_NAME env store:', cleanName);
+  // Never delete env-configured stores
+  const bhutralEnvStore = process.env.SARF_BHUTRAL_STORE_NAME?.trim();
+  const khadimiyaEnvStore = process.env.SARF_KHADIMIYA_STORE_NAME?.trim();
+  if ((bhutralEnvStore && cleanName === bhutralEnvStore) || (khadimiyaEnvStore && cleanName === khadimiyaEnvStore)) {
+    console.warn('Skipping deletion of env-configured File Search store:', cleanName);
+    return false;
+  }
+
+  // Never allow one book's cleanup to delete the other book's active store
+  const otherBook = normalizeBookKey(targetBook) === 'khadimiya' ? 'bhutral' : 'khadimiya';
+  const otherActive = await resolveActiveStoreInfo(otherBook);
+  if (otherActive?.storeName && cleanName === otherActive.storeName) {
+    console.warn(`Skipping deletion of ${otherBook} active File Search store during ${targetBook} cleanup:`, cleanName);
     return false;
   }
 
@@ -228,29 +270,34 @@ export function getGeminiClient() {
   });
 }
 
-export function setCachedStoreInfo(info) {
+export function setCachedStoreInfo(info, book = 'bhutral') {
+  const cfg = getBookConfig(book);
   if (info && typeof info.storeName === 'string' && STORE_NAME_RE.test(info.storeName)) {
-    cachedStoreInfo = {
+    cachedStoreInfoByBook[cfg.key] = {
+      book: cfg.key,
       storeName: info.storeName,
-      bookTitle: info.bookTitle || BOOK_TITLE,
-      fileName: info.fileName || 'sarf-bhutral.pdf',
+      bookTitle: info.bookTitle || cfg.title,
+      fileName: info.fileName || `${cfg.defaultBaseName}.pdf`,
       fetchedAt: Date.now(),
     };
   }
 }
 
-export async function resolveActiveStoreInfo() {
-  const envStore = process.env.SARF_BHUTRAL_STORE_NAME?.trim();
+export async function resolveActiveStoreInfo(book = 'bhutral') {
+  const cfg = getBookConfig(book);
+  const envStore = process.env[cfg.envVar]?.trim();
   if (envStore && STORE_NAME_RE.test(envStore)) {
     return {
+      book: cfg.key,
       storeName: envStore,
-      bookTitle: BOOK_TITLE,
-      fileName: 'sarf-bhutral.pdf',
+      bookTitle: cfg.title,
+      fileName: `${cfg.defaultBaseName}.pdf`,
     };
   }
 
-  if (cachedStoreInfo && Date.now() - cachedStoreInfo.fetchedAt < STORE_CACHE_TTL_MS) {
-    return cachedStoreInfo;
+  const cached = cachedStoreInfoByBook[cfg.key];
+  if (cached && Date.now() - cached.fetchedAt < STORE_CACHE_TTL_MS) {
+    return cached;
   }
 
   const fb = getFirebaseConfig();
@@ -260,7 +307,9 @@ export async function resolveActiveStoreInfo() {
       const timeout = setTimeout(() => controller.abort(), 5000);
       const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
         fb.projectId
-      )}/databases/${encodeURIComponent(fb.firestoreDatabaseId)}/documents/appConfig/fileSearch`;
+      )}/databases/${encodeURIComponent(fb.firestoreDatabaseId)}/documents/appConfig/${encodeURIComponent(
+        cfg.firestoreDocId
+      )}`;
       const res = await fetch(url, { signal: controller.signal });
       clearTimeout(timeout);
 
@@ -270,21 +319,33 @@ export async function resolveActiveStoreInfo() {
         const storeName = fields.storeName?.stringValue?.trim();
         if (storeName && STORE_NAME_RE.test(storeName)) {
           const info = {
+            book: cfg.key,
             storeName,
-            bookTitle: fields.bookTitle?.stringValue?.trim() || BOOK_TITLE,
-            fileName: fields.fileName?.stringValue?.trim() || 'sarf-bhutral.pdf',
+            bookTitle: fields.bookTitle?.stringValue?.trim() || cfg.title,
+            fileName: fields.fileName?.stringValue?.trim() || `${cfg.defaultBaseName}.pdf`,
             fetchedAt: Date.now(),
           };
-          cachedStoreInfo = info;
+          cachedStoreInfoByBook[cfg.key] = info;
           return info;
         }
       }
     } catch (err) {
-      console.warn('Could not read appConfig/fileSearch from Firestore:', err instanceof Error ? err.message : String(err));
+      console.warn(
+        `Could not read appConfig/${cfg.firestoreDocId} from Firestore:`,
+        err instanceof Error ? err.message : String(err)
+      );
     }
   }
 
   return null;
+}
+
+export async function resolveAllBookStores() {
+  const [bhutral, khadimiya] = await Promise.all([
+    resolveActiveStoreInfo('bhutral'),
+    resolveActiveStoreInfo('khadimiya'),
+  ]);
+  return { bhutral, khadimiya };
 }
 
 export function extractGeminiError(err) {
@@ -461,16 +522,22 @@ export async function verifyTeacherAuth(authHeader) {
 /**
  * Safely streams an incoming PDF/TXT/MD book request into a temporary file inside os.tmpdir().
  */
-export async function streamPdfRequestToTempFile(req, originalFileName = '') {
+export async function streamPdfRequestToTempFile(req, originalFileName = '', book = 'bhutral') {
+  const cfg = getBookConfig(book);
   const contentType = String(req.headers?.['content-type'] || '').toLowerCase();
-  const bookType = resolveSupportedBookType(originalFileName, contentType);
+  const bookType = resolveSupportedBookType(originalFileName, contentType, cfg.key);
   if (!bookType && !contentType.includes('application/octet-stream')) {
     throw Object.assign(new Error('صرف PDF، TXT یا MD فائل منتخب کریں۔'), { status: 400 });
   }
-  const effectiveType = bookType || { kind: 'pdf', mimeType: 'application/pdf', ext: '.pdf', defaultName: 'sarf-bhutral.pdf' };
+  const effectiveType = bookType || {
+    kind: 'pdf',
+    mimeType: 'application/pdf',
+    ext: '.pdf',
+    defaultName: `${cfg.defaultBaseName}.pdf`,
+  };
 
   const tmpDir = path.resolve(os.tmpdir());
-  const tmpFile = path.resolve(tmpDir, `sarf-bhutral-${crypto.randomUUID()}${effectiveType.ext}`);
+  const tmpFile = path.resolve(tmpDir, `${cfg.defaultBaseName}-${crypto.randomUUID()}${effectiveType.ext}`);
   if (!tmpFile.startsWith(tmpDir + path.sep)) {
     throw Object.assign(new Error('فائل کا راستہ درست نہیں ہے۔'), { status: 400 });
   }
@@ -569,7 +636,7 @@ export async function streamPdfRequestToTempFile(req, originalFileName = '') {
   }
 }
 
-export async function uploadBookToFileSearch({ filePath, originalFileName, mimeType }) {
+export async function uploadBookToFileSearch({ filePath, originalFileName, mimeType, book = 'bhutral' }) {
   const ai = getGeminiClient();
   if (!ai) {
     return {
@@ -578,7 +645,8 @@ export async function uploadBookToFileSearch({ filePath, originalFileName, mimeT
     };
   }
 
-  const bookType = resolveSupportedBookType(originalFileName, mimeType);
+  const cfg = getBookConfig(book);
+  const bookType = resolveSupportedBookType(originalFileName, mimeType, cfg.key);
   if (!bookType) {
     return {
       status: 400,
@@ -593,16 +661,16 @@ export async function uploadBookToFileSearch({ filePath, originalFileName, mimeT
       .slice(0, 180) || bookType.defaultName;
 
   try {
-    // Capture previous store so it can be cleanly replaced after the new book finishes indexing
-    const existingInfo = await resolveActiveStoreInfo();
+    // Capture ONLY this book's previous store so it can be replaced cleanly without affecting the other book
+    const existingInfo = await resolveActiveStoreInfo(cfg.key);
     const previousStoreName =
       existingInfo?.storeName && STORE_NAME_RE.test(existingInfo.storeName)
         ? existingInfo.storeName
         : '';
 
-    // Always create a fresh store so chat answers strictly from the newly uploaded book only
+    // Lazily create a fresh isolated store for this book
     const created = await ai.fileSearchStores.create({
-      config: { displayName: DEFAULT_STORE_DISPLAY_NAME },
+      config: { displayName: cfg.storeDisplayName },
     });
     const storeName = created?.name;
 
@@ -614,7 +682,7 @@ export async function uploadBookToFileSearch({ filePath, originalFileName, mimeT
       file: filePath,
       fileSearchStoreName: storeName,
       config: {
-        displayName: BOOK_TITLE,
+        displayName: cfg.title,
         mimeType: bookType.mimeType,
       },
     });
@@ -632,13 +700,14 @@ export async function uploadBookToFileSearch({ filePath, originalFileName, mimeT
         payload: {
           error: 'کتاب اپلوڈ ہو گئی ہے لیکن انڈیکسنگ میں زیادہ وقت لگ رہا ہے۔ چند منٹ بعد دوبارہ چیک کریں۔',
           storeName,
+          book: cfg.key,
         },
       };
     }
 
     if (operation.error) {
       console.error('File Search indexing error:', operation.error);
-      await deleteFileSearchStoreSafely(ai, storeName);
+      await deleteFileSearchStoreSafely(ai, storeName, cfg.key);
       return {
         status: 500,
         payload: {
@@ -647,18 +716,19 @@ export async function uploadBookToFileSearch({ filePath, originalFileName, mimeT
       };
     }
 
-    setCachedStoreInfo({ storeName, bookTitle: BOOK_TITLE, fileName: safeFileName });
+    setCachedStoreInfo({ storeName, bookTitle: cfg.title, fileName: safeFileName }, cfg.key);
 
     if (previousStoreName && previousStoreName !== storeName) {
-      await deleteFileSearchStoreSafely(ai, previousStoreName);
+      await deleteFileSearchStoreSafely(ai, previousStoreName, cfg.key);
     }
 
     return {
       status: 200,
       payload: {
         ok: true,
+        book: cfg.key,
         storeName,
-        bookTitle: BOOK_TITLE,
+        bookTitle: cfg.title,
         fileName: safeFileName,
         replacedPrevious: Boolean(previousStoreName && previousStoreName !== storeName),
       },
@@ -772,7 +842,7 @@ function extractWebSourcesFromGenerateContent(response) {
   return Array.from(byLabel.values());
 }
 
-function evaluateBhutralReply(reply, citations) {
+function evaluateBookSearchReply(reply, citations) {
   const text = String(reply || '').trim();
   if (!text) {
     return { sufficient: false, isPureNotFound: true, hasPartialContext: false };
@@ -781,27 +851,32 @@ function evaluateBhutralReply(reply, citations) {
   const hasExplicitNotFound =
     text.includes(BHUTRAL_NOT_FOUND_PHRASE) ||
     text.includes(GENERAL_NOT_FOUND_PHRASE) ||
+    text.includes('دستیاب کتابوں میں نہیں') ||
+    text.includes('کتابوں میں نہیں') ||
     text.includes('صرف بھترال میں نہیں') ||
     text.includes('صرف بھترال میں موجود نہیں') ||
+    text.includes('تعلیلات خادمیہ میں نہیں') ||
+    text.includes('تعلیلات خادمیہ میں موجود نہیں') ||
     text.includes('اس کتاب میں نہیں') ||
     text.includes('کتاب میں درج نہیں');
 
-  const hasPageOrBookMarker = /\[صفحہ\s*[\d\u06F0-\u06F9\u0660-\u0669]+\]|صفحہ\s*[\d\u06F0-\u06F9\u0660-\u0669]+|صرف بھترال/u.test(
+  const hasPageOrBookMarker = /\[صفحہ\s*[\d\u06F0-\u06F9\u0660-\u0669]+\]|صفحہ\s*[\d\u06F0-\u06F9\u0660-\u0669]+|صرف بھترال|تعلیلات خادمیہ/u.test(
     text
   );
   const isGrounded = citations.length > 0 || hasPageOrBookMarker;
 
-  // Sufficient when Bhutral grounded an answer and did not declare missing information
+  // Sufficient when File Search grounded an answer and did not declare missing information
   if (!hasExplicitNotFound && isGrounded && text.length >= 15) {
     return { sufficient: true, isPureNotFound: false, hasPartialContext: false };
   }
 
-  // Partial context when Bhutral cited content (>= 60 chars) yet flagged a gap for part of the query
+  // Partial context when File Search cited content (>= 60 chars) yet flagged a gap for part of the query
   const hasPartialContext =
     isGrounded &&
     citations.length > 0 &&
     text.length >= 60 &&
-    !text.startsWith(BHUTRAL_NOT_FOUND_PHRASE);
+    !text.startsWith(BHUTRAL_NOT_FOUND_PHRASE) &&
+    !text.startsWith(GENERAL_NOT_FOUND_PHRASE);
 
   return {
     sufficient: false,
@@ -810,12 +885,13 @@ function evaluateBhutralReply(reply, citations) {
   };
 }
 
-async function runFileSearchQuery({ ai, storeName, promptInput }) {
+async function runSingleFileSearchCall({ ai, storeNames, promptInput }) {
   let lastErr;
   let rawReply = '';
   let usedModel = CANDIDATE_MODELS[0].model;
   let citations = [];
   let shouldTryGenerateContent = false;
+  const topK = storeNames.length > 1 ? 20 : FILE_SEARCH_TOP_K;
 
   for (const candidate of CANDIDATE_MODELS) {
     try {
@@ -827,8 +903,8 @@ async function runFileSearchQuery({ ai, storeName, promptInput }) {
           tools: [
             {
               type: 'file_search',
-              file_search_store_names: [storeName],
-              top_k: FILE_SEARCH_TOP_K,
+              file_search_store_names: storeNames,
+              top_k: topK,
             },
           ],
           ...(candidate.generation_config ? { generation_config: candidate.generation_config } : {}),
@@ -874,8 +950,8 @@ async function runFileSearchQuery({ ai, storeName, promptInput }) {
           tools: [
             {
               fileSearch: {
-                fileSearchStoreNames: [storeName],
-                topK: FILE_SEARCH_TOP_K,
+                fileSearchStoreNames: storeNames,
+                topK,
               },
             },
           ],
@@ -894,6 +970,129 @@ async function runFileSearchQuery({ ai, storeName, promptInput }) {
   }
 
   return { reply: rawReply, model: usedModel, citations };
+}
+
+function detectBookPreferenceOrder(question, stores) {
+  const q = String(question || '');
+  const prefersKhadimiya = /تعلیلات\s*خادمیہ|خادمیہ|گردان|تصریف|صرف\s*صغیر|صرف\s*کبیر|صیغ[ہہیے]|مصدر|مصادر|تعلیل|اعلال/u.test(
+    q
+  );
+  const prefersBhutral = /بھترال|صرف\s*بھترال/u.test(q);
+
+  if (prefersKhadimiya && !prefersBhutral) {
+    return [stores.khadimiya, stores.bhutral].filter(Boolean);
+  }
+  return [stores.bhutral, stores.khadimiya].filter(Boolean);
+}
+
+async function runFileSearchQuery({ ai, stores, question, promptInput }) {
+  const orderedStores = detectBookPreferenceOrder(question, stores);
+  if (orderedStores.length === 0) {
+    return { reply: '', model: CANDIDATE_MODELS[0].model, citations: [] };
+  }
+
+  const allStoreNames = orderedStores.map((s) => s.storeName);
+
+  // Primary path: query all active File Search stores in one call (file_search_store_names)
+  try {
+    const combinedResult = await runSingleFileSearchCall({
+      ai,
+      storeNames: allStoreNames,
+      promptInput,
+    });
+    const combinedEval = evaluateBookSearchReply(combinedResult.reply, combinedResult.citations);
+
+    // If single store or combined query succeeded sufficiently, return immediately
+    if (orderedStores.length === 1 || combinedEval.sufficient) {
+      return combinedResult;
+    }
+
+    // Safety net when 2 stores are present and combined search found nothing: query each store sequentially and merge
+    const hits = [];
+    let lastModel = combinedResult.model;
+    const allCites = new Set(combinedResult.citations);
+
+    for (const store of orderedStores) {
+      try {
+        const singleRes = await runSingleFileSearchCall({
+          ai,
+          storeNames: [store.storeName],
+          promptInput: `${promptInput}\nFocus book: ${store.bookTitle}`,
+        });
+        lastModel = singleRes.model;
+        for (const c of singleRes.citations) allCites.add(c);
+        const singleEval = evaluateBookSearchReply(singleRes.reply, singleRes.citations);
+        if (singleEval.sufficient || singleEval.hasPartialContext) {
+          hits.push({
+            bookTitle: store.bookTitle,
+            reply: singleRes.reply,
+            citations: singleRes.citations,
+            sufficient: singleEval.sufficient,
+          });
+        }
+      } catch (seqErr) {
+        console.warn(`Sequential File Search failed for ${store.bookTitle}:`, seqErr instanceof Error ? seqErr.message : String(seqErr));
+      }
+    }
+
+    if (hits.length > 0) {
+      const mergedText = hits
+        .map((h) => (h.reply.includes(h.bookTitle) ? h.reply : `ماخذ: ${h.bookTitle}\n${h.reply}`))
+        .join('\n\n');
+      return {
+        reply: mergedText,
+        model: lastModel,
+        citations: Array.from(allCites),
+      };
+    }
+
+    return combinedResult;
+  } catch (multiErr) {
+    if (orderedStores.length === 1) {
+      throw multiErr;
+    }
+
+    // Multi-store tool array fallback: query each store sequentially and merge
+    console.warn(
+      'Multi-store File Search failed; querying book stores sequentially:',
+      multiErr instanceof Error ? multiErr.message : String(multiErr)
+    );
+    const hits = [];
+    const allCites = new Set();
+    let lastModel = CANDIDATE_MODELS[0].model;
+    let firstErr = null;
+
+    for (const store of orderedStores) {
+      try {
+        const singleRes = await runSingleFileSearchCall({
+          ai,
+          storeNames: [store.storeName],
+          promptInput: `${promptInput}\nFocus book: ${store.bookTitle}`,
+        });
+        lastModel = singleRes.model;
+        for (const c of singleRes.citations) allCites.add(c);
+        const singleEval = evaluateBookSearchReply(singleRes.reply, singleRes.citations);
+        if (singleEval.sufficient || singleEval.hasPartialContext) {
+          hits.push({ bookTitle: store.bookTitle, reply: singleRes.reply });
+        }
+      } catch (err) {
+        if (!firstErr) firstErr = err;
+      }
+    }
+
+    if (hits.length > 0) {
+      return {
+        reply: hits.map((h) => (h.reply.includes(h.bookTitle) ? h.reply : `ماخذ: ${h.bookTitle}\n${h.reply}`)).join('\n\n'),
+        model: lastModel,
+        citations: Array.from(allCites),
+      };
+    }
+
+    if (firstErr) {
+      throw firstErr;
+    }
+    return { reply: GENERAL_NOT_FOUND_PHRASE, model: lastModel, citations: [] };
+  }
 }
 
 /*
@@ -1036,7 +1235,7 @@ export async function runGeminiChat(body) {
     const priorHistory = sanitized.slice(0, -1);
     const expandedTerms = expandUrduRetrievalQuery(latestUserMessage);
     const retrievalHint = expandedTerms
-      ? `\nRelated Urdu search terms (use when searching ${BOOK_TITLE}): ${expandedTerms}`
+      ? `\nRelated Urdu search terms (use when searching attached books): ${expandedTerms}`
       : '';
 
     const historyBlock =
@@ -1050,64 +1249,68 @@ export async function runGeminiChat(body) {
           ]
         : [];
 
-    const bhutralPrompt = [
+    const stores = await resolveAllBookStores();
+    const activeStores = [stores.bhutral, stores.khadimiya].filter(Boolean);
+    const activeBookNames = activeStores.map((s) => `«${s.bookTitle}»`).join(' اور ') || `«${BOOK_TITLE}»`;
+
+    const booksPrompt = [
       ...historyBlock,
-      `Student's question (answer ONLY in easy Urdu from ${BOOK_TITLE}): ${latestUserMessage}${retrievalHint}`,
+      `Available attached books in File Search: ${activeStores.map((s) => s.bookTitle).join('، ') || BOOK_TITLE}`,
+      `Student's question (answer ONLY in easy Urdu from the attached book(s); cite book name + [صفحہ X]): ${latestUserMessage}${retrievalHint}`,
     ].join('\n');
 
-    // Step 1: Query مترجم صرف بھترال via File Search as FIRST priority source
-    const storeInfo = await resolveActiveStoreInfo();
-    let bhutralResult = { reply: '', model: CANDIDATE_MODELS[0].model, citations: [] };
-    let bhutralErr = null;
-    let bhutralEval = { sufficient: false, isPureNotFound: true, hasPartialContext: false };
+    // Step 1: Query attached book stores (مترجم صرف بھترال + تعلیلات خادمیہ) via File Search as FIRST priority
+    let bookResult = { reply: '', model: CANDIDATE_MODELS[0].model, citations: [] };
+    let bookErr = null;
+    let bookEval = { sufficient: false, isPureNotFound: true, hasPartialContext: false };
 
-    if (storeInfo?.storeName) {
+    if (activeStores.length > 0) {
       try {
-        bhutralResult = await runFileSearchQuery({
+        bookResult = await runFileSearchQuery({
           ai,
-          storeName: storeInfo.storeName,
-          promptInput: bhutralPrompt,
+          stores,
+          question: latestUserMessage,
+          promptInput: booksPrompt,
         });
-        bhutralEval = evaluateBhutralReply(bhutralResult.reply, bhutralResult.citations);
+        bookEval = evaluateBookSearchReply(bookResult.reply, bookResult.citations);
       } catch (err) {
-        bhutralErr = err;
+        bookErr = err;
         const info = extractGeminiError(err);
         if (info.code === 'API_KEY_INVALID' || info.code === 'PERMISSION_DENIED') {
           throw err;
         }
-        console.warn('Bhutral File Search step failed; checking Google Search grounding:', info.code);
+        console.warn('Book File Search step failed; checking Google Search grounding:', info.code);
       }
     }
 
-    // Return Bhutral directly whenever File Search produced a grounded & sufficient answer
-    if (bhutralEval.sufficient) {
-      let finalReply = toWesternDigits(bhutralResult.reply);
-      if (
-        !finalReply.includes(BHUTRAL_NOT_FOUND_PHRASE) &&
-        !finalReply.includes('صرف بھترال') &&
-        bhutralResult.citations.length > 0
-      ) {
-        finalReply = `${finalReply}\n\nحوالہ: ${BOOK_TITLE}`;
+    // Return book File Search answer directly whenever grounded & sufficient
+    if (bookEval.sufficient) {
+      let finalReply = toWesternDigits(bookResult.reply);
+      const citedMissingFromText = bookResult.citations.filter(
+        (c) => (c === BOOK_TITLE || c === KHADIMIYA_TITLE) && !finalReply.includes(c)
+      );
+      if (citedMissingFromText.length > 0) {
+        finalReply = `${finalReply}\n\nحوالہ: ${citedMissingFromText.join('، ')}`;
       }
       return {
         status: 200,
         payload: {
           reply: finalReply,
-          model: bhutralResult.model,
+          model: bookResult.model,
           bookReady: true,
         },
       };
     }
 
-    // Step 2: Bhutral yielded no grounded/sufficient answer -> run Google Search grounding sequentially
+    // Step 2: Attached books yielded no grounded/sufficient answer -> run Google Search grounding sequentially
     const searchPrompt = [
       ...historyBlock,
       `Student's question (answer in easy Urdu): ${latestUserMessage}`,
       `Search preference: Use Google Search prioritizing "${KHADIMIYA_TITLE}" (تعلیلات خادمیہ) and authentic Arabic Sarf (علم الصرف) books and reputable scholarly sites. Clearly label which source each point comes from (بھترال / تعلیلات خادمیہ / book or site name). Do NOT invent awzan or اعراب. If not found in authentic sources, reply: ${GENERAL_NOT_FOUND_PHRASE}.`,
-      ...(bhutralEval.hasPartialContext
+      ...(bookEval.hasPartialContext
         ? [
-            `Partial verified excerpt already found in ${BOOK_TITLE} (retain and label as "${BOOK_TITLE}", and supplement only missing points from ${KHADIMIYA_TITLE} or authentic Sarf sources):`,
-            bhutralResult.reply,
+            `Partial verified excerpt already found in attached books (retain and keep book + [صفحہ X] labels, and supplement only missing points from ${KHADIMIYA_TITLE} or authentic Sarf sources):`,
+            bookResult.reply,
           ]
         : []),
     ].join('\n');
@@ -1125,16 +1328,20 @@ export async function runGeminiChat(body) {
         finalReply.includes(GENERAL_NOT_FOUND_PHRASE) ||
         finalReply.includes(BHUTRAL_NOT_FOUND_PHRASE);
 
-      if (isNotFound && !bhutralEval.hasPartialContext) {
-        // After BOTH Bhutral and Google Search ran and found nothing, show GENERAL_NOT_FOUND_PHRASE (never Bhutral-only)
+      if (isNotFound && !bookEval.hasPartialContext) {
+        // After BOTH attached book stores and Google Search ran and found nothing, show GENERAL_NOT_FOUND_PHRASE
         finalReply = GENERAL_NOT_FOUND_PHRASE;
-      } else if (isNotFound && bhutralEval.hasPartialContext) {
-        finalReply = `${bhutralResult.reply}\n\nنوٹ: «${BOOK_TITLE}» کے علاوہ باقی تفصیل معتبر کتابوں یا ویب ذرائع میں نہیں ملی۔`;
+      } else if (isNotFound && bookEval.hasPartialContext) {
+        finalReply = `${bookResult.reply}\n\nنوٹ: ${activeBookNames} کے علاوہ باقی تفصیل معتبر کتابوں یا ویب ذرائع میں نہیں ملی۔`;
       } else {
         // Surface grounded citation source names in the answer when returned by Google Search
         const sourceLabels = [];
-        if (bhutralEval.hasPartialContext) {
-          sourceLabels.push(BOOK_TITLE);
+        if (bookEval.hasPartialContext) {
+          for (const c of bookResult.citations) {
+            if ((c === BOOK_TITLE || c === KHADIMIYA_TITLE) && !sourceLabels.includes(c)) {
+              sourceLabels.push(c);
+            }
+          }
         }
         for (const src of searchResult.webSources) {
           if (src.title && !sourceLabels.includes(src.title)) {
@@ -1155,27 +1362,27 @@ export async function runGeminiChat(body) {
         searchErr instanceof Error ? searchErr.message : String(searchErr)
       );
 
-      if (!storeInfo?.storeName) {
+      if (activeStores.length === 0) {
         return {
           status: 200,
           payload: {
-            reply: `کتاب «${BOOK_TITLE}» ابھی شامل کی جا رہی ہے۔ براہ کرم کچھ دیر بعد دوبارہ سوال پوچھیں۔`,
+            reply: `کتابیں (${BOOK_TITLE} / ${KHADIMIYA_TITLE}) ابھی شامل کی جا رہی ہیں۔ براہ کرم کچھ دیر بعد دوبارہ سوال پوچھیں۔`,
             model: 'pending-book',
             bookReady: false,
           },
         };
       }
 
-      // Preserve verified partial Bhutral context when available
-      if (bhutralEval.hasPartialContext && bhutralResult.reply) {
+      // Preserve verified partial book context when available
+      if (bookEval.hasPartialContext && bookResult.reply) {
         finalReply = toWesternDigits(
-          `${bhutralResult.reply}\n\nنوٹ: «${BOOK_TITLE}» میں موجود متعلقہ تفصیل اوپر درج ہے، تاہم مزید تفصیل کے لیے Google Search اس وقت دستیاب نہیں ہو سکی (${searchErrInfo.code})۔`
+          `${bookResult.reply}\n\nنوٹ: ${activeBookNames} میں موجود متعلقہ تفصیل اوپر درج ہے، تاہم مزید تفصیل کے لیے Google Search اس وقت دستیاب نہیں ہو سکی (${searchErrInfo.code})۔`
         );
         return {
           status: 200,
           payload: {
             reply: finalReply,
-            model: bhutralResult.model,
+            model: bookResult.model,
             bookReady: true,
           },
         };
@@ -1189,17 +1396,21 @@ export async function runGeminiChat(body) {
         };
       }
 
+      if (bookErr && !bookResult.reply && searchErrInfo.code !== 'QUOTA_EXCEEDED') {
+        throw bookErr;
+      }
+
       const stage2ErrorMessage =
         searchErrInfo.code === 'QUOTA_EXCEEDED'
-          ? `یہ بات «${BOOK_TITLE}» میں نہیں ملی، اور اس وقت انٹرنیٹ سرچ (Google Search Grounding) API کوٹہ محدود ہونے کی وجہ سے دستیاب نہیں ہے (مفت Gemini API کی پر Google Search کا کوٹہ دستیاب نہیں)۔ (کوڈ: ${searchErrInfo.code})`
-          : `یہ بات «${BOOK_TITLE}» میں نہیں ملی، اور انٹرنیٹ سرچ (Google Search) مکمل نہیں ہو سکی۔ براہ کرم تھوڑی دیر بعد دوبارہ کوشش کریں۔ (کوڈ: ${searchErrInfo.code})`;
+          ? `یہ بات ${activeBookNames} میں نہیں ملی، اور اس وقت انٹرنیٹ سرچ (Google Search Grounding) API کوٹہ محدود ہونے کی وجہ سے دستیاب نہیں ہے (مفت Gemini API کی پر Google Search کا کوٹہ دستیاب نہیں)۔ (کوڈ: ${searchErrInfo.code})`
+          : `یہ بات ${activeBookNames} میں نہیں ملی، اور انٹرنیٹ سرچ (Google Search) مکمل نہیں ہو سکی۔ براہ کرم تھوڑی دیر بعد دوبارہ کوشش کریں۔ (کوڈ: ${searchErrInfo.code})`;
 
       return {
         status: searchErrInfo.status,
         payload: {
           error: stage2ErrorMessage,
           code: searchErrInfo.code,
-          bookReady: Boolean(storeInfo?.storeName),
+          bookReady: activeStores.length > 0,
         },
       };
     }
@@ -1212,7 +1423,7 @@ export async function runGeminiChat(body) {
       payload: {
         reply: finalReply,
         model: usedModel,
-        bookReady: Boolean(storeInfo?.storeName),
+        bookReady: activeStores.length > 0,
       },
     };
   } catch (err) {
@@ -1286,9 +1497,9 @@ function verifyUploadSession(token, expectedUid) {
   }
 }
 
-async function createFreshStoreName(ai) {
+async function createFreshStoreName(ai, storeDisplayName = DEFAULT_STORE_DISPLAY_NAME) {
   const created = await ai.fileSearchStores.create({
-    config: { displayName: DEFAULT_STORE_DISPLAY_NAME },
+    config: { displayName: storeDisplayName },
   });
   if (!created?.name || !STORE_NAME_RE.test(created.name)) {
     throw new Error('File Search store creation failed.');
@@ -1332,7 +1543,7 @@ export async function readRawChunkBuffer(req) {
   return Buffer.concat(chunks);
 }
 
-export async function initResumableBookUpload({ fileName, fileSize, mimeType, teacherUid }) {
+export async function initResumableBookUpload({ fileName, fileSize, mimeType, teacherUid, book = 'bhutral' }) {
   const ai = getGeminiClient();
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!ai || !apiKey || apiKey === 'MY_GEMINI_API_KEY') {
@@ -1342,6 +1553,7 @@ export async function initResumableBookUpload({ fileName, fileSize, mimeType, te
     };
   }
 
+  const cfg = getBookConfig(book);
   const size = Number(fileSize);
   if (!Number.isFinite(size) || size <= 0 || size > MAX_PDF_BYTES) {
     return {
@@ -1350,7 +1562,7 @@ export async function initResumableBookUpload({ fileName, fileSize, mimeType, te
     };
   }
 
-  const bookType = resolveSupportedBookType(fileName, mimeType);
+  const bookType = resolveSupportedBookType(fileName, mimeType, cfg.key);
   if (!bookType) {
     return {
       status: 400,
@@ -1368,15 +1580,15 @@ export async function initResumableBookUpload({ fileName, fileSize, mimeType, te
       .slice(0, 180) || bookType.defaultName;
 
   try {
-    // Remember current store so it can be deleted cleanly AFTER the new book is active & saved
-    const existingInfo = await resolveActiveStoreInfo();
+    // Remember ONLY this book's current store so cleanup never touches the other book
+    const existingInfo = await resolveActiveStoreInfo(cfg.key);
     const previousStoreName =
       existingInfo?.storeName && STORE_NAME_RE.test(existingInfo.storeName)
         ? existingInfo.storeName
         : '';
 
-    // Always create a fresh empty File Search store so old scanned docs never mix with the new book
-    const storeName = await createFreshStoreName(ai);
+    // Lazily create a fresh isolated File Search store for this book
+    const storeName = await createFreshStoreName(ai, cfg.storeDisplayName);
 
     const initUrl = `https://generativelanguage.googleapis.com/upload/v1beta/${storeName}:uploadToFileSearchStore`;
     const initRes = await fetch(initUrl, {
@@ -1391,7 +1603,7 @@ export async function initResumableBookUpload({ fileName, fileSize, mimeType, te
         'User-Agent': 'aistudio-build',
       },
       body: JSON.stringify({
-        displayName: BOOK_TITLE,
+        displayName: cfg.title,
       }),
     });
 
@@ -1408,6 +1620,8 @@ export async function initResumableBookUpload({ fileName, fileSize, mimeType, te
     const startedAtMs = Date.now();
     const sessionToken = signUploadSession({
       uploadUrl,
+      book: cfg.key,
+      bookTitle: cfg.title,
       storeName,
       previousStoreName,
       freshStore: true,
@@ -1424,12 +1638,13 @@ export async function initResumableBookUpload({ fileName, fileSize, mimeType, te
       status: 200,
       payload: {
         ok: true,
+        book: cfg.key,
         uploadUrl,
         sessionToken,
         storeName,
         previousStoreName,
         mimeType: bookType.mimeType,
-        bookTitle: BOOK_TITLE,
+        bookTitle: cfg.title,
         fileName: safeName,
         chunkSize: RESUMABLE_CHUNK_SIZE,
       },
@@ -1570,23 +1785,28 @@ export async function uploadResumableBookChunk({ sessionToken, offset, isFinal, 
       };
     }
 
+    const sessionBookCfg = getBookConfig(session.book);
     if (isDone) {
-      setCachedStoreInfo({
-        storeName: session.storeName,
-        bookTitle: BOOK_TITLE,
-        fileName: session.fileName,
-      });
+      setCachedStoreInfo(
+        {
+          storeName: session.storeName,
+          bookTitle: session.bookTitle || sessionBookCfg.title,
+          fileName: session.fileName,
+        },
+        sessionBookCfg.key
+      );
     }
 
     return {
       status: 200,
       payload: {
         ok: true,
+        book: sessionBookCfg.key,
         status: 'final',
         done: isDone,
         operationName,
         storeName: session.storeName,
-        bookTitle: BOOK_TITLE,
+        bookTitle: session.bookTitle || sessionBookCfg.title,
         fileName: session.fileName,
       },
     };
@@ -1607,6 +1827,7 @@ export async function checkBookUploadOperationStatus({
   sessionToken,
   cleanupPrevious,
   teacherUid,
+  book = 'bhutral',
 }) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
@@ -1619,17 +1840,18 @@ export async function checkBookUploadOperationStatus({
     };
   }
 
+  const reqBookCfg = getBookConfig(book);
   const safeName =
-    String(fileName || 'sarf-bhutral.pdf')
+    String(fileName || `${reqBookCfg.defaultBaseName}.pdf`)
       .replace(/[\r\n]/g, '')
       .trim()
-      .slice(0, 180) || 'sarf-bhutral.pdf';
+      .slice(0, 180) || `${reqBookCfg.defaultBaseName}.pdf`;
 
   const opName = String(operationName || '').trim();
   const sName = String(storeName || '').trim();
 
-  // Optional post-save cleanup step: delete the old File Search store only AFTER Firestore
-  // points to the fresh store (prevents broken chat pointer if Firestore write fails).
+  // Optional post-save cleanup step: delete ONLY this book's old File Search store
+  // AFTER Firestore points to the fresh store (never touches the other book's store).
   if (cleanupPrevious) {
     const session = verifyUploadSession(sessionToken, teacherUid);
     if (!session || (sName && sName !== session.storeName)) {
@@ -1642,11 +1864,15 @@ export async function checkBookUploadOperationStatus({
       };
     }
 
-    setCachedStoreInfo({
-      storeName: session.storeName,
-      bookTitle: BOOK_TITLE,
-      fileName: session.fileName || safeName,
-    });
+    const sessionCfg = getBookConfig(session.book || reqBookCfg.key);
+    setCachedStoreInfo(
+      {
+        storeName: session.storeName,
+        bookTitle: session.bookTitle || sessionCfg.title,
+        fileName: session.fileName || safeName,
+      },
+      sessionCfg.key
+    );
 
     const prevStore =
       typeof session.previousStoreName === 'string' && STORE_NAME_RE.test(session.previousStoreName)
@@ -1657,7 +1883,7 @@ export async function checkBookUploadOperationStatus({
     if (prevStore && prevStore !== session.storeName) {
       const ai = getGeminiClient();
       if (ai) {
-        deletedPrevious = await deleteFileSearchStoreSafely(ai, prevStore);
+        deletedPrevious = await deleteFileSearchStoreSafely(ai, prevStore, sessionCfg.key);
       }
     }
 
@@ -1665,6 +1891,7 @@ export async function checkBookUploadOperationStatus({
       status: 200,
       payload: {
         ok: true,
+        book: sessionCfg.key,
         cleanedUp: deletedPrevious,
         storeName: session.storeName,
         previousStoreName: prevStore,
@@ -1686,6 +1913,9 @@ export async function checkBookUploadOperationStatus({
         },
       };
     }
+
+    const pathASession = sessionToken ? verifyUploadSession(sessionToken, teacherUid) : null;
+    const pathACfg = getBookConfig(pathASession?.book || reqBookCfg.key);
 
     try {
       const opRes = await fetch(
@@ -1716,18 +1946,22 @@ export async function checkBookUploadOperationStatus({
       }
 
       if (op?.done) {
-        setCachedStoreInfo({
-          storeName: sName,
-          bookTitle: BOOK_TITLE,
-          fileName: safeName,
-        });
+        setCachedStoreInfo(
+          {
+            storeName: sName,
+            bookTitle: pathACfg.title,
+            fileName: safeName,
+          },
+          pathACfg.key
+        );
         return {
           status: 200,
           payload: {
             ok: true,
+            book: pathACfg.key,
             done: true,
             storeName: sName,
-            bookTitle: BOOK_TITLE,
+            bookTitle: pathACfg.title,
             fileName: safeName,
           },
         };
@@ -1875,21 +2109,26 @@ export async function checkBookUploadOperationStatus({
     }
 
     if (matchedDoc.state === 'STATE_ACTIVE') {
-      setCachedStoreInfo({
-        storeName: session.storeName,
-        bookTitle: BOOK_TITLE,
-        fileName: session.fileName || safeName,
-      });
+      const pathBCfg = getBookConfig(session.book);
+      setCachedStoreInfo(
+        {
+          storeName: session.storeName,
+          bookTitle: session.bookTitle || pathBCfg.title,
+          fileName: session.fileName || safeName,
+        },
+        pathBCfg.key
+      );
       return {
         status: 200,
         payload: {
           ok: true,
+          book: pathBCfg.key,
           done: true,
           uploadStatus: 'final',
           state: 'STATE_ACTIVE',
           documentName: matchedDoc.name,
           storeName: session.storeName,
-          bookTitle: BOOK_TITLE,
+          bookTitle: session.bookTitle || pathBCfg.title,
           fileName: session.fileName || safeName,
         },
       };

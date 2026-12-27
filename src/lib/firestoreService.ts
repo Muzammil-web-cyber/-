@@ -1533,22 +1533,30 @@ export async function gradeTestSubmission(params: {
   };
 }
 
+export type FileSearchBookKey = 'bhutral' | 'khadimiya';
+
 export async function saveFileSearchConfig(params: {
   storeName: string;
   bookTitle: string;
   fileName: string;
   teacherUid: string;
+  book?: FileSearchBookKey;
 }): Promise<void> {
+  const bookKey: FileSearchBookKey = params.book === 'khadimiya' ? 'khadimiya' : 'bhutral';
+  const docId = bookKey === 'khadimiya' ? 'sarf_khadimiya_store' : 'fileSearch';
+  const defaultTitle = bookKey === 'khadimiya' ? 'تعلیلات خادمیہ' : 'مترجم صرف بھترال';
+  const defaultFile = bookKey === 'khadimiya' ? 'talilat-khadimiya.pdf' : 'sarf-bhutral.pdf';
+
   try {
-    await setDoc(doc(db, 'appConfig', 'fileSearch'), {
+    await setDoc(doc(db, 'appConfig', docId), {
       storeName: params.storeName.trim().slice(0, 160),
-      bookTitle: (params.bookTitle || 'مترجم صرف بھترال').trim().slice(0, 120),
-      fileName: (params.fileName || 'sarf-bhutral.pdf').trim().slice(0, 180),
+      bookTitle: (params.bookTitle || defaultTitle).trim().slice(0, 120),
+      fileName: (params.fileName || defaultFile).trim().slice(0, 180),
       updatedBy: params.teacherUid,
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, 'appConfig/fileSearch');
+    handleFirestoreError(error, OperationType.WRITE, `appConfig/${docId}`);
   }
 }
 

@@ -1,4 +1,4 @@
-import { resolveActiveStoreInfo } from '../_lib/gemini.js';
+import { resolveAllBookStores } from '../_lib/gemini.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -8,17 +8,33 @@ export default async function handler(req, res) {
   }
 
   try {
-    const info = await resolveActiveStoreInfo();
+    const { bhutral, khadimiya } = await resolveAllBookStores();
     res.status(200).json({
-      configured: Boolean(info?.storeName),
-      bookTitle: info?.bookTitle || 'مترجم صرف بھترال',
-      fileName: info?.fileName || '',
+      configured: Boolean(bhutral?.storeName),
+      bookTitle: bhutral?.bookTitle || 'مترجم صرف بھترال',
+      fileName: bhutral?.fileName || '',
+      books: {
+        bhutral: {
+          configured: Boolean(bhutral?.storeName),
+          bookTitle: bhutral?.bookTitle || 'مترجم صرف بھترال',
+          fileName: bhutral?.fileName || '',
+        },
+        khadimiya: {
+          configured: Boolean(khadimiya?.storeName),
+          bookTitle: khadimiya?.bookTitle || 'تعلیلات خادمیہ',
+          fileName: khadimiya?.fileName || '',
+        },
+      },
     });
   } catch {
     res.status(200).json({
       configured: false,
       bookTitle: 'مترجم صرف بھترال',
       fileName: '',
+      books: {
+        bhutral: { configured: false, bookTitle: 'مترجم صرف بھترال', fileName: '' },
+        khadimiya: { configured: false, bookTitle: 'تعلیلات خادمیہ', fileName: '' },
+      },
     });
   }
 }

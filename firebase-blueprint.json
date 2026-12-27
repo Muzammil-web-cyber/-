@@ -280,7 +280,7 @@
     },
     "AppFileSearchConfig": {
       "title": "AppFileSearchConfig",
-      "description": "Non-PII teacher-managed Gemini File Search store pointer for the Sarf Bhutral book.",
+      "description": "Non-PII teacher-managed Gemini File Search store pointer for Sarf Bhutral ('fileSearch') and Talilat Khadimiya ('sarf_khadimiya_store').",
       "type": "object",
       "properties": {
         "storeName": { "type": "string", "minLength": 18, "maxLength": 160, "pattern": "^fileSearchStores\\/[a-zA-Z0-9_\\-]+$" },
@@ -413,7 +413,7 @@
     },
     "/appConfig/{configId}": {
       "schema": { "$ref": "#/entities/AppFileSearchConfig" },
-      "description": "Non-PII teacher-managed Gemini File Search store configuration (single doc 'fileSearch', teacher-only writes)."
+      "description": "Non-PII teacher-managed Gemini File Search store configuration ('fileSearch' for Bhutral and 'sarf_khadimiya_store' for Khadimiya, teacher-only writes)."
     },
     "/levelExamSubmissions/{submissionId}": {
       "schema": { "$ref": "#/entities/LevelExamSubmission" },

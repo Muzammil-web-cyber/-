@@ -964,23 +964,27 @@ service cloud.firestore {
       data.updatedAt is timestamp;
     }
 
+    function isValidAppConfigDocId(configId) {
+      return configId == 'fileSearch' || configId == 'sarf_khadimiya_store';
+    }
+
     match /appConfig/{configId} {
-      allow get: if configId == 'fileSearch';
+      allow get: if isValidAppConfigDocId(configId);
       allow list: if false;
       allow create: if isTeacher() &&
-        configId == 'fileSearch' &&
+        isValidAppConfigDocId(configId) &&
         isValidFileSearchConfig(incoming()) &&
         incoming().updatedBy == request.auth.uid &&
         incoming().updatedAt == request.time;
       allow update: if isTeacher() &&
-        configId == 'fileSearch' &&
+        isValidAppConfigDocId(configId) &&
         isValidFileSearchConfig(incoming()) &&
         incoming().updatedBy == request.auth.uid &&
         incoming().updatedAt == request.time &&
         incoming().diff(existing()).affectedKeys().hasOnly([
           'storeName', 'bookTitle', 'fileName', 'updatedBy', 'updatedAt'
         ]);
-      allow delete: if isTeacher() && configId == 'fileSearch';
+      allow delete: if isTeacher() && isValidAppConfigDocId(configId);
     }
 
     // ------------------------------------------------------------------

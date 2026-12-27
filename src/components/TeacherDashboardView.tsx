@@ -125,13 +125,25 @@ export function TeacherDashboardView({
   const [savingLevelKey, setSavingLevelKey] = useState<string | null>(null);
   const [levelAccessMsg, setLevelAccessMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  // One-time Sarf Bhutral File Search upload (teacher only)
+  // File Search book upload (teacher only: Bhutral + Khadimiya)
   const bookFileInputRef = useRef<HTMLInputElement>(null);
   const [bookDialogOpen, setBookDialogOpen] = useState(false);
+  const [uploadTargetBook, setUploadTargetBook] = useState<'bhutral' | 'khadimiya'>('bhutral');
   const [selectedBookFile, setSelectedBookFile] = useState<File | null>(null);
   const [bookUploading, setBookUploading] = useState(false);
   const [bookProgress, setBookProgress] = useState('');
   const [bookStatus, setBookStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const openBookUploadDialog = (target: 'bhutral' | 'khadimiya') => {
+    if (bookUploading) return;
+    setUploadTargetBook(target);
+    setSelectedBookFile(null);
+    setBookStatus(null);
+    if (bookFileInputRef.current) {
+      bookFileInputRef.current.value = '';
+    }
+    setBookDialogOpen(true);
+  };
 
   const formatBookFileSize = (bytes: number): string => {
     const mb = (bytes / (1024 * 1024)).toFixed(2);
@@ -211,6 +223,7 @@ export function TeacherDashboardView({
 
   const startBookUpload = async () => {
     const file = selectedBookFile;
+    const targetBook = uploadTargetBook;
     if (!file || !user || !isTeacher || bookUploading) return;
 
     setBookUploading(true);
@@ -229,7 +242,7 @@ export function TeacherDashboardView({
         return;
       }
 
-      // Step 1: Initialize resumable upload session server-side (creates a fresh store; API key stays strictly on server)
+      // Step 1: Initialize resumable upload session server-side (creates an isolated store per book; API key stays strictly on server)
       const initRes = await fetch('/api/gemini/upload-book/init', {
         method: 'POST',
         headers: {
@@ -240,6 +253,7 @@ export function TeacherDashboardView({
           fileName: file.name,
           fileSize: file.size,
           mimeType: selectedMeta.mimeType,
+          book: targetBook,
         }),
       });
       const initCt = initRes.headers.get('content-type') || '';
@@ -260,7 +274,9 @@ export function TeacherDashboardView({
       const previousStoreName = typeof initData.previousStoreName === 'string' ? initData.previousStoreName : '';
       const uploadMimeType = String(initData.mimeType || selectedMeta.mimeType);
       const savedFileName = String(initData.fileName || file.name);
-      const savedBookTitle = String(initData.bookTitle || 'مترجم صرف بھترال');
+      const savedBookTitle = String(
+        initData.bookTitle || (targetBook === 'khadimiya' ? 'تعلیلات خادمیہ' : 'مترجم صرف بھترال')
+      );
 
       // Gemini File Search requires exact 8388608-byte (8 MB) chunks for every non-final chunk
       const GEMINI_CHUNK_GRANULARITY = 8 * 1024 * 1024;
@@ -286,6 +302,7 @@ export function TeacherDashboardView({
             sessionToken,
             storeName,
             fileName: savedFileName,
+            book: targetBook,
           }),
         });
         const statusCt = statusRes.headers.get('content-type') || '';
@@ -464,6 +481,7 @@ export function TeacherDashboardView({
           bookTitle: savedBookTitle,
           fileName: savedFileName,
           teacherUid: user.uid,
+          book: targetBook,
         });
       } catch (fsErr: unknown) {
         const rawMsg = fsErr instanceof Error ? fsErr.message : String(fsErr);
@@ -476,7 +494,7 @@ export function TeacherDashboardView({
         return;
       }
 
-      // Step 5: Best-effort cleanup of the previous File Search store now that Firestore points to the fresh store
+      // Step 5: Best-effort cleanup of ONLY this book's previous File Search store now that Firestore points to the fresh store
       let replacedOld = false;
       if (previousStoreName && previousStoreName !== storeName) {
         try {
@@ -493,6 +511,7 @@ export function TeacherDashboardView({
               sessionToken,
               storeName,
               fileName: savedFileName,
+              book: targetBook,
             }),
           });
           if (cleanupRes.ok) {
@@ -506,9 +525,14 @@ export function TeacherDashboardView({
 
       setBookStatus({
         type: 'ok',
-        text: replacedOld
-          ? 'نئی کتاب «مترجم صرف بھترال» کامیابی سے شامل ہو گئی اور پرانی کتاب ہٹا دی گئی ہے۔'
-          : 'کتاب «مترجم صرف بھترال» کامیابی سے شامل اور محفوظ کر دی گئی ہے۔',
+        text:
+          targetBook === 'khadimiya'
+            ? replacedOld
+              ? 'تعلیلات خادمیہ کامیابی سے اپ لوڈ ہو گئی اور پرانی تعلیلات خادمیہ فائل ہٹا دی گئی ہے۔'
+              : 'تعلیلات خادمیہ کامیابی سے اپ لوڈ ہو گئی۔'
+            : replacedOld
+              ? 'نئی کتاب «مترجم صرف بھترال» کامیابی سے شامل ہو گئی اور پرانی کتاب ہٹا دی گئی ہے۔'
+              : 'کتاب «مترجم صرف بھترال» کامیابی سے شامل اور محفوظ کر دی گئی ہے۔',
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : '';
@@ -883,17 +907,29 @@ export function TeacherDashboardView({
           </button>
           <button
             type="button"
-            onClick={() => {
-              setBookDialogOpen(true);
-              if (!bookUploading) {
-                setBookStatus(null);
-              }
-            }}
+            onClick={() => openBookUploadDialog('bhutral')}
             disabled={bookUploading}
             className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white rounded-lg transition-colors cursor-pointer"
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>{bookUploading ? (bookProgress || 'کتاب اپلوڈ ہو رہی ہے...') : 'صرف بھترال کتاب شامل کریں'}</span>
+            <span>
+              {bookUploading && uploadTargetBook === 'bhutral'
+                ? bookProgress || 'کتاب اپلوڈ ہو رہی ہے...'
+                : 'صرف بھترال کتاب شامل کریں'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => openBookUploadDialog('khadimiya')}
+            disabled={bookUploading}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-[#6B4E16] hover:bg-[#7F5E1D] disabled:opacity-60 text-white rounded-lg transition-colors cursor-pointer"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>
+              {bookUploading && uploadTargetBook === 'khadimiya'
+                ? bookProgress || 'تعلیلات خادمیہ اپلوڈ ہو رہی ہے...'
+                : 'تعلیلات خادمیہ کتاب شامل کریں'}
+            </span>
           </button>
           <button
             onClick={loadData}
@@ -1820,7 +1856,9 @@ export function TeacherDashboardView({
                   id="sarf-bhutral-upload-title"
                   className="font-bold text-[#0F3D34] dark:text-[#F2D58C] text-sm sm:text-base truncate"
                 >
-                  صرف بھترال کتاب شامل کریں
+                  {uploadTargetBook === 'khadimiya'
+                    ? 'تعلیلات خادمیہ کتاب شامل کریں'
+                    : 'صرف بھترال کتاب شامل کریں'}
                 </p>
               </div>
               <button
@@ -1836,23 +1874,31 @@ export function TeacherDashboardView({
             <div className="p-5 space-y-4">
               <div className="space-y-2">
                 <label
-                  htmlFor="sarf-bhutral-pdf-input"
+                  htmlFor={uploadTargetBook === 'khadimiya' ? 'sarf-khadimiya-file-input' : 'sarf-bhutral-pdf-input'}
                   className="block text-xs sm:text-sm font-bold text-[#1A211F] dark:text-[#F0ECE1]"
                 >
-                  مترجم صرف بھترال فائل منتخب کریں (PDF, TXT, MD)
+                  {uploadTargetBook === 'khadimiya'
+                    ? 'تعلیلات خادمیہ فائل منتخب کریں (PDF, TXT, MD)'
+                    : 'مترجم صرف بھترال فائل منتخب کریں (PDF, TXT, MD)'}
                 </label>
                 <input
-                  id="sarf-bhutral-pdf-input"
+                  id={uploadTargetBook === 'khadimiya' ? 'sarf-khadimiya-file-input' : 'sarf-bhutral-pdf-input'}
                   ref={bookFileInputRef}
                   type="file"
                   accept="application/pdf,.pdf,text/plain,.txt,text/markdown,.md"
-                  aria-label="مترجم صرف بھترال فائل منتخب کریں (PDF, TXT, MD)"
+                  aria-label={
+                    uploadTargetBook === 'khadimiya'
+                      ? 'تعلیلات خادمیہ فائل منتخب کریں (PDF, TXT, MD)'
+                      : 'مترجم صرف بھترال فائل منتخب کریں (PDF, TXT, MD)'
+                  }
                   disabled={bookUploading}
                   onChange={handleBookFileSelected}
                   className="block w-full text-xs sm:text-sm text-[#1A211F] dark:text-[#F0ECE1] bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] rounded-xl p-2.5 cursor-pointer disabled:opacity-60 file:ml-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#0F3D34] file:text-white hover:file:bg-[#175246] file:cursor-pointer"
                 />
                 <p className="text-[11px] text-[#525E59] dark:text-[#C5D1CC]">
-                  PDF، TXT یا MD فائل (زیادہ سے زیادہ 100 MB)۔ نئی فائل پرانی کتاب کی جگہ شامل ہوگی۔
+                  {uploadTargetBook === 'khadimiya'
+                    ? 'PDF، TXT یا MD فائل (زیادہ سے زیادہ 100 MB)۔ یہ صرف «تعلیلات خادمیہ» کے علیحدہ سٹور میں شامل ہوگی (صرف بھترال محفوظ رہے گی)۔'
+                    : 'PDF، TXT یا MD فائل (زیادہ سے زیادہ 100 MB)۔ نئی فائل پرانی کتاب کی جگہ شامل ہوگی۔'}
                 </p>
               </div>
 

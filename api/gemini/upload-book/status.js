@@ -32,6 +32,7 @@ export default async function handler(req, res) {
     fileName: body?.fileName,
     sessionToken: body?.sessionToken,
     cleanupPrevious: Boolean(body?.cleanupPrevious),
+    book: body?.book,
     teacherUid: auth.uid,
   });
 

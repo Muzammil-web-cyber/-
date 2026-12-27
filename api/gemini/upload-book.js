@@ -1,4 +1,5 @@
 import {
+  normalizeBookKey,
   streamPdfRequestToTempFile,
   uploadBookToFileSearch,
   verifyTeacherAuth,
@@ -19,8 +20,9 @@ export default async function handler(req, res) {
 
   let temp = null;
   try {
+    const bookKey = normalizeBookKey(req.headers?.['x-book-key'] || req.query?.book);
     const rawFileName = req.headers?.['x-file-name'];
-    let decodedName = 'sarf-bhutral.pdf';
+    let decodedName = bookKey === 'khadimiya' ? 'talilat-khadimiya.pdf' : 'sarf-bhutral.pdf';
     if (typeof rawFileName === 'string' && rawFileName.trim()) {
       try {
         decodedName = decodeURIComponent(rawFileName);
@@ -29,11 +31,12 @@ export default async function handler(req, res) {
       }
     }
 
-    temp = await streamPdfRequestToTempFile(req, decodedName);
+    temp = await streamPdfRequestToTempFile(req, decodedName, bookKey);
     const result = await uploadBookToFileSearch({
       filePath: temp.tmpFile,
       originalFileName: decodedName,
       mimeType: temp.mimeType,
+      book: bookKey,
     });
     res.status(result.status).json(result.payload);
   } catch (err) {

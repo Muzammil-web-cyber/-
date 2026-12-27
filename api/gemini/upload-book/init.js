@@ -30,6 +30,7 @@ export default async function handler(req, res) {
     fileName: body?.fileName,
     fileSize: body?.fileSize,
     mimeType: body?.mimeType,
+    book: body?.book,
     teacherUid: auth.uid,
   });
 

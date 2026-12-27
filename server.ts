@@ -9,8 +9,9 @@ import {
   checkBookUploadOperationStatus,
   getGeminiClient,
   initResumableBookUpload,
+  normalizeBookKey,
   readRawChunkBuffer,
-  resolveActiveStoreInfo,
+  resolveAllBookStores,
   runGeminiChat,
   streamPdfRequestToTempFile,
   uploadBookToFileSearch,
@@ -31,14 +32,34 @@ app.get('/api/gemini/health', (_req, res) => {
 
 app.get('/api/gemini/book-status', async (_req, res) => {
   try {
-    const info = await resolveActiveStoreInfo();
+    const { bhutral, khadimiya } = await resolveAllBookStores();
     res.json({
-      configured: Boolean(info?.storeName),
-      bookTitle: info?.bookTitle || 'مترجم صرف بھترال',
-      fileName: info?.fileName || '',
+      configured: Boolean(bhutral?.storeName),
+      bookTitle: bhutral?.bookTitle || 'مترجم صرف بھترال',
+      fileName: bhutral?.fileName || '',
+      books: {
+        bhutral: {
+          configured: Boolean(bhutral?.storeName),
+          bookTitle: bhutral?.bookTitle || 'مترجم صرف بھترال',
+          fileName: bhutral?.fileName || '',
+        },
+        khadimiya: {
+          configured: Boolean(khadimiya?.storeName),
+          bookTitle: khadimiya?.bookTitle || 'تعلیلات خادمیہ',
+          fileName: khadimiya?.fileName || '',
+        },
+      },
     });
   } catch {
-    res.json({ configured: false, bookTitle: 'مترجم صرف بھترال', fileName: '' });
+    res.json({
+      configured: false,
+      bookTitle: 'مترجم صرف بھترال',
+      fileName: '',
+      books: {
+        bhutral: { configured: false, bookTitle: 'مترجم صرف بھترال', fileName: '' },
+        khadimiya: { configured: false, bookTitle: 'تعلیلات خادمیہ', fileName: '' },
+      },
+    });
   }
 });
 
@@ -51,8 +72,9 @@ app.post('/api/gemini/upload-book', async (req, res) => {
 
   let temp: { tmpFile: string; cleanup: () => void; size: number; mimeType: string } | null = null;
   try {
+    const bookKey = normalizeBookKey(req.headers['x-book-key'] || req.query?.book);
     const rawFileName = req.headers['x-file-name'];
-    let decodedName = 'sarf-bhutral.pdf';
+    let decodedName = bookKey === 'khadimiya' ? 'talilat-khadimiya.pdf' : 'sarf-bhutral.pdf';
     if (typeof rawFileName === 'string' && rawFileName.trim()) {
       try {
         decodedName = decodeURIComponent(rawFileName);
@@ -61,11 +83,12 @@ app.post('/api/gemini/upload-book', async (req, res) => {
       }
     }
 
-    temp = await streamPdfRequestToTempFile(req, decodedName);
+    temp = await streamPdfRequestToTempFile(req, decodedName, bookKey);
     const result = await uploadBookToFileSearch({
       filePath: temp.tmpFile,
       originalFileName: decodedName,
       mimeType: temp.mimeType,
+      book: bookKey,
     });
     res.status(result.status).json(result.payload);
   } catch (err: unknown) {
@@ -94,6 +117,7 @@ app.post('/api/gemini/upload-book/init', jsonParser, async (req, res) => {
     fileName: req.body?.fileName,
     fileSize: req.body?.fileSize,
     mimeType: req.body?.mimeType,
+    book: req.body?.book,
     teacherUid: auth.uid,
   });
   res.status(result.status).json(result.payload);
@@ -146,6 +170,7 @@ app.post('/api/gemini/upload-book/status', jsonParser, async (req, res) => {
     fileName: req.body?.fileName,
     sessionToken: req.body?.sessionToken,
     cleanupPrevious: Boolean(req.body?.cleanupPrevious),
+    book: req.body?.book,
     teacherUid: auth.uid,
   });
   res.status(result.status).json(result.payload);
