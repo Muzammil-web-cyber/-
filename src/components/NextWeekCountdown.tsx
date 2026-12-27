@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Clock } from 'lucide-react';
-import { getNextMondayKarachiCountdown } from '../lib/dailyQuestions';
+import { getNextSaturdayAnnouncementCountdown } from '../lib/dailyQuestions';
 import { toWesternDigits } from '../lib/numerals';
 
 interface NextWeekCountdownProps {
@@ -18,14 +18,14 @@ export function NextWeekCountdown({ now: externalNow }: NextWeekCountdownProps) 
     return () => window.clearInterval(timer);
   }, [externalNow]);
 
-  const countdown = getNextMondayKarachiCountdown(externalNow ?? internalNow);
+  const countdown = getNextSaturdayAnnouncementCountdown(externalNow ?? internalNow);
 
   return (
     <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
       <div className="flex flex-wrap items-center justify-center gap-2 text-center">
         <Clock className="w-4 h-4 text-[#A67C2E] dark:text-[#F2D58C] shrink-0" />
         <p dir="ltr" className="font-ui text-xs sm:text-sm font-extrabold text-[#0F3D34] dark:text-[#F2D58C]">
-          Next Week Countdown (Monday 00:00 PKT)
+          Next Position Announcement (Saturday 11:55 PM PKT)
         </p>
       </div>
 

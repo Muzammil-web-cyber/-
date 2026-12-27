@@ -173,6 +173,115 @@ export function getNextMondayKarachiCountdown(now: Date = new Date()): {
 }
 
 /**
+ * Live time remaining until the next Saturday 23:55:00 Pakistan time (Asia/Karachi).
+ * Matches the weekly position announcement schedule (Sat 11:55 PM PKT).
+ */
+export function getNextSaturdayAnnouncementCountdown(now: Date = new Date()): {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+} {
+  try {
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Karachi',
+      weekday: 'short',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
+    const parts = formatter.formatToParts(now);
+    const get = (type: string) => parts.find((p) => p.type === type)?.value || '';
+    const year = Number(get('year'));
+    const month = Number(get('month'));
+    const day = Number(get('day'));
+    const rawHour = Number(get('hour'));
+    const hour = rawHour === 24 ? 0 : rawHour;
+    const minute = Number(get('minute'));
+    const second = Number(get('second'));
+    const weekdayMap: Record<string, number> = {
+      Sun: 0,
+      Mon: 1,
+      Tue: 2,
+      Wed: 3,
+      Thu: 4,
+      Fri: 5,
+      Sat: 6,
+    };
+    const dayOfWeek = weekdayMap[get('weekday')] ?? 0;
+    let daysUntilSaturday = (6 - dayOfWeek + 7) % 7;
+
+    const karachiNowPseudoUtc = Date.UTC(year, month - 1, day, hour, minute, second);
+    let karachiTargetPseudoUtc = Date.UTC(
+      year,
+      month - 1,
+      day + daysUntilSaturday,
+      23,
+      55,
+      0
+    );
+    if (karachiTargetPseudoUtc <= karachiNowPseudoUtc) {
+      daysUntilSaturday += 7;
+      karachiTargetPseudoUtc = Date.UTC(
+        year,
+        month - 1,
+        day + daysUntilSaturday,
+        23,
+        55,
+        0
+      );
+    }
+
+    const totalSec = Math.max(
+      0,
+      Math.floor((karachiTargetPseudoUtc - karachiNowPseudoUtc) / 1000)
+    );
+    return {
+      days: Math.floor(totalSec / 86400),
+      hours: Math.floor((totalSec % 86400) / 3600),
+      minutes: Math.floor((totalSec % 3600) / 60),
+      seconds: totalSec % 60,
+    };
+  } catch {
+    // Fallback fixed UTC+5 (Asia/Karachi has no DST)
+    const offsetMs = 5 * 3600 * 1000;
+    const pkt = new Date(now.getTime() + offsetMs);
+    const dayOfWeek = pkt.getUTCDay();
+    let daysUntilSaturday = (6 - dayOfWeek + 7) % 7;
+    let targetUtc = Date.UTC(
+      pkt.getUTCFullYear(),
+      pkt.getUTCMonth(),
+      pkt.getUTCDate() + daysUntilSaturday,
+      23,
+      55,
+      0
+    );
+    if (targetUtc <= pkt.getTime()) {
+      daysUntilSaturday += 7;
+      targetUtc = Date.UTC(
+        pkt.getUTCFullYear(),
+        pkt.getUTCMonth(),
+        pkt.getUTCDate() + daysUntilSaturday,
+        23,
+        55,
+        0
+      );
+    }
+    const totalSec = Math.max(0, Math.floor((targetUtc - pkt.getTime()) / 1000));
+    return {
+      days: Math.floor(totalSec / 86400),
+      hours: Math.floor((totalSec % 86400) / 3600),
+      minutes: Math.floor((totalSec % 3600) / 60),
+      seconds: totalSec % 60,
+    };
+  }
+}
+
+/**
  * Deterministic shuffle order over the full SARF_QUIZ_BANK so each calendar
  * day gets 5 fresh questions without repeating until the full bank cycles.
  */
