@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Award, Clock, Coins, Crown, Medal, Trophy } from 'lucide-react';
 import {
-  getNextRevealCountdown,
   getWeekStartDateKey,
   isLeaderBoardRevealWindow,
 } from '../lib/dailyQuestions';
+import { NextWeekCountdown } from './NextWeekCountdown';
 import { fetchWeeklyLeaderBoardTop3 } from '../lib/firestoreService';
-import { toUrduDigits } from '../lib/numerals';
+import { toWesternDigits } from '../lib/numerals';
 import type { DailyWeeklyScore, UserProfile } from '../types/sarf';
 
 interface LeaderBoardViewProps {
@@ -51,7 +51,6 @@ export function LeaderBoardView({ user, onSignIn }: LeaderBoardViewProps) {
     };
   }, [user?.uid, isRevealed, weekKey]);
 
-  const countdown = getNextRevealCountdown(now);
   const first = top3[0] ?? null;
   const second = top3[1] ?? null;
   const third = top3[2] ?? null;
@@ -83,9 +82,12 @@ export function LeaderBoardView({ user, onSignIn }: LeaderBoardViewProps) {
         </div>
       </div>
 
+      {/* Live Countdown to Next Monday 00:00 Pakistan Time */}
+      <NextWeekCountdown now={now} />
+
       {/* Waiting State (Outside Reveal Window) */}
       {!isRevealed ? (
-        <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-3xl p-8 sm:p-12 text-center shadow-sm space-y-6">
+        <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-3xl p-8 sm:p-12 text-center shadow-sm space-y-4">
           <div className="w-14 h-14 rounded-2xl bg-[#FBF3E0] dark:bg-[#332712] text-[#A67C2E] dark:text-[#F2D58C] flex items-center justify-center mx-auto border border-[#D4AF5A]/40">
             <Clock className="w-7 h-7" strokeWidth={1.8} />
           </div>
@@ -93,30 +95,6 @@ export function LeaderBoardView({ user, onSignIn }: LeaderBoardViewProps) {
           <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[2.1] overflow-visible">
             نتائج کا اعلان جلد
           </h2>
-
-          <div
-            dir="ltr"
-            className="grid grid-cols-4 gap-2 sm:gap-3 max-w-sm mx-auto pt-1"
-          >
-            {[
-              { val: countdown.days, label: 'دن' },
-              { val: countdown.hours, label: 'گھنٹے' },
-              { val: countdown.minutes, label: 'منٹ' },
-              { val: countdown.seconds, label: 'سیکنڈ' },
-            ].map((item) => (
-              <div
-                key={item.label}
-                className="rounded-2xl bg-[#FAF8F2] dark:bg-[#0E1A17] border border-[#E5DEC9] dark:border-[#243B35] py-3 px-1.5"
-              >
-                <p className="text-xl sm:text-2xl font-extrabold text-[#0F3D34] dark:text-[#F2D58C] tabular-nums leading-none">
-                  {toUrduDigits(String(item.val).padStart(2, '0'))}
-                </p>
-                <p className="text-[11px] font-bold text-[#525E59] dark:text-[#A8B6B0] mt-1.5">
-                  {item.label}
-                </p>
-              </div>
-            ))}
-          </div>
         </div>
       ) : !user ? (
         <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-3xl p-10 text-center space-y-4">
@@ -151,15 +129,15 @@ export function LeaderBoardView({ user, onSignIn }: LeaderBoardViewProps) {
               <p className="text-xs sm:text-sm font-extrabold text-[#8A651E] dark:text-[#F2D58C]">
                 1 — پہلی پوزیشن
               </p>
-              <h2 className="font-editorial text-2xl sm:text-4xl font-bold text-[#0F3D34] dark:text-[#FFF7DC] leading-[2.1] overflow-visible">
-                {first.displayName}
+              <h2 dir="ltr" className="font-ui text-2xl sm:text-4xl font-bold text-[#0F3D34] dark:text-[#FFF7DC] leading-[1.4]">
+                Student · Rank #1
               </h2>
               <div
                 dir="ltr"
                 className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#0F3D34] text-[#F2D58C] text-sm font-extrabold tabular-nums shadow-sm"
               >
                 <Coins className="w-4 h-4" />
-                <span>{toUrduDigits(first.coins)}</span>
+                <span>{toWesternDigits(first.coins)}</span>
               </div>
             </div>
           )}
@@ -175,15 +153,15 @@ export function LeaderBoardView({ user, onSignIn }: LeaderBoardViewProps) {
                   <p className="text-xs font-extrabold text-[#475569] dark:text-[#CBD5E1]">
                     2 — دوسری پوزیشن
                   </p>
-                  <h3 className="font-editorial text-xl sm:text-2xl font-bold text-[#1A211F] dark:text-[#F4EFE3] leading-[2.1] overflow-visible">
-                    {second.displayName}
+                  <h3 dir="ltr" className="font-ui text-xl sm:text-2xl font-bold text-[#1A211F] dark:text-[#F4EFE3] leading-[1.4]">
+                    Student · Rank #2
                   </h3>
                   <div
                     dir="ltr"
                     className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#334155] text-white text-xs sm:text-sm font-bold tabular-nums"
                   >
                     <Coins className="w-3.5 h-3.5 text-[#FCD34D]" />
-                    <span>{toUrduDigits(second.coins)}</span>
+                    <span>{toWesternDigits(second.coins)}</span>
                   </div>
                 </div>
               )}
@@ -196,15 +174,15 @@ export function LeaderBoardView({ user, onSignIn }: LeaderBoardViewProps) {
                   <p className="text-xs font-extrabold text-[#8A542A] dark:text-[#E5B88E]">
                     3 — تیسری پوزیشن
                   </p>
-                  <h3 className="font-editorial text-xl sm:text-2xl font-bold text-[#1A211F] dark:text-[#F4EFE3] leading-[2.1] overflow-visible">
-                    {third.displayName}
+                  <h3 dir="ltr" className="font-ui text-xl sm:text-2xl font-bold text-[#1A211F] dark:text-[#F4EFE3] leading-[1.4]">
+                    Student · Rank #3
                   </h3>
                   <div
                     dir="ltr"
                     className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#7A4924] text-[#FFF4E6] text-xs sm:text-sm font-bold tabular-nums"
                   >
                     <Coins className="w-3.5 h-3.5 text-[#FCD34D]" />
-                    <span>{toUrduDigits(third.coins)}</span>
+                    <span>{toWesternDigits(third.coins)}</span>
                   </div>
                 </div>
               )}

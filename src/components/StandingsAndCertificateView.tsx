@@ -7,6 +7,7 @@ import {
   submitCertificateRequest,
 } from '../lib/firestoreService';
 import { TOTAL_REQUIRED_MODULES } from '../data/curriculum';
+import { NextWeekCountdown } from './NextWeekCountdown';
 import type { AppLanguage, UIStrings } from '../lib/i18n';
 import { getSealLabel, SCHOLAR_RANKS } from '../lib/ranks';
 import type {
@@ -82,6 +83,9 @@ export function StandingsView({
           </div>
         </div>
       </div>
+
+      {/* Live Countdown to Next Monday 00:00 Pakistan Time */}
+      <NextWeekCountdown />
 
       {/* Teacher-Nominated Weekly Top Students Section */}
       <section className="space-y-5">
@@ -184,8 +188,8 @@ export function StandingsView({
                 </div>
 
                 <div className="px-6 py-3 sm:px-10 sm:py-4 rounded-2xl bg-gradient-to-l from-[#D4AF5A]/20 via-[#F2D58C]/25 to-[#D4AF5A]/20 border border-[#F2D58C]/50 shadow-inner">
-                  <p className="font-editorial text-3xl sm:text-5xl font-bold text-[#FFF4CE] leading-[1.6] tracking-wide">
-                    {champion.displayName}
+                  <p dir="ltr" className="font-ui text-3xl sm:text-5xl font-bold text-[#FFF4CE] leading-[1.35] tracking-wide">
+                    Student · Rank #{champion.position || 1}
                   </p>
                 </div>
 
@@ -228,8 +232,8 @@ export function StandingsView({
                     </div>
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="font-editorial text-xl font-bold text-[#1A211F] dark:text-[#FFF4D6] leading-snug">
-                          {st.displayName}
+                        <p dir="ltr" className="font-ui text-xl font-bold text-[#1A211F] dark:text-[#FFF4D6] leading-snug">
+                          Student · Rank #{st.position}
                         </p>
                         <span className="text-xs font-bold text-[#7A5917] dark:text-[#F2D58C] tabular-nums inline-flex items-center gap-1">
                           <Sun className="w-3.5 h-3.5" />
