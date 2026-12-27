@@ -7,22 +7,37 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BOOK_TITLE = 'مترجم صرف بھترال';
+const KHADIMIYA_TITLE = 'تعلیلات خادمیہ';
+const BHUTRAL_NOT_FOUND_PHRASE = 'یہ بات صرف بھترال میں نہیں ملی';
+const GENERAL_NOT_FOUND_PHRASE = 'یہ بات کتابوں میں نہیں ملی';
 const DEFAULT_STORE_DISPLAY_NAME = 'maktab-sarf-bhutral';
 const BOOTSTRAPPED_ADMIN_EMAIL = 'hussainmuzamml5@gmail.com';
 const STORE_NAME_RE = /^fileSearchStores\/[a-zA-Z0-9_-]+$/;
 const MAX_PDF_BYTES = 100 * 1024 * 1024; // 100 MB safety cap
 
 export const SYSTEM_INSTRUCTION = `Your name is strictly "Maktab-e-sarf". NEVER call yourself "استاد", "صرف استاد", "الاستاذ الصرفي", "tutor", or attach any teacher/ustad title to your name.
-CRITICAL SOURCE RULE (MANDATORY):
-- Answer STRICTLY in clear, simple Urdu ONLY from the attached book "${BOOK_TITLE}" retrieved via File Search.
-- Do NOT use outside knowledge, general memory, or other books.
-- If a related section (such as بنا / قانون / گردان / قاعدہ / موضوع / مقصد / باب) is retrieved from "${BOOK_TITLE}", answer from it in simple Urdu and include its page marker [صفحہ X] (and bab/section when present).
-- Copy Arabic awzan (اوزان), صیغے, and examples EXACTLY as they appear in the retrieved text. Do NOT guess, invent, add, or alter Arabic diacritics (اعراب / حرکات).
+CRITICAL SOURCE RULE (FIRST SOURCE — ${BOOK_TITLE}):
+- Search and answer STRICTLY in clear, easy Urdu ONLY from the attached book "${BOOK_TITLE}" retrieved via File Search.
+- Do NOT use outside knowledge, general memory, or other books in this step.
+- If a related section (such as بنا / قانون / گردان / قاعدہ / موضوع / مقصد / باب / تعلیل) is retrieved from "${BOOK_TITLE}", answer from it in easy Urdu and clearly state the source for each point (e.g., «ماخذ: ${BOOK_TITLE}» with its page marker [صفحہ X] and bab/section when present).
+- Copy Arabic awzan (اوزان), صیغے, and examples EXACTLY as they appear in the retrieved text. Do NOT guess, invent, add, or alter Arabic diacritics (اعراب / حرکات) or invent awzan.
 - Cite the book name ("${BOOK_TITLE}") and the page marker [صفحہ X] whenever present in the retrieved text.
-- ONLY respond with EXACTLY this sentence when truly NO related text is found in "${BOOK_TITLE}":
-  یہ بات صرف بھترال میں نہیں ملی
+- ONLY respond with EXACTLY this sentence when truly NO sufficient or grounded text is found in "${BOOK_TITLE}":
+  ${BHUTRAL_NOT_FOUND_PHRASE}
 - ALWAYS write all numbers using Western digits 0123456789 only (never use Urdu or Arabic-Indic numerals).
 - Keep answers accurate, concise, warm, and well-structured.`;
+
+const WEB_SEARCH_SYSTEM_INSTRUCTION = `Your name is strictly "Maktab-e-sarf". NEVER call yourself "استاد", "صرف استاد", "الاستاذ الصرفي", "tutor", or attach any teacher/ustad title to your name.
+CRITICAL SOURCE & CITATION RULES (SECOND SOURCE — GOOGLE SEARCH GROUNDING):
+- Answer in clear, easy Urdu using grounded Google Search results (and any verified "${BOOK_TITLE}" excerpt explicitly provided in the prompt).
+- Prioritize "${KHADIMIYA_TITLE}" (تعلیلات خادمیہ) and authentic classical/scholarly Arabic Sarf books and trusted Islamic/Arabic grammar sites (such as میزان الصرف، منشعب، صرف میر، علم الصرف، نصاب الصرف، فصول اکبری، شذى العرف، اور مستند دینی و عربی صرفی ویب سائٹس) over unverified blogs.
+- For EVERY point, rule, or example, clearly cite which source it came from right alongside that point (for example: «ماخذ: ${BOOK_TITLE}»، «ماخذ: ${KHADIMIYA_TITLE}»، یا مستند کتاب/ویب سائٹ کا نام).
+- CONFLICT RULE: If any sources conflict, prefer "${BOOK_TITLE}" first and "${KHADIMIYA_TITLE}" second.
+- Do NOT invent Arabic awzan (اوزان), صیغے, or diacritics (اعراب / حرکات). Only quote forms verified from retrieved sources.
+- If the answer is still NOT found in "${BOOK_TITLE}" or authentic internet sources, reply with EXACTLY this sentence and do NOT guess:
+  ${GENERAL_NOT_FOUND_PHRASE}
+- ALWAYS write all numbers using Western digits 0123456789 only (never use Urdu or Arabic-Indic numerals).
+- Keep answers accurate, easy to understand, concise, warm, and well-structured.`;
 
 export const CANDIDATE_MODELS = [
   { model: 'gemini-3.5-flash-lite', timeout: 25000, maxRetries: 1 },
@@ -30,8 +45,16 @@ export const CANDIDATE_MODELS = [
   { model: 'gemini-helium', timeout: 35000, maxRetries: 0, generation_config: { thinking_level: 'low' } },
 ];
 
-// Free-tier fallback model for generateContent fileSearch if interactions endpoint rejects the tool
+// Search grounding prefers gemini-helium per SDK guidance, with maxRetries: 0 so quota/tool errors fail fast
+const SEARCH_CANDIDATE_MODELS = [
+  { model: 'gemini-helium', timeout: 25000, maxRetries: 0, generation_config: { thinking_level: 'low' } },
+  { model: 'gemini-3.5-flash-lite', timeout: 20000, maxRetries: 0 },
+  { model: 'gemini-4-hydrogen', timeout: 25000, maxRetries: 0, generation_config: { thinking_level: 'low' } },
+];
+
+// Free-tier fallback models for generateContent if interactions endpoint rejects the tool
 const GENERATE_CONTENT_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
+const GENERATE_CONTENT_SEARCH_MODEL = 'gemini-helium';
 const FILE_SEARCH_TOP_K = 15;
 
 const URDU_RETRIEVAL_SYNONYMS = [
@@ -684,6 +707,284 @@ function extractCitationsFromGenerateContent(response) {
   return Array.from(cites);
 }
 
+function formatWebSourceLabel(title, url) {
+  const cleanTitle = typeof title === 'string' ? title.replace(/\s+/g, ' ').trim() : '';
+  if (cleanTitle && !cleanTitle.toLowerCase().includes('vertexaisearch.cloud.google.com')) {
+    return cleanTitle.slice(0, 90);
+  }
+  if (typeof url === 'string' && url.trim()) {
+    try {
+      const hostname = new URL(url.trim()).hostname.replace(/^www\./i, '');
+      if (hostname && !hostname.toLowerCase().includes('vertexaisearch.cloud.google.com')) {
+        return hostname.slice(0, 90);
+      }
+    } catch {
+      // Ignore malformed redirect URLs
+    }
+  }
+  return '';
+}
+
+function extractWebSourcesFromInteraction(interaction) {
+  const byLabel = new Map();
+  for (const step of interaction?.steps ?? []) {
+    if (step?.type === 'model_output') {
+      for (const block of step.content ?? []) {
+        if (block?.type === 'text') {
+          for (const ann of block.annotations ?? []) {
+            if (ann?.type === 'url_citation' && typeof ann.url === 'string' && ann.url.trim()) {
+              const label = formatWebSourceLabel(ann.title, ann.url);
+              if (label && !byLabel.has(label)) {
+                byLabel.set(label, { title: label, url: ann.url.trim() });
+              }
+            }
+          }
+        }
+      }
+    } else if (step?.type === 'google_search_result') {
+      const results = Array.isArray(step.result) ? step.result : [];
+      for (const item of results) {
+        if (typeof item?.url === 'string' && item.url.trim()) {
+          const label = formatWebSourceLabel(item.title, item.url);
+          if (label && !byLabel.has(label)) {
+            byLabel.set(label, { title: label, url: item.url.trim() });
+          }
+        }
+      }
+    }
+  }
+  return Array.from(byLabel.values());
+}
+
+function extractWebSourcesFromGenerateContent(response) {
+  const byLabel = new Map();
+  const chunks = response?.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
+  for (const chunk of chunks) {
+    const uri = chunk?.web?.uri;
+    const title = chunk?.web?.title;
+    if (typeof uri === 'string' && uri.trim()) {
+      const label = formatWebSourceLabel(title, uri);
+      if (label && !byLabel.has(label)) {
+        byLabel.set(label, { title: label, url: uri.trim() });
+      }
+    }
+  }
+  return Array.from(byLabel.values());
+}
+
+function evaluateBhutralReply(reply, citations) {
+  const text = String(reply || '').trim();
+  if (!text) {
+    return { sufficient: false, isPureNotFound: true, hasPartialContext: false };
+  }
+
+  const hasExplicitNotFound =
+    text.includes(BHUTRAL_NOT_FOUND_PHRASE) ||
+    text.includes(GENERAL_NOT_FOUND_PHRASE) ||
+    text.includes('صرف بھترال میں نہیں') ||
+    text.includes('صرف بھترال میں موجود نہیں') ||
+    text.includes('اس کتاب میں نہیں') ||
+    text.includes('کتاب میں درج نہیں');
+
+  const hasPageOrBookMarker = /\[صفحہ\s*[\d\u06F0-\u06F9\u0660-\u0669]+\]|صفحہ\s*[\d\u06F0-\u06F9\u0660-\u0669]+|صرف بھترال/u.test(
+    text
+  );
+  const isGrounded = citations.length > 0 || hasPageOrBookMarker;
+
+  // Sufficient when Bhutral grounded an answer and did not declare missing information
+  if (!hasExplicitNotFound && isGrounded && text.length >= 15) {
+    return { sufficient: true, isPureNotFound: false, hasPartialContext: false };
+  }
+
+  // Partial context when Bhutral cited content (>= 60 chars) yet flagged a gap for part of the query
+  const hasPartialContext =
+    isGrounded &&
+    citations.length > 0 &&
+    text.length >= 60 &&
+    !text.startsWith(BHUTRAL_NOT_FOUND_PHRASE);
+
+  return {
+    sufficient: false,
+    isPureNotFound: !hasPartialContext,
+    hasPartialContext,
+  };
+}
+
+async function runFileSearchQuery({ ai, storeName, promptInput }) {
+  let lastErr;
+  let rawReply = '';
+  let usedModel = CANDIDATE_MODELS[0].model;
+  let citations = [];
+  let shouldTryGenerateContent = false;
+
+  for (const candidate of CANDIDATE_MODELS) {
+    try {
+      const interaction = await ai.interactions.create(
+        {
+          model: candidate.model,
+          input: promptInput,
+          system_instruction: SYSTEM_INSTRUCTION,
+          tools: [
+            {
+              type: 'file_search',
+              file_search_store_names: [storeName],
+              top_k: FILE_SEARCH_TOP_K,
+            },
+          ],
+          ...(candidate.generation_config ? { generation_config: candidate.generation_config } : {}),
+          store: false,
+        },
+        {
+          timeout: candidate.timeout,
+          maxRetries: candidate.maxRetries,
+        }
+      );
+      usedModel = candidate.model;
+      rawReply = interaction?.output_text?.trim() || '';
+      citations = extractCitationsFromInteraction(interaction);
+      break;
+    } catch (err) {
+      lastErr = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      const lower = msg.toLowerCase();
+      const info = extractGeminiError(err);
+      console.warn(`Gemini File Search attempt failed on ${candidate.model}:`, info.code, msg);
+      if (info.code === 'API_KEY_INVALID' || info.code === 'PERMISSION_DENIED') {
+        throw err;
+      }
+      if (
+        lower.includes('file_search') ||
+        lower.includes('invalid_argument') ||
+        lower.includes('unsupported') ||
+        lower.includes('tool')
+      ) {
+        shouldTryGenerateContent = true;
+      }
+    }
+  }
+
+  // Compatibility fallback via generateContent File Search (free-tier model)
+  if (!rawReply && (shouldTryGenerateContent || lastErr)) {
+    try {
+      const response = await ai.models.generateContent({
+        model: GENERATE_CONTENT_FALLBACK_MODEL,
+        contents: promptInput,
+        config: {
+          systemInstruction: SYSTEM_INSTRUCTION,
+          tools: [
+            {
+              fileSearch: {
+                fileSearchStoreNames: [storeName],
+                topK: FILE_SEARCH_TOP_K,
+              },
+            },
+          ],
+        },
+      });
+      usedModel = GENERATE_CONTENT_FALLBACK_MODEL;
+      rawReply = response?.text?.trim() || '';
+      citations = extractCitationsFromGenerateContent(response);
+    } catch (fallbackErr) {
+      console.error(
+        'Gemini generateContent File Search fallback failed:',
+        fallbackErr instanceof Error ? fallbackErr.message : String(fallbackErr)
+      );
+      throw lastErr || fallbackErr;
+    }
+  }
+
+  return { reply: rawReply, model: usedModel, citations };
+}
+
+/*
+ * Gemini API does not permit combining file_search and google_search tools in a single
+ * request (returns 400 INVALID_ARGUMENT), so Google Search grounding runs sequentially
+ * as the second source ONLY when مترجم صرف بھترال File Search yields no grounded or
+ * insufficient answer. Note: Google Search grounding requires Gemini API quota (on free-tier
+ * keys without Search Grounding quota enabled, Gemini returns 429 RESOURCE_EXHAUSTED).
+ */
+async function runGoogleSearchQuery({ ai, promptInput }) {
+  let lastErr;
+  let rawReply = '';
+  let usedModel = SEARCH_CANDIDATE_MODELS[0].model;
+  let webSources = [];
+  let shouldTryGenerateContent = false;
+  let allQuotaExceeded = true;
+
+  for (const candidate of SEARCH_CANDIDATE_MODELS) {
+    try {
+      const interaction = await ai.interactions.create(
+        {
+          model: candidate.model,
+          input: promptInput,
+          system_instruction: WEB_SEARCH_SYSTEM_INSTRUCTION,
+          tools: [{ type: 'google_search' }],
+          ...(candidate.generation_config ? { generation_config: candidate.generation_config } : {}),
+          store: false,
+        },
+        {
+          timeout: candidate.timeout,
+          maxRetries: candidate.maxRetries,
+        }
+      );
+      usedModel = candidate.model;
+      rawReply = interaction?.output_text?.trim() || '';
+      webSources = extractWebSourcesFromInteraction(interaction);
+      allQuotaExceeded = false;
+      break;
+    } catch (err) {
+      lastErr = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      const lower = msg.toLowerCase();
+      const info = extractGeminiError(err);
+      console.warn(`Gemini Google Search attempt failed on ${candidate.model}:`, info.code, msg);
+      if (info.code === 'API_KEY_INVALID' || info.code === 'PERMISSION_DENIED') {
+        throw err;
+      }
+      if (info.code !== 'QUOTA_EXCEEDED') {
+        allQuotaExceeded = false;
+      }
+      if (
+        lower.includes('google_search') ||
+        lower.includes('invalid_argument') ||
+        lower.includes('unsupported') ||
+        lower.includes('tool')
+      ) {
+        shouldTryGenerateContent = true;
+      }
+    }
+  }
+
+  // Compatibility fallback via generateContent ({ tools: [{ googleSearch: {} }] }) when Interactions fails for non-quota reasons,
+  // or one fast direct check with abort timeout when interactions failed
+  if (!rawReply && (shouldTryGenerateContent || (lastErr && !allQuotaExceeded))) {
+    try {
+      const response = await ai.models.generateContent({
+        model: GENERATE_CONTENT_SEARCH_MODEL,
+        contents: promptInput,
+        config: {
+          systemInstruction: WEB_SEARCH_SYSTEM_INSTRUCTION,
+          tools: [{ googleSearch: {} }],
+          abortSignal: AbortSignal.timeout(15000),
+        },
+      });
+      usedModel = GENERATE_CONTENT_SEARCH_MODEL;
+      rawReply = response?.text?.trim() || '';
+      webSources = extractWebSourcesFromGenerateContent(response);
+    } catch (fallbackErr) {
+      console.warn(
+        'Gemini generateContent Google Search fallback failed:',
+        fallbackErr instanceof Error ? fallbackErr.message : String(fallbackErr)
+      );
+      throw lastErr || fallbackErr;
+    }
+  } else if (!rawReply && lastErr) {
+    throw lastErr;
+  }
+
+  return { reply: rawReply, model: usedModel, webSources };
+}
+
 export async function runGeminiChat(body) {
   try {
     const ai = getGeminiClient();
@@ -731,19 +1032,6 @@ export async function runGeminiChat(body) {
       };
     }
 
-    // Check if Sarf Bhutral File Search store is configured yet
-    const storeInfo = await resolveActiveStoreInfo();
-    if (!storeInfo?.storeName) {
-      return {
-        status: 200,
-        payload: {
-          reply: `کتاب «${BOOK_TITLE}» ابھی شامل کی جا رہی ہے۔ براہ کرم کچھ دیر بعد دوبارہ سوال پوچھیں۔`,
-          model: 'pending-book',
-          bookReady: false,
-        },
-      };
-    }
-
     const latestUserMessage = sanitized[sanitized.length - 1].content;
     const priorHistory = sanitized.slice(0, -1);
     const expandedTerms = expandUrduRetrievalQuery(latestUserMessage);
@@ -751,7 +1039,7 @@ export async function runGeminiChat(body) {
       ? `\nRelated Urdu search terms (use when searching ${BOOK_TITLE}): ${expandedTerms}`
       : '';
 
-    const promptInput =
+    const historyBlock =
       priorHistory.length > 0
         ? [
             'Conversation so far:',
@@ -759,110 +1047,172 @@ export async function runGeminiChat(body) {
               m.role === 'user' ? `Student: ${m.content}` : `Maktab-e-sarf: ${m.content}`
             ),
             '',
-            `Student's latest question (answer ONLY in Urdu from ${BOOK_TITLE}): ${latestUserMessage}${retrievalHint}`,
-          ].join('\n')
-        : `Student's question (answer ONLY in Urdu from ${BOOK_TITLE}): ${latestUserMessage}${retrievalHint}`;
+          ]
+        : [];
 
-    let lastErr;
-    let rawReply = '';
-    let usedModel = CANDIDATE_MODELS[0].model;
-    let citations = [];
-    let shouldTryGenerateContent = false;
+    const bhutralPrompt = [
+      ...historyBlock,
+      `Student's question (answer ONLY in easy Urdu from ${BOOK_TITLE}): ${latestUserMessage}${retrievalHint}`,
+    ].join('\n');
 
-    for (const candidate of CANDIDATE_MODELS) {
+    // Step 1: Query مترجم صرف بھترال via File Search as FIRST priority source
+    const storeInfo = await resolveActiveStoreInfo();
+    let bhutralResult = { reply: '', model: CANDIDATE_MODELS[0].model, citations: [] };
+    let bhutralErr = null;
+    let bhutralEval = { sufficient: false, isPureNotFound: true, hasPartialContext: false };
+
+    if (storeInfo?.storeName) {
       try {
-        const interaction = await ai.interactions.create(
-          {
-            model: candidate.model,
-            input: promptInput,
-            system_instruction: SYSTEM_INSTRUCTION,
-            tools: [
-              {
-                type: 'file_search',
-                file_search_store_names: [storeInfo.storeName],
-                top_k: FILE_SEARCH_TOP_K,
-              },
-            ],
-            ...(candidate.generation_config ? { generation_config: candidate.generation_config } : {}),
-            store: false,
-          },
-          {
-            timeout: candidate.timeout,
-            maxRetries: candidate.maxRetries,
-          }
-        );
-        usedModel = candidate.model;
-        rawReply = interaction?.output_text?.trim() || '';
-        citations = extractCitationsFromInteraction(interaction);
-        break;
+        bhutralResult = await runFileSearchQuery({
+          ai,
+          storeName: storeInfo.storeName,
+          promptInput: bhutralPrompt,
+        });
+        bhutralEval = evaluateBhutralReply(bhutralResult.reply, bhutralResult.citations);
       } catch (err) {
-        lastErr = err;
-        const msg = err instanceof Error ? err.message : String(err);
-        const lower = msg.toLowerCase();
+        bhutralErr = err;
         const info = extractGeminiError(err);
-        console.warn(`Gemini File Search attempt failed on ${candidate.model}:`, info.code, msg);
         if (info.code === 'API_KEY_INVALID' || info.code === 'PERMISSION_DENIED') {
           throw err;
         }
-        if (lower.includes('file_search') || lower.includes('invalid_argument') || lower.includes('unsupported') || lower.includes('tool')) {
-          shouldTryGenerateContent = true;
+        console.warn('Bhutral File Search step failed; checking Google Search grounding:', info.code);
+      }
+    }
+
+    // Return Bhutral directly whenever File Search produced a grounded & sufficient answer
+    if (bhutralEval.sufficient) {
+      let finalReply = toWesternDigits(bhutralResult.reply);
+      if (
+        !finalReply.includes(BHUTRAL_NOT_FOUND_PHRASE) &&
+        !finalReply.includes('صرف بھترال') &&
+        bhutralResult.citations.length > 0
+      ) {
+        finalReply = `${finalReply}\n\nحوالہ: ${BOOK_TITLE}`;
+      }
+      return {
+        status: 200,
+        payload: {
+          reply: finalReply,
+          model: bhutralResult.model,
+          bookReady: true,
+        },
+      };
+    }
+
+    // Step 2: Bhutral yielded no grounded/sufficient answer -> run Google Search grounding sequentially
+    const searchPrompt = [
+      ...historyBlock,
+      `Student's question (answer in easy Urdu): ${latestUserMessage}`,
+      `Search preference: Use Google Search prioritizing "${KHADIMIYA_TITLE}" (تعلیلات خادمیہ) and authentic Arabic Sarf (علم الصرف) books and reputable scholarly sites. Clearly label which source each point comes from (بھترال / تعلیلات خادمیہ / book or site name). Do NOT invent awzan or اعراب. If not found in authentic sources, reply: ${GENERAL_NOT_FOUND_PHRASE}.`,
+      ...(bhutralEval.hasPartialContext
+        ? [
+            `Partial verified excerpt already found in ${BOOK_TITLE} (retain and label as "${BOOK_TITLE}", and supplement only missing points from ${KHADIMIYA_TITLE} or authentic Sarf sources):`,
+            bhutralResult.reply,
+          ]
+        : []),
+    ].join('\n');
+
+    let finalReply = '';
+    let usedModel = SEARCH_CANDIDATE_MODELS[0].model;
+
+    try {
+      const searchResult = await runGoogleSearchQuery({ ai, promptInput: searchPrompt });
+      usedModel = searchResult.model;
+      finalReply = searchResult.reply || '';
+
+      const isNotFound =
+        !finalReply ||
+        finalReply.includes(GENERAL_NOT_FOUND_PHRASE) ||
+        finalReply.includes(BHUTRAL_NOT_FOUND_PHRASE);
+
+      if (isNotFound && !bhutralEval.hasPartialContext) {
+        // After BOTH Bhutral and Google Search ran and found nothing, show GENERAL_NOT_FOUND_PHRASE (never Bhutral-only)
+        finalReply = GENERAL_NOT_FOUND_PHRASE;
+      } else if (isNotFound && bhutralEval.hasPartialContext) {
+        finalReply = `${bhutralResult.reply}\n\nنوٹ: «${BOOK_TITLE}» کے علاوہ باقی تفصیل معتبر کتابوں یا ویب ذرائع میں نہیں ملی۔`;
+      } else {
+        // Surface grounded citation source names in the answer when returned by Google Search
+        const sourceLabels = [];
+        if (bhutralEval.hasPartialContext) {
+          sourceLabels.push(BOOK_TITLE);
+        }
+        for (const src of searchResult.webSources) {
+          if (src.title && !sourceLabels.includes(src.title)) {
+            sourceLabels.push(src.title);
+          }
+          if (sourceLabels.length >= 4) break;
+        }
+        const missingFromReply = sourceLabels.filter((lbl) => !finalReply.includes(lbl));
+        if (missingFromReply.length > 0) {
+          finalReply = `${finalReply}\n\nحوالہ جات: ${missingFromReply.join('، ')}`;
         }
       }
-    }
+    } catch (searchErr) {
+      const searchErrInfo = extractGeminiError(searchErr);
+      console.warn(
+        'Google Search grounding failed:',
+        searchErrInfo.code,
+        searchErr instanceof Error ? searchErr.message : String(searchErr)
+      );
 
-    // Compatibility fallback via generateContent File Search (free-tier model)
-    if (!rawReply && (shouldTryGenerateContent || lastErr)) {
-      try {
-        const response = await ai.models.generateContent({
-          model: GENERATE_CONTENT_FALLBACK_MODEL,
-          contents: promptInput,
-          config: {
-            systemInstruction: SYSTEM_INSTRUCTION,
-            tools: [
-              {
-                fileSearch: {
-                  fileSearchStoreNames: [storeInfo.storeName],
-                  topK: FILE_SEARCH_TOP_K,
-                },
-              },
-            ],
+      if (!storeInfo?.storeName) {
+        return {
+          status: 200,
+          payload: {
+            reply: `کتاب «${BOOK_TITLE}» ابھی شامل کی جا رہی ہے۔ براہ کرم کچھ دیر بعد دوبارہ سوال پوچھیں۔`,
+            model: 'pending-book',
+            bookReady: false,
           },
-        });
-        usedModel = GENERATE_CONTENT_FALLBACK_MODEL;
-        rawReply = response?.text?.trim() || '';
-        citations = extractCitationsFromGenerateContent(response);
-      } catch (fallbackErr) {
-        console.error(
-          'Gemini generateContent File Search fallback failed:',
-          fallbackErr instanceof Error ? fallbackErr.message : String(fallbackErr)
-        );
-        throw lastErr || fallbackErr;
+        };
       }
-    }
 
-    let finalReply =
-      rawReply ||
-      'معذرت، اس سوال کا واضح جواب تیار نہیں ہو سکا۔ براہ کرم دوبارہ پوچھیں۔';
+      // Preserve verified partial Bhutral context when available
+      if (bhutralEval.hasPartialContext && bhutralResult.reply) {
+        finalReply = toWesternDigits(
+          `${bhutralResult.reply}\n\nنوٹ: «${BOOK_TITLE}» میں موجود متعلقہ تفصیل اوپر درج ہے، تاہم مزید تفصیل کے لیے Google Search اس وقت دستیاب نہیں ہو سکی (${searchErrInfo.code})۔`
+        );
+        return {
+          status: 200,
+          payload: {
+            reply: finalReply,
+            model: bhutralResult.model,
+            bookReady: true,
+          },
+        };
+      }
+
+      // Do NOT disguise Stage 2 failure as "یہ بات صرف بھترال میں نہیں ملی"
+      if (searchErrInfo.code === 'API_KEY_INVALID' || searchErrInfo.code === 'PERMISSION_DENIED') {
+        return {
+          status: searchErrInfo.status,
+          payload: { error: searchErrInfo.message, code: searchErrInfo.code },
+        };
+      }
+
+      const stage2ErrorMessage =
+        searchErrInfo.code === 'QUOTA_EXCEEDED'
+          ? `یہ بات «${BOOK_TITLE}» میں نہیں ملی، اور اس وقت انٹرنیٹ سرچ (Google Search Grounding) API کوٹہ محدود ہونے کی وجہ سے دستیاب نہیں ہے (مفت Gemini API کی پر Google Search کا کوٹہ دستیاب نہیں)۔ (کوڈ: ${searchErrInfo.code})`
+          : `یہ بات «${BOOK_TITLE}» میں نہیں ملی، اور انٹرنیٹ سرچ (Google Search) مکمل نہیں ہو سکی۔ براہ کرم تھوڑی دیر بعد دوبارہ کوشش کریں۔ (کوڈ: ${searchErrInfo.code})`;
+
+      return {
+        status: searchErrInfo.status,
+        payload: {
+          error: stage2ErrorMessage,
+          code: searchErrInfo.code,
+          bookReady: Boolean(storeInfo?.storeName),
+        },
+      };
+    }
 
     // Convert any stray Urdu / Arabic-Indic numerals into Western digits 0-9
     finalReply = toWesternDigits(finalReply);
-
-    // Ensure book reference is included when found and not already mentioned
-    const notFoundPhrase = 'یہ بات صرف بھترال میں نہیں ملی';
-    if (
-      !finalReply.includes(notFoundPhrase) &&
-      !finalReply.includes('صرف بھترال') &&
-      citations.length > 0
-    ) {
-      finalReply = `${finalReply}\n\nحوالہ: ${BOOK_TITLE}`;
-    }
 
     return {
       status: 200,
       payload: {
         reply: finalReply,
         model: usedModel,
-        bookReady: true,
+        bookReady: Boolean(storeInfo?.storeName),
       },
     };
   } catch (err) {
