@@ -1,7 +1,8 @@
 import { ArrowLeft, ArrowRight, Award, Lock } from 'lucide-react';
-import { ALL_CHAPTERS, CURRICULUM_STAGES, RULES_LEVEL_COMPLETE_ID } from '../data/curriculum';
+import { CURRICULUM_STAGES } from '../data/curriculum';
+import { getLevelLessons } from '../data/levels';
 import type { AppLanguage, UIStrings } from '../lib/i18n';
-import { formatUrduFraction, formatUrduPercent, toUrduDigits } from '../lib/numerals';
+import { loadCompletedLessonIds } from '../lib/levelProgress';
 import { getStageLockInfo } from '../lib/stageUnlock';
 import type { AppView, StageId, UserProfile } from '../types/sarf';
 
@@ -30,7 +31,7 @@ export function LevelsHubView({
   onOpenStage,
   onNavigate,
 }: LevelsHubViewProps) {
-  const completed = user?.completedChapters ?? [];
+  const completedLessons = loadCompletedLessonIds(user?.uid);
   const BackIcon = t.dir === 'rtl' ? ArrowRight : ArrowLeft;
   const ForwardIcon = t.dir === 'rtl' ? ArrowLeft : ArrowRight;
 
@@ -62,37 +63,31 @@ export function LevelsHubView({
       {/* Page heading */}
       <div className="bg-gradient-to-l from-[#0F3D34] via-[#175246] to-[#1D5F52] text-white rounded-2xl p-6 sm:p-8 space-y-2 shadow-md border border-[#E5BC5E]/20">
         <h1 className="font-editorial text-[24px] sm:text-[30px] font-bold text-white">
-          {lang === 'ur'
-            ? `تدریسی درجات (${toUrduDigits(5)} مراحل)`
-            : 'Study Levels (5 Volumes)'}
+          {lang === 'ur' ? 'تدریسی درجات (5 مراحل)' : 'Study Levels (5 Volumes)'}
         </h1>
-        <p className="text-sm sm:text-base text-[#E2F0EC] leading-[2.2]">
+        <p className="text-sm sm:text-base text-[#E2F0EC] leading-[2.1]">
           {lang === 'ur'
-            ? `کسی بھی درجے کی کتاب پر کلک کریں تاکہ اس کے اسباق، قوانین اور امتحانات کھل جائیں۔ ہر اگلا درجہ پچھلے درجے کا امتحان ${formatUrduPercent(90)} سے پاس کرنے پر کھلتا ہے۔`
-            : 'Select any level book on the shelf to open its lessons, rules, and exams. Each next level unlocks upon passing the previous level with 90%.'}
+            ? 'کسی بھی درجے پر کلک کریں تاکہ اس کے اسباق اور امتحان کھل سکیں۔ ہر اگلا درجہ پچھلے درجے کے تمام اسباق مکمل ہونے پر کھلتا ہے۔'
+            : 'Select any level to open its lessons and exam. Each next level unlocks after completing the previous level lessons.'}
         </p>
       </div>
-
-      {isTeacher && (
-        <div className="bg-[#E7F0ED]/80 dark:bg-[#17332C] border border-[#0F3D34]/20 dark:border-[#2C5C50] text-[#0F3D34] dark:text-[#A9DFCE] text-xs sm:text-sm px-4 py-3 rounded-xl leading-[2.1]">
-          {t.teacherBypassNote}
-        </div>
-      )}
 
       {/* 3D Books Standing on a Shelf */}
       <div className="book-shelf-perspective">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 pb-4">
           {CURRICULUM_STAGES.map((stage, idx) => {
             const isRules = Boolean(stage.isRulesLevel);
-            const chs = ALL_CHAPTERS.filter((c) => c.stage === stage.id);
-            const done = isRules
-              ? completed.includes(RULES_LEVEL_COMPLETE_ID)
-                ? 1
-                : 0
-              : chs.filter((c) => completed.includes(c.id)).length;
-            const total = isRules ? 1 : chs.length;
+            const lessons = getLevelLessons(stage.id);
+            const done = lessons.filter((l) => completedLessons.includes(l.id)).length;
+            const total = lessons.length;
             const stagePassed = done === total && total > 0;
-            const lockInfo = getStageLockInfo(stage.id, completed, isTeacher);
+            const lockInfo = getStageLockInfo(
+              stage.id,
+              user?.completedChapters ?? [],
+              isTeacher,
+              user?.uid,
+              completedLessons
+            );
             const locked = !lockInfo.unlocked;
             const spineClass = BOOK_SPINES[idx % BOOK_SPINES.length];
 
@@ -113,10 +108,11 @@ export function LevelsHubView({
                 <span
                   aria-hidden="true"
                   className={`absolute top-0 bottom-0 start-0 w-3.5 ${
-                    locked ? 'bg-gradient-to-b from-[#9E9689] to-[#746D61] dark:from-[#3A4643] dark:to-[#222B29]' : spineClass
+                    locked
+                      ? 'bg-gradient-to-b from-[#9E9689] to-[#746D61] dark:from-[#3A4643] dark:to-[#222B29]'
+                      : spineClass
                   }`}
                 />
-                {/* Gold foil rib lines on spine */}
                 <span
                   aria-hidden="true"
                   className="absolute top-6 start-0.5 w-2.5 h-[2px] bg-[#E5BC5E]/75 rounded-full"
@@ -137,10 +133,9 @@ export function LevelsHubView({
                             : 'text-[#0F3D34] dark:text-[#A9DFCE]'
                       }`}
                     >
-                      {t.stageWord} {lang === 'ur' ? toUrduDigits(idx + 1) : idx + 1}
+                      {t.stageWord} {idx + 1}
                     </span>
 
-                    {/* 3D Golden Seal (Completed) or 3D Lock (Locked) */}
                     {stagePassed ? (
                       <span
                         title={t.passedLabel}
@@ -177,40 +172,30 @@ export function LevelsHubView({
 
                   <p
                     dir="rtl"
-                    className="text-xs sm:text-sm text-[#525E59] dark:text-[#B5C4BE] leading-[2.2]"
+                    className="text-xs sm:text-sm text-[#525E59] dark:text-[#B5C4BE] leading-[2.1]"
                   >
-                    {toUrduDigits(stage.subtitle)}
+                    {stage.subtitle}
                   </p>
                 </div>
 
-                <div className="ps-7 pe-5 py-3 border-t border-[#E6DFCF] dark:border-[#243B35] bg-white/55 dark:bg-black/15 flex items-center justify-between gap-2 text-xs sm:text-sm leading-[2.2]">
+                <div className="ps-7 pe-5 py-3 border-t border-[#E6DFCF] dark:border-[#243B35] bg-white/55 dark:bg-black/15 flex items-center justify-between gap-2 text-xs sm:text-sm leading-[2] tabular-nums">
                   {locked ? (
                     <span className="text-[#9A3434] dark:text-[#F09A9A] inline-flex items-center gap-1.5 font-bold">
                       <Lock className="w-4 h-4 shrink-0" />
                       <span>
-                        {t.stageWord}{' '}
-                        {lang === 'ur'
-                          ? toUrduDigits(lockInfo.prevStageNumber ?? 0)
-                          : lockInfo.prevStageNumber ?? 0}
-                        :{' '}
-                        <span className="ltr-frac">
-                          {formatUrduFraction(lockInfo.passedCount, lockInfo.requiredCount)}
+                        {t.stageWord} {lockInfo.prevStageNumber}:{' '}
+                        <span dir="ltr">
+                          {lockInfo.passedCount}/{lockInfo.requiredCount}
                         </span>
                       </span>
                     </span>
                   ) : (
                     <>
                       <span className="text-[#525E59] dark:text-[#C5D1CC] font-bold">
-                        {isRules ? (
-                          <span>
-                            {lang === 'ur' ? `${toUrduDigits(8)} ابواب` : '8 Chapters'}
-                          </span>
-                        ) : (
-                          <>
-                            <span className="ltr-frac">{formatUrduFraction(done, total)}</span> ·{' '}
-                            {toUrduDigits(stage.chapterRange)}
-                          </>
-                        )}
+                        <span dir="ltr">
+                          {done}/{total}
+                        </span>{' '}
+                        · {stage.chapterRange}
                       </span>
                       <span
                         className={`font-bold inline-flex items-center gap-1 ${
@@ -230,7 +215,6 @@ export function LevelsHubView({
           })}
         </div>
 
-        {/* Subtle Wooden Bookshelf Ledge */}
         <div
           aria-hidden="true"
           className="h-3 rounded-full bg-gradient-to-b from-[#C8B899] via-[#9E8762] to-[#6E5B3F] dark:from-[#3C3326] dark:via-[#2A2319] dark:to-[#18130D] shadow-lg mx-1"

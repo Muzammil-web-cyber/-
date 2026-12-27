@@ -449,7 +449,7 @@ function MainApp() {
     const ch = getChapterById(chapterId);
     if (!ch) return;
     const completed = userProfile?.completedChapters ?? [];
-    if (!isChapterUnlocked(chapterId, completed, isTeacher)) {
+    if (!isChapterUnlocked(chapterId, completed, isTeacher, userProfile?.uid)) {
       setAuthError(null);
       setActiveStageId(ch.stage);
       setView('stage');

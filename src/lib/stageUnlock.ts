@@ -1,9 +1,6 @@
-import {
-  ALL_CHAPTERS,
-  CURRICULUM_STAGES,
-  RULES_LEVEL_COMPLETE_ID,
-  getChapterById,
-} from '../data/curriculum';
+import { CURRICULUM_STAGES, getChapterById } from '../data/curriculum';
+import { getLevelLessons } from '../data/levels';
+import { loadCompletedLessonIds } from './levelProgress';
 import type { StageId } from '../types/sarf';
 
 export const PASS_PERCENT = 90;
@@ -22,11 +19,12 @@ export interface StageLockInfo {
 
 export function getStageLockInfo(
   stageId: StageId,
-  completedChapters: string[] = [],
-  isTeacher = false
+  _completedChapters: string[] = [],
+  isTeacher = false,
+  userId?: string | null,
+  completedLessonIdsOverride?: string[]
 ): StageLockInfo {
   const stageIndex = CURRICULUM_STAGES.findIndex((s) => s.id === stageId);
-  const completedSet = new Set(completedChapters);
 
   if (stageIndex <= 0) {
     return {
@@ -43,26 +41,10 @@ export function getStageLockInfo(
   }
 
   const prevStage = CURRICULUM_STAGES[stageIndex - 1];
-  const prevIsRulesLevel = Boolean(prevStage.isRulesLevel);
-
-  if (prevIsRulesLevel) {
-    const done = completedSet.has(RULES_LEVEL_COMPLETE_ID);
-    return {
-      unlocked: isTeacher || done,
-      stageIndex,
-      prevStageId: prevStage.id,
-      prevStageNumber: prevStage.levelNumber,
-      prevStageShortTitle: prevStage.title.split(':')[0]?.trim() || prevStage.title,
-      requiredCount: 8,
-      passedCount: done ? 8 : 0,
-      remainingCount: done ? 0 : 8,
-      prevIsRulesLevel: true,
-    };
-  }
-
-  const prevChapters = ALL_CHAPTERS.filter((c) => c.stage === prevStage.id);
-  const passedCount = prevChapters.filter((c) => completedSet.has(c.id)).length;
-  const requiredCount = prevChapters.length;
+  const prevLessons = getLevelLessons(prevStage.id);
+  const doneIds = new Set(completedLessonIdsOverride ?? loadCompletedLessonIds(userId));
+  const passedCount = prevLessons.filter((l) => doneIds.has(l.id)).length;
+  const requiredCount = prevLessons.length;
   const remainingCount = Math.max(0, requiredCount - passedCount);
   const unlocked = isTeacher || remainingCount === 0;
 
@@ -75,24 +57,26 @@ export function getStageLockInfo(
     requiredCount,
     passedCount,
     remainingCount,
-    prevIsRulesLevel: false,
+    prevIsRulesLevel: Boolean(prevStage.isRulesLevel),
   };
 }
 
 export function isStageUnlocked(
   stageId: StageId,
   completedChapters: string[] = [],
-  isTeacher = false
+  isTeacher = false,
+  userId?: string | null
 ): boolean {
-  return getStageLockInfo(stageId, completedChapters, isTeacher).unlocked;
+  return getStageLockInfo(stageId, completedChapters, isTeacher, userId).unlocked;
 }
 
 export function isChapterUnlocked(
   chapterId: string,
   completedChapters: string[] = [],
-  isTeacher = false
+  isTeacher = false,
+  userId?: string | null
 ): boolean {
   const ch = getChapterById(chapterId);
   if (!ch) return false;
-  return isStageUnlocked(ch.stage, completedChapters, isTeacher);
+  return isStageUnlocked(ch.stage, completedChapters, isTeacher, userId);
 }
