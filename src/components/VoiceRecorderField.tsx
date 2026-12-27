@@ -104,7 +104,7 @@ export function VoiceRecorderField({
 
       const mimeType = pickAudioMimeType();
       const recorder = mimeType
-        ? new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 32000 })
+        ? new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 24000 })
         : new MediaRecorder(stream);
 
       recorderRef.current = recorder;

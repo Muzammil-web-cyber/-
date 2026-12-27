@@ -59,6 +59,7 @@ export interface UserProfile {
   completedChapters: string[];
   earnedSeals: string[];
   teacherUnlockedLevels?: Partial<Record<StageId, boolean>>;
+  levelExamVoiceMarks?: Record<string, number>;
   createdAt?: unknown;
   updatedAt?: unknown;
 }

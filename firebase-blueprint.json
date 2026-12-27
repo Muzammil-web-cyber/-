@@ -17,6 +17,7 @@
         "completedChapters": { "type": "array", "description": "Max 25 chapter IDs." },
         "earnedSeals": { "type": "array", "description": "Max 50 seal IDs." },
         "teacherUnlockedLevels": { "type": "object", "description": "Optional teacher-controlled per-level unlock/lock map keyed by StageId (foundation, core, abwab, rules, advanced -> boolean)." },
+        "levelExamVoiceMarks": { "type": "object", "description": "Optional teacher-awarded voice recitation marks per question ID (e1-1..e5-2 -> integer)." },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -289,6 +290,64 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["storeName", "bookTitle", "fileName", "updatedBy", "updatedAt"]
+    },
+    "LevelExamSubmission": {
+      "title": "LevelExamSubmission",
+      "description": "End-of-level exam submission storing MCQ/written answers, voice recording references, and teacher-graded voice marks.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "stageId": { "type": "string", "enum": ["foundation", "core", "abwab", "rules", "advanced"] },
+        "levelNumber": { "type": "integer" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "mcqScoreMarks": { "type": "integer" },
+        "mcqTotalMarks": { "type": "integer" },
+        "voiceMaxMarks": { "type": "integer" },
+        "voiceScoreMarks": { "type": "integer" },
+        "totalExamMarks": { "type": "integer" },
+        "mcqAnswers": { "type": "object" },
+        "shortAnswers": { "type": "object" },
+        "recordingIds": { "type": "array" },
+        "voiceScores": { "type": "object" },
+        "status": { "type": "string", "enum": ["submitted", "graded"] },
+        "reviewedBy": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "studentName", "stageId", "levelNumber", "dateKey", "mcqScoreMarks", "mcqTotalMarks", "voiceMaxMarks", "voiceScoreMarks", "totalExamMarks", "mcqAnswers", "shortAnswers", "recordingIds", "voiceScores", "status", "reviewedBy", "submittedAt", "updatedAt"]
+    },
+    "LevelExamRecording": {
+      "title": "LevelExamRecording",
+      "description": "Student gardan voice recording for a level exam question (Storage URL or compressed base64 audio fallback) plus teacher marks.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submissionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "stageId": { "type": "string", "enum": ["foundation", "core", "abwab", "rules", "advanced"] },
+        "levelNumber": { "type": "integer" },
+        "questionId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "questionKind": { "type": "string", "enum": ["sarf_sagheer", "sarf_kabeer"] },
+        "questionPrompt": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "maxMarks": { "type": "integer" },
+        "teacherScore": { "type": "integer" },
+        "graded": { "type": "boolean" },
+        "reviewedBy": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "storageType": { "type": "string", "enum": ["storage", "firestore"] },
+        "storagePath": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "downloadUrl": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "audioDataUrl": { "type": "string", "minLength": 0, "maxLength": 800000 },
+        "mimeType": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "durationSec": { "type": "integer" },
+        "sizeBytes": { "type": "integer" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "submissionId", "studentId", "studentName", "stageId", "levelNumber", "questionId", "questionKind", "questionPrompt", "maxMarks", "teacherScore", "graded", "reviewedBy", "storageType", "storagePath", "downloadUrl", "audioDataUrl", "mimeType", "durationSec", "sizeBytes", "dateKey", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -355,6 +414,14 @@
     "/appConfig/{configId}": {
       "schema": { "$ref": "#/entities/AppFileSearchConfig" },
       "description": "Non-PII teacher-managed Gemini File Search store configuration (single doc 'fileSearch', teacher-only writes)."
+    },
+    "/levelExamSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/LevelExamSubmission" },
+      "description": "Level exam submissions isolated strictly to owning student and verified teachers."
+    },
+    "/levelExamRecordings/{recordingId}": {
+      "schema": { "$ref": "#/entities/LevelExamRecording" },
+      "description": "Level exam gardan voice recordings isolated strictly to owning student and verified teachers."
     }
   }
 }

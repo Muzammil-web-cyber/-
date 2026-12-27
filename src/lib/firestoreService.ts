@@ -16,11 +16,13 @@ import {
   arrayUnion,
   deleteDoc,
 } from 'firebase/firestore';
+import { getDownloadURL, ref, uploadString } from 'firebase/storage';
 import {
   BOOTSTRAPPED_ADMIN_EMAIL,
   db,
   handleFirestoreError,
   OperationType,
+  storage,
 } from './firebase';
 import { getWeekStartDateKey, parseLocalDateKey } from './dailyQuestions';
 import { computeUpdatedStreak, getRankForLights } from './ranks';
@@ -51,6 +53,10 @@ import type {
   UserProfile,
   WrittenSubmission,
 } from '../types/sarf';
+import type {
+  LevelExamCloudSubmission,
+  LevelExamRecording,
+} from '../types/levels';
 
 function makeSafeId(prefix: string): string {
   const rand = Math.random().toString(36).slice(2, 10);
@@ -1569,3 +1575,405 @@ export async function updateStudentLevelAccess(params: {
   }
   return sanitized;
 }
+
+// ------------------------------------------------------------------
+// Level Exam Voice Recordings (Storage with Firestore base64 fallback)
+// ------------------------------------------------------------------
+
+const VALID_VOICE_QUESTION_IDS = new Set([
+  'e1-1',
+  'e1-2',
+  'e2-1',
+  'e2-2',
+  'e3-1',
+  'e3-2',
+  'e4-1',
+  'e4-2',
+  'e5-1',
+  'e5-2',
+]);
+
+function getLocalExamDateKey(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getAudioExtensionFromMime(mimeType: string): string {
+  const lower = mimeType.toLowerCase();
+  if (lower.includes('mp4') || lower.includes('m4a')) return 'mp4';
+  if (lower.includes('ogg')) return 'ogg';
+  return 'webm';
+}
+
+async function uploadExamAudioWithFallback(params: {
+  studentId: string;
+  submissionId: string;
+  questionId: string;
+  mimeType: string;
+  dataUrl: string;
+}): Promise<{
+  storageType: 'storage' | 'firestore';
+  storagePath: string;
+  downloadUrl: string;
+  audioDataUrl: string;
+}> {
+  const ext = getAudioExtensionFromMime(params.mimeType);
+  const storagePath = `levelExamRecordings/${params.studentId}/${params.submissionId}/${params.questionId}.${ext}`.slice(
+    0,
+    300
+  );
+
+  // Attempt Firebase Storage first; fall back to Firestore base64 if Storage is unavailable/unconfigured
+  try {
+    const storageRef = ref(storage, storagePath);
+    const timeoutPromise = new Promise<never>((_, reject) =>
+      window.setTimeout(() => reject(new Error('STORAGE_TIMEOUT')), 6500)
+    );
+    await Promise.race([
+      uploadString(storageRef, params.dataUrl, 'data_url'),
+      timeoutPromise,
+    ]);
+    const downloadUrl = await Promise.race([
+      getDownloadURL(storageRef),
+      timeoutPromise,
+    ]);
+    if (downloadUrl && downloadUrl.length >= 10 && downloadUrl.length <= 1500) {
+      return {
+        storageType: 'storage',
+        storagePath,
+        downloadUrl,
+        audioDataUrl: '',
+      };
+    }
+  } catch {
+    // Graceful fallback to Firestore base64 when Firebase Storage is unavailable or blocked
+  }
+
+  if (!params.dataUrl || params.dataUrl.length < 20) {
+    throw new Error('آواز کی ریکارڈنگ درست نہیں ہے۔ براہ کرم دوبارہ ریکارڈ کریں۔');
+  }
+  if (params.dataUrl.length > 780000) {
+    throw new Error(
+      'ریکارڈنگ کا حجم زیادہ ہے (زیادہ سے زیادہ 780 KB)۔ براہ کرم مختصر ریکارڈنگ کر کے دوبارہ جمع کروائیں۔'
+    );
+  }
+
+  return {
+    storageType: 'firestore',
+    storagePath: '',
+    downloadUrl: '',
+    audioDataUrl: params.dataUrl,
+  };
+}
+
+export async function submitLevelExamWithRecordings(params: {
+  submissionId?: string;
+  studentId: string;
+  studentName: string;
+  stageId: StageId;
+  levelNumber: number;
+  dateKey?: string;
+  mcqScoreMarks: number;
+  mcqTotalMarks: number;
+  totalExamMarks: number;
+  mcqAnswers: Record<string, number>;
+  shortAnswers: Record<string, string>;
+  recordings: Array<{
+    questionId: string;
+    questionKind: 'sarf_sagheer' | 'sarf_kabeer';
+    questionPrompt: string;
+    maxMarks: 5 | 2;
+    mimeType: string;
+    durationSec: number;
+    sizeBytes: number;
+    dataUrl: string;
+  }>;
+}): Promise<{
+  submission: LevelExamCloudSubmission;
+  recordings: LevelExamRecording[];
+  usedFirestoreFallback: boolean;
+}> {
+  const safeUid = params.studentId.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
+  const submissionId = (params.submissionId || makeSafeId(`lexam_${params.stageId}`))
+    .replace(/[^a-zA-Z0-9_-]/g, '_')
+    .slice(0, 120);
+  const safeName = (params.studentName || 'طالب علم').trim().slice(0, 80) || 'طالب علم';
+  const dateKey =
+    params.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(params.dateKey)
+      ? params.dateKey
+      : getLocalExamDateKey();
+
+  const cleanMcqAnswers: Record<string, number> = {};
+  for (const [k, v] of Object.entries(params.mcqAnswers).slice(0, 15)) {
+    if (typeof v === 'number' && Number.isFinite(v)) {
+      cleanMcqAnswers[k.slice(0, 30)] = Math.round(v);
+    }
+  }
+
+  const cleanShortAnswers: Record<string, string> = {};
+  for (const [k, v] of Object.entries(params.shortAnswers).slice(0, 15)) {
+    if (typeof v === 'string') {
+      cleanShortAnswers[k.slice(0, 30)] = v.trim().slice(0, 2000);
+    }
+  }
+
+  const mcqTotalMarks = Math.max(0, Math.min(50, Math.round(params.mcqTotalMarks)));
+  const mcqScoreMarks = Math.max(0, Math.min(mcqTotalMarks, Math.round(params.mcqScoreMarks)));
+  const voiceMaxMarks = Math.max(
+    0,
+    Math.min(
+      20,
+      params.recordings.reduce((sum, r) => sum + r.maxMarks, 0)
+    )
+  );
+  const totalExamMarks = Math.max(1, Math.min(100, Math.round(params.totalExamMarks)));
+
+  const preparedRecordings: LevelExamRecording[] = [];
+  let usedFirestoreFallback = false;
+
+  for (const rec of params.recordings.slice(0, 5)) {
+    const recId = `${submissionId}_${rec.questionId}`
+      .replace(/[^a-zA-Z0-9_-]/g, '_')
+      .slice(0, 120);
+
+    const uploaded = await uploadExamAudioWithFallback({
+      studentId: safeUid,
+      submissionId,
+      questionId: rec.questionId,
+      mimeType: rec.mimeType || 'audio/webm',
+      dataUrl: rec.dataUrl,
+    });
+    if (uploaded.storageType === 'firestore') {
+      usedFirestoreFallback = true;
+    }
+
+    preparedRecordings.push({
+      id: recId,
+      submissionId,
+      studentId: safeUid,
+      studentName: safeName,
+      stageId: params.stageId,
+      levelNumber: Math.max(1, Math.min(5, Math.round(params.levelNumber))),
+      questionId: rec.questionId.slice(0, 40),
+      questionKind: rec.questionKind,
+      questionPrompt: rec.questionPrompt.trim().slice(0, 500) || rec.questionKind,
+      maxMarks: rec.questionKind === 'sarf_sagheer' ? 5 : 2,
+      teacherScore: -1,
+      graded: false,
+      reviewedBy: '',
+      storageType: uploaded.storageType,
+      storagePath: uploaded.storagePath,
+      downloadUrl: uploaded.downloadUrl,
+      audioDataUrl: uploaded.audioDataUrl,
+      mimeType: (rec.mimeType || 'audio/webm').slice(0, 80),
+      durationSec: Math.max(1, Math.min(300, Math.round(rec.durationSec || 1))),
+      sizeBytes: Math.max(1, Math.min(10000000, Math.round(rec.sizeBytes || 100))),
+      dateKey,
+    });
+  }
+
+  const recordingIds = preparedRecordings.map((r) => r.id);
+  const submissionPayload: LevelExamCloudSubmission = {
+    id: submissionId,
+    studentId: safeUid,
+    studentName: safeName,
+    stageId: params.stageId,
+    levelNumber: Math.max(1, Math.min(5, Math.round(params.levelNumber))),
+    dateKey,
+    mcqScoreMarks,
+    mcqTotalMarks,
+    voiceMaxMarks,
+    voiceScoreMarks: 0,
+    totalExamMarks,
+    mcqAnswers: cleanMcqAnswers,
+    shortAnswers: cleanShortAnswers,
+    recordingIds,
+    voiceScores: {},
+    status: 'submitted',
+    reviewedBy: '',
+  };
+
+  try {
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'levelExamSubmissions', submissionId), {
+      ...submissionPayload,
+      submittedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    for (const rec of preparedRecordings) {
+      batch.set(doc(db, 'levelExamRecordings', rec.id), {
+        ...rec,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `levelExamSubmissions/${submissionId}`);
+  }
+
+  return {
+    submission: submissionPayload,
+    recordings: preparedRecordings,
+    usedFirestoreFallback,
+  };
+}
+
+export async function fetchStudentLatestLevelExam(
+  studentId: string,
+  stageId: StageId
+): Promise<{
+  submission: LevelExamCloudSubmission | null;
+  recordings: LevelExamRecording[];
+}> {
+  try {
+    const [subSnap, recSnap] = await Promise.all([
+      getDocs(
+        query(
+          collection(db, 'levelExamSubmissions'),
+          where('studentId', '==', studentId),
+          limit(25)
+        )
+      ),
+      getDocs(
+        query(
+          collection(db, 'levelExamRecordings'),
+          where('studentId', '==', studentId),
+          limit(50)
+        )
+      ),
+    ]);
+
+    const subs = subSnap.docs
+      .map((d) => d.data() as LevelExamCloudSubmission)
+      .filter((s) => s.stageId === stageId);
+    subs.sort((a, b) => (b.submittedAt?.seconds ?? 0) - (a.submittedAt?.seconds ?? 0));
+    const latest = subs[0] ?? null;
+
+    const allRecs = recSnap.docs
+      .map((d) => d.data() as LevelExamRecording)
+      .filter((r) => r.stageId === stageId);
+    const matchingRecs = latest
+      ? allRecs.filter((r) => r.submissionId === latest.id)
+      : allRecs;
+    matchingRecs.sort((a, b) => a.questionId.localeCompare(b.questionId));
+
+    return { submission: latest, recordings: matchingRecs };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'levelExamSubmissions');
+  }
+}
+
+export async function fetchAllLevelExamRecordingsForTeacher(): Promise<LevelExamRecording[]> {
+  try {
+    const snap = await getDocs(
+      query(collection(db, 'levelExamRecordings'), limit(200))
+    );
+    const list = snap.docs.map((d) => d.data() as LevelExamRecording);
+    list.sort(
+      (a, b) =>
+        (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0) ||
+        a.levelNumber - b.levelNumber ||
+        a.questionId.localeCompare(b.questionId)
+    );
+    return list;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'levelExamRecordings');
+  }
+}
+
+export async function gradeLevelExamRecording(params: {
+  recording: LevelExamRecording;
+  teacherUid: string;
+  score: number;
+}): Promise<{
+  updatedRecording: LevelExamRecording;
+  updatedVoiceMarks: Record<string, number>;
+}> {
+  const { recording, teacherUid } = params;
+  const maxMarks = recording.questionKind === 'sarf_sagheer' ? 5 : 2;
+  const clampedScore = Math.max(0, Math.min(maxMarks, Math.round(params.score)));
+
+  const recRef = doc(db, 'levelExamRecordings', recording.id);
+  const subRef = doc(db, 'levelExamSubmissions', recording.submissionId);
+  const userRef = doc(db, 'users', recording.studentId);
+
+  let nextVoiceMarks: Record<string, number> = {};
+
+  try {
+    const [subSnap, userSnap] = await Promise.all([
+      getDoc(subRef),
+      getDoc(userRef),
+    ]);
+
+    const batch = writeBatch(db);
+    batch.update(recRef, {
+      teacherScore: clampedScore,
+      graded: true,
+      reviewedBy: teacherUid,
+      updatedAt: serverTimestamp(),
+    });
+
+    if (subSnap.exists()) {
+      const subData = subSnap.data() as LevelExamCloudSubmission;
+      const nextVoiceScores: Record<string, number> = {
+        ...(subData.voiceScores ?? {}),
+        [recording.questionId]: clampedScore,
+      };
+      const voiceScoreMarks = Math.max(
+        0,
+        Math.min(
+          subData.voiceMaxMarks || 20,
+          Object.values(nextVoiceScores).reduce(
+            (sum, val) => sum + (typeof val === 'number' && val >= 0 ? Math.round(val) : 0),
+            0
+          )
+        )
+      );
+      batch.update(subRef, {
+        voiceScores: nextVoiceScores,
+        voiceScoreMarks,
+        status: 'graded',
+        reviewedBy: teacherUid,
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    if (userSnap.exists()) {
+      const userData = userSnap.data() as UserProfile;
+      const existingMarks = userData.levelExamVoiceMarks ?? {};
+      const sanitizedMarks: Record<string, number> = {};
+      for (const [k, v] of Object.entries(existingMarks)) {
+        if (VALID_VOICE_QUESTION_IDS.has(k) && typeof v === 'number' && v >= 0) {
+          sanitizedMarks[k] = Math.round(v);
+        }
+      }
+      if (VALID_VOICE_QUESTION_IDS.has(recording.questionId)) {
+        sanitizedMarks[recording.questionId] = clampedScore;
+      }
+      nextVoiceMarks = sanitizedMarks;
+      batch.update(userRef, {
+        levelExamVoiceMarks: sanitizedMarks,
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `levelExamRecordings/${recording.id}`);
+  }
+
+  return {
+    updatedRecording: {
+      ...recording,
+      teacherScore: clampedScore,
+      graded: true,
+      reviewedBy: teacherUid,
+    },
+    updatedVoiceMarks: nextVoiceMarks,
+  };
+}
+

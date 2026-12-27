@@ -14,6 +14,8 @@ import {
   Trophy,
   Unlock,
   Users,
+  Volume2,
+  Mic,
   X,
   AlertTriangle,
   FileText,
@@ -23,6 +25,7 @@ import { ALL_CHAPTERS, CURRICULUM_STAGES, RULES_LEVEL_COMPLETE_ID } from '../dat
 import {
   fetchAllCertificateRequests,
   fetchAllFeaturedStudentsForTeacher,
+  fetchAllLevelExamRecordingsForTeacher,
   fetchAllTestsForTeacher,
   fetchLeaderboard,
   fetchSubmissionPhoto,
@@ -31,6 +34,7 @@ import {
   fetchTeacherSubmissions,
   fetchTestSubmissionsForTeacher,
   fetchWeeklyDailyQuizAttemptsForTeacher,
+  gradeLevelExamRecording,
   gradeSubmission,
   reviewCertificateRequest,
   saveFileSearchConfig,
@@ -65,6 +69,7 @@ import type {
   UserProfile,
   WrittenSubmission,
 } from '../types/sarf';
+import type { LevelExamRecording } from '../types/levels';
 
 interface TeacherDashboardViewProps {
   user: UserProfile | null;
@@ -79,7 +84,7 @@ export function TeacherDashboardView({
   isTeacher,
   onSignIn,
 }: TeacherDashboardViewProps) {
-  const [tab, setTab] = useState<'submissions' | 'objectives' | 'students' | 'standings' | 'certificates' | 'tests'>('submissions');
+  const [tab, setTab] = useState<'submissions' | 'objectives' | 'students' | 'standings' | 'certificates' | 'tests' | 'voice_exams'>('submissions');
   const [submissions, setSubmissions] = useState<WrittenSubmission[]>([]);
   const [objectiveAttempts, setObjectiveAttempts] = useState<ObjectiveAttempt[]>([]);
   const [students, setStudents] = useState<UserProfile[]>([]);
@@ -89,6 +94,7 @@ export function TeacherDashboardView({
   const [certRequests, setCertRequests] = useState<CertificateRequest[]>([]);
   const [tests, setTests] = useState<Test[]>([]);
   const [testSubmissions, setTestSubmissions] = useState<TestSubmission[]>([]);
+  const [levelExamRecordings, setLevelExamRecordings] = useState<LevelExamRecording[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -99,6 +105,10 @@ export function TeacherDashboardView({
   const [objChapterFilter, setObjChapterFilter] = useState<string>('all');
   const [objSearchTerm, setObjSearchTerm] = useState('');
   const [expandedAttemptId, setExpandedAttemptId] = useState<string | null>(null);
+  const [voiceExamFilter, setVoiceExamFilter] = useState<'all' | 'pending' | StageId>('all');
+  const [voiceMarksDrafts, setVoiceMarksDrafts] = useState<Record<string, string>>({});
+  const [savingVoiceRecId, setSavingVoiceRecId] = useState<string | null>(null);
+  const [voiceGradingMsg, setVoiceGradingMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   // Photo lightbox
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
@@ -592,13 +602,78 @@ export function TeacherDashboardView({
     }
   };
 
+  const handleSaveVoiceMarks = async (rec: LevelExamRecording) => {
+    if (!user || savingVoiceRecId) return;
+    const rawDraft = (voiceMarksDrafts[rec.id] ?? '').trim();
+    const parsed = Number(rawDraft);
+    if (
+      rawDraft === '' ||
+      !Number.isFinite(parsed) ||
+      !Number.isInteger(parsed) ||
+      parsed < 0 ||
+      parsed > rec.maxMarks
+    ) {
+      setVoiceGradingMsg({
+        type: 'err',
+        text: `براہ کرم 0 سے ${rec.maxMarks} کے درمیان درست عدد درج کریں۔`,
+      });
+      return;
+    }
+
+    setSavingVoiceRecId(rec.id);
+    setVoiceGradingMsg(null);
+    try {
+      const { updatedRecording, updatedVoiceMarks } = await gradeLevelExamRecording({
+        recording: rec,
+        teacherUid: user.uid,
+        score: parsed,
+      });
+
+      setLevelExamRecordings((prev) =>
+        prev.map((item) => (item.id === updatedRecording.id ? updatedRecording : item))
+      );
+      setStudents((prev) =>
+        prev.map((st) =>
+          st.uid === rec.studentId
+            ? {
+                ...st,
+                levelExamVoiceMarks:
+                  Object.keys(updatedVoiceMarks).length > 0
+                    ? updatedVoiceMarks
+                    : {
+                        ...(st.levelExamVoiceMarks ?? {}),
+                        [rec.questionId]: updatedRecording.teacherScore,
+                      },
+              }
+            : st
+        )
+      );
+      setVoiceMarksDrafts((prev) => ({
+        ...prev,
+        [rec.id]: String(updatedRecording.teacherScore),
+      }));
+      const kindTitle = rec.questionKind === 'sarf_sagheer' ? 'صرفِ صغیر' : 'صرفِ کبیر';
+      setVoiceGradingMsg({
+        type: 'ok',
+        text: `${rec.studentName} (درجہ ${rec.levelNumber} · ${kindTitle}) کے ${updatedRecording.teacherScore}/${rec.maxMarks} نمبر طالب علم کے ریکارڈ میں محفوظ ہو گئے۔`,
+      });
+    } catch {
+      setVoiceGradingMsg({
+        type: 'err',
+        text: 'نمبر محفوظ نہیں ہو سکے۔ براہ کرم انٹرنیٹ یا اجازت چیک کر کے دوبارہ کوشش کریں۔',
+      });
+    } finally {
+      setSavingVoiceRecId(null);
+    }
+  };
+
   const loadData = async () => {
     if (!user || !isTeacher) return;
     setLoading(true);
     setError(null);
     const errors: string[] = [];
 
-    const [subsRes, objRes, stdsRes, certsRes, testsRes, testSubsRes, lbRes, featRes, dailyRes] = await Promise.allSettled([
+    const [subsRes, objRes, stdsRes, certsRes, testsRes, testSubsRes, lbRes, featRes, dailyRes, voiceRes] = await Promise.allSettled([
       fetchTeacherSubmissions(),
       fetchTeacherObjectiveAttempts(),
       fetchTeacherStudents(),
@@ -608,6 +683,7 @@ export function TeacherDashboardView({
       fetchLeaderboard(),
       fetchAllFeaturedStudentsForTeacher(),
       fetchWeeklyDailyQuizAttemptsForTeacher(getWeeklyCutoffDateKey(7)),
+      fetchAllLevelExamRecordingsForTeacher(),
     ]);
 
     if (subsRes.status === 'fulfilled') {
@@ -664,6 +740,21 @@ export function TeacherDashboardView({
     if (dailyRes.status === 'fulfilled') {
       setWeeklyDailyAttempts(dailyRes.value);
       void syncWeeklyDailyScoresForTeacher(dailyRes.value, getWeekStartDateKey()).catch(() => {});
+    }
+
+    if (voiceRes.status === 'fulfilled') {
+      setLevelExamRecordings(voiceRes.value);
+      setVoiceMarksDrafts((prev) => {
+        const next = { ...prev };
+        for (const rec of voiceRes.value) {
+          if (next[rec.id] === undefined) {
+            next[rec.id] = rec.graded && rec.teacherScore >= 0 ? String(rec.teacherScore) : '';
+          }
+        }
+        return next;
+      });
+    } else {
+      errors.push('صوتی امتحانات لوڈ نہیں ہو سکے');
     }
 
     if (errors.length > 0) {
@@ -909,6 +1000,19 @@ export function TeacherDashboardView({
         >
           <FileText className="w-4 h-4" />
           <span>امتحانات و ٹیسٹ ({tests.length})</span>
+        </button>
+        <button
+          onClick={() => setTab('voice_exams')}
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-md cursor-pointer ${
+            tab === 'voice_exams'
+              ? 'bg-white text-[#0F3D34] shadow-sm'
+              : 'text-[#525E59] hover:text-[#1A211F]'
+          }`}
+        >
+          <Volume2 className="w-4 h-4" />
+          <span className="tabular-nums">
+            صوتی امتحانات ({levelExamRecordings.filter((r) => !r.graded).length}/{levelExamRecordings.length})
+          </span>
         </button>
         <button
           onClick={() => setTab('students')}
@@ -1372,6 +1476,280 @@ export function TeacherDashboardView({
           />
         </Suspense>
       )}
+
+      {tab === 'voice_exams' && (() => {
+        const filteredVoiceRecs = levelExamRecordings.filter((rec) => {
+          if (voiceExamFilter === 'pending') return !rec.graded;
+          if (voiceExamFilter !== 'all') return rec.stageId === voiceExamFilter;
+          return true;
+        });
+
+        const groupedMap = new Map<
+          string,
+          {
+            key: string;
+            studentId: string;
+            studentName: string;
+            stageId: StageId;
+            levelNumber: number;
+            dateKey: string;
+            recordings: LevelExamRecording[];
+          }
+        >();
+
+        for (const rec of filteredVoiceRecs) {
+          const groupKey = `${rec.studentId}__${rec.stageId}__${rec.submissionId}`;
+          const existingGroup = groupedMap.get(groupKey);
+          if (!existingGroup) {
+            groupedMap.set(groupKey, {
+              key: groupKey,
+              studentId: rec.studentId,
+              studentName: rec.studentName,
+              stageId: rec.stageId,
+              levelNumber: rec.levelNumber,
+              dateKey: rec.dateKey,
+              recordings: [rec],
+            });
+          } else {
+            existingGroup.recordings.push(rec);
+          }
+        }
+
+        const groups = Array.from(groupedMap.values());
+        for (const grp of groups) {
+          grp.recordings.sort((a, b) => a.questionId.localeCompare(b.questionId));
+        }
+
+        return (
+          <div className="space-y-5">
+            <div className="bg-white border border-[#DED9CC] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setVoiceExamFilter('all')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md cursor-pointer tabular-nums ${
+                    voiceExamFilter === 'all'
+                      ? 'bg-[#0F3D34] text-white'
+                      : 'bg-[#F6F4EE] text-[#525E59] hover:text-[#1A211F]'
+                  }`}
+                >
+                  تمام ({levelExamRecordings.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVoiceExamFilter('pending')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-md cursor-pointer tabular-nums ${
+                    voiceExamFilter === 'pending'
+                      ? 'bg-[#5B2333] text-white'
+                      : 'bg-[#F6F4EE] text-[#525E59] hover:text-[#1A211F]'
+                  }`}
+                >
+                  زیرِ جائزہ ({levelExamRecordings.filter((r) => !r.graded).length})
+                </button>
+                {CURRICULUM_STAGES.map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => setVoiceExamFilter(st.id)}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-md cursor-pointer tabular-nums ${
+                      voiceExamFilter === st.id
+                        ? 'bg-[#0F3D34] text-white'
+                        : 'bg-[#F6F4EE] text-[#525E59] hover:text-[#1A211F]'
+                    }`}
+                  >
+                    درجہ {st.levelNumber}
+                  </button>
+                ))}
+              </div>
+              <span className="text-xs text-[#525E59] font-semibold">
+                صرفِ صغیر: 0–5 نمبرز · صرفِ کبیر: 0–2 نمبرز
+              </span>
+            </div>
+
+            {voiceGradingMsg && (
+              <div
+                className={`px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 ${
+                  voiceGradingMsg.type === 'ok'
+                    ? 'bg-[#E7F0ED] border-[#0F3D34]/25 text-[#0F3D34]'
+                    : 'bg-[#FAF0F0] border-[#9A3434]/30 text-[#9A3434]'
+                }`}
+              >
+                <span>{voiceGradingMsg.text}</span>
+                <button
+                  type="button"
+                  onClick={() => setVoiceGradingMsg(null)}
+                  className="text-xs font-bold hover:underline cursor-pointer shrink-0"
+                >
+                  بند کریں
+                </button>
+              </div>
+            )}
+
+            {loading ? (
+              <div className="bg-white border border-[#DED9CC] rounded-xl p-12 text-center text-sm text-[#525E59]">
+                طلباء کی صوتی گردانیں لوڈ ہو رہی ہیں...
+              </div>
+            ) : groups.length === 0 ? (
+              <div className="bg-white border border-[#DED9CC] rounded-xl p-12 text-center space-y-2">
+                <Mic className="w-8 h-8 text-[#525E59] mx-auto" />
+                <p className="font-editorial text-xl font-bold text-[#1A211F]">
+                  اس فلٹر میں کوئی صوتی امتحانی ریکارڈنگ موجود نہیں
+                </p>
+                <p className="text-sm text-[#525E59]">
+                  جب طلباء درجات 1 تا 5 کے امتحان میں گردان ریکارڈ کر کے جمع کروائیں گے تو وہ سننے اور نمبر دینے کے لیے یہاں ظاہر ہوں گی۔
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-5">
+                {groups.map((grp) => {
+                  const stageTitle =
+                    CURRICULUM_STAGES.find((s) => s.id === grp.stageId)?.title ??
+                    `درجہ ${grp.levelNumber}`;
+                  return (
+                    <div
+                      key={grp.key}
+                      className="bg-white border border-[#DED9CC] rounded-2xl p-5 sm:p-6 space-y-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFECE4] pb-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <StudentAvatar
+                            name={grp.studentName}
+                            photoUrl={studentPhotoMap.get(grp.studentId)}
+                            size="md"
+                            onZoom={openStudentAvatarLightbox}
+                          />
+                          <div className="min-w-0">
+                            <p className="font-bold text-base text-[#1A211F] truncate">
+                              {grp.studentName}
+                            </p>
+                            <p className="text-xs text-[#525E59] tabular-nums" dir="ltr">
+                              ID: {grp.studentId} · {grp.dateKey}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="px-3 py-1 rounded-lg bg-[#E7F0ED] text-[#0F3D34] text-xs font-bold tabular-nums">
+                            {stageTitle}
+                          </span>
+                          <span className="px-3 py-1 rounded-lg bg-[#FAF6EA] border border-[#DEC98A] text-[#6B4E16] text-xs font-bold tabular-nums">
+                            {grp.recordings.length} ریکارڈنگز
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="space-y-4">
+                        {grp.recordings.map((rec) => {
+                          const audioSrc =
+                            rec.storageType === 'storage' ? rec.downloadUrl : rec.audioDataUrl;
+                          const kindLabel =
+                            rec.questionKind === 'sarf_sagheer' ? 'صرفِ صغیر' : 'صرفِ کبیر';
+                          const draftVal = voiceMarksDrafts[rec.id] ?? '';
+                          const isSaving = savingVoiceRecId === rec.id;
+
+                          return (
+                            <div
+                              key={rec.id}
+                              className="bg-[#FAF9F5] border border-[#DED9CC] rounded-xl p-4 space-y-3"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                                  <span className="font-bold text-[#5B2333] inline-flex items-center gap-1">
+                                    <Mic className="w-3.5 h-3.5 shrink-0" />
+                                    <span>{kindLabel}</span>
+                                  </span>
+                                  <span className="text-[#525E59] tabular-nums">
+                                    · کل نمبر: {rec.maxMarks}
+                                  </span>
+                                  <span className="text-[#525E59] tabular-nums">
+                                    · دورانیہ: {rec.durationSec}s
+                                  </span>
+                                  <span className="text-[#525E59] tabular-nums">
+                                    · {rec.dateKey}
+                                  </span>
+                                </div>
+
+                                <span
+                                  className={`px-2.5 py-1 rounded-lg text-xs font-bold tabular-nums ${
+                                    rec.graded
+                                      ? 'bg-[#E7F0ED] text-[#0F3D34]'
+                                      : 'bg-[#F7F1E3] text-[#7a5a1d]'
+                                  }`}
+                                >
+                                  {rec.graded
+                                    ? `محفوظ شدہ: ${rec.teacherScore}/${rec.maxMarks}`
+                                    : 'زیرِ جائزہ'}
+                                </span>
+                              </div>
+
+                              <p className="text-sm font-semibold text-[#1A211F] leading-[1.9]">
+                                {rec.questionPrompt}
+                              </p>
+
+                              {audioSrc ? (
+                                <audio
+                                  controls
+                                  preload="metadata"
+                                  src={audioSrc}
+                                  className="w-full h-10"
+                                />
+                              ) : (
+                                <p className="text-xs text-[#9A3434] font-semibold">
+                                  آڈیو فائل دستیاب نہیں ہے۔
+                                </p>
+                              )}
+
+                              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                                <div className="flex items-center gap-2" dir="ltr">
+                                  <label
+                                    htmlFor={`voice-score-${rec.id}`}
+                                    className="text-xs font-bold text-[#1A211F]"
+                                  >
+                                    Marks (0-{rec.maxMarks}):
+                                  </label>
+                                  <input
+                                    id={`voice-score-${rec.id}`}
+                                    type="number"
+                                    min={0}
+                                    max={rec.maxMarks}
+                                    step={1}
+                                    value={draftVal}
+                                    onChange={(e) =>
+                                      setVoiceMarksDrafts((prev) => ({
+                                        ...prev,
+                                        [rec.id]: e.target.value,
+                                      }))
+                                    }
+                                    placeholder={`0-${rec.maxMarks}`}
+                                    className="w-20 px-2.5 py-1.5 text-sm font-bold text-center border border-[#DED9CC] rounded-lg bg-white focus:outline-none focus:border-[#0F3D34] tabular-nums"
+                                  />
+                                  <span className="text-xs font-bold text-[#525E59] tabular-nums">
+                                    / {rec.maxMarks}
+                                  </span>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  disabled={isSaving}
+                                  onClick={() => void handleSaveVoiceMarks(rec)}
+                                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                                >
+                                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                                  <span>{isSaving ? 'محفوظ ہو رہا ہے...' : 'نمبر محفوظ کریں'}</span>
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {tab === 'standings' && (
         <Suspense fallback={<ViewLoadingFallback compact />}>

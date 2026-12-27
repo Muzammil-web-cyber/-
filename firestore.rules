@@ -69,6 +69,23 @@ service cloud.firestore {
         (!('advanced' in val) || val.advanced is bool);
     }
 
+    function isValidLevelExamVoiceMarks(val) {
+      return val is map &&
+        val.keys().hasOnly([
+          'e1-1', 'e1-2', 'e2-1', 'e2-2', 'e3-1', 'e3-2', 'e4-1', 'e4-2', 'e5-1', 'e5-2'
+        ]) &&
+        (!('e1-1' in val) || isValidIntRange(val['e1-1'], 0, 5)) &&
+        (!('e1-2' in val) || isValidIntRange(val['e1-2'], 0, 2)) &&
+        (!('e2-1' in val) || isValidIntRange(val['e2-1'], 0, 5)) &&
+        (!('e2-2' in val) || isValidIntRange(val['e2-2'], 0, 2)) &&
+        (!('e3-1' in val) || isValidIntRange(val['e3-1'], 0, 5)) &&
+        (!('e3-2' in val) || isValidIntRange(val['e3-2'], 0, 2)) &&
+        (!('e4-1' in val) || isValidIntRange(val['e4-1'], 0, 5)) &&
+        (!('e4-2' in val) || isValidIntRange(val['e4-2'], 0, 2)) &&
+        (!('e5-1' in val) || isValidIntRange(val['e5-1'], 0, 5)) &&
+        (!('e5-2' in val) || isValidIntRange(val['e5-2'], 0, 2));
+    }
+
     function isValidUserProfile(data, uid) {
       return data.keys().hasAll([
         'uid', 'displayName', 'email', 'role', 'knowledgeLights',
@@ -78,7 +95,7 @@ service cloud.firestore {
       data.keys().hasOnly([
         'uid', 'username', 'displayName', 'email', 'photoUrl', 'role', 'knowledgeLights',
         'streakDays', 'lastStudyDate', 'completedChapters', 'earnedSeals',
-        'teacherUnlockedLevels', 'createdAt', 'updatedAt'
+        'teacherUnlockedLevels', 'levelExamVoiceMarks', 'createdAt', 'updatedAt'
       ]) &&
       data.uid == uid &&
       isValidId(data.uid) &&
@@ -93,6 +110,7 @@ service cloud.firestore {
       isBoundedStringList(data.completedChapters, 25) &&
       isBoundedStringList(data.earnedSeals, 50) &&
       (!('teacherUnlockedLevels' in data) || isValidTeacherUnlockedLevels(data.teacherUnlockedLevels)) &&
+      (!('levelExamVoiceMarks' in data) || isValidLevelExamVoiceMarks(data.levelExamVoiceMarks)) &&
       data.createdAt is timestamp &&
       data.updatedAt is timestamp;
     }
@@ -215,6 +233,7 @@ service cloud.firestore {
         isOwner(userId) &&
         isValidUserProfile(incoming(), userId) &&
         !('teacherUnlockedLevels' in incoming()) &&
+        !('levelExamVoiceMarks' in incoming()) &&
         incoming().email == request.auth.token.email &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
@@ -241,7 +260,7 @@ service cloud.firestore {
           (
             isTeacher() &&
             incoming().diff(existing()).affectedKeys().hasOnly([
-              'knowledgeLights', 'earnedSeals', 'teacherUnlockedLevels', 'updatedAt'
+              'knowledgeLights', 'earnedSeals', 'teacherUnlockedLevels', 'levelExamVoiceMarks', 'updatedAt'
             ])
           ) ||
           (
@@ -962,6 +981,168 @@ service cloud.firestore {
           'storeName', 'bookTitle', 'fileName', 'updatedBy', 'updatedAt'
         ]);
       allow delete: if isTeacher() && configId == 'fileSearch';
+    }
+
+    // ------------------------------------------------------------------
+    // 17. levelExamSubmissions/{submissionId} — Level Exam Metadata
+    // ------------------------------------------------------------------
+    function isValidLevelExamSubmission(data, submissionId) {
+      return data.keys().hasAll([
+        'id', 'studentId', 'studentName', 'stageId', 'levelNumber', 'dateKey',
+        'mcqScoreMarks', 'mcqTotalMarks', 'voiceMaxMarks', 'voiceScoreMarks',
+        'totalExamMarks', 'mcqAnswers', 'shortAnswers', 'recordingIds',
+        'voiceScores', 'status', 'reviewedBy', 'submittedAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'studentId', 'studentName', 'stageId', 'levelNumber', 'dateKey',
+        'mcqScoreMarks', 'mcqTotalMarks', 'voiceMaxMarks', 'voiceScoreMarks',
+        'totalExamMarks', 'mcqAnswers', 'shortAnswers', 'recordingIds',
+        'voiceScores', 'status', 'reviewedBy', 'submittedAt', 'updatedAt'
+      ]) &&
+      data.id == submissionId &&
+      isValidId(data.id) &&
+      isValidId(data.studentId) &&
+      isSafeString(data.studentName, 1, 80) &&
+      data.stageId in ['foundation', 'core', 'abwab', 'rules', 'advanced'] &&
+      isValidIntRange(data.levelNumber, 1, 5) &&
+      isSafeString(data.dateKey, 10, 10) && data.dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+      isValidIntRange(data.mcqScoreMarks, 0, 50) &&
+      isValidIntRange(data.mcqTotalMarks, 0, 50) &&
+      data.mcqScoreMarks <= data.mcqTotalMarks &&
+      isValidIntRange(data.voiceMaxMarks, 0, 20) &&
+      isValidIntRange(data.voiceScoreMarks, 0, 20) &&
+      data.voiceScoreMarks <= data.voiceMaxMarks &&
+      isValidIntRange(data.totalExamMarks, 1, 100) &&
+      data.mcqAnswers is map && data.mcqAnswers.keys().size() <= 15 &&
+      data.shortAnswers is map && data.shortAnswers.keys().size() <= 15 &&
+      isBoundedStringList(data.recordingIds, 5) &&
+      data.voiceScores is map && data.voiceScores.keys().size() <= 5 &&
+      data.status in ['submitted', 'graded'] &&
+      isSafeString(data.reviewedBy, 0, 128) &&
+      data.submittedAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /levelExamSubmissions/{submissionId} {
+      allow get: if isValidId(submissionId) && isSignedIn() &&
+        (existing().studentId == request.auth.uid || isTeacher());
+      allow list: if isSignedIn() &&
+        (resource.data.studentId == request.auth.uid || isTeacher());
+      allow create: if isSignedIn() &&
+        isValidId(submissionId) &&
+        isValidLevelExamSubmission(incoming(), submissionId) &&
+        incoming().studentId == request.auth.uid &&
+        incoming().status == 'submitted' &&
+        incoming().voiceScoreMarks == 0 &&
+        incoming().reviewedBy == '' &&
+        incoming().submittedAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(submissionId) &&
+        isValidLevelExamSubmission(incoming(), submissionId) &&
+        incoming().id == existing().id &&
+        incoming().studentId == existing().studentId &&
+        incoming().stageId == existing().stageId &&
+        incoming().levelNumber == existing().levelNumber &&
+        incoming().submittedAt == existing().submittedAt &&
+        incoming().updatedAt == request.time &&
+        isTeacher() &&
+        incoming().reviewedBy == request.auth.uid &&
+        incoming().status == 'graded' &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'voiceScores', 'voiceScoreMarks', 'status', 'reviewedBy', 'updatedAt'
+        ]);
+      allow delete: if isBootstrappedAdmin() && isValidId(submissionId);
+    }
+
+    // ------------------------------------------------------------------
+    // 18. levelExamRecordings/{recordingId} — Exam Voice Recordings
+    // ------------------------------------------------------------------
+    function isValidLevelExamRecording(data, recordingId) {
+      return data.keys().hasAll([
+        'id', 'submissionId', 'studentId', 'studentName', 'stageId', 'levelNumber',
+        'questionId', 'questionKind', 'questionPrompt', 'maxMarks', 'teacherScore',
+        'graded', 'reviewedBy', 'storageType', 'storagePath', 'downloadUrl',
+        'audioDataUrl', 'mimeType', 'durationSec', 'sizeBytes', 'dateKey',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'submissionId', 'studentId', 'studentName', 'stageId', 'levelNumber',
+        'questionId', 'questionKind', 'questionPrompt', 'maxMarks', 'teacherScore',
+        'graded', 'reviewedBy', 'storageType', 'storagePath', 'downloadUrl',
+        'audioDataUrl', 'mimeType', 'durationSec', 'sizeBytes', 'dateKey',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.id == recordingId &&
+      isValidId(data.id) &&
+      isValidId(data.submissionId) &&
+      isValidId(data.studentId) &&
+      isSafeString(data.studentName, 1, 80) &&
+      data.stageId in ['foundation', 'core', 'abwab', 'rules', 'advanced'] &&
+      isValidIntRange(data.levelNumber, 1, 5) &&
+      isSafeString(data.questionId, 1, 40) &&
+      data.questionKind in ['sarf_sagheer', 'sarf_kabeer'] &&
+      isSafeString(data.questionPrompt, 1, 500) &&
+      (
+        (data.questionKind == 'sarf_sagheer' && data.maxMarks == 5) ||
+        (data.questionKind == 'sarf_kabeer' && data.maxMarks == 2)
+      ) &&
+      isValidIntRange(data.teacherScore, -1, 5) &&
+      data.teacherScore <= data.maxMarks &&
+      data.graded is bool &&
+      isSafeString(data.reviewedBy, 0, 128) &&
+      data.storageType in ['storage', 'firestore'] &&
+      isSafeString(data.storagePath, 0, 300) &&
+      isSafeString(data.downloadUrl, 0, 1500) &&
+      isSafeString(data.audioDataUrl, 0, 800000) &&
+      (
+        (data.storageType == 'storage' && data.downloadUrl.size() >= 10 && data.audioDataUrl.size() == 0) ||
+        (data.storageType == 'firestore' && data.audioDataUrl.size() >= 20)
+      ) &&
+      isSafeString(data.mimeType, 1, 80) &&
+      isValidIntRange(data.durationSec, 1, 300) &&
+      isValidIntRange(data.sizeBytes, 1, 10000000) &&
+      isSafeString(data.dateKey, 10, 10) && data.dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /levelExamRecordings/{recordingId} {
+      allow get: if isValidId(recordingId) && isSignedIn() &&
+        (existing().studentId == request.auth.uid || isTeacher());
+      allow list: if isSignedIn() &&
+        (resource.data.studentId == request.auth.uid || isTeacher());
+      allow create: if isSignedIn() &&
+        isValidId(recordingId) &&
+        isValidLevelExamRecording(incoming(), recordingId) &&
+        incoming().studentId == request.auth.uid &&
+        incoming().teacherScore == -1 &&
+        incoming().graded == false &&
+        incoming().reviewedBy == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(recordingId) &&
+        isValidLevelExamRecording(incoming(), recordingId) &&
+        incoming().id == existing().id &&
+        incoming().submissionId == existing().submissionId &&
+        incoming().studentId == existing().studentId &&
+        incoming().stageId == existing().stageId &&
+        incoming().levelNumber == existing().levelNumber &&
+        incoming().questionId == existing().questionId &&
+        incoming().questionKind == existing().questionKind &&
+        incoming().maxMarks == existing().maxMarks &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isTeacher() &&
+        incoming().reviewedBy == request.auth.uid &&
+        incoming().graded == true &&
+        incoming().teacherScore >= 0 &&
+        incoming().teacherScore <= existing().maxMarks &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'teacherScore', 'graded', 'reviewedBy', 'updatedAt'
+        ]);
+      allow delete: if isBootstrappedAdmin() && isValidId(recordingId);
     }
   }
 }

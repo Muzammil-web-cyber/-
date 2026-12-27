@@ -100,10 +100,14 @@ export interface LevelExamSubmissionRecord {
   stageId: StageId;
   levelNumber: number;
   studentId: string;
+  studentName?: string;
   mcqScoreMarks: number;
   mcqTotalMarks: number;
   totalExamMarks: number;
   submittedAt: string;
+  dateKey?: string;
+  syncStatus?: 'synced' | 'pending_upload';
+  syncError?: string;
   mcqAnswers: Record<string, number>;
   shortAnswers: Record<string, string>;
   voiceRecordings: Record<
@@ -114,6 +118,57 @@ export interface LevelExamSubmissionRecord {
       sizeBytes: number;
       sent: boolean;
       dataUrl?: string;
+      recordingId?: string;
+      storageType?: 'storage' | 'firestore';
+      downloadUrl?: string;
     }
   >;
+}
+
+export interface LevelExamCloudSubmission {
+  id: string;
+  studentId: string;
+  studentName: string;
+  stageId: StageId;
+  levelNumber: number;
+  dateKey: string;
+  mcqScoreMarks: number;
+  mcqTotalMarks: number;
+  voiceMaxMarks: number;
+  voiceScoreMarks: number;
+  totalExamMarks: number;
+  mcqAnswers: Record<string, number>;
+  shortAnswers: Record<string, string>;
+  recordingIds: string[];
+  voiceScores: Record<string, number>;
+  status: 'submitted' | 'graded';
+  reviewedBy: string;
+  submittedAt?: { seconds: number; nanoseconds: number } | null;
+  updatedAt?: { seconds: number; nanoseconds: number } | null;
+}
+
+export interface LevelExamRecording {
+  id: string;
+  submissionId: string;
+  studentId: string;
+  studentName: string;
+  stageId: StageId;
+  levelNumber: number;
+  questionId: string;
+  questionKind: 'sarf_sagheer' | 'sarf_kabeer';
+  questionPrompt: string;
+  maxMarks: 5 | 2;
+  teacherScore: number; // -1 when ungraded, 0..maxMarks when graded
+  graded: boolean;
+  reviewedBy: string;
+  storageType: 'storage' | 'firestore';
+  storagePath: string;
+  downloadUrl: string;
+  audioDataUrl: string;
+  mimeType: string;
+  durationSec: number;
+  sizeBytes: number;
+  dateKey: string;
+  createdAt?: { seconds: number; nanoseconds: number } | null;
+  updatedAt?: { seconds: number; nanoseconds: number } | null;
 }

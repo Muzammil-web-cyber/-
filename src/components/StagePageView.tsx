@@ -128,6 +128,8 @@ export function StagePageView({
         <LevelExamView
           stageId={stage.id}
           userId={userId ?? undefined}
+          studentName={user?.displayName}
+          userVoiceMarks={user?.levelExamVoiceMarks}
           onBack={() => {
             setExamOpen(false);
             window.scrollTo({ top: 0, behavior: 'smooth' });

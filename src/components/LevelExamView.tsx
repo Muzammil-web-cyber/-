@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
   CheckCircle2,
   ClipboardCheck,
   Mic,
+  RefreshCw,
   RotateCcw,
   Volume2,
   XCircle,
@@ -11,18 +13,42 @@ import {
 import { HARAKAAT_KEYS } from '../data/conjugatorData';
 import { getLevelExam, getLevelExamTotalMarks } from '../data/levels/levelExams';
 import {
+  clearPendingExamCache,
+  loadPendingExamCache,
+  savePendingExamCache,
+} from '../lib/examRecordingCache';
+import {
+  fetchStudentLatestLevelExam,
+  submitLevelExamWithRecordings,
+} from '../lib/firestoreService';
+import {
   loadLevelExamSubmissions,
   saveLevelExamSubmissionLocal,
 } from '../lib/levelProgress';
 import { speakArabic } from '../lib/speech';
-import type { LevelExamQuestion, LevelExamSubmissionRecord } from '../types/levels';
+import type {
+  LevelExamCloudSubmission,
+  LevelExamQuestion,
+  LevelExamRecording,
+  LevelExamSubmissionRecord,
+} from '../types/levels';
 import type { StageId } from '../types/sarf';
 import { VoiceRecorderField, type VoiceRecordingPayload } from './VoiceRecorderField';
 
 interface LevelExamViewProps {
   stageId: StageId;
   userId?: string;
+  studentName?: string;
+  userVoiceMarks?: Record<string, number>;
   onBack: () => void;
+}
+
+function getLocalExamDateKey(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
 }
 
 function questionKindLabel(q: LevelExamQuestion): string {
@@ -32,7 +58,13 @@ function questionKindLabel(q: LevelExamQuestion): string {
   return 'مختصر جواب';
 }
 
-export function LevelExamView({ stageId, userId, onBack }: LevelExamViewProps) {
+export function LevelExamView({
+  stageId,
+  userId,
+  studentName,
+  userVoiceMarks,
+  onBack,
+}: LevelExamViewProps) {
   const exam = useMemo(() => getLevelExam(stageId), [stageId]);
   const totalMarks = useMemo(() => getLevelExamTotalMarks(exam), [exam]);
   const existingRecord = useMemo(
@@ -50,16 +82,237 @@ export function LevelExamView({ stageId, userId, onBack }: LevelExamViewProps) {
   const [submittedRecord, setSubmittedRecord] = useState<LevelExamSubmissionRecord | null>(
     existingRecord
   );
+  const [cloudSubmission, setCloudSubmission] = useState<LevelExamCloudSubmission | null>(null);
+  const [cloudRecordings, setCloudRecordings] = useState<LevelExamRecording[]>([]);
   const [showHarakaatFor, setShowHarakaatFor] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const submitted = Boolean(submittedRecord);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [retryingUpload, setRetryingUpload] = useState(false);
 
   const mcqQuestions = exam.questions.filter((q) => q.kind === 'mcq');
   const voiceQuestions = exam.questions.filter((q) => q.isVoiceRecitation);
 
-  const handleSubmit = () => {
+  // Hydrate pending offline cache and latest cloud exam + teacher grades
+  useEffect(() => {
+    let active = true;
+    const localRec = loadLevelExamSubmissions(userId)[stageId] ?? null;
+    setMcqAnswers(localRec?.mcqAnswers ?? {});
+    setShortAnswers(localRec?.shortAnswers ?? {});
+    setSubmittedRecord(localRec);
+    setVoiceMap({});
+    setCloudSubmission(null);
+    setCloudRecordings([]);
     setError(null);
+    setUploadError(null);
+
+    const hydrate = async () => {
+      const cached = await loadPendingExamCache(userId, stageId);
+      if (!active) return;
+
+      if (cached) {
+        const restoredVoice: Record<string, VoiceRecordingPayload | null> = {};
+        for (const [qId, meta] of Object.entries(cached.voiceRecordings)) {
+          if (meta.dataUrl) {
+            restoredVoice[qId] = {
+              mimeType: meta.mimeType,
+              durationSec: meta.durationSec,
+              sizeBytes: meta.sizeBytes,
+              dataUrl: meta.dataUrl,
+              sent: true,
+            };
+          }
+        }
+        setMcqAnswers(cached.mcqAnswers ?? {});
+        setShortAnswers(cached.shortAnswers ?? {});
+        setVoiceMap(restoredVoice);
+        setSubmittedRecord({
+          ...cached,
+          syncStatus: 'pending_upload',
+        });
+        if (cached.syncError) {
+          setUploadError(cached.syncError);
+        }
+      }
+
+      if (userId) {
+        try {
+          const { submission, recordings } = await fetchStudentLatestLevelExam(
+            userId,
+            stageId
+          );
+          if (!active) return;
+          setCloudSubmission(submission);
+          setCloudRecordings(recordings);
+
+          if (!cached && submission) {
+            const voiceMeta: LevelExamSubmissionRecord['voiceRecordings'] = {};
+            const restoredCloudVoice: Record<string, VoiceRecordingPayload | null> = {};
+            for (const rec of recordings) {
+              const playbackUrl =
+                rec.storageType === 'storage' ? rec.downloadUrl : rec.audioDataUrl;
+              voiceMeta[rec.questionId] = {
+                mimeType: rec.mimeType,
+                durationSec: rec.durationSec,
+                sizeBytes: rec.sizeBytes,
+                sent: true,
+                recordingId: rec.id,
+                storageType: rec.storageType,
+                downloadUrl: rec.downloadUrl,
+              };
+              if (playbackUrl) {
+                restoredCloudVoice[rec.questionId] = {
+                  mimeType: rec.mimeType,
+                  durationSec: rec.durationSec,
+                  sizeBytes: rec.sizeBytes,
+                  dataUrl: playbackUrl,
+                  sent: true,
+                };
+              }
+            }
+            setMcqAnswers(submission.mcqAnswers ?? {});
+            setShortAnswers(submission.shortAnswers ?? {});
+            setVoiceMap(restoredCloudVoice);
+            setSubmittedRecord({
+              id: submission.id,
+              stageId: submission.stageId,
+              levelNumber: submission.levelNumber,
+              studentId: submission.studentId,
+              studentName: submission.studentName,
+              dateKey: submission.dateKey,
+              mcqScoreMarks: submission.mcqScoreMarks,
+              mcqTotalMarks: submission.mcqTotalMarks,
+              totalExamMarks: submission.totalExamMarks,
+              submittedAt: submission.submittedAt?.seconds
+                ? new Date(submission.submittedAt.seconds * 1000).toISOString()
+                : new Date().toISOString(),
+              syncStatus: 'synced',
+              mcqAnswers: submission.mcqAnswers ?? {},
+              shortAnswers: submission.shortAnswers ?? {},
+              voiceRecordings: voiceMeta,
+            });
+          }
+        } catch {
+          // Keep local view if offline
+        }
+      }
+    };
+
+    void hydrate();
+    return () => {
+      active = false;
+    };
+  }, [stageId, userId]);
+
+  const submitted = Boolean(submittedRecord);
+
+  const performCloudUpload = async (
+    baseRecord: LevelExamSubmissionRecord,
+    audioSources: Record<string, VoiceRecordingPayload | null>
+  ): Promise<boolean> => {
+    if (!userId) return false;
+    const payloadRecordings: Array<{
+      questionId: string;
+      questionKind: 'sarf_sagheer' | 'sarf_kabeer';
+      questionPrompt: string;
+      maxMarks: 5 | 2;
+      mimeType: string;
+      durationSec: number;
+      sizeBytes: number;
+      dataUrl: string;
+    }> = [];
+
+    for (const q of voiceQuestions) {
+      const rec = audioSources[q.id];
+      const cachedDataUrl = baseRecord.voiceRecordings[q.id]?.dataUrl;
+      const dataUrl = rec?.dataUrl || cachedDataUrl || '';
+      if (!dataUrl || !dataUrl.startsWith('data:')) {
+        continue;
+      }
+      payloadRecordings.push({
+        questionId: q.id,
+        questionKind: q.kind === 'sarf_sagheer' ? 'sarf_sagheer' : 'sarf_kabeer',
+        questionPrompt: q.prompt,
+        maxMarks: q.kind === 'sarf_sagheer' ? 5 : 2,
+        mimeType: rec?.mimeType || baseRecord.voiceRecordings[q.id]?.mimeType || 'audio/webm',
+        durationSec: rec?.durationSec || baseRecord.voiceRecordings[q.id]?.durationSec || 1,
+        sizeBytes: rec?.sizeBytes || baseRecord.voiceRecordings[q.id]?.sizeBytes || 100,
+        dataUrl,
+      });
+    }
+
+    if (payloadRecordings.length !== voiceQuestions.length) {
+      const missingMsg =
+        'آواز کی ریکارڈنگ مکمل دستیاب نہیں ہے۔ براہ کرم دوبارہ امتحان دے کر آواز ریکارڈ کریں۔';
+      setUploadError(missingMsg);
+      return false;
+    }
+
+    try {
+      const { submission, recordings } = await submitLevelExamWithRecordings({
+        submissionId: baseRecord.id,
+        studentId: userId,
+        studentName: baseRecord.studentName || studentName || 'طالب علم',
+        stageId,
+        levelNumber: exam.levelNumber,
+        dateKey: baseRecord.dateKey || getLocalExamDateKey(),
+        mcqScoreMarks: baseRecord.mcqScoreMarks,
+        mcqTotalMarks: baseRecord.mcqTotalMarks,
+        totalExamMarks: baseRecord.totalExamMarks,
+        mcqAnswers: baseRecord.mcqAnswers,
+        shortAnswers: baseRecord.shortAnswers,
+        recordings: payloadRecordings,
+      });
+
+      await clearPendingExamCache(userId, stageId);
+
+      const syncedVoiceMeta: LevelExamSubmissionRecord['voiceRecordings'] = {};
+      for (const rec of recordings) {
+        syncedVoiceMeta[rec.questionId] = {
+          mimeType: rec.mimeType,
+          durationSec: rec.durationSec,
+          sizeBytes: rec.sizeBytes,
+          sent: true,
+          recordingId: rec.id,
+          storageType: rec.storageType,
+          downloadUrl: rec.downloadUrl,
+        };
+      }
+
+      const syncedRecord: LevelExamSubmissionRecord = {
+        ...baseRecord,
+        id: submission.id,
+        syncStatus: 'synced',
+        syncError: undefined,
+        voiceRecordings: syncedVoiceMeta,
+      };
+
+      saveLevelExamSubmissionLocal(userId, syncedRecord);
+      setSubmittedRecord(syncedRecord);
+      setCloudSubmission(submission);
+      setCloudRecordings(recordings);
+      setUploadError(null);
+      return true;
+    } catch (err: unknown) {
+      const detail = err instanceof Error && err.message ? ` (${err.message})` : '';
+      const errMsg = `ریکارڈنگ استاد تک اپلوڈ کرنے میں مسئلہ پیش آیا${detail}۔ آپ کا امتحان اور آواز محفوظ کر لی گئی ہے، انٹرنیٹ چیک کر کے «دوبارہ اپلوڈ کریں» دبائیں۔`;
+      const pendingRecord: LevelExamSubmissionRecord = {
+        ...baseRecord,
+        syncStatus: 'pending_upload',
+        syncError: errMsg,
+      };
+      await savePendingExamCache(userId, pendingRecord);
+      saveLevelExamSubmissionLocal(userId, pendingRecord);
+      setSubmittedRecord(pendingRecord);
+      setUploadError(errMsg);
+      return false;
+    }
+  };
+
+  const handleSubmit = async () => {
+    setError(null);
+    setUploadError(null);
+
     const missingVoice = voiceQuestions.filter((q) => {
       const rec = voiceMap[q.id];
       return !rec || !rec.dataUrl;
@@ -84,35 +337,75 @@ export function LevelExamView({ stageId, userId, onBack }: LevelExamViewProps) {
           durationSec: rec.durationSec,
           sizeBytes: rec.sizeBytes,
           sent: true,
+          dataUrl: rec.dataUrl,
         };
       }
     }
 
+    const dateKey = getLocalExamDateKey();
     const record: LevelExamSubmissionRecord = {
-      id: `exam_${stageId}_${Date.now()}`,
+      id: `lexam_${stageId}_${Date.now()}`,
       stageId,
       levelNumber: exam.levelNumber,
       studentId: userId || 'guest',
+      studentName: (studentName || 'طالب علم').trim().slice(0, 80),
+      dateKey,
       mcqScoreMarks,
       mcqTotalMarks,
       totalExamMarks: totalMarks,
       submittedAt: new Date().toISOString(),
+      syncStatus: userId ? 'pending_upload' : 'pending_upload',
       mcqAnswers,
       shortAnswers,
       voiceRecordings,
     };
 
-    saveLevelExamSubmissionLocal(userId, record);
-    setSubmittedRecord(record);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setSubmitting(true);
+    try {
+      // Save full audio + answers locally BEFORE network call so nothing is lost on failure
+      await savePendingExamCache(userId, record);
+      saveLevelExamSubmissionLocal(userId, record);
+      setSubmittedRecord(record);
+
+      if (!userId) {
+        setUploadError(
+          'امتحان آپ کے براؤزر میں محفوظ ہو گیا ہے، لیکن استاد کے کنٹرول پینل تک آواز بھیجنے کے لیے سائن ان ضروری ہے۔'
+        );
+      } else {
+        await performCloudUpload(record, voiceMap);
+      }
+    } finally {
+      setSubmitting(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
-  const handleRetake = () => {
+  const handleRetryUpload = async () => {
+    if (!submittedRecord || retryingUpload) return;
+    if (!userId) {
+      setUploadError('آواز استاد کو بھیجنے کے لیے براہ کرم پہلے گوگل اکاؤنٹ سے سائن ان کریں۔');
+      return;
+    }
+
+    setRetryingUpload(true);
+    setUploadError(null);
+    try {
+      const cached = await loadPendingExamCache(userId, stageId);
+      const sourceRecord = cached || submittedRecord;
+      await performCloudUpload(sourceRecord, voiceMap);
+    } finally {
+      setRetryingUpload(false);
+    }
+  };
+
+  const handleRetake = async () => {
+    await clearPendingExamCache(userId, stageId);
     setSubmittedRecord(null);
     setMcqAnswers({});
     setShortAnswers({});
     setVoiceMap({});
     setError(null);
+    setUploadError(null);
   };
 
   return (
@@ -159,7 +452,7 @@ export function LevelExamView({ stageId, userId, onBack }: LevelExamViewProps) {
             </p>
             <button
               type="button"
-              onClick={handleRetake}
+              onClick={() => void handleRetake()}
               className="touch-btn inline-flex items-center gap-1.5 px-4 py-2 bg-white dark:bg-[#101C19] border border-[#0F3D34]/30 text-[#0F3D34] dark:text-[#A9DFCE] text-xs sm:text-sm font-bold rounded-xl cursor-pointer"
             >
               <RotateCcw className="w-4 h-4 shrink-0" />
@@ -171,8 +464,67 @@ export function LevelExamView({ stageId, userId, onBack }: LevelExamViewProps) {
             <strong dir="ltr">
               {submittedRecord.mcqScoreMarks}/{submittedRecord.mcqTotalMarks}
             </strong>{' '}
-            · آواز کی ریکارڈنگز بھیجی گئیں: <strong>{Object.keys(submittedRecord.voiceRecordings).length}</strong> · کل نمبرز: <strong>{submittedRecord.totalExamMarks}</strong>
+            · آواز کی ریکارڈنگز: <strong>{Object.keys(submittedRecord.voiceRecordings).length}</strong> · کل نمبرز: <strong>{submittedRecord.totalExamMarks}</strong>
           </p>
+
+          {/* Voice Question Marks Status (Teacher-Awarded or Pending Review) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            {voiceQuestions.map((vq) => {
+              const cloudRec = cloudRecordings.find((r) => r.questionId === vq.id);
+              const scoreFromCloud =
+                cloudRec && cloudRec.graded && cloudRec.teacherScore >= 0
+                  ? cloudRec.teacherScore
+                  : cloudSubmission?.voiceScores?.[vq.id];
+              const scoreFromProfile = userVoiceMarks?.[vq.id];
+              const awardedScore =
+                typeof scoreFromCloud === 'number' && scoreFromCloud >= 0
+                  ? scoreFromCloud
+                  : typeof scoreFromProfile === 'number' && scoreFromProfile >= 0
+                    ? scoreFromProfile
+                    : null;
+
+              return (
+                <div
+                  key={vq.id}
+                  className="bg-white/80 dark:bg-[#101C19]/80 border border-[#0F3D34]/20 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm flex items-center justify-between gap-2 tabular-nums"
+                >
+                  <span className="font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+                    {questionKindLabel(vq)}
+                  </span>
+                  {awardedScore !== null ? (
+                    <span className="font-bold text-[#0F3D34] dark:text-[#A9DFCE]" dir="ltr">
+                      {awardedScore}/{vq.marks}
+                    </span>
+                  ) : (
+                    <span className="text-[#6B4E16] dark:text-[#E5BC5E] font-semibold">
+                      استاد کے جائزے کا انتظار
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {submittedRecord.syncStatus === 'pending_upload' && (
+            <div className="bg-[#FAF0F0] dark:bg-[#2B1717] border border-[#9A3434]/35 text-[#9A3434] dark:text-[#F09A9A] rounded-xl p-4 space-y-3">
+              <div className="flex items-start gap-2 text-xs sm:text-sm font-bold leading-[1.9]">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-1" />
+                <span>
+                  {uploadError ||
+                    'ریکارڈنگ ابھی استاد کے پینل پر اپلوڈ نہیں ہوئی (مقامی کاپی محفوظ ہے)۔'}
+                </span>
+              </div>
+              <button
+                type="button"
+                disabled={retryingUpload}
+                onClick={() => void handleRetryUpload()}
+                className="touch-btn inline-flex items-center gap-2 px-4 py-2 bg-[#9A3434] hover:bg-[#7D2828] disabled:opacity-60 text-white text-xs sm:text-sm font-bold rounded-xl cursor-pointer"
+              >
+                <RefreshCw className={`w-4 h-4 shrink-0 ${retryingUpload ? 'animate-spin' : ''}`} />
+                <span>{retryingUpload ? 'اپلوڈ ہو رہا ہے...' : 'دوبارہ اپلوڈ کریں'}</span>
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -361,11 +713,12 @@ export function LevelExamView({ stageId, userId, onBack }: LevelExamViewProps) {
         <div className="flex justify-center pt-2">
           <button
             type="button"
-            onClick={handleSubmit}
-            className="touch-btn inline-flex items-center gap-2 px-8 py-3.5 bg-[#5B2333] hover:bg-[#712D41] text-white text-base font-bold rounded-xl cursor-pointer shadow-md"
+            disabled={submitting}
+            onClick={() => void handleSubmit()}
+            className="touch-btn inline-flex items-center gap-2 px-8 py-3.5 bg-[#5B2333] hover:bg-[#712D41] disabled:opacity-60 text-white text-base font-bold rounded-xl cursor-pointer shadow-md"
           >
             <ClipboardCheck className="w-5 h-5 shrink-0" />
-            <span>امتحان جمع کروائیں</span>
+            <span>{submitting ? 'امتحان اور آواز اپلوڈ ہو رہی ہے...' : 'امتحان جمع کروائیں'}</span>
           </button>
         </div>
       )}
