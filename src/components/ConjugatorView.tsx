@@ -946,7 +946,7 @@ export function ConjugatorView({
               دیے گئے صیغے کا وزن، صیغہ، بحث، شش اقسام، ہفت اقسام، باب، حروف اصلیہ اور معلل یا غیر معلل حالت بتائیں۔
             </p>
             <p>
-              صیغہ، بحث، اقسام اور باب فہرست سے منتخب کریں یا مائیک سے بول کر درج کریں؛ معلل ہونے کی صورت میں نیچے قاعدہ لکھیں ({toUrduDigits(90)}٪ پر اگلا باب کھلتا ہے)۔
+              صیغہ، بحث، اقسام اور باب فہرست سے منتخب کریں یا مائیک سے بول کر درج کریں؛ معلل ہونے کی صورت میں نیچے قاعدہ لکھیں (90% پر اگلا باب کھلتا ہے)۔
             </p>
           </div>
 
@@ -978,373 +978,471 @@ export function ConjugatorView({
                 </select>
               </div>
 
-              {/* Numbered Jump Pills 1..5 */}
-              <div className="flex items-center gap-1.5">
-                {bab.seeghaQuestions.map((q, idx) => {
-                  const filledCount = PARSE_FIELDS.filter(
-                    (f) => (answers[q.id]?.[f.key] ?? '').trim().length > 0
-                  ).length;
-                  const active = idx === activeQIndex;
-                  return (
-                    <button
-                      key={q.id}
-                      onClick={() => setActiveQIndex(idx)}
-                      className={`w-9 h-9 rounded-lg text-xs font-bold tabular-nums transition-colors cursor-pointer border ${
-                        active
-                          ? 'bg-[#1E3A5F] border-[#1E3A5F] text-white'
-                          : filledCount === PARSE_FIELDS.length
-                            ? 'bg-[#EDF9F1] border-[#1F7A4C]/40 text-[#145333]'
-                            : 'bg-[#F4F7FC] border-[#D5E0EE] text-[#394B61]'
-                      }`}
-                    >
-                      {idx + 1}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Active Question Card (Only 1 Question Shown at a Time!) */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <span className="text-xs font-bold text-[#4A607A]">
-                    صیغہ <span className="ltr-frac">{activeQIndex + 1}/5</span>
-                  </span>
-                  <span className="font-arabic text-3xl sm:text-4xl font-bold text-[#1E3A5F]">
-                    {activeQuestion.word}
-                  </span>
-                </div>
-                <button
-                  onClick={() => speakArabic(activeQuestion.word)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs bg-[#EEF3FA] text-[#1E3A5F] rounded-lg cursor-pointer"
-                >
-                  <Volume2 className="w-3.5 h-3.5" />
-                  <span>سنیں</span>
-                </button>
-              </div>
-
-              {offlineError && (
-                <div className="bg-[#FAF0F0] border border-[#9A3434]/35 text-[#9A3434] rounded-xl p-3.5 text-sm font-bold leading-[2.2]">
-                  {offlineError}
+              {/* Numbered Jump Pills 1..5 (locked to view-only when showing result list) */}
+              {!submittedResult && (
+                <div className="flex items-center gap-1.5" dir="ltr">
+                  {bab.seeghaQuestions.map((q, idx) => {
+                    const filledCount = PARSE_FIELDS.filter(
+                      (f) => (answers[q.id]?.[f.key] ?? '').trim().length > 0
+                    ).length;
+                    const active = idx === activeQIndex;
+                    return (
+                      <button
+                        key={q.id}
+                        type="button"
+                        onClick={() => {
+                          stopListening();
+                          setActiveQIndex(idx);
+                        }}
+                        className={`w-9 h-9 rounded-lg text-xs font-bold tabular-nums transition-colors cursor-pointer border ${
+                          active
+                            ? 'bg-[#1E3A5F] border-[#1E3A5F] text-white'
+                            : filledCount > 0
+                              ? 'bg-[#EDF9F1] border-[#1F7A4C]/40 text-[#145333]'
+                              : 'bg-[#F4F7FC] border-[#D5E0EE] text-[#394B61]'
+                        }`}
+                      >
+                        {idx + 1}
+                      </button>
+                    );
+                  })}
                 </div>
               )}
+            </div>
 
-              {/* Voice dictation language toggle (Urdu / Arabic) */}
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F4F7FC] border border-[#D5E0EE] rounded-xl px-3 py-2 text-xs">
-                <span className="font-bold text-[#1E3A5F] inline-flex items-center gap-1.5">
-                  <Mic className="w-3.5 h-3.5 shrink-0" />
-                  <span>بول کر جواب لکھنے کی زبان:</span>
-                </span>
-                <div className="flex items-center gap-1.5">
+            {!submittedResult ? (
+              /* Active Question Card (Only 1 Question Shown at a Time — Zero Marks While Solving) */
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs font-bold text-[#4A607A]">
+                      صیغہ <span className="ltr-frac" dir="ltr">{activeQIndex + 1}/{bab.seeghaQuestions.length}</span>
+                    </span>
+                    <span className="font-arabic text-3xl sm:text-4xl font-bold text-[#1E3A5F]">
+                      {activeQuestion.word}
+                    </span>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => setVoiceLang('ur-PK')}
-                    className={`px-2.5 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
-                      voiceLang === 'ur-PK'
-                        ? 'bg-[#1E3A5F] text-white'
-                        : 'bg-white border border-[#C9D6E6] text-[#1E3A5F] hover:bg-[#E7EEF8]'
-                    }`}
+                    onClick={() => speakArabic(activeQuestion.word)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs bg-[#EEF3FA] text-[#1E3A5F] rounded-lg cursor-pointer"
                   >
-                    اردو
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setVoiceLang('ar-SA')}
-                    className={`px-2.5 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
-                      voiceLang === 'ar-SA'
-                        ? 'bg-[#1E3A5F] text-white'
-                        : 'bg-white border border-[#C9D6E6] text-[#1E3A5F] hover:bg-[#E7EEF8]'
-                    }`}
-                  >
-                    العربية
+                    <Volume2 className="w-3.5 h-3.5" />
+                    <span>سنیں</span>
                   </button>
                 </div>
-              </div>
 
-              {/* All 8 parsing fields (incl. حروف اصلیہ and معلل / غیر معلل) + live Voice Mic button */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {PARSE_FIELDS.map((field) => {
-                  const fieldDomId = `${activeQuestion.id}-${field.key}`;
-                  const val = answers[activeQuestion.id]?.[field.key] ?? '';
-                  const checked = submittedResult?.details[activeQuestion.id]?.[field.key];
-                  const isExact = checked?.matched && checked.exact;
-                  const isFuzzy = checked?.matched && !checked.exact;
-                  const isWrong = checked && !checked.matched;
-                  const isListening = listeningFieldId === fieldDomId;
-                  const vNotice = voiceNotices[fieldDomId];
-                  const useManualText = !field.options || Boolean(manualVoiceFields[fieldDomId]);
+                {offlineError && (
+                  <div className="bg-[#FAF0F0] border border-[#9A3434]/35 text-[#9A3434] rounded-xl p-3.5 text-sm font-bold leading-[2.2]">
+                    {offlineError}
+                  </div>
+                )}
 
-                  const fieldClass = `flex-1 min-w-0 w-full min-h-[48px] ps-3.5 pe-10 py-2.5 text-base rounded-xl border focus:outline-none transition-colors ${
-                    isExact
-                      ? 'bg-[#EDF9F1] border-[#1F7A4C] text-[#145333]'
-                      : isFuzzy
-                        ? 'bg-[#FFF9E8] border-[#B6851C] text-[#5C4312]'
-                        : isWrong
-                          ? 'bg-[#FDF1F1] border-[#B43C3C] text-[#802525]'
-                          : isListening
-                            ? 'bg-[#EEF5FF] border-[#1E3A5F] text-[#1A211F]'
-                            : 'bg-[#FAFBFD] border-[#C9D6E6] focus:border-[#1E3A5F] text-[#1A211F]'
-                  }`;
-                  return (
-                    <div key={field.key} className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <label
-                          htmlFor={fieldDomId}
-                          className="block text-sm font-bold text-[#162C49]"
-                        >
-                          {field.label}:
-                        </label>
-                        {field.options && manualVoiceFields[fieldDomId] && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setManualVoiceFields((prev) => ({
-                                ...prev,
-                                [fieldDomId]: false,
-                              }))
-                            }
-                            className="text-xs font-bold text-[#1E3A5F] hover:underline cursor-pointer"
+                {/* Voice dictation language toggle (Urdu / Arabic) */}
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F4F7FC] border border-[#D5E0EE] rounded-xl px-3 py-2 text-xs">
+                  <span className="font-bold text-[#1E3A5F] inline-flex items-center gap-1.5">
+                    <Mic className="w-3.5 h-3.5 shrink-0" />
+                    <span>بول کر جواب لکھنے کی زبان:</span>
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setVoiceLang('ur-PK')}
+                      className={`px-2.5 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
+                        voiceLang === 'ur-PK'
+                          ? 'bg-[#1E3A5F] text-white'
+                          : 'bg-white border border-[#C9D6E6] text-[#1E3A5F] hover:bg-[#E7EEF8]'
+                      }`}
+                    >
+                      اردو
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setVoiceLang('ar-SA')}
+                      className={`px-2.5 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
+                        voiceLang === 'ar-SA'
+                          ? 'bg-[#1E3A5F] text-white'
+                          : 'bg-white border border-[#C9D6E6] text-[#1E3A5F] hover:bg-[#E7EEF8]'
+                      }`}
+                    >
+                      العربية
+                    </button>
+                  </div>
+                </div>
+
+                {/* All 8 parsing fields (incl. حروف اصلیہ and معلل / غیر معلل) + live Voice Mic button */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {PARSE_FIELDS.map((field) => {
+                    const fieldDomId = `${activeQuestion.id}-${field.key}`;
+                    const val = answers[activeQuestion.id]?.[field.key] ?? '';
+                    const isListening = listeningFieldId === fieldDomId;
+                    const vNotice = voiceNotices[fieldDomId];
+                    const useManualText = !field.options || Boolean(manualVoiceFields[fieldDomId]);
+
+                    const fieldClass = `flex-1 min-w-0 w-full min-h-[48px] ps-3.5 pe-4 py-2.5 text-base rounded-xl border focus:outline-none transition-colors ${
+                      isListening
+                        ? 'bg-[#EEF5FF] border-[#1E3A5F] text-[#1A211F]'
+                        : 'bg-[#FAFBFD] border-[#C9D6E6] focus:border-[#1E3A5F] text-[#1A211F]'
+                    }`;
+                    return (
+                      <div key={field.key} className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <label
+                            htmlFor={fieldDomId}
+                            className="block text-sm font-bold text-[#162C49]"
                           >
-                            فہرست سے منتخب کریں
-                          </button>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="relative flex-1 min-w-0">
-                          {!useManualText && field.options ? (
-                            <select
-                              id={fieldDomId}
-                              value={val}
-                              onChange={(e) =>
-                                handleFieldChange(activeQuestion.id, field.key, e.target.value)
+                            {field.label}:
+                          </label>
+                          {field.options && manualVoiceFields[fieldDomId] && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setManualVoiceFields((prev) => ({
+                                  ...prev,
+                                  [fieldDomId]: false,
+                                }))
                               }
-                              className={fieldClass}
+                              className="text-xs font-bold text-[#1E3A5F] hover:underline cursor-pointer"
                             >
-                              <option value="">-- منتخب کریں --</option>
-                              {field.options.map((opt) => (
-                                <option key={opt} value={opt}>
-                                  {opt}
-                                </option>
-                              ))}
-                            </select>
-                          ) : (
-                            <input
-                              id={fieldDomId}
-                              type="text"
-                              value={val}
-                              placeholder={field.placeholder}
-                              onChange={(e) =>
-                                handleFieldChange(activeQuestion.id, field.key, e.target.value)
+                              فہرست سے منتخب کریں
+                            </button>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="relative flex-1 min-w-0">
+                            {!useManualText && field.options ? (
+                              <select
+                                id={fieldDomId}
+                                value={val}
+                                onChange={(e) =>
+                                  handleFieldChange(activeQuestion.id, field.key, e.target.value)
+                                }
+                                className={fieldClass}
+                              >
+                                <option value="">-- منتخب کریں --</option>
+                                {field.options.map((opt) => (
+                                  <option key={opt} value={opt}>
+                                    {opt}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              <input
+                                id={fieldDomId}
+                                type="text"
+                                value={val}
+                                placeholder={field.placeholder}
+                                onChange={(e) =>
+                                  handleFieldChange(activeQuestion.id, field.key, e.target.value)
+                                }
+                                className={fieldClass}
+                              />
+                            )}
+                          </div>
+
+                          {field.voice && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleToggleVoice(activeQuestion.id, field.key, field.options)
                               }
-                              className={fieldClass}
-                            />
-                          )}
-                          {isExact && (
-                            <CheckCircle2 className="w-5 h-5 text-[#1F7A4C] absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                          )}
-                          {isFuzzy && (
-                            <CheckCircle2 className="w-5 h-5 text-[#B6851C] absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                          )}
-                          {isWrong && (
-                            <XCircle className="w-5 h-5 text-[#B43C3C] absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                              aria-label={isListening ? 'سننا بند کریں' : `${field.label} بول کر بتائیں`}
+                              title={isListening ? 'سننا بند کریں' : 'بول کر جواب بتائیں'}
+                              className={`min-w-[46px] min-h-[46px] rounded-xl border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                                isListening
+                                  ? 'bg-[#9A3434] border-[#9A3434] text-white animate-pulse'
+                                  : 'bg-[#EEF3FA] border-[#C9D6E6] text-[#1E3A5F] hover:bg-[#DCE7F5]'
+                              }`}
+                            >
+                              {isListening ? (
+                                <MicOff className="w-5 h-5" />
+                              ) : (
+                                <Mic className="w-5 h-5" />
+                              )}
+                            </button>
                           )}
                         </div>
 
-                        {field.voice && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleToggleVoice(activeQuestion.id, field.key, field.options)
-                            }
-                            aria-label={isListening ? 'سننا بند کریں' : `${field.label} بول کر بتائیں`}
-                            title={isListening ? 'سننا بند کریں' : 'بول کر جواب بتائیں'}
-                            className={`min-w-[46px] min-h-[46px] rounded-xl border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
-                              isListening
-                                ? 'bg-[#9A3434] border-[#9A3434] text-white animate-pulse'
-                                : 'bg-[#EEF3FA] border-[#C9D6E6] text-[#1E3A5F] hover:bg-[#DCE7F5]'
+                        {isListening && (
+                          <p className="text-xs font-bold text-[#1E3A5F] leading-[1.9]">
+                            بولیں، سن رہا ہوں ({voiceLang === 'ar-SA' ? 'عربی' : 'اردو'})...
+                          </p>
+                        )}
+                        {!isListening && vNotice && (
+                          <p
+                            className={`text-xs leading-[1.9] ${
+                              vNotice.type === 'err' ? 'text-[#9A3434]' : 'text-[#1E3A5F]'
                             }`}
                           >
-                            {isListening ? (
-                              <MicOff className="w-5 h-5" />
-                            ) : (
-                              <Mic className="w-5 h-5" />
-                            )}
-                          </button>
+                            {vNotice.text}
+                          </p>
                         )}
                       </div>
+                    );
+                  })}
+                </div>
 
-                      {isListening && (
-                        <p className="text-xs font-bold text-[#1E3A5F] leading-[1.9]">
+                {/* Conditional Ta'leel Rule box shown ONLY when student selects «معلل» */}
+                {(answers[activeQuestion.id]?.muallalStatus ?? '').trim() === 'معلل' && (() => {
+                  const taleelDomId = `${activeQuestion.id}-taleelRule`;
+                  const taleelListening = listeningFieldId === taleelDomId;
+                  const taleelNotice = voiceNotices[taleelDomId];
+                  return (
+                    <div className="bg-[#FAF6EA] border border-[#DEC98A] rounded-xl p-3.5 space-y-2 page-enter">
+                      <label
+                        htmlFor={taleelDomId}
+                        className="block text-sm font-bold text-[#6B4E16]"
+                      >
+                        تعلیل / قاعدہ لکھیں (اس صیغہ میں کیا تعلیل ہوئی؟):
+                      </label>
+                      <div className="flex items-start gap-2">
+                        <textarea
+                          id={taleelDomId}
+                          rows={2}
+                          value={taleelNotes[activeQuestion.id] ?? ''}
+                          onChange={(e) =>
+                            setTaleelNotes((prev) => ({
+                              ...prev,
+                              [activeQuestion.id]: e.target.value,
+                            }))
+                          }
+                          placeholder="اس صیغہ میں جو تعلیل ہوئی ہے وہ مختصراً یہاں لکھیں یا بولیں..."
+                          className="flex-1 min-w-0 w-full px-3 py-2 text-sm rounded-xl border border-[#D4B86A] bg-white text-[#1A211F] focus:outline-none focus:border-[#8C6818] leading-[1.95]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleToggleVoiceTarget(taleelDomId, undefined, (text) =>
+                              setTaleelNotes((prev) => ({
+                                ...prev,
+                                [activeQuestion.id]: text,
+                              }))
+                            )
+                          }
+                          aria-label={taleelListening ? 'سننا بند کریں' : 'تعلیل بول کر لکھیں'}
+                          title={taleelListening ? 'سننا بند کریں' : 'بول کر لکھیں'}
+                          className={`min-w-[46px] min-h-[46px] rounded-xl border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                            taleelListening
+                              ? 'bg-[#9A3434] border-[#9A3434] text-white animate-pulse'
+                              : 'bg-white border-[#D4B86A] text-[#6B4E16] hover:bg-[#F5E9C4]'
+                          }`}
+                        >
+                          {taleelListening ? (
+                            <MicOff className="w-5 h-5" />
+                          ) : (
+                            <Mic className="w-5 h-5" />
+                          )}
+                        </button>
+                      </div>
+                      {taleelListening && (
+                        <p className="text-xs font-bold text-[#6B4E16] leading-[1.9]">
                           بولیں، سن رہا ہوں ({voiceLang === 'ar-SA' ? 'عربی' : 'اردو'})...
                         </p>
                       )}
-                      {!isListening && vNotice && (
+                      {!taleelListening && taleelNotice && (
                         <p
                           className={`text-xs leading-[1.9] ${
-                            vNotice.type === 'err' ? 'text-[#9A3434]' : 'text-[#1E3A5F]'
+                            taleelNotice.type === 'err' ? 'text-[#9A3434]' : 'text-[#6B4E16]'
                           }`}
                         >
-                          {vNotice.text}
-                        </p>
-                      )}
-                      {isFuzzy && (
-                        <p className="text-xs text-[#6B4E16] leading-[1.9]">
-                          جواب درست ہے، املا درست کر لیں — درست املا:{' '}
-                          <strong>{getExpectedFieldValue(activeQuestion, field.key, bab.root)}</strong>
-                        </p>
-                      )}
-                      {isWrong && (
-                        <p className="text-xs text-[#9A3434] leading-[1.9]">
-                          درست جواب:{' '}
-                          <strong>{getExpectedFieldValue(activeQuestion, field.key, bab.root)}</strong>
+                          {taleelNotice.text}
                         </p>
                       )}
                     </div>
                   );
-                })}
-              </div>
+                })()}
 
-              {/* Conditional Ta'leel Rule box shown ONLY when student selects «معلل» */}
-              {(answers[activeQuestion.id]?.muallalStatus ?? '').trim() === 'معلل' && (() => {
-                const taleelDomId = `${activeQuestion.id}-taleelRule`;
-                const taleelListening = listeningFieldId === taleelDomId;
-                const taleelNotice = voiceNotices[taleelDomId];
-                return (
-                  <div className="bg-[#FAF6EA] border border-[#DEC98A] rounded-xl p-3.5 space-y-2 page-enter">
-                    <label
-                      htmlFor={taleelDomId}
-                      className="block text-sm font-bold text-[#6B4E16]"
-                    >
-                      تعلیل / قاعدہ لکھیں (اس صیغہ میں کیا تعلیل ہوئی؟):
-                    </label>
-                    <div className="flex items-start gap-2">
-                      <textarea
-                        id={taleelDomId}
-                        rows={2}
-                        value={taleelNotes[activeQuestion.id] ?? ''}
-                        onChange={(e) =>
-                          setTaleelNotes((prev) => ({
-                            ...prev,
-                            [activeQuestion.id]: e.target.value,
-                          }))
-                        }
-                        placeholder="اس صیغہ میں جو تعلیل ہوئی ہے وہ مختصراً یہاں لکھیں یا بولیں..."
-                        className="flex-1 min-w-0 w-full px-3 py-2 text-sm rounded-xl border border-[#D4B86A] bg-white text-[#1A211F] focus:outline-none focus:border-[#8C6818] leading-[1.95]"
-                      />
+                {/* Sequential Navigation Footer: Only 'اگلا صیغہ دیکھیں' until the last question, then 'جوابات چیک کریں' */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E3EAF3]">
+                  <div className="flex items-center gap-2">
+                    {activeQIndex > 0 && (
                       <button
                         type="button"
-                        onClick={() =>
-                          handleToggleVoiceTarget(taleelDomId, undefined, (text) =>
-                            setTaleelNotes((prev) => ({
-                              ...prev,
-                              [activeQuestion.id]: text,
-                            }))
-                          )
-                        }
-                        aria-label={taleelListening ? 'سننا بند کریں' : 'تعلیل بول کر لکھیں'}
-                        title={taleelListening ? 'سننا بند کریں' : 'بول کر لکھیں'}
-                        className={`min-w-[46px] min-h-[46px] rounded-xl border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
-                          taleelListening
-                            ? 'bg-[#9A3434] border-[#9A3434] text-white animate-pulse'
-                            : 'bg-white border-[#D4B86A] text-[#6B4E16] hover:bg-[#F5E9C4]'
-                        }`}
+                        onClick={() => {
+                          stopListening();
+                          setActiveQIndex((i) => Math.max(0, i - 1));
+                        }}
+                        className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-semibold border border-[#C9D6E6] rounded-lg bg-white text-[#162C49] hover:border-[#1E3A5F] cursor-pointer"
                       >
-                        {taleelListening ? (
-                          <MicOff className="w-5 h-5" />
-                        ) : (
-                          <Mic className="w-5 h-5" />
-                        )}
+                        <ArrowRight className="w-3.5 h-3.5" />
+                        <span>پچھلا صیغہ</span>
                       </button>
-                    </div>
-                    {taleelListening && (
-                      <p className="text-xs font-bold text-[#6B4E16] leading-[1.9]">
-                        بولیں، سن رہا ہوں ({voiceLang === 'ar-SA' ? 'عربی' : 'اردو'})...
-                      </p>
                     )}
-                    {!taleelListening && taleelNotice && (
-                      <p
-                        className={`text-xs leading-[1.9] ${
-                          taleelNotice.type === 'err' ? 'text-[#9A3434]' : 'text-[#6B4E16]'
-                        }`}
-                      >
-                        {taleelNotice.text}
-                      </p>
-                    )}
+                    <button
+                      type="button"
+                      onClick={handleResetExam}
+                      className="inline-flex items-center gap-1 px-2.5 py-2 text-xs text-[#4A607A] hover:text-[#1E3A5F] cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>صاف کریں</span>
+                    </button>
                   </div>
-                );
-              })()}
 
-              {/* Navigation & Grade Footer */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E3EAF3]">
-                <div className="flex items-center gap-2">
-                  <button
-                    disabled={activeQIndex === 0}
-                    onClick={() => setActiveQIndex((i) => Math.max(0, i - 1))}
-                    className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-semibold border border-[#C9D6E6] rounded-lg bg-white text-[#162C49] disabled:opacity-40 cursor-pointer"
-                  >
-                    <ArrowRight className="w-3.5 h-3.5" />
-                    <span>پچھلا صیغہ</span>
-                  </button>
-                  <button
-                    disabled={activeQIndex === bab.seeghaQuestions.length - 1}
-                    onClick={() =>
-                      setActiveQIndex((i) => Math.min(bab.seeghaQuestions.length - 1, i + 1))
-                    }
-                    className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-semibold border border-[#C9D6E6] rounded-lg bg-white text-[#162C49] disabled:opacity-40 cursor-pointer"
-                  >
-                    <span>اگلا صیغہ</span>
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={handleResetExam}
-                    className="inline-flex items-center gap-1 text-xs text-[#4A607A] hover:text-[#1E3A5F] cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>صاف کریں</span>
-                  </button>
-                  <button
-                    onClick={handleGradeExam}
-                    className="px-5 py-2.5 bg-[#1E3A5F] hover:bg-[#274A78] text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer"
-                  >
-                    جوابات چیک کریں
-                  </button>
+                  {activeQIndex < bab.seeghaQuestions.length - 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        stopListening();
+                        setActiveQIndex((i) => Math.min(bab.seeghaQuestions.length - 1, i + 1));
+                      }}
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#1E3A5F] hover:bg-[#274A78] text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer"
+                    >
+                      <span>اگلا صیغہ دیکھیں</span>
+                      <ArrowLeft className="w-4 h-4 shrink-0" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleGradeExam}
+                      className="px-5 py-2.5 bg-[#1E3A5F] hover:bg-[#274A78] text-white text-xs sm:text-sm font-semibold rounded-xl cursor-pointer"
+                    >
+                      جوابات چیک کریں
+                    </button>
+                  )}
                 </div>
               </div>
-            </div>
+            ) : (
+              /* Final Checked Result List — Shows every صیغہ (correct vs wrong) and right answers for wrong ones */
+              <div className="space-y-4">
+                <div
+                  className={`rounded-xl p-4 border flex flex-wrap items-center justify-between gap-3 ${
+                    submittedResult.passed
+                      ? 'bg-[#EDF9F1] border-[#1F7A4C]/40 text-[#145333]'
+                      : 'bg-[#FDF1F1] border-[#B43C3C]/35 text-[#802525]'
+                  }`}
+                >
+                  <div>
+                    <p className="font-bold text-sm sm:text-base">
+                      {submittedResult.passed
+                        ? `ماشاءاللہ! آپ کامیاب ہو گئے (${submittedResult.percent}%)`
+                        : `ابھی 90% مکمل نہیں ہوا (${submittedResult.percent}%)`}
+                    </p>
+                    <p className="text-sm tabular-nums">
+                      درست صیغے:{' '}
+                      <strong dir="ltr">
+                        {
+                          bab.seeghaQuestions.filter((q) =>
+                            PARSE_FIELDS.every((f) => submittedResult.details[q.id]?.[f.key]?.matched)
+                          ).length
+                        }
+                        /{bab.seeghaQuestions.length}
+                      </strong>{' '}
+                      · درست خانے:{' '}
+                      <strong dir="ltr">
+                        {submittedResult.correctFields}/{submittedResult.totalFields}
+                      </strong>
+                    </p>
+                  </div>
 
-            {submittedResult && (
-              <div
-                className={`rounded-xl p-4 border flex flex-wrap items-center justify-between gap-3 ${
-                  submittedResult.passed
-                    ? 'bg-[#EDF9F1] border-[#1F7A4C]/40 text-[#145333]'
-                    : 'bg-[#FDF1F1] border-[#B43C3C]/35 text-[#802525]'
-                }`}
-              >
-                <div>
-                  <p className="font-bold text-sm sm:text-base">
-                    {submittedResult.passed
-                      ? `ماشاءاللہ! آپ کامیاب ہو گئے (${toUrduDigits(submittedResult.percent)}٪)`
-                      : `ابھی 90٪ مکمل نہیں ہوا (${toUrduDigits(submittedResult.percent)}٪)`}
-                  </p>
-                  <p className="text-sm">
-                    درست خانے:{' '}
-                    <strong className="ltr-frac">
-                      {submittedResult.correctFields}/{submittedResult.totalFields}
-                    </strong>
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleResetExam}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-[#C9D6E6] hover:border-[#1E3A5F] text-[#1E3A5F] text-xs font-bold rounded-lg cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>دوبارہ مشق کریں</span>
+                    </button>
+                    {submittedResult.passed && nextBab && (
+                      <button
+                        type="button"
+                        onClick={() => selectBab(nextBab.id, babIndex + 1)}
+                        className="px-4 py-2 bg-[#156A3F] hover:bg-[#105231] text-white text-xs font-semibold rounded-lg cursor-pointer"
+                      >
+                        اگلی گردان ({nextBab.babName}) ←
+                      </button>
+                    )}
+                  </div>
                 </div>
-                {submittedResult.passed && nextBab && (
-                  <button
-                    onClick={() => selectBab(nextBab.id, babIndex + 1)}
-                    className="px-4 py-2 bg-[#156A3F] hover:bg-[#105231] text-white text-xs font-semibold rounded-lg cursor-pointer"
-                  >
-                    اگلی گردان ({nextBab.babName}) ←
-                  </button>
-                )}
+
+                {/* Result List of All صیغے */}
+                <div className="space-y-3">
+                  {bab.seeghaQuestions.map((q, idx) => {
+                    const qDetails = submittedResult.details[q.id] ?? {};
+                    const qCorrectCount = PARSE_FIELDS.filter((f) => qDetails[f.key]?.matched).length;
+                    const qAllCorrect = qCorrectCount === PARSE_FIELDS.length;
+                    const wrongFields = PARSE_FIELDS.filter((f) => !qDetails[f.key]?.matched);
+                    const fuzzyFields = PARSE_FIELDS.filter(
+                      (f) => qDetails[f.key]?.matched && !qDetails[f.key]?.exact
+                    );
+
+                    return (
+                      <div
+                        key={q.id}
+                        className={`rounded-xl border p-4 space-y-3 ${
+                          qAllCorrect
+                            ? 'bg-[#EDF9F1]/70 border-[#1F7A4C]/35'
+                            : 'bg-[#FDF1F1]/70 border-[#B43C3C]/35'
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
+                            {qAllCorrect ? (
+                              <CheckCircle2 className="w-5 h-5 text-[#1F7A4C] shrink-0" />
+                            ) : (
+                              <XCircle className="w-5 h-5 text-[#B43C3C] shrink-0" />
+                            )}
+                            <span className="text-xs font-bold text-[#4A607A] tabular-nums">
+                              صیغہ {idx + 1}:
+                            </span>
+                            <span className="font-arabic text-2xl font-bold text-[#1E3A5F]">
+                              {q.word}
+                            </span>
+                          </div>
+
+                          <span
+                            className={`px-2.5 py-1 rounded-lg text-xs font-bold tabular-nums ${
+                              qAllCorrect
+                                ? 'bg-[#1F7A4C]/15 text-[#145333]'
+                                : 'bg-[#B43C3C]/15 text-[#802525]'
+                            }`}
+                          >
+                            {qAllCorrect ? 'درست' : 'غلط'} (<span dir="ltr">{qCorrectCount}/{PARSE_FIELDS.length}</span>)
+                          </span>
+                        </div>
+
+                        {wrongFields.length > 0 && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-[#B43C3C]/20">
+                            {wrongFields.map((f) => {
+                              const userVal = (answers[q.id]?.[f.key] ?? '').trim();
+                              const expectedVal = getExpectedFieldValue(q, f.key, bab.root);
+                              return (
+                                <div
+                                  key={f.key}
+                                  className="bg-white/90 border border-[#B43C3C]/25 rounded-lg p-2.5 text-xs space-y-1"
+                                >
+                                  <p className="font-bold text-[#162C49]">{f.label}</p>
+                                  <p className="text-[#802525]">
+                                    آپ کا جواب: <strong>{userVal || 'خالی چھوڑا گیا'}</strong>
+                                  </p>
+                                  <p className="text-[#145333]">
+                                    درست جواب: <strong>{expectedVal}</strong>
+                                  </p>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {fuzzyFields.length > 0 && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                            {fuzzyFields.map((f) => {
+                              const expectedVal = getExpectedFieldValue(q, f.key, bab.root);
+                              return (
+                                <div
+                                  key={f.key}
+                                  className="bg-[#FFF9E8] border border-[#B6851C]/35 rounded-lg p-2 text-xs text-[#5C4312]"
+                                >
+                                  <strong>{f.label}:</strong> جواب درست ہے — بہتر املا: <strong>{expectedVal}</strong>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>
