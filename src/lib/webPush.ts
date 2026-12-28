@@ -1,16 +1,52 @@
-import { savePushSubscription } from './firestoreService';
+export const ONESIGNAL_APP_ID =
+  String(import.meta.env.VITE_ONESIGNAL_APP_ID ?? '').trim() ||
+  'd527e57c-379e-433a-b708-d35520b27f6a';
+
+interface OneSignalPushSubscription {
+  id?: string | null;
+  token?: string | null;
+  optedIn?: boolean;
+  optIn: () => Promise<void>;
+  optOut?: () => Promise<void>;
+}
+
+interface OneSignalUser {
+  externalId?: string | null;
+  PushSubscription?: OneSignalPushSubscription;
+}
+
+interface OneSignalV16Instance {
+  init: (options: {
+    appId: string;
+    serviceWorkerPath?: string;
+    serviceWorkerParam?: { scope: string };
+    allowLocalhostAsSecureOrigin?: boolean;
+  }) => Promise<void>;
+  login: (externalId: string) => Promise<void>;
+  User?: OneSignalUser;
+  Notifications?: {
+    permission?: boolean;
+    requestPermission?: () => Promise<void>;
+  };
+}
+
+declare global {
+  interface Window {
+    OneSignalDeferred?: Array<(oneSignal: OneSignalV16Instance) => void | Promise<void>>;
+  }
+}
 
 export interface SubscribePushResult {
   ok: boolean;
-  reason?: 'unsupported' | 'denied' | 'dismissed' | 'not_configured' | 'error';
+  reason?: 'unsupported' | 'denied' | 'dismissed' | 'error';
 }
 
 export interface BroadcastPushResponse {
   ok?: boolean;
+  id?: string;
+  recipients?: number | null;
   total?: number;
   sent?: number;
-  removed?: number;
-  failed?: number;
   message?: string;
   error?: string;
   code?: string;
@@ -20,122 +56,116 @@ export function isWebPushSupported(): boolean {
   return (
     typeof window !== 'undefined' &&
     'serviceWorker' in navigator &&
-    'PushManager' in window &&
     'Notification' in window
   );
 }
 
-function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
-  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const rawData = window.atob(base64);
-  const buffer = new ArrayBuffer(rawData.length);
-  const outputArray = new Uint8Array(buffer);
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
+let oneSignalReadyPromise: Promise<OneSignalV16Instance | null> | null = null;
+let oneSignalInitialized = false;
+
+export function initOneSignal(): Promise<OneSignalV16Instance | null> {
+  if (typeof window === 'undefined') {
+    return Promise.resolve(null);
   }
-  return outputArray;
+  if (oneSignalReadyPromise) {
+    return oneSignalReadyPromise;
+  }
+
+  oneSignalReadyPromise = new Promise<OneSignalV16Instance | null>((resolve) => {
+    try {
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async (OneSignal: OneSignalV16Instance) => {
+        try {
+          if (!oneSignalInitialized) {
+            await OneSignal.init({
+              appId: ONESIGNAL_APP_ID,
+              serviceWorkerPath: 'sw.js',
+              serviceWorkerParam: { scope: '/' },
+              allowLocalhostAsSecureOrigin: true,
+            });
+            oneSignalInitialized = true;
+          }
+          resolve(OneSignal);
+        } catch {
+          // Do not break app or login if OneSignal origin check fails in preview/local dev
+          resolve(null);
+        }
+      });
+    } catch {
+      resolve(null);
+    }
+  });
+
+  return oneSignalReadyPromise;
 }
 
-export async function resolvePublicVapidKey(): Promise<string> {
-  const envKey = String(import.meta.env.VITE_VAPID_PUBLIC_KEY ?? '').trim();
-  if (envKey) return envKey;
+async function getOneSignalWithTimeout(
+  timeoutMs = 4500
+): Promise<OneSignalV16Instance | null> {
+  const ready = initOneSignal();
+  return Promise.race([
+    ready,
+    new Promise<null>((resolve) => {
+      window.setTimeout(() => resolve(null), timeoutMs);
+    }),
+  ]);
+}
+
+export async function syncOneSignalUser(uid?: string | null): Promise<void> {
+  const cleanUid = typeof uid === 'string' ? uid.trim() : '';
+  if (!cleanUid || !isWebPushSupported()) return;
 
   try {
-    const res = await fetch('/api/push/config', { cache: 'no-store' });
-    if (!res.ok) return '';
-    const data = (await res.json()) as { publicKey?: string };
-    return typeof data?.publicKey === 'string' ? data.publicKey.trim() : '';
+    const oneSignal = await getOneSignalWithTimeout(4000);
+    if (!oneSignal || typeof oneSignal.login !== 'function') return;
+    if (oneSignal.User?.externalId === cleanUid) return;
+    await oneSignal.login(cleanUid);
   } catch {
-    return '';
+    // Non-blocking external user sync; never interrupt Firebase login
   }
 }
 
-async function ensureBrowserPushSubscription(publicKey: string): Promise<PushSubscription> {
-  let reg = await navigator.serviceWorker.getRegistration('/');
-  if (!reg) {
-    reg = await navigator.serviceWorker.register('/sw.js', {
-      scope: '/',
-      updateViaCache: 'none',
-    });
-  }
-  await navigator.serviceWorker.ready;
-
-  const existing = await reg.pushManager.getSubscription();
-  if (existing) {
-    return existing;
-  }
-
-  return reg.pushManager.subscribe({
-    userVisibleOnly: true,
-    applicationServerKey: urlBase64ToUint8Array(publicKey),
-  });
-}
-
-async function persistSubscription(uid: string, sub: PushSubscription): Promise<boolean> {
-  const json = sub.toJSON();
-  const endpoint = typeof json.endpoint === 'string' ? json.endpoint : sub.endpoint;
-  const p256dh = json.keys?.p256dh || '';
-  const auth = json.keys?.auth || '';
-  const expirationTime =
-    typeof json.expirationTime === 'number' && json.expirationTime > 0
-      ? Math.round(json.expirationTime)
-      : 0;
-
-  if (!endpoint || !p256dh || !auth) return false;
-
-  await savePushSubscription({
-    userId: uid,
-    endpoint,
-    p256dh,
-    auth,
-    expirationTime,
-    enabled: true,
-  });
-  return true;
-}
-
-export async function subscribeAndSaveWebPush(uid: string): Promise<SubscribePushResult> {
+export async function optInOneSignalPush(
+  uid?: string | null
+): Promise<SubscribePushResult> {
   if (!isWebPushSupported()) {
     return { ok: false, reason: 'unsupported' };
   }
 
   try {
+    const oneSignal = await getOneSignalWithTimeout(4500);
+
+    if (oneSignal?.User?.PushSubscription?.optIn) {
+      try {
+        await oneSignal.User.PushSubscription.optIn();
+      } catch {
+        // Fall through to Notification.requestPermission if needed
+      }
+    }
+
     let permission = Notification.permission;
     if (permission === 'default') {
       permission = await Notification.requestPermission();
     }
+
     if (permission === 'denied') {
       return { ok: false, reason: 'denied' };
     }
-    if (permission !== 'granted') {
+
+    const isOptedIn =
+      permission === 'granted' || Boolean(oneSignal?.User?.PushSubscription?.optedIn);
+
+    if (!isOptedIn) {
       return { ok: false, reason: 'dismissed' };
     }
 
-    const publicKey = await resolvePublicVapidKey();
-    if (!publicKey) {
-      return { ok: false, reason: 'not_configured' };
+    if (uid) {
+      void syncOneSignalUser(uid);
     }
 
-    const subscription = await ensureBrowserPushSubscription(publicKey);
-    const saved = await persistSubscription(uid, subscription);
-    return saved ? { ok: true } : { ok: false, reason: 'error' };
+    return { ok: true };
   } catch {
     return { ok: false, reason: 'error' };
-  }
-}
-
-export async function syncExistingWebPushSubscription(uid: string): Promise<void> {
-  if (!uid || !isWebPushSupported() || Notification.permission !== 'granted') {
-    return;
-  }
-  try {
-    const publicKey = await resolvePublicVapidKey();
-    if (!publicKey) return;
-    const subscription = await ensureBrowserPushSubscription(publicKey);
-    await persistSubscription(uid, subscription);
-  } catch {
-    // Silent background sync only when permission is already granted
   }
 }
 
@@ -154,7 +184,7 @@ export async function sendTeacherPushBroadcast(params: {
     body: JSON.stringify({
       title: params.title,
       body: params.body,
-      url: params.url ?? '/',
+      url: params.url ?? 'https://maktab-e-sarf.vercel.app',
     }),
   });
 

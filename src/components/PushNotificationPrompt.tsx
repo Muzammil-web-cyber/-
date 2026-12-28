@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react';
 import { Bell, X } from 'lucide-react';
 import {
   isWebPushSupported,
-  resolvePublicVapidKey,
-  subscribeAndSaveWebPush,
-  syncExistingWebPushSubscription,
+  optInOneSignalPush,
+  syncOneSignalUser,
 } from '../lib/webPush';
 
 interface PushNotificationPromptProps {
@@ -26,7 +25,7 @@ export function PushNotificationPrompt({ uid }: PushNotificationPromptProps) {
 
     if (Notification.permission === 'granted') {
       setVisible(false);
-      void syncExistingWebPushSubscription(uid);
+      void syncOneSignalUser(uid);
       return;
     }
 
@@ -41,21 +40,8 @@ export function PushNotificationPrompt({ uid }: PushNotificationPromptProps) {
     } catch {
       dismissed = false;
     }
-    if (dismissed) {
-      setVisible(false);
-      return;
-    }
 
-    let cancelled = false;
-    void resolvePublicVapidKey().then((publicKey) => {
-      if (!cancelled && publicKey) {
-        setVisible(true);
-      }
-    });
-
-    return () => {
-      cancelled = true;
-    };
+    setVisible(!dismissed);
   }, [uid]);
 
   if (!uid || !visible) {
@@ -76,7 +62,7 @@ export function PushNotificationPrompt({ uid }: PushNotificationPromptProps) {
     setBusy(true);
     setFeedback(null);
 
-    const res = await subscribeAndSaveWebPush(uid);
+    const res = await optInOneSignalPush(uid);
     setBusy(false);
 
     if (res.ok) {
@@ -87,11 +73,6 @@ export function PushNotificationPrompt({ uid }: PushNotificationPromptProps) {
     if (res.reason === 'denied') {
       setFeedback('براؤزر میں نوٹیفکیشن کی اجازت بند کر دی گئی ہے۔');
       window.setTimeout(() => setVisible(false), 2500);
-      return;
-    }
-
-    if (res.reason === 'not_configured') {
-      setFeedback('سرور پر نوٹیفکیشن کنجی ابھی سیٹ نہیں کی گئی۔');
       return;
     }
 

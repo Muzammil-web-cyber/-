@@ -1,69 +1,42 @@
 import crypto from 'crypto';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import * as webpushNs from 'web-push';
 
-const webpush = webpushNs.default || webpushNs;
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const FIRESTORE_SCOPE = 'https://www.googleapis.com/auth/datastore';
-const DEFAULT_TOKEN_URI = 'https://oauth2.googleapis.com/token';
-const SEND_BATCH_SIZE = 15;
+const ONESIGNAL_API_URL = 'https://onesignal.com/api/v1/notifications';
+const ONESIGNAL_SITE_URL = 'https://maktab-e-sarf.vercel.app';
+const DEFAULT_TOPIC = 'maktab-daily';
 
 export const DEFAULT_DAILY_PUSH_PAYLOAD = {
-  title: 'آج کے نئے سوال آ گئے ہیں',
-  body: 'آج کا صرفی قاعدہ دیکھیں',
-  url: '/',
-  tag: 'maktab-daily',
+  title: 'آج کے نئے سوال آ گئے ہیں — مکتبِ صرف کھولیں',
+  titleEn: 'New questions today — Maktab-e-Sarf',
+  body: 'آج کے نئے سوال آ گئے ہیں — مکتبِ صرف کھولیں',
+  bodyEn: 'New questions today',
+  url: ONESIGNAL_SITE_URL,
+  topic: DEFAULT_TOPIC,
 };
 
-let cachedFirebaseConfig = null;
-
-function getFirebaseConfig() {
-  if (cachedFirebaseConfig) return cachedFirebaseConfig;
-  try {
-    const configPath = path.resolve(__dirname, '..', '..', 'firebase-applet-config.json');
-    if (fs.existsSync(configPath)) {
-      cachedFirebaseConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-      return cachedFirebaseConfig;
-    }
-  } catch {
-    // ignore read failure
-  }
-  return null;
-}
-
-export function getVapidServerConfig() {
-  const publicKey = (
-    process.env.VAPID_PUBLIC_KEY ||
-    process.env.VITE_VAPID_PUBLIC_KEY ||
-    ''
-  ).trim();
-  const privateKey = (process.env.VAPID_PRIVATE_KEY || '').trim();
-  const subject = (
-    process.env.VAPID_SUBJECT || 'mailto:hussainmuzamml5@gmail.com'
-  ).trim();
+export function getOneSignalServerConfig() {
+  const appId = (process.env.ONESIGNAL_APP_ID || '').trim();
+  const restApiKey = (process.env.ONESIGNAL_REST_API_KEY || '').trim();
+  const clientAppId = (process.env.VITE_ONESIGNAL_APP_ID || '').trim();
 
   return {
-    publicKey,
-    privateKey,
-    subject,
-    hasPublicKey: Boolean(publicKey),
-    hasKeys: Boolean(publicKey && privateKey),
+    appId,
+    restApiKey,
+    publicAppId: appId || clientAppId,
+    hasServerConfig: Boolean(appId && restApiKey),
   };
 }
 
 /**
  * Returns ONLY non-secret public configuration safe for browser clients.
- * Private VAPID keys are NEVER included.
+ * ONESIGNAL_REST_API_KEY is NEVER included or logged.
  */
 export function getPublicPushConfig() {
-  const { publicKey, hasPublicKey, hasKeys } = getVapidServerConfig();
+  const { publicAppId, hasServerConfig } = getOneSignalServerConfig();
   return {
-    configured: hasPublicKey,
-    serverReady: hasKeys,
-    publicKey,
+    configured: Boolean(publicAppId),
+    serverReady: hasServerConfig,
+    provider: 'onesignal',
+    appId: publicAppId,
   };
 }
 
@@ -106,312 +79,161 @@ export function verifyCronAuth(authHeader) {
   return { ok: true };
 }
 
-function base64UrlEncode(input) {
-  const buf = Buffer.isBuffer(input) ? input : Buffer.from(String(input), 'utf8');
-  return buf
-    .toString('base64')
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/g, '');
-}
-
-function parseServiceAccountFromEnv() {
-  const raw = (process.env.FIREBASE_SERVICE_ACCOUNT_JSON || '').trim();
-  if (!raw) return null;
-
-  const candidates = [raw];
-  if (!raw.startsWith('{')) {
-    try {
-      candidates.push(Buffer.from(raw, 'base64').toString('utf8'));
-    } catch {
-      // ignore base64 decode failure
+function resolveNotificationUrl(rawUrl) {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) {
+    return ONESIGNAL_SITE_URL;
+  }
+  const trimmed = rawUrl.trim().slice(0, 240);
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    return trimmed === '/' ? ONESIGNAL_SITE_URL : `${ONESIGNAL_SITE_URL}${trimmed}`;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.origin === ONESIGNAL_SITE_URL) {
+      return parsed.href;
     }
+  } catch {
+    // fallback to canonical site URL
   }
-
-  for (const candidate of candidates) {
-    try {
-      const parsed = JSON.parse(candidate);
-      if (
-        parsed &&
-        typeof parsed.client_email === 'string' &&
-        typeof parsed.private_key === 'string'
-      ) {
-        return {
-          client_email: parsed.client_email,
-          private_key: parsed.private_key.replace(/\\n/g, '\n'),
-          token_uri:
-            typeof parsed.token_uri === 'string' && parsed.token_uri
-              ? parsed.token_uri
-              : DEFAULT_TOKEN_URI,
-        };
-      }
-    } catch {
-      // continue trying
-    }
-  }
-  return null;
+  return ONESIGNAL_SITE_URL;
 }
 
-async function getFirestoreServerAccessToken() {
-  const sa = parseServiceAccountFromEnv();
-  if (!sa) {
-    throw Object.assign(
-      new Error(
-        'سرور سے طلباء کی نوٹیفکیشن فہرست پڑھنے کے لیے FIREBASE_SERVICE_ACCOUNT_JSON ماحول میں درکار ہے۔'
-      ),
-      { status: 503, code: 'MISSING_SERVICE_ACCOUNT' }
-    );
-  }
+export function sanitizeOneSignalPayload(input = {}) {
+  const rawTitle = typeof input.title === 'string' ? input.title.trim().slice(0, 120) : '';
+  const rawBody = typeof input.body === 'string' ? input.body.trim().slice(0, 300) : '';
 
-  const now = Math.floor(Date.now() / 1000);
-  const header = base64UrlEncode(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-  const claim = base64UrlEncode(
-    JSON.stringify({
-      iss: sa.client_email,
-      sub: sa.client_email,
-      aud: sa.token_uri,
-      scope: FIRESTORE_SCOPE,
-      iat: now,
-      exp: now + 3600,
-    })
-  );
-  const unsigned = `${header}.${claim}`;
-  const signer = crypto.createSign('RSA-SHA256');
-  signer.update(unsigned);
-  signer.end();
-  const signature = base64UrlEncode(signer.sign(sa.private_key));
-  const assertion = `${unsigned}.${signature}`;
+  const titleUr = rawTitle || DEFAULT_DAILY_PUSH_PAYLOAD.title;
+  const titleEn =
+    !rawTitle || rawTitle === DEFAULT_DAILY_PUSH_PAYLOAD.title
+      ? DEFAULT_DAILY_PUSH_PAYLOAD.titleEn
+      : rawTitle;
 
-  const tokenRes = await fetch(sa.token_uri, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-      assertion,
-    }).toString(),
-  });
+  const bodyUr = rawBody || DEFAULT_DAILY_PUSH_PAYLOAD.body;
+  const bodyEn =
+    !rawBody || rawBody === DEFAULT_DAILY_PUSH_PAYLOAD.body
+      ? DEFAULT_DAILY_PUSH_PAYLOAD.bodyEn
+      : rawBody;
 
-  if (!tokenRes.ok) {
-    const errText = await tokenRes.text().catch(() => '');
-    throw Object.assign(
-      new Error(`Google OAuth access token failed (${tokenRes.status}): ${errText.slice(0, 180)}`),
-      { status: 503, code: 'OAUTH_TOKEN_ERROR' }
-    );
-  }
-
-  const tokenJson = await tokenRes.json();
-  if (!tokenJson?.access_token) {
-    throw Object.assign(new Error('OAuth token response missing access_token'), {
-      status: 503,
-      code: 'OAUTH_TOKEN_ERROR',
-    });
-  }
-  return tokenJson.access_token;
-}
-
-function parseFirestorePushDoc(doc) {
-  const fields = doc?.fields || {};
-  const enabled = fields.enabled?.booleanValue !== false;
-  if (!enabled) return null;
-
-  const endpoint = fields.endpoint?.stringValue?.trim() || '';
-  const keysFields = fields.keys?.mapValue?.fields || {};
-  const p256dh = keysFields.p256dh?.stringValue?.trim() || '';
-  const auth = keysFields.auth?.stringValue?.trim() || '';
-  const rawExp = fields.expirationTime?.integerValue;
-  const expirationTime =
-    rawExp !== undefined && Number(rawExp) > 0 ? Number(rawExp) : null;
-
-  if (!endpoint.startsWith('https://') || !p256dh || !auth) {
-    return null;
-  }
+  const rawTopic = typeof input.topic === 'string' ? input.topic.trim() : '';
+  const topic =
+    /^[a-zA-Z0-9_-]{1,50}$/.test(rawTopic) ? rawTopic : DEFAULT_TOPIC;
 
   return {
-    docName: doc.name,
-    subscription: {
-      endpoint,
-      expirationTime,
-      keys: { p256dh, auth },
-    },
+    headings: { ur: titleUr, en: titleEn },
+    contents: { ur: bodyUr, en: bodyEn },
+    url: resolveNotificationUrl(input.url),
+    web_push_topic: topic,
+    data: { source: 'maktab-e-sarf', tag: topic },
   };
 }
 
-async function listEnabledPushSubscriptions(accessToken) {
-  const fb = getFirebaseConfig();
-  if (!fb?.projectId || !fb?.firestoreDatabaseId) {
-    throw Object.assign(new Error('Firebase config missing on server.'), {
-      status: 500,
-      code: 'MISSING_FIREBASE_CONFIG',
-    });
-  }
+export async function sendOneSignalNotification(rawPayload = {}) {
+  const { appId, restApiKey } = getOneSignalServerConfig();
+  const missing = [];
+  if (!appId) missing.push('ONESIGNAL_APP_ID');
+  if (!restApiKey) missing.push('ONESIGNAL_REST_API_KEY');
 
-  const baseUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
-    fb.projectId
-  )}/databases/${encodeURIComponent(fb.firestoreDatabaseId)}/documents/pushSubscriptions`;
-
-  const items = [];
-  let pageToken = '';
-
-  do {
-    const url = new URL(baseUrl);
-    url.searchParams.set('pageSize', '200');
-    if (pageToken) {
-      url.searchParams.set('pageToken', pageToken);
-    }
-
-    const res = await fetch(url.toString(), {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      throw Object.assign(
-        new Error(
-          `Firestore subscriptions read failed (${res.status}): ${errText.slice(0, 180)}`
-        ),
-        {
-          status: res.status === 403 ? 503 : res.status,
-          code: res.status === 403 ? 'FIRESTORE_IAM_REQUIRED' : 'FIRESTORE_READ_ERROR',
-        }
-      );
-    }
-
-    const data = await res.json();
-    const docs = Array.isArray(data?.documents) ? data.documents : [];
-    for (const d of docs) {
-      const parsed = parseFirestorePushDoc(d);
-      if (parsed) items.push(parsed);
-    }
-    pageToken = typeof data?.nextPageToken === 'string' ? data.nextPageToken : '';
-  } while (pageToken);
-
-  return items;
-}
-
-async function deleteSubscriptionDoc(docName, accessToken) {
-  if (!docName) return;
-  try {
-    await fetch(`https://firestore.googleapis.com/v1/${docName}`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
-  } catch {
-    // ignore cleanup failure
-  }
-}
-
-export function sanitizePushPayload(input = {}) {
-  const title =
-    typeof input.title === 'string' && input.title.trim()
-      ? input.title.trim().slice(0, 120)
-      : DEFAULT_DAILY_PUSH_PAYLOAD.title;
-  const body =
-    typeof input.body === 'string' && input.body.trim()
-      ? input.body.trim().slice(0, 300)
-      : DEFAULT_DAILY_PUSH_PAYLOAD.body;
-  let url = DEFAULT_DAILY_PUSH_PAYLOAD.url;
-  if (typeof input.url === 'string' && input.url.trim()) {
-    const raw = input.url.trim().slice(0, 200);
-    if (raw.startsWith('/') && !raw.startsWith('//')) {
-      url = raw;
-    }
-  }
-  const tag =
-    typeof input.tag === 'string' && input.tag.trim()
-      ? input.tag.trim().slice(0, 60)
-      : DEFAULT_DAILY_PUSH_PAYLOAD.tag;
-
-  return { title, body, url, tag };
-}
-
-export async function broadcastWebPushNotification(rawPayload = {}) {
-  const vapid = getVapidServerConfig();
-  if (!vapid.hasKeys) {
+  if (missing.length > 0) {
     return {
       status: 503,
       payload: {
-        error:
-          'VAPID_PUBLIC_KEY اور VAPID_PRIVATE_KEY سرور پر سیٹ نہیں ہیں۔ براہ کرم Vercel ماحول میں کنجیاں شامل کریں۔',
-        code: 'VAPID_NOT_CONFIGURED',
+        error: `OneSignal سرور ترتیبات نامکمل ہیں: ${missing.join('، ')} سیٹ نہیں ہیں۔`,
+        code: 'ONESIGNAL_NOT_CONFIGURED',
+        missing,
       },
     };
   }
 
-  let accessToken;
-  let subscribers;
-  try {
-    accessToken = await getFirestoreServerAccessToken();
-    subscribers = await listEnabledPushSubscriptions(accessToken);
-  } catch (err) {
-    const status = typeof err?.status === 'number' ? err.status : 500;
-    const code = typeof err?.code === 'string' ? err.code : 'SERVER_PUSH_ERROR';
-    const message =
-      err instanceof Error && err.message
-        ? err.message
-        : 'نوٹیفکیشن سروس تیار نہیں ہے۔';
-    return {
-      status,
-      payload: { error: message, code },
-    };
-  }
+  const normalized = sanitizeOneSignalPayload(rawPayload);
+  const requestBody = {
+    app_id: appId,
+    included_segments: ['Subscribed Users'],
+    headings: normalized.headings,
+    contents: normalized.contents,
+    url: normalized.url,
+    web_push_topic: normalized.web_push_topic,
+    data: normalized.data,
+  };
 
-  if (subscribers.length === 0) {
+  try {
+    const response = await fetch(ONESIGNAL_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        Accept: 'application/json',
+        Authorization: `Key ${restApiKey}`,
+      },
+      body: JSON.stringify(requestBody),
+    });
+
+    const resData = await response.json().catch(() => ({}));
+    const errorsList = Array.isArray(resData?.errors)
+      ? resData.errors.map((e) => String(e))
+      : [];
+
+    if (!response.ok) {
+      const errorText =
+        errorsList.join(' · ') ||
+        (typeof resData?.message === 'string' ? resData.message : '') ||
+        `OneSignal API error (${response.status})`;
+      return {
+        status: response.status >= 400 && response.status < 600 ? response.status : 502,
+        payload: {
+          error: errorText,
+          code: 'ONESIGNAL_API_ERROR',
+        },
+      };
+    }
+
+    if (
+      errorsList.some((msg) =>
+        msg.toLowerCase().includes('not subscribed')
+      )
+    ) {
+      return {
+        status: 200,
+        payload: {
+          ok: true,
+          id: resData?.id || '',
+          recipients: 0,
+          sent: 0,
+          message: 'اس وقت کسی طالب علم نے نوٹیفکیشن فعال نہیں کیا ہوا۔',
+        },
+      };
+    }
+
+    if (errorsList.length > 0 && !resData?.id) {
+      return {
+        status: 400,
+        payload: {
+          error: errorsList.join(' · '),
+          code: 'ONESIGNAL_API_ERROR',
+        },
+      };
+    }
+
+    const recipients =
+      typeof resData?.recipients === 'number' ? resData.recipients : 0;
+
     return {
       status: 200,
       payload: {
         ok: true,
-        total: 0,
-        sent: 0,
-        removed: 0,
-        failed: 0,
-        message: 'اس وقت کسی طالب علم کی نوٹیفکیشن سبسکرپشن محفوظ نہیں ہے۔',
+        id: typeof resData?.id === 'string' ? resData.id : '',
+        recipients,
+        sent: recipients,
+      },
+    };
+  } catch {
+    return {
+      status: 502,
+      payload: {
+        error: 'OneSignal سرور سے رابطہ قائم نہیں ہو سکا۔',
+        code: 'ONESIGNAL_NETWORK_ERROR',
       },
     };
   }
-
-  webpush.setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
-  const messageJson = JSON.stringify(sanitizePushPayload(rawPayload));
-
-  let sent = 0;
-  let removed = 0;
-  let failed = 0;
-
-  for (let i = 0; i < subscribers.length; i += SEND_BATCH_SIZE) {
-    const batch = subscribers.slice(i, i + SEND_BATCH_SIZE);
-    const results = await Promise.allSettled(
-      batch.map((item) =>
-        webpush.sendNotification(item.subscription, messageJson, { TTL: 86400 })
-      )
-    );
-
-    const cleanupTasks = [];
-    results.forEach((res, idx) => {
-      if (res.status === 'fulfilled') {
-        sent += 1;
-      } else {
-        const statusCode = res.reason?.statusCode;
-        if (statusCode === 404 || statusCode === 410) {
-          removed += 1;
-          cleanupTasks.push(deleteSubscriptionDoc(batch[idx].docName, accessToken));
-        } else {
-          failed += 1;
-        }
-      }
-    });
-
-    if (cleanupTasks.length > 0) {
-      await Promise.allSettled(cleanupTasks);
-    }
-  }
-
-  return {
-    status: 200,
-    payload: {
-      ok: true,
-      total: subscribers.length,
-      sent,
-      removed,
-      failed,
-    },
-  };
 }
+
+// Backwards-compatible export alias for any existing callers
+export const broadcastWebPushNotification = sendOneSignalNotification;

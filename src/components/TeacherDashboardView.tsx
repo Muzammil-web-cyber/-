@@ -136,10 +136,10 @@ export function TeacherDashboardView({
   const [bookProgress, setBookProgress] = useState('');
   const [bookStatus, setBookStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  // Teacher Web Push Broadcast
+  // Teacher Web Push Broadcast (OneSignal via server API)
   const [pushModalOpen, setPushModalOpen] = useState(false);
-  const [pushTitle, setPushTitle] = useState('آج کے نئے سوال آ گئے ہیں');
-  const [pushBody, setPushBody] = useState('آج کا صرفی قاعدہ دیکھیں');
+  const [pushTitle, setPushTitle] = useState('آج کے نئے سوال آ گئے ہیں — مکتبِ صرف کھولیں');
+  const [pushBody, setPushBody] = useState('آج کے نئے سوال آ گئے ہیں — مکتبِ صرف کھولیں');
   const [pushSending, setPushSending] = useState(false);
   const [pushStatus, setPushStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -164,9 +164,9 @@ export function TeacherDashboardView({
 
       const res = await sendTeacherPushBroadcast({
         idToken,
-        title: pushTitle.trim() || 'آج کے نئے سوال آ گئے ہیں',
-        body: pushBody.trim() || 'آج کا صرفی قاعدہ دیکھیں',
-        url: '/',
+        title: pushTitle.trim() || 'آج کے نئے سوال آ گئے ہیں — مکتبِ صرف کھولیں',
+        body: pushBody.trim() || 'آج کے نئے سوال آ گئے ہیں — مکتبِ صرف کھولیں',
+        url: 'https://maktab-e-sarf.vercel.app',
       });
 
       if (!res.ok) {
@@ -179,19 +179,26 @@ export function TeacherDashboardView({
         return;
       }
 
-      const total = res.data?.total ?? 0;
-      const sent = res.data?.sent ?? 0;
-      if (total === 0) {
+      const sentCount =
+        typeof res.data?.recipients === 'number'
+          ? res.data.recipients
+          : typeof res.data?.sent === 'number'
+            ? res.data.sent
+            : 0;
+      if (sentCount === 0 && res.data?.message) {
         setPushStatus({
           type: 'ok',
-          text:
-            res.data?.message ||
-            'اس وقت کسی طالب علم نے نوٹیفکیشن فعال نہیں کیا ہوا۔',
+          text: res.data.message,
+        });
+      } else if (sentCount > 0) {
+        setPushStatus({
+          type: 'ok',
+          text: `${sentCount} طلباء کو نوٹیفکیشن کامیابی سے بھیج دیا گیا۔`,
         });
       } else {
         setPushStatus({
           type: 'ok',
-          text: `${sent}/${total} طلباء کو نوٹیفکیشن کامیابی سے بھیج دیا گیا۔`,
+          text: 'تمام سبسکرائب طلباء کو نوٹیفکیشن کامیابی سے بھیج دیا گیا۔',
         });
       }
     } catch {

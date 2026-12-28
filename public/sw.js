@@ -1,5 +1,6 @@
-/* Maktab-e-Sarf Service Worker — Offline Reading + Safe Online-Only Guards */
-const CACHE_VERSION = 'maktab-sarf-v24';
+importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDKWorker.js');
+/* Maktab-e-Sarf Service Worker — Offline Reading + OneSignal Web Push */
+const CACHE_VERSION = 'maktab-sarf-v25';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const FONT_CACHE = `${CACHE_VERSION}-fonts`;
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
@@ -197,91 +198,26 @@ self.addEventListener('fetch', (event) => {
   }
 });
 
-self.addEventListener('push', (event) => {
-  const DEFAULT_TITLE = 'آج کے نئے سوال آ گئے ہیں';
-  const DEFAULT_BODY = 'آج کا صرفی قاعدہ دیکھیں';
-
-  let payload = {
-    title: DEFAULT_TITLE,
-    body: DEFAULT_BODY,
-    url: '/',
-    tag: 'maktab-daily',
-  };
-
-  if (event.data) {
-    try {
-      const parsed = event.data.json();
-      if (parsed && typeof parsed === 'object') {
-        payload = {
-          title: typeof parsed.title === 'string' && parsed.title.trim() ? parsed.title.trim() : DEFAULT_TITLE,
-          body: typeof parsed.body === 'string' && parsed.body.trim() ? parsed.body.trim() : DEFAULT_BODY,
-          url: typeof parsed.url === 'string' && parsed.url.trim() ? parsed.url.trim() : '/',
-          tag: typeof parsed.tag === 'string' && parsed.tag.trim() ? parsed.tag.trim() : 'maktab-daily',
-        };
-      }
-    } catch {
-      try {
-        const text = event.data.text();
-        if (text && text.trim()) {
-          payload.body = text.trim();
-        }
-      } catch {
-        // use defaults
-      }
-    }
-  }
-
-  let safeUrl = '/';
-  try {
-    const resolved = new URL(payload.url, self.location.origin);
-    if (resolved.origin === self.location.origin) {
-      safeUrl = `${resolved.pathname}${resolved.search}${resolved.hash}` || '/';
-    }
-  } catch {
-    safeUrl = '/';
-  }
-
-  event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      icon: '/pwa-192x192.png',
-      badge: '/pwa-192x192.png',
-      dir: 'rtl',
-      lang: 'ur',
-      tag: payload.tag,
-      renotify: true,
-      data: { url: safeUrl },
-    })
-  );
-});
-
+// OneSignalSDKWorker.js (imported at top) handles OneSignal push & notificationclick events.
+// Fallback notificationclick handler only runs for non-OneSignal notifications to avoid duplicate tabs.
 self.addEventListener('notificationclick', (event) => {
+  const data = event.notification?.data;
+  if (data && (data.id || data.custom || data.onesignal || data.launchURL || data.url)) {
+    return;
+  }
+
   event.notification.close();
 
-  let targetUrl = `${self.location.origin}/`;
-  try {
-    const rawUrl = event.notification?.data?.url || '/';
-    const resolved = new URL(rawUrl, self.location.origin);
-    if (resolved.origin === self.location.origin) {
-      targetUrl = resolved.href;
-    }
-  } catch {
-    targetUrl = `${self.location.origin}/`;
-  }
+  const targetUrl =
+    self.location.hostname === 'maktab-e-sarf.vercel.app'
+      ? 'https://maktab-e-sarf.vercel.app/'
+      : `${self.location.origin}/`;
 
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clientList) => {
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
         if ('focus' in client) {
-          await client.focus();
-          if ('navigate' in client && client.url !== targetUrl) {
-            try {
-              await client.navigate(targetUrl);
-            } catch {
-              // ignore navigation restrictions on controlled client
-            }
-          }
-          return;
+          return client.focus();
         }
       }
       if (self.clients.openWindow) {

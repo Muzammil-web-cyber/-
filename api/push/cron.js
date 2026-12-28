@@ -1,6 +1,6 @@
 import {
-  broadcastWebPushNotification,
   DEFAULT_DAILY_PUSH_PAYLOAD,
+  sendOneSignalNotification,
   verifyCronAuth,
 } from '../_lib/push.js';
 
@@ -13,10 +13,12 @@ export default async function handler(req, res) {
 
   const cronCheck = verifyCronAuth(req.headers?.authorization);
   if (!cronCheck.ok) {
-    res.status(cronCheck.status).json({ error: cronCheck.message, code: cronCheck.code });
+    res
+      .status(cronCheck.status ?? 403)
+      .json({ error: cronCheck.message, code: cronCheck.code });
     return;
   }
 
-  const result = await broadcastWebPushNotification(DEFAULT_DAILY_PUSH_PAYLOAD);
+  const result = await sendOneSignalNotification(DEFAULT_DAILY_PUSH_PAYLOAD);
   res.status(result.status).json(result.payload);
 }

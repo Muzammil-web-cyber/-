@@ -1,5 +1,5 @@
 import { verifyTeacherAuth } from '../_lib/gemini.js';
-import { broadcastWebPushNotification } from '../_lib/push.js';
+import { sendOneSignalNotification } from '../_lib/push.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     }
   }
 
-  const result = await broadcastWebPushNotification(
+  const result = await sendOneSignalNotification(
     body && typeof body === 'object' ? body : {}
   );
   res.status(result.status).json(result.payload);

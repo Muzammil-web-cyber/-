@@ -19,9 +19,9 @@ import {
   verifyTeacherAuth,
 } from './api/_lib/gemini.js';
 import {
-  broadcastWebPushNotification,
   DEFAULT_DAILY_PUSH_PAYLOAD,
   getPublicPushConfig,
+  sendOneSignalNotification,
   verifyCronAuth,
 } from './api/_lib/push.js';
 
@@ -198,7 +198,7 @@ app.get('/api/push/cron', async (req, res) => {
     res.status(cronCheck.status ?? 403).json({ error: cronCheck.message, code: cronCheck.code });
     return;
   }
-  const result = await broadcastWebPushNotification(DEFAULT_DAILY_PUSH_PAYLOAD);
+  const result = await sendOneSignalNotification(DEFAULT_DAILY_PUSH_PAYLOAD);
   res.status(result.status).json(result.payload);
 });
 
@@ -208,7 +208,7 @@ app.post('/api/push/send', jsonParser, async (req, res) => {
     res.status(auth.status ?? 403).json({ error: auth.message });
     return;
   }
-  const result = await broadcastWebPushNotification(
+  const result = await sendOneSignalNotification(
     req.body && typeof req.body === 'object' ? req.body : {}
   );
   res.status(result.status).json(result.payload);
