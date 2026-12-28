@@ -45,7 +45,7 @@ export function LevelsHubView({
         <button
           type="button"
           onClick={() => onNavigate('home')}
-          className="touch-btn inline-flex items-center gap-2 px-2 text-sm font-bold text-[#0F3D34] dark:text-[#A9DFCE] hover:underline cursor-pointer"
+          className="touch-btn inline-flex items-center gap-2 px-3 rounded-2xl text-sm font-bold text-[#0B3D2E] dark:text-[#A9DFCE] hover:bg-[#E8F2EE] dark:hover:bg-[#193B33] transition-colors cursor-pointer"
         >
           <BackIcon className="w-4 h-4 shrink-0" />
           <span>{t.backHome}</span>
@@ -54,15 +54,15 @@ export function LevelsHubView({
         <button
           type="button"
           onClick={() => onNavigate('curriculum')}
-          className="touch-btn px-4 py-2 bg-white dark:bg-[#14221F] border border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34] text-[#0F3D34] dark:text-[#E5BC5E] text-xs sm:text-sm font-bold rounded-xl transition-colors cursor-pointer"
+          className="touch-btn px-4 py-2 bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] hover:border-[#C9A227] text-[#0B3D2E] dark:text-[#E5BC5E] text-xs sm:text-sm font-bold rounded-2xl shadow-xs transition-colors cursor-pointer"
         >
           {t.viewAllChapters}
         </button>
       </div>
 
       {/* Page heading */}
-      <div className="bg-gradient-to-l from-[#0F3D34] via-[#175246] to-[#1D5F52] text-white rounded-2xl p-6 sm:p-8 space-y-2 shadow-md border border-[#E5BC5E]/20">
-        <h1 className="font-editorial text-[24px] sm:text-[30px] font-bold text-white">
+      <div className="bg-gradient-to-l from-[#093326] via-[#0B3D2E] to-[#14532D] text-white rounded-3xl p-6 sm:p-8 space-y-2 shadow-lg border-2 border-[#C9A227]/45">
+        <h1 className="font-editorial text-[24px] sm:text-[30px] font-bold text-[#F7DC88]">
           {lang === 'ur' ? 'تدریسی درجات (5 مراحل)' : 'Study Levels (5 Volumes)'}
         </h1>
         <p className="text-sm sm:text-base text-[#E2F0EC] leading-[2.1]">

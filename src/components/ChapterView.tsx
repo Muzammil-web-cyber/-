@@ -423,33 +423,33 @@ export function ChapterView({
       )}
 
       {/* Compact Title + 2 Focused Tabs */}
-      <div className="bg-white border border-[#DED9CC] rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
+      <div className="bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[0_10px_28px_-16px_rgba(11,61,46,0.16)]">
         <div className="space-y-1">
-          <p className="text-xs text-[#525E59]">
+          <p className="text-xs text-[#52615B] dark:text-[#A8B6B0]">
             {chapter.stageTitle} · {chapter.difficulty} · 5 معروضی + 15 مشقی (20 سوالات · 45 منٹ)
           </p>
-          <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1A211F]">
+          <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#16221E] dark:text-[#F0ECE1]">
             {chapter.title}
           </h1>
         </div>
 
-        <div className="flex items-center gap-1.5 bg-[#EFECE4] p-1 rounded-xl shrink-0 w-fit">
+        <div className="flex items-center gap-1.5 bg-[#F2EDE1] dark:bg-[#162622] p-1.5 rounded-2xl shrink-0 w-fit">
           <button
             onClick={() => setTab('lesson')}
-            className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg cursor-pointer transition-colors ${
+            className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer transition-colors ${
               tab === 'lesson'
-                ? 'bg-[#0F3D34] text-white'
-                : 'text-[#525E59] hover:text-[#1A211F]'
+                ? 'bg-[#0B3D2E] text-white shadow-xs'
+                : 'text-[#52615B] dark:text-[#B5C4BE] hover:text-[#16221E]'
             }`}
           >
             📖 سبق و قواعد
           </button>
           <button
             onClick={() => setTab('exam')}
-            className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg cursor-pointer transition-colors ${
+            className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer transition-colors ${
               tab === 'exam'
-                ? 'bg-[#0F3D34] text-white'
-                : 'text-[#525E59] hover:text-[#1A211F]'
+                ? 'bg-[#0B3D2E] text-white shadow-xs'
+                : 'text-[#52615B] dark:text-[#B5C4BE] hover:text-[#16221E]'
             }`}
           >
             ⏱️ مکمل امتحان (20 · 45 منٹ)
@@ -459,9 +459,9 @@ export function ChapterView({
 
       {notice && (
         <div
-          className={`px-4 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center gap-2 ${
+          className={`px-4 py-2.5 rounded-2xl border text-xs sm:text-sm flex items-center gap-2 ${
             notice.type === 'ok'
-              ? 'bg-[#E7F0ED] border-[#0F3D34]/25 text-[#0F3D34]'
+              ? 'bg-[#E8F2EE] border-[#0B3D2E]/25 text-[#0B3D2E]'
               : 'bg-[#FAF0F0] border-[#9A3434]/30 text-[#9A3434]'
           }`}
         >
@@ -478,7 +478,7 @@ export function ChapterView({
           TAB 1: LESSON (Compact Stepper — No Long Scroll!)
           ────────────────────────────────────────── */}
       {tab === 'lesson' && activeLessonSection && (
-        <div className="bg-white border border-[#DED9CC] rounded-2xl p-5 sm:p-7 space-y-5 shadow-xs">
+        <div className="bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl p-5 sm:p-7 space-y-5 shadow-[0_10px_28px_-16px_rgba(11,61,46,0.16)]">
           {stageMeta?.revisionHint && lessonIdx === 0 && (
             <div className="bg-[#FAF6EA] border border-[#DEC98A] rounded-xl px-4 py-3 text-sm text-[#563E10] leading-[2.1]">
               <strong>اعادہ: </strong>

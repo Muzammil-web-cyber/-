@@ -964,12 +964,12 @@ export function TeacherDashboardView({
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 pb-20 space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#DED9CC] pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E2DAC6] pb-6">
         <div>
-          <p className="text-xs text-[#525E59] mb-1">
+          <p className="text-xs text-[#52615B] mb-1">
             استادِ محترم: {user.displayName} · براہِ راست جانچ و اصلاح
           </p>
-          <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#1A211F]">
+          <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#0B3D2E]">
             استاد کا ڈیش بورڈ
           </h1>
         </div>
@@ -977,18 +977,18 @@ export function TeacherDashboardView({
           <button
             type="button"
             onClick={() => setTab('tests')}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-[#0F3D34] hover:bg-[#175246] text-white rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-[#0B3D2E] hover:bg-[#14532D] text-white rounded-2xl transition-colors cursor-pointer shadow-xs"
           >
-            <FileText className="w-3.5 h-3.5" />
+            <FileText className="w-3.5 h-3.5 text-[#F5D77A]" />
             <span>ٹیسٹ / نیا ٹیسٹ بنائیں</span>
           </button>
           <button
             type="button"
             onClick={() => openBookUploadDialog('bhutral')}
             disabled={bookUploading}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-[#0B3D2E] hover:bg-[#14532D] disabled:opacity-60 text-white rounded-2xl transition-colors cursor-pointer shadow-xs"
           >
-            <BookOpen className="w-3.5 h-3.5" />
+            <BookOpen className="w-3.5 h-3.5 text-[#F5D77A]" />
             <span>
               {bookUploading && uploadTargetBook === 'bhutral'
                 ? bookProgress || 'کتاب اپلوڈ ہو رہی ہے...'
@@ -999,9 +999,9 @@ export function TeacherDashboardView({
             type="button"
             onClick={() => openBookUploadDialog('khadimiya')}
             disabled={bookUploading}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-[#6B4E16] hover:bg-[#7F5E1D] disabled:opacity-60 text-white rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-[#6B4E16] hover:bg-[#7F5E1D] disabled:opacity-60 text-white rounded-2xl transition-colors cursor-pointer shadow-xs"
           >
-            <BookOpen className="w-3.5 h-3.5" />
+            <BookOpen className="w-3.5 h-3.5 text-[#F5D77A]" />
             <span>
               {bookUploading && uploadTargetBook === 'khadimiya'
                 ? bookProgress || 'تعلیلات خادمیہ اپلوڈ ہو رہی ہے...'
@@ -1012,15 +1012,15 @@ export function TeacherDashboardView({
             type="button"
             onClick={openPushBroadcastModal}
             disabled={pushSending}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-[#1E3A5F] hover:bg-[#274B7A] disabled:opacity-60 text-white rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-[#1E3A5F] hover:bg-[#274B7A] disabled:opacity-60 text-white rounded-2xl transition-colors cursor-pointer shadow-xs"
           >
-            <Bell className="w-3.5 h-3.5" />
+            <Bell className="w-3.5 h-3.5 text-[#F5D77A]" />
             <span>تمام طلباء کو نوٹیفکیشن بھیجیں</span>
           </button>
           <button
             onClick={loadData}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-white border border-[#DED9CC] hover:border-[#0F3D34] text-[#0F3D34] rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[#FFFDF8] border border-[#E2DAC6] hover:border-[#C9A227] text-[#0B3D2E] rounded-2xl transition-colors cursor-pointer shadow-xs"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>تازہ کریں</span>
@@ -1030,9 +1030,9 @@ export function TeacherDashboardView({
 
       {bookStatus && (
         <div
-          className={`p-3.5 rounded-lg border text-xs sm:text-sm font-semibold ${
+          className={`p-3.5 rounded-2xl border text-xs sm:text-sm font-semibold ${
             bookStatus.type === 'ok'
-              ? 'bg-[#E7F0ED] border-[#0F3D34]/25 text-[#0F3D34]'
+              ? 'bg-[#E8F2EE] border-[#0B3D2E]/25 text-[#0B3D2E]'
               : 'bg-[#FAF0F0] border-[#9A3434]/30 text-[#9A3434]'
           }`}
         >
@@ -1042,47 +1042,47 @@ export function TeacherDashboardView({
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="bg-white border border-[#DED9CC] rounded-xl p-5">
-          <p className="text-xs text-[#525E59] mb-1">زیرِ جائزہ مشقیں</p>
-          <p className="text-3xl font-bold text-[#A67C2E] tabular-nums">{pendingCount}</p>
+        <div className="bg-[#FFFDF8] border border-[#E2DAC6] rounded-3xl p-5 shadow-[0_6px_18px_-12px_rgba(11,61,46,0.14)]">
+          <p className="text-xs text-[#52615B] mb-1">زیرِ جائزہ مشقیں</p>
+          <p className="text-3xl font-bold text-[#9A7418] tabular-nums">{pendingCount}</p>
         </div>
-        <div className="bg-white border border-[#DED9CC] rounded-xl p-5">
-          <p className="text-xs text-[#525E59] mb-1">منظور شدہ جوابات</p>
-          <p className="text-3xl font-bold text-[#0F3D34] tabular-nums">{approvedCount}</p>
+        <div className="bg-[#FFFDF8] border border-[#E2DAC6] rounded-3xl p-5 shadow-[0_6px_18px_-12px_rgba(11,61,46,0.14)]">
+          <p className="text-xs text-[#52615B] mb-1">منظور شدہ جوابات</p>
+          <p className="text-3xl font-bold text-[#0B3D2E] tabular-nums">{approvedCount}</p>
         </div>
-        <div className="bg-white border border-[#DED9CC] rounded-xl p-5">
-          <p className="text-xs text-[#525E59] mb-1">رجسٹر کی تصاویر</p>
-          <p className="text-3xl font-bold text-[#1A211F] tabular-nums">{photoCount}</p>
+        <div className="bg-[#FFFDF8] border border-[#E2DAC6] rounded-3xl p-5 shadow-[0_6px_18px_-12px_rgba(11,61,46,0.14)]">
+          <p className="text-xs text-[#52615B] mb-1">رجسٹر کی تصاویر</p>
+          <p className="text-3xl font-bold text-[#16221E] tabular-nums">{photoCount}</p>
         </div>
         <button
           type="button"
           onClick={() => setTab('objectives')}
-          className="bg-white border border-[#DED9CC] hover:border-[#0F3D34] rounded-xl p-5 text-right transition-colors cursor-pointer"
+          className="bg-[#FFFDF8] border border-[#E2DAC6] hover:border-[#C9A227] rounded-3xl p-5 text-right transition-colors cursor-pointer shadow-[0_6px_18px_-12px_rgba(11,61,46,0.14)]"
         >
-          <p className="text-xs text-[#525E59] mb-1">معروضی امتحانات</p>
+          <p className="text-xs text-[#52615B] mb-1">معروضی امتحانات</p>
           <p className="text-3xl font-bold text-[#1E3A5F] tabular-nums">{objectiveAttempts.length}</p>
         </button>
-        <div className="bg-white border border-[#DED9CC] rounded-xl p-5">
-          <p className="text-xs text-[#525E59] mb-1">رجسٹرڈ طلباء</p>
-          <p className="text-3xl font-bold text-[#1A211F] tabular-nums">{students.length}</p>
+        <div className="bg-[#FFFDF8] border border-[#E2DAC6] rounded-3xl p-5 shadow-[0_6px_18px_-12px_rgba(11,61,46,0.14)]">
+          <p className="text-xs text-[#52615B] mb-1">رجسٹرڈ طلباء</p>
+          <p className="text-3xl font-bold text-[#16221E] tabular-nums">{students.length}</p>
         </div>
       </div>
 
       {error && (
-        <div className="p-4 bg-[#FAF0F0] border border-[#9A3434]/30 rounded-lg text-sm text-[#9A3434] flex items-center gap-2">
+        <div className="p-4 bg-[#FAF0F0] border border-[#9A3434]/30 rounded-2xl text-sm text-[#9A3434] flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Primary View Switch */}
-      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-[#EFECE4] rounded-lg w-fit">
+      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-[#F2EDE1] rounded-2xl w-fit border border-[#E2DAC6]/70">
         <button
           onClick={() => setTab('submissions')}
-          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-md cursor-pointer ${
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer transition-colors ${
             tab === 'submissions'
-              ? 'bg-white text-[#0F3D34] shadow-sm'
-              : 'text-[#525E59] hover:text-[#1A211F]'
+              ? 'bg-[#FFFDF8] text-[#0B3D2E] shadow-xs border border-[#C9A227]/35'
+              : 'text-[#52615B] hover:text-[#16221E]'
           }`}
         >
           <FileText className="w-4 h-4" />
@@ -1090,10 +1090,10 @@ export function TeacherDashboardView({
         </button>
         <button
           onClick={() => setTab('objectives')}
-          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-md cursor-pointer ${
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer transition-colors ${
             tab === 'objectives'
-              ? 'bg-white text-[#0F3D34] shadow-sm'
-              : 'text-[#525E59] hover:text-[#1A211F]'
+              ? 'bg-[#FFFDF8] text-[#0B3D2E] shadow-xs border border-[#C9A227]/35'
+              : 'text-[#52615B] hover:text-[#16221E]'
           }`}
         >
           <CheckCircle2 className="w-4 h-4" />
@@ -1101,10 +1101,10 @@ export function TeacherDashboardView({
         </button>
         <button
           onClick={() => setTab('certificates')}
-          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-md cursor-pointer ${
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer transition-colors ${
             tab === 'certificates'
-              ? 'bg-white text-[#0F3D34] shadow-sm'
-              : 'text-[#525E59] hover:text-[#1A211F]'
+              ? 'bg-[#FFFDF8] text-[#0B3D2E] shadow-xs border border-[#C9A227]/35'
+              : 'text-[#52615B] hover:text-[#16221E]'
           }`}
         >
           <Award className="w-4 h-4" />
@@ -1114,10 +1114,10 @@ export function TeacherDashboardView({
         </button>
         <button
           onClick={() => setTab('tests')}
-          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-md cursor-pointer ${
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer transition-colors ${
             tab === 'tests'
-              ? 'bg-white text-[#0F3D34] shadow-sm'
-              : 'text-[#525E59] hover:text-[#1A211F]'
+              ? 'bg-[#FFFDF8] text-[#0B3D2E] shadow-xs border border-[#C9A227]/35'
+              : 'text-[#52615B] hover:text-[#16221E]'
           }`}
         >
           <FileText className="w-4 h-4" />
@@ -1125,10 +1125,10 @@ export function TeacherDashboardView({
         </button>
         <button
           onClick={() => setTab('voice_exams')}
-          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-md cursor-pointer ${
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer transition-colors ${
             tab === 'voice_exams'
-              ? 'bg-white text-[#0F3D34] shadow-sm'
-              : 'text-[#525E59] hover:text-[#1A211F]'
+              ? 'bg-[#FFFDF8] text-[#0B3D2E] shadow-xs border border-[#C9A227]/35'
+              : 'text-[#52615B] hover:text-[#16221E]'
           }`}
         >
           <Volume2 className="w-4 h-4" />
@@ -1138,10 +1138,10 @@ export function TeacherDashboardView({
         </button>
         <button
           onClick={() => setTab('students')}
-          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-md cursor-pointer ${
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer transition-colors ${
             tab === 'students'
-              ? 'bg-white text-[#0F3D34] shadow-sm'
-              : 'text-[#525E59] hover:text-[#1A211F]'
+              ? 'bg-[#FFFDF8] text-[#0B3D2E] shadow-xs border border-[#C9A227]/35'
+              : 'text-[#52615B] hover:text-[#16221E]'
           }`}
         >
           <Users className="w-4 h-4" />
@@ -1149,10 +1149,10 @@ export function TeacherDashboardView({
         </button>
         <button
           onClick={() => setTab('standings')}
-          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-md cursor-pointer ${
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer transition-colors ${
             tab === 'standings'
-              ? 'bg-[#6B4E16] text-white shadow-sm'
-              : 'text-[#6B4E16] hover:text-[#1A211F]'
+              ? 'bg-[#6B4E16] text-white shadow-xs'
+              : 'text-[#6B4E16] hover:text-[#16221E]'
           }`}
         >
           <Trophy className="w-4 h-4" />
@@ -1163,7 +1163,7 @@ export function TeacherDashboardView({
       {tab === 'submissions' && (
         <div className="space-y-6">
           {/* Filter Controls */}
-          <div className="bg-white border border-[#DED9CC] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="bg-[#FFFDF8] border border-[#E2DAC6] rounded-3xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xs">
             <div className="flex flex-wrap items-center gap-1.5">
               {(
                 [
@@ -1177,10 +1177,10 @@ export function TeacherDashboardView({
                 <button
                   key={key}
                   onClick={() => setFilterMode(key)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors cursor-pointer ${
                     filterMode === key
-                      ? 'bg-[#0F3D34] text-white'
-                      : 'bg-[#F6F4EE] text-[#525E59] hover:text-[#1A211F]'
+                      ? 'bg-[#0B3D2E] text-white'
+                      : 'bg-[#F7F4EC] text-[#52615B] hover:text-[#16221E]'
                   }`}
                 >
                   {label}
@@ -1192,7 +1192,7 @@ export function TeacherDashboardView({
               <select
                 value={chapterFilter}
                 onChange={(e) => setChapterFilter(e.target.value)}
-                className="px-3 py-1.5 text-xs border border-[#DED9CC] rounded-lg bg-[#F6F4EE] text-[#1A211F] focus:outline-none focus:border-[#0F3D34]"
+                className="px-3 py-1.5 text-xs border border-[#E2DAC6] rounded-2xl bg-[#F7F4EC] text-[#16221E] focus:outline-none focus:border-[#0B3D2E]"
               >
                 <option value="all">تمام ابواب</option>
                 {ALL_CHAPTERS.map((c) => (

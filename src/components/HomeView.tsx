@@ -300,18 +300,18 @@ export function HomeView({
   return (
     <div
       dir="rtl"
-      className="max-w-5xl mx-auto px-2.5 sm:px-6 pt-2.5 sm:pt-4 pb-10 space-y-3 sm:space-y-4 page-enter"
+      className="max-w-5xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5 pb-12 space-y-4 sm:space-y-5 page-enter"
     >
       {/* Weekend Featured Student Highlight (Saturday & Sunday only) */}
       {isWeekend && weekendChampion && (
         <button
           type="button"
           onClick={() => onNavigate('standings')}
-          className="w-full text-start relative overflow-hidden rounded-2xl border-2 border-[#D4AF5A] bg-gradient-to-l from-[#0B352D] via-[#0F3D34] to-[#194A3E] text-white px-4 py-3.5 sm:px-5 sm:py-4 shadow-md hover:shadow-lg transition-all cursor-pointer group"
+          className="w-full text-start relative overflow-hidden rounded-3xl border-2 border-[#C9A227] bg-gradient-to-l from-[#093326] via-[#0B3D2E] to-[#14532D] text-white px-4 py-4 sm:px-6 sm:py-4.5 shadow-lg hover:shadow-xl transition-all cursor-pointer group"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full gold-seal-3d flex items-center justify-center text-[#0B2822] shrink-0 ring-2 ring-[#F2D58C]/40">
+              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl gold-seal-3d flex items-center justify-center text-[#0B2822] shrink-0 ring-2 ring-[#F2D58C]/45">
                 <Crown className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={1.8} />
               </div>
               <div className="min-w-0 overflow-visible">
@@ -332,7 +332,7 @@ export function HomeView({
                 )}
               </div>
             </div>
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#D4AF5A]/25 border border-[#F2D58C]/45 text-[11px] sm:text-xs font-bold text-[#FFF4CE] shrink-0 group-hover:bg-[#D4AF5A]/35 transition-colors">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#D4AF5A]/25 border border-[#F2D58C]/50 text-[11px] sm:text-xs font-bold text-[#FFF4CE] shrink-0 group-hover:bg-[#D4AF5A]/35 transition-colors">
               <Trophy className="w-3.5 h-3.5" />
               <span>نمایاں طالب علم دیکھیں</span>
             </span>
@@ -342,7 +342,7 @@ export function HomeView({
 
       {/* Quran & Hadith Showcase Banner */}
       <section
-        className="banner-3d glass-card border border-[#D4AF5A]/55 dark:border-[#E5BC5E]/35 rounded-2xl overflow-hidden bg-gradient-to-br from-[#FAF8F2] via-white to-[#EFECE4] dark:from-[#0D1E1A] dark:via-[#122621] dark:to-[#0A1613]"
+        className="banner-3d glass-card border-[1.5px] border-[#C9A227]/60 dark:border-[#E5BC5E]/40 rounded-3xl overflow-hidden bg-gradient-to-br from-[#FFFDF9] via-[#FAF6EA] to-[#F3ECDA] dark:from-[#0D1E1A] dark:via-[#122621] dark:to-[#0A1613]"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         onTouchStart={() => setIsHovered(true)}
@@ -457,7 +457,7 @@ export function HomeView({
       </section>
 
       {/* Compact Folder Card Grid — All visible at a glance without scrolling */}
-      <section className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-2 sm:gap-2.5">
+      <section className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-2.5 sm:gap-3">
         {folders.map((folder) => {
           const Icon = folder.icon;
           const isLatin = /^[A-Za-z0-9 &·-]+$/.test(folder.title);
@@ -466,17 +466,17 @@ export function HomeView({
               key={folder.key}
               type="button"
               onClick={folder.onClick}
-              className="relative bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34] dark:hover:border-[#E5BC5E] rounded-xl px-1.5 py-2 sm:px-2 sm:py-2.5 flex flex-col items-center justify-center text-center gap-1 shadow-xs hover:shadow-sm hover:-translate-y-0.5 active:scale-[0.97] transition-all cursor-pointer group min-h-[76px] sm:min-h-[86px]"
+              className="relative bg-[#FFFDF8] dark:bg-[#13221F] border border-[#E4DCC6] dark:border-[#243B35] hover:border-[#C9A227] dark:hover:border-[#D4AF37] rounded-2xl sm:rounded-3xl px-2 py-2.5 sm:px-2.5 sm:py-3 flex flex-col items-center justify-center text-center gap-1.5 shadow-[0_6px_18px_-10px_rgba(11,61,46,0.14)] hover:shadow-[0_12px_24px_-10px_rgba(201,162,39,0.28)] hover:-translate-y-0.5 active:scale-[0.97] transition-all cursor-pointer group min-h-[82px] sm:min-h-[92px]"
             >
               {folder.badgeText && (
-                <span className="absolute top-1 left-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#9A3434] text-white text-[9.5px] font-bold flex items-center justify-center shadow-xs">
+                <span className="absolute top-1.5 left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#9A3434] text-white text-[9.5px] font-bold flex items-center justify-center shadow-xs">
                   {folder.badgeText}
                 </span>
               )}
               <span
-                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${folder.iconClass}`}
+                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-2xl border border-[#C9A227]/20 flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${folder.iconClass}`}
               >
-                <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" strokeWidth={1.85} />
+                <Icon className="w-[18px] h-[18px] sm:w-5 sm:h-5" strokeWidth={1.85} />
               </span>
               <div className="w-full min-w-0">
                 <h2
@@ -484,11 +484,11 @@ export function HomeView({
                     isLatin
                       ? 'font-ui text-[10.5px] sm:text-[11.5px] font-extrabold leading-[1.25] py-0.5'
                       : 'font-editorial text-[12.5px] sm:text-[13.5px] font-bold leading-[1.75] overflow-visible'
-                  } text-[#1A211F] dark:text-[#F0ECE1] group-hover:text-[#0F3D34] dark:group-hover:text-[#F2D58C]`}
+                  } text-[#16221E] dark:text-[#F0ECE1] group-hover:text-[#0B3D2E] dark:group-hover:text-[#F2D58C]`}
                 >
                   {folder.title}
                 </h2>
-                <p className="hidden sm:block text-[9.5px] text-[#525E59] dark:text-[#A8B6B0] leading-[1.45] truncate">
+                <p className="hidden sm:block text-[9.5px] text-[#52615B] dark:text-[#A8B6B0] leading-[1.45] truncate">
                   {folder.subtitle}
                 </p>
               </div>
@@ -508,14 +508,14 @@ export function HomeView({
           onClick={() => setInstallGuideOpen(false)}
         >
           <div
-            className="max-w-sm w-full bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#2B4840] rounded-2xl p-5 sm:p-6 space-y-4 text-center shadow-2xl relative page-enter"
+            className="max-w-sm w-full bg-[#FFFDF8] dark:bg-[#13221F] border border-[#E2DAC6] dark:border-[#2B4840] rounded-3xl p-5 sm:p-6 space-y-4 text-center shadow-2xl relative page-enter"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setInstallGuideOpen(false)}
               aria-label={t.close}
-              className="absolute top-3 end-3 p-1.5 text-[#525E59] dark:text-[#A8B6B0] hover:text-[#1A211F] dark:hover:text-white rounded-lg cursor-pointer"
+              className="absolute top-3 end-3 p-1.5 text-[#52615B] dark:text-[#A8B6B0] hover:text-[#16221E] dark:hover:text-white rounded-xl cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -524,20 +524,20 @@ export function HomeView({
               <img
                 src="/pwa-192x192.png"
                 alt="Maktab-e-Sarf"
-                className="w-14 h-14 rounded-2xl border border-[#D4AF5A]/50 shadow-md"
+                className="w-14 h-14 rounded-2xl border border-[#C9A227]/60 shadow-md"
               />
-              <h3 dir="ltr" className="font-ui text-[17px] font-extrabold text-[#0F3D34] dark:text-[#F2D58C] py-0">
+              <h3 dir="ltr" className="font-ui text-[17px] font-extrabold text-[#0B3D2E] dark:text-[#F2D58C] py-0">
                 {isInstalled ? 'Maktab-e-Sarf (Installed)' : 'Install Maktab-e-Sarf'}
               </h3>
             </div>
 
             {isInstalled ? (
-              <p className="text-xs sm:text-sm text-[#525E59] dark:text-[#C5D1CC] leading-[2]">
+              <p className="text-xs sm:text-sm text-[#52615B] dark:text-[#C5D1CC] leading-[2]">
                 ما شاء اللہ! مکتبِ صرف آپ کے آلے پر کامیابی سے انسٹال ہے اور آف لائن اسباق کے لیے تیار ہے۔
               </p>
             ) : isIOS ? (
-              <div className="bg-[#FAF8F2] dark:bg-[#0D1816] border border-[#E5DEC9] dark:border-[#243B35] rounded-xl p-3.5 text-xs sm:text-sm text-[#2A3330] dark:text-[#E5E2D8] leading-[2.05] text-start space-y-1.5">
-                <p className="font-bold text-[#0F3D34] dark:text-[#A9DFCE] flex items-center gap-1.5">
+              <div className="bg-[#FAF7F0] dark:bg-[#0D1816] border border-[#E5DEC9] dark:border-[#243B35] rounded-2xl p-3.5 text-xs sm:text-sm text-[#24302C] dark:text-[#E5E2D8] leading-[2.05] text-start space-y-1.5">
+                <p className="font-bold text-[#0B3D2E] dark:text-[#A9DFCE] flex items-center gap-1.5">
                   <Smartphone className="w-4 h-4 shrink-0" />
                   <span>آئی فون (Safari) کا طریقہ:</span>
                 </p>
@@ -545,8 +545,8 @@ export function HomeView({
                 <p>2۔ فہرست میں Add to Home Screen منتخب کریں۔</p>
               </div>
             ) : (
-              <div className="bg-[#FAF8F2] dark:bg-[#0D1816] border border-[#E5DEC9] dark:border-[#243B35] rounded-xl p-3.5 text-xs sm:text-sm text-[#2A3330] dark:text-[#E5E2D8] leading-[2.05] text-start space-y-1.5">
-                <p className="font-bold text-[#0F3D34] dark:text-[#A9DFCE] flex items-center gap-1.5">
+              <div className="bg-[#FAF7F0] dark:bg-[#0D1816] border border-[#E5DEC9] dark:border-[#243B35] rounded-2xl p-3.5 text-xs sm:text-sm text-[#24302C] dark:text-[#E5E2D8] leading-[2.05] text-start space-y-1.5">
+                <p className="font-bold text-[#0B3D2E] dark:text-[#A9DFCE] flex items-center gap-1.5">
                   <Smartphone className="w-4 h-4 shrink-0" />
                   <span>موبائل یا کمپیوٹر پر طریقہ:</span>
                 </p>
@@ -558,7 +558,7 @@ export function HomeView({
             <button
               type="button"
               onClick={() => setInstallGuideOpen(false)}
-              className="touch-btn w-full px-5 py-2 bg-[#0F3D34] hover:bg-[#175246] text-white text-xs sm:text-sm font-bold rounded-xl cursor-pointer"
+              className="touch-btn w-full px-5 py-2 bg-[#0B3D2E] hover:bg-[#14532D] text-white text-xs sm:text-sm font-bold rounded-2xl cursor-pointer"
             >
               ٹھیک ہے
             </button>

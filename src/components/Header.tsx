@@ -87,10 +87,10 @@ export function Header({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#F6F4EE]/92 dark:bg-[#0B1412]/92 backdrop-blur-md border-b border-[#DED9CC] dark:border-[#1E332E] transition-colors no-print overflow-visible">
-      <div className="max-w-6xl mx-auto px-3 sm:px-5 min-h-[58px] sm:min-h-[66px] py-1.5 flex items-center justify-between gap-2 sm:gap-3 overflow-visible">
-        {/* Zone 1: Back Arrow (when inside sub-page) + 3D Brand Logo */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
+    <header className="sticky top-0 z-40 bg-gradient-to-l from-[#093326] via-[#0B3D2E] to-[#14532D] border-b-2 border-[#C9A227]/80 shadow-[0_6px_22px_-10px_rgba(7,35,25,0.6)] transition-colors no-print overflow-visible">
+      <div className="max-w-6xl mx-auto px-3 sm:px-5 min-h-[62px] sm:min-h-[72px] py-1.5 flex items-center justify-between gap-2 sm:gap-3 overflow-visible">
+        {/* Zone 1: Back Arrow (when inside sub-page) + Deep Green/Gold Brand Title & Subtitle */}
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 min-w-0">
           {canGoBack && onBack && (
             <button
               type="button"
@@ -101,7 +101,7 @@ export function Header({
               }}
               aria-label={lang === 'ur' ? 'واپس مین مینو' : 'Back'}
               title={lang === 'ur' ? 'واپس مین مینو' : 'Back'}
-              className="min-h-[38px] sm:min-h-[42px] px-2 sm:px-2.5 rounded-xl border border-[#0F3D34]/25 dark:border-[#E5BC5E]/40 bg-[#E7F0ED] dark:bg-[#19332D] text-[#0F3D34] dark:text-[#F2D58C] hover:bg-[#d8e7e2] dark:hover:bg-[#23453D] text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+              className="min-h-[38px] sm:min-h-[42px] px-2.5 sm:px-3 rounded-2xl border border-[#D4AF37]/50 bg-white/10 text-[#F5D77A] hover:bg-white/20 text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0"
             >
               {t.dir === 'rtl' ? (
                 <ArrowRight className="w-4 h-4 shrink-0" />
@@ -120,13 +120,18 @@ export function Header({
               setMobileOpen(false);
               setNotifOpen(false);
             }}
-            className="shrink-0 cursor-pointer hover:opacity-90 transition-opacity py-1 px-0.5 min-h-[44px] inline-flex items-center"
+            className="shrink-0 cursor-pointer hover:opacity-95 transition-opacity py-1 px-0.5 min-h-[44px] inline-flex items-center min-w-0"
           >
-            <BrandLogo3D compact={lang === 'en'} label={t.brand} />
+            <BrandLogo3D
+              compact={lang === 'en'}
+              label="مکتبِ صرف"
+              subtitle="علمِ صرف آسان اردو میں"
+              onDarkBand
+            />
           </button>
         </div>
 
-        {/* Zone 2: Clean single-line nav links */}
+        {/* Zone 2: Clean single-line English nav links */}
         <nav className="hidden xl:flex items-center gap-2.5 text-[14px] font-bold overflow-visible">
           {navItems.map((item) => {
             const active =
@@ -140,10 +145,10 @@ export function Header({
                 key={item.id}
                 type="button"
                 onClick={() => handleNav(item.id)}
-                className={`touch-btn px-2 py-1.5 whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer leading-[1.95] overflow-visible ${
+                className={`touch-btn px-2.5 py-1.5 whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer leading-[1.95] overflow-visible ${
                   active
-                    ? 'border-[#0F3D34] dark:border-[#E5BC5E] text-[#0F3D34] dark:text-[#F2D58C]'
-                    : 'border-transparent text-[#525E59] dark:text-[#B5C4BE] hover:text-[#1A211F] dark:hover:text-[#F0ECE1]'
+                    ? 'border-[#D4AF37] text-[#F7DC88]'
+                    : 'border-transparent text-[#E5EFEA]/85 hover:text-[#FFF8E1]'
                 }`}
               >
                 {item.label}
@@ -164,7 +169,7 @@ export function Header({
               }}
               aria-label={lang === 'ur' ? 'تلاش کریں' : 'Search'}
               title={lang === 'ur' ? 'تلاش کریں' : 'Search'}
-              className="min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 rounded-xl border border-[#DED9CC] dark:border-[#243B35] bg-white/80 dark:bg-[#13221F] text-[#0F3D34] dark:text-[#E5BC5E] hover:bg-[#E7F0ED] dark:hover:bg-[#1B332E] transition-colors cursor-pointer inline-flex items-center justify-center shrink-0"
+              className="min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 rounded-2xl border border-[#D4AF37]/40 bg-white/10 text-[#F5D77A] hover:bg-white/20 transition-colors cursor-pointer inline-flex items-center justify-center shrink-0"
             >
               <Search className="w-4 h-4" />
             </button>
@@ -180,11 +185,11 @@ export function Header({
                 }}
                 aria-label={t.notificationsTitle}
                 title={t.notificationsTitle}
-                className="relative min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 text-[#1A211F] dark:text-[#F0ECE1] border border-[#DED9CC] dark:border-[#243B35] bg-white/80 dark:bg-[#13221F] hover:bg-[#EFECE4] dark:hover:bg-[#1B332E] rounded-xl transition-colors cursor-pointer inline-flex items-center justify-center shrink-0"
+                className="relative min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 text-[#F8F3E3] border border-[#D4AF37]/40 bg-white/10 hover:bg-white/20 rounded-2xl transition-colors cursor-pointer inline-flex items-center justify-center shrink-0"
               >
-                <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
+                <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-[#F5D77A]" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#9A3434] text-white text-[10px] font-ui font-bold rounded-full flex items-center justify-center tabular-nums shadow-xs">
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#C9A227] text-[#0B3D2E] text-[10px] font-ui font-extrabold rounded-full flex items-center justify-center tabular-nums shadow-xs">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
@@ -192,7 +197,7 @@ export function Header({
 
               {notifOpen && (
                 <div
-                  className={`fixed inset-x-3 top-[66px] sm:inset-x-auto sm:top-14 sm:w-96 sm:absolute bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl shadow-xl overflow-hidden z-50 ${
+                  className={`fixed inset-x-3 top-[70px] sm:inset-x-auto sm:top-14 sm:w-96 sm:absolute bg-[#FFFDF8] dark:bg-[#13221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl shadow-2xl overflow-hidden z-50 ${
                     t.dir === 'rtl' ? 'sm:left-0' : 'sm:right-0'
                   }`}
                 >
@@ -324,17 +329,17 @@ export function Header({
                 setNotifOpen(false);
               }}
               title={user.displayName}
-              className={`min-h-[38px] sm:min-h-[42px] inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer overflow-visible leading-[2] ${
+              className={`min-h-[38px] sm:min-h-[42px] inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-2xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer overflow-visible leading-[2] ${
                 currentView === 'profile'
-                  ? 'bg-[#0F3D34] text-white'
-                  : 'text-[#0F3D34] dark:text-[#D9ECE5] bg-[#E7F0ED] dark:bg-[#19332D] hover:bg-[#d8e7e2] dark:hover:bg-[#23453D]'
+                  ? 'bg-[#C9A227] border-[#F5D77A] text-[#093326]'
+                  : 'text-[#FFF7DF] border-[#D4AF37]/45 bg-white/12 hover:bg-white/20'
               }`}
             >
               {user.photoUrl && (
                 <img
                   src={user.photoUrl}
                   alt={firstName}
-                  className="w-5 h-5 rounded-full object-cover shrink-0 border border-white/60"
+                  className="w-5 h-5 rounded-full object-cover shrink-0 border border-[#F5D77A]/70"
                 />
               )}
               <span className="overflow-visible py-0.5">{firstName}</span>
@@ -346,7 +351,7 @@ export function Header({
                 onOpenAuth('signin');
                 setMobileOpen(false);
               }}
-              className="touch-btn px-3.5 sm:px-5 py-1.5 text-xs sm:text-sm font-bold text-white bg-[#0F3D34] hover:bg-[#175246] rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="touch-btn px-3.5 sm:px-5 py-1.5 text-xs sm:text-sm font-bold text-[#093326] bg-[#E5BC5E] hover:bg-[#D4AF37] rounded-2xl transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
             >
               {t.signIn}
             </button>
@@ -357,7 +362,7 @@ export function Header({
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? t.lightModeLabel : t.darkModeLabel}
             title={theme === 'dark' ? t.lightModeLabel : t.darkModeLabel}
-            className="hidden sm:inline-flex min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 rounded-xl border border-[#DED9CC] dark:border-[#243B35] bg-white/80 dark:bg-[#13221F] text-[#1A211F] dark:text-[#F2D58C] hover:bg-[#EFECE4] dark:hover:bg-[#1B332E] transition-colors cursor-pointer items-center justify-center shrink-0"
+            className="hidden sm:inline-flex min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 rounded-2xl border border-[#D4AF37]/40 bg-white/10 text-[#F5D77A] hover:bg-white/20 transition-colors cursor-pointer items-center justify-center shrink-0"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
@@ -367,7 +372,7 @@ export function Header({
             onClick={onToggleLang}
             aria-label={lang === 'ur' ? 'Switch to English' : 'اردو میں دیکھیں'}
             title={lang === 'ur' ? 'Switch to English' : 'اردو میں دیکھیں'}
-            className="hidden md:inline-flex min-h-[38px] sm:min-h-[42px] px-2.5 rounded-xl border border-[#DED9CC] dark:border-[#243B35] bg-white/80 dark:bg-[#13221F] text-[#0F3D34] dark:text-[#E5BC5E] hover:bg-[#E7F0ED] dark:hover:bg-[#1B332E] text-xs font-ui font-bold items-center gap-1 transition-colors cursor-pointer shrink-0"
+            className="hidden md:inline-flex min-h-[38px] sm:min-h-[42px] px-3 rounded-2xl border border-[#D4AF37]/40 bg-white/10 text-[#F5D77A] hover:bg-white/20 text-xs font-ui font-bold items-center gap-1.5 transition-colors cursor-pointer shrink-0"
           >
             <Globe className="w-3.5 h-3.5 shrink-0" />
             <span>{t.langSwitchLabel}</span>
@@ -380,7 +385,7 @@ export function Header({
               setNotifOpen(false);
             }}
             aria-label="Menu"
-            className="xl:hidden min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 text-[#1A211F] dark:text-[#F0ECE1] hover:bg-[#EFECE4] dark:hover:bg-[#1B332E] rounded-xl transition-colors cursor-pointer inline-flex items-center justify-center shrink-0"
+            className="xl:hidden min-w-[38px] min-h-[38px] sm:min-w-[42px] sm:min-h-[42px] p-2 text-[#F5D77A] border border-[#D4AF37]/40 bg-white/10 hover:bg-white/20 rounded-2xl transition-colors cursor-pointer inline-flex items-center justify-center shrink-0"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -389,7 +394,7 @@ export function Header({
 
       {/* Mobile / Tablet Navigation Drawer */}
       {mobileOpen && (
-        <div className="xl:hidden bg-white dark:bg-[#111E1B] border-b border-[#DED9CC] dark:border-[#243B35] px-3 sm:px-4 py-3 space-y-1">
+        <div className="xl:hidden bg-[#FFFDF8] dark:bg-[#111E1B] border-b-2 border-[#C9A227]/45 dark:border-[#243B35] px-3 sm:px-4 py-3 space-y-1 shadow-lg">
           <div className="flex flex-col gap-1">
             {navItems.map((item) => {
               const active =
@@ -403,10 +408,10 @@ export function Header({
                   key={item.id}
                   type="button"
                   onClick={() => handleNav(item.id)}
-                  className={`touch-btn text-start px-3.5 py-2 rounded-xl text-sm font-bold transition-colors cursor-pointer leading-[1.9] ${
+                  className={`touch-btn text-start px-3.5 py-2 rounded-2xl text-sm font-bold transition-colors cursor-pointer leading-[1.9] ${
                     active
-                      ? 'bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#F2D58C]'
-                      : 'text-[#525E59] dark:text-[#C5D1CC] hover:bg-[#F6F4EE] dark:hover:bg-[#182B26]'
+                      ? 'bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#F2D58C]'
+                      : 'text-[#52615B] dark:text-[#C5D1CC] hover:bg-[#F7F4EC] dark:hover:bg-[#182B26]'
                   }`}
                 >
                   {item.label}
@@ -416,10 +421,10 @@ export function Header({
             <button
               type="button"
               onClick={() => handleNav('tests')}
-              className={`touch-btn text-start px-3.5 py-2 rounded-xl text-sm font-bold transition-colors cursor-pointer leading-[1.9] ${
+              className={`touch-btn text-start px-3.5 py-2 rounded-2xl text-sm font-bold transition-colors cursor-pointer leading-[1.9] ${
                 currentView === 'tests'
-                  ? 'bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#F2D58C]'
-                  : 'text-[#525E59] dark:text-[#C5D1CC] hover:bg-[#F6F4EE] dark:hover:bg-[#182B26]'
+                  ? 'bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#F2D58C]'
+                  : 'text-[#52615B] dark:text-[#C5D1CC] hover:bg-[#F7F4EC] dark:hover:bg-[#182B26]'
               }`}
             >
               My Test
@@ -427,35 +432,35 @@ export function Header({
             <button
               type="button"
               onClick={() => handleNav('certificate')}
-              className="touch-btn text-start px-3.5 py-2 rounded-xl text-sm font-bold text-[#525E59] dark:text-[#C5D1CC] hover:bg-[#F6F4EE] dark:hover:bg-[#182B26] cursor-pointer leading-[1.9]"
+              className="touch-btn text-start px-3.5 py-2 rounded-2xl text-sm font-bold text-[#52615B] dark:text-[#C5D1CC] hover:bg-[#F7F4EC] dark:hover:bg-[#182B26] cursor-pointer leading-[1.9]"
             >
               {t.navCertificate}
             </button>
             <button
               type="button"
               onClick={() => handleNav('profile')}
-              className={`touch-btn text-start px-3.5 py-2 rounded-xl text-sm font-bold transition-colors cursor-pointer leading-[2.2] inline-flex items-center gap-2 ${
+              className={`touch-btn text-start px-3.5 py-2 rounded-2xl text-sm font-bold transition-colors cursor-pointer leading-[2.2] inline-flex items-center gap-2 ${
                 currentView === 'profile'
-                  ? 'bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#F2D58C]'
-                  : 'text-[#525E59] dark:text-[#C5D1CC] hover:bg-[#F6F4EE] dark:hover:bg-[#182B26]'
+                  ? 'bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#F2D58C]'
+                  : 'text-[#52615B] dark:text-[#C5D1CC] hover:bg-[#F7F4EC] dark:hover:bg-[#182B26]'
               }`}
             >
-              <Settings className="w-4 h-4 shrink-0" />
+              <Settings className="w-4 h-4 shrink-0 text-[#0B3D2E] dark:text-[#D4AF37]" />
               <span>Settings &amp; Profile</span>
             </button>
             <div className="flex items-center gap-2 pt-2 border-t border-[#EFECE4] dark:border-[#243B35] sm:hidden">
               <button
                 type="button"
                 onClick={onToggleTheme}
-                className="flex-1 touch-btn px-3 py-1.5 rounded-xl border border-[#DED9CC] dark:border-[#243B35] text-xs font-bold text-[#1A211F] dark:text-[#F2D58C] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="flex-1 touch-btn px-3 py-1.5 rounded-2xl border border-[#E2DAC6] dark:border-[#243B35] text-xs font-bold text-[#16221E] dark:text-[#F2D58C] inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                {theme === 'dark' ? <Sun className="w-3.5 h-3.5 text-[#C9A227]" /> : <Moon className="w-3.5 h-3.5 text-[#0B3D2E]" />}
                 <span>{theme === 'dark' ? t.lightModeLabel : t.darkModeLabel}</span>
               </button>
               <button
                 type="button"
                 onClick={onToggleLang}
-                className="flex-1 touch-btn px-3 py-1.5 rounded-xl border border-[#DED9CC] dark:border-[#243B35] text-xs font-ui font-bold text-[#0F3D34] dark:text-[#E5BC5E] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                className="flex-1 touch-btn px-3 py-1.5 rounded-2xl border border-[#E2DAC6] dark:border-[#243B35] text-xs font-ui font-bold text-[#0B3D2E] dark:text-[#E5BC5E] inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Globe className="w-3.5 h-3.5" />
                 <span>{t.langSwitchLabel}</span>
@@ -468,7 +473,7 @@ export function Header({
                   onOpenAuth('signup');
                   setMobileOpen(false);
                 }}
-                className="touch-btn text-start px-3.5 py-2 rounded-xl text-sm font-bold text-[#0F3D34] dark:text-[#E5BC5E] hover:bg-[#E7F0ED] dark:hover:bg-[#182B26] cursor-pointer leading-[2.2]"
+                className="touch-btn text-start px-3.5 py-2 rounded-2xl text-sm font-bold text-[#0B3D2E] dark:text-[#E5BC5E] hover:bg-[#E8F2EE] dark:hover:bg-[#182B26] cursor-pointer leading-[2.2]"
               >
                 {t.signUp}
               </button>

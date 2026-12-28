@@ -194,7 +194,7 @@ export function StagePageView({
           <span>تمام درجات پر واپس</span>
         </button>
 
-        <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#EFECE4] dark:bg-[#162622] rounded-xl">
+        <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#F2EDE1] dark:bg-[#162622] rounded-2xl border border-[#E2DAC6]/70 dark:border-[#243B35]">
           {CURRICULUM_STAGES.map((st, idx) => {
             const stLock = getStageLockInfo(
               st.id,
@@ -209,11 +209,11 @@ export function StagePageView({
                 key={st.id}
                 type="button"
                 onClick={() => onSelectStage(st.id)}
-                className={`touch-btn px-3.5 py-2 text-sm font-bold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
+                className={`touch-btn px-3.5 py-2 text-sm font-bold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
                   st.id === stage.id
-                    ? 'bg-white dark:bg-[#0F3D34] text-[#0F3D34] dark:text-white shadow-sm'
+                    ? 'bg-[#FFFDF8] dark:bg-[#0B3D2E] text-[#0B3D2E] dark:text-[#F5D77A] shadow-xs border border-[#C9A227]/40'
                     : stLock.unlocked
-                      ? 'text-[#525E59] dark:text-[#B5C4BE] hover:text-[#1A211F] dark:hover:text-white'
+                      ? 'text-[#52615B] dark:text-[#B5C4BE] hover:text-[#16221E] dark:hover:text-white'
                       : 'text-[#848C88] opacity-85'
                 }`}
               >
@@ -228,7 +228,7 @@ export function StagePageView({
       </div>
 
       {/* Stage Banner */}
-      <div className="relative rounded-2xl overflow-hidden border border-[#DED9CC] dark:border-[#243B35] bg-[#0F3D34] text-white">
+      <div className="relative rounded-3xl overflow-hidden border-2 border-[#C9A227]/45 dark:border-[#243B35] bg-[#0B3D2E] text-white shadow-lg">
         <img
           src={LIBRARY_IMG}
           alt={stage.title}
@@ -275,20 +275,20 @@ export function StagePageView({
 
       {/* Locked State */}
       {!lockInfo.unlocked ? (
-        <div className="bg-white dark:bg-[#14221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-8 sm:p-10 text-center space-y-5">
-          <div className="w-16 h-16 rounded-full bg-[#FAF0F0] text-[#9A3434] flex items-center justify-center mx-auto">
+        <div className="bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl p-8 sm:p-10 text-center space-y-5 shadow-sm">
+          <div className="w-16 h-16 rounded-2xl bg-[#FAF0F0] text-[#9A3434] flex items-center justify-center mx-auto">
             <Lock className="w-8 h-8" />
           </div>
-          <h2 className="font-editorial text-[26px] font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+          <h2 className="font-editorial text-[26px] font-bold text-[#16221E] dark:text-[#F0ECE1]">
             یہ درجہ ابھی بند ہے
           </h2>
           {lockInfo.teacherLocked ? (
-            <p className="text-[#525E59] dark:text-[#B5C4BE] max-w-xl mx-auto leading-[2.1]">
+            <p className="text-[#52615B] dark:text-[#B5C4BE] max-w-xl mx-auto leading-[2.1]">
               یہ درجہ فی الحال استاد کی جانب سے بند کیا گیا ہے۔ کھولنے کے لیے استاد سے رابطہ کریں۔
             </p>
           ) : (
             <>
-              <p className="text-[#525E59] dark:text-[#B5C4BE] max-w-xl mx-auto leading-[2.1] tabular-nums">
+              <p className="text-[#52615B] dark:text-[#B5C4BE] max-w-xl mx-auto leading-[2.1] tabular-nums">
                 {lockInfo.prevStageShortTitle} کے تمام{' '}
                 <strong>{lockInfo.requiredCount}</strong> اسباق مکمل کریں (
                 <strong dir="ltr">
@@ -300,7 +300,7 @@ export function StagePageView({
                 <button
                   type="button"
                   onClick={() => onSelectStage(lockInfo.prevStageId!)}
-                  className="touch-btn inline-flex items-center gap-2 px-6 py-3 bg-[#0F3D34] hover:bg-[#175246] text-white font-bold rounded-xl transition-colors cursor-pointer"
+                  className="touch-btn inline-flex items-center gap-2 px-6 py-3 bg-[#0B3D2E] hover:bg-[#14532D] text-white font-bold rounded-2xl transition-colors cursor-pointer"
                 >
                   <span>{lockInfo.prevStageShortTitle} کھولیں</span>
                   <ArrowLeft className="w-4 h-4 shrink-0" />
@@ -321,34 +321,34 @@ export function StagePageView({
                   setActiveLessonId(lesson.id);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="bg-white dark:bg-[#14221F] border border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34] rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all cursor-pointer group hover:shadow-sm"
+                className="bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] hover:border-[#C9A227] rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all cursor-pointer group shadow-[0_6px_18px_-12px_rgba(11,61,46,0.16)] hover:shadow-[0_12px_26px_-12px_rgba(201,162,39,0.28)]"
               >
                 <div className="space-y-1.5 flex-1">
-                  <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-[#525E59] dark:text-[#B5C4BE]">
-                    <span className="font-bold text-[#0F3D34] dark:text-[#E5BC5E] tabular-nums">
+                  <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-[#52615B] dark:text-[#B5C4BE]">
+                    <span className="font-bold text-[#0B3D2E] dark:text-[#E5BC5E] tabular-nums">
                       سبق {lesson.order}
                     </span>
                     {done && (
-                      <span className="inline-flex items-center gap-1 text-[#0F3D34] dark:text-[#A9DFCE] font-bold">
-                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span className="inline-flex items-center gap-1 text-[#0B3D2E] dark:text-[#A9DFCE] font-bold">
+                        <CheckCircle2 className="w-4 h-4 shrink-0 text-[#C9A227]" />
                         <span>مکمل</span>
                       </span>
                     )}
                   </div>
 
-                  <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#1A211F] dark:text-[#F0ECE1] group-hover:text-[#0F3D34] dark:group-hover:text-[#F2D58C] transition-colors">
+                  <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#16221E] dark:text-[#F0ECE1] group-hover:text-[#0B3D2E] dark:group-hover:text-[#F2D58C] transition-colors">
                     {lesson.title}
                   </h2>
-                  <p className="text-sm text-[#525E59] dark:text-[#B5C4BE] leading-[2]">
+                  <p className="text-sm text-[#52615B] dark:text-[#B5C4BE] leading-[2]">
                     {lesson.summary}
                   </p>
                 </div>
 
                 <button
                   type="button"
-                  className="touch-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0F3D34] group-hover:bg-[#175246] text-white text-sm font-bold rounded-xl transition-colors self-start md:self-center whitespace-nowrap shrink-0 cursor-pointer"
+                  className="touch-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0B3D2E] group-hover:bg-[#14532D] text-white text-sm font-bold rounded-2xl transition-colors self-start md:self-center whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
                 >
-                  <BookOpen className="w-4 h-4 shrink-0" />
+                  <BookOpen className="w-4 h-4 shrink-0 text-[#F5D77A]" />
                   <span>سبق پڑھیں</span>
                 </button>
               </div>
@@ -356,7 +356,7 @@ export function StagePageView({
           })}
 
           {/* End-of-Level Exam Button (All 5 Levels) */}
-          <div className="bg-gradient-to-l from-[#5B2333] via-[#6B2B3D] to-[#0F3D34] text-white rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md mt-6">
+          <div className="bg-gradient-to-l from-[#5B2333] via-[#6B2B3D] to-[#0B3D2E] text-white rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg border border-[#C9A227]/40 mt-6">
             <div className="space-y-1">
               <h2 className="font-editorial text-2xl font-bold text-white">
                 {stage.title.split(':')[0]} کا امتحان
@@ -371,7 +371,7 @@ export function StagePageView({
                 setExamOpen(true);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="touch-btn inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#E5BC5E] hover:bg-[#d8ad4d] text-[#0B2822] text-sm sm:text-base font-bold rounded-xl cursor-pointer shrink-0 shadow-sm"
+              className="touch-btn inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#E5BC5E] hover:bg-[#D4AF37] text-[#093326] text-sm sm:text-base font-bold rounded-2xl cursor-pointer shrink-0 shadow-sm"
             >
               <ClipboardCheck className="w-5 h-5 shrink-0" />
               <span>امتحان شروع کریں</span>

@@ -253,46 +253,61 @@ export function AuthView({
             'radial-gradient(ellipse 120% 90% at 50% 14%, rgba(255,228,150,0.28) 0%, rgba(255,204,102,0.14) 42%, rgba(212,173,90,0.06) 72%, rgba(0,0,0,0) 100%), linear-gradient(180deg, rgba(255,220,130,0.16) 0%, rgba(255,205,110,0.08) 55%, rgba(255,195,90,0.03) 100%)',
         }}
       />
-      {/* Top Bar Controls */}
-      <div className="relative z-20 w-full max-w-5xl mx-auto px-4 pt-2.5 flex items-center justify-between gap-3">
-        {!hideBack ? (
+      {/* Top Header Band — Deep Green & Gold */}
+      <header className="relative z-20 w-full bg-gradient-to-r from-[#093326] via-[#0B3D2E] to-[#14532D] border-b-2 border-[#C9A227]/75 shadow-[0_6px_22px_-10px_rgba(0,0,0,0.45)]">
+        <div className="max-w-5xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 min-w-0">
+            {!hideBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-medium text-[#F5D77A] border border-[#D4AF37]/45 bg-white/10 hover:bg-white/20 transition-colors cursor-pointer shrink-0"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back</span>
+              </button>
+            )}
+            <div className="inline-flex items-center gap-2 sm:gap-2.5 min-w-0">
+              <img
+                src="/assets/app-logo.png"
+                alt="Maktab-e-Sarf"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl object-contain ring-1 ring-[#D4AF37]/55 bg-[#FFFDF8]/10 p-0.5 shrink-0"
+              />
+              <div dir="rtl" className="flex flex-col items-start min-w-0 overflow-visible">
+                <span className="font-editorial text-[16px] sm:text-[19px] font-bold text-[#F5D77A] leading-[1.55] py-0 whitespace-nowrap overflow-visible drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
+                  مکتبِ صرف
+                </span>
+                <span className="font-editorial text-[9.5px] sm:text-[11px] font-medium text-[#D7EAE2] leading-[1.45] py-0 whitespace-nowrap overflow-visible">
+                  علمِ صرف آسان اردو میں
+                </span>
+              </div>
+            </div>
+          </div>
+
           <button
             type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-[#E8E2D2] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            onClick={() => setLampOn((v) => !v)}
+            aria-pressed={lampOn}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl text-xs font-medium border transition-colors cursor-pointer shrink-0 ${
+              lampOn
+                ? 'bg-[#D4AF37]/25 border-[#D4AF37]/65 text-[#F7DC88] hover:bg-[#D4AF37]/35'
+                : 'bg-white/10 border-white/25 text-white/80 hover:bg-white/15'
+            }`}
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back</span>
+            {lampOn ? (
+              <>
+                <Lightbulb className="w-3.5 h-3.5" />
+                <span>Lamp On</span>
+              </>
+            ) : (
+              <>
+                <LightbulbOff className="w-3.5 h-3.5" />
+                <span>Lamp Off</span>
+              </>
+            )}
           </button>
-        ) : (
-          <span className="text-sm font-semibold tracking-wide text-[#E8C872]">
-            Maktab-e-Sarf
-          </span>
-        )}
-
-        <button
-          type="button"
-          onClick={() => setLampOn((v) => !v)}
-          aria-pressed={lampOn}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-            lampOn
-              ? 'bg-[#D4AD5A]/20 border-[#D4AD5A]/55 text-[#F6DF9C] hover:bg-[#D4AD5A]/30'
-              : 'bg-white/5 border-white/20 text-white/75 hover:bg-white/10'
-          }`}
-        >
-          {lampOn ? (
-            <>
-              <Lightbulb className="w-3.5 h-3.5" />
-              <span>Lamp On</span>
-            </>
-          ) : (
-            <>
-              <LightbulbOff className="w-3.5 h-3.5" />
-              <span>Lamp Off</span>
-            </>
-          )}
-        </button>
-      </div>
+        </div>
+      </header>
 
       {/* Compact 3D Hanging Illuminated Lamp Directly Above the Login Card */}
       <div className="relative z-10 w-full flex flex-col items-center justify-start px-3 sm:px-6 pb-3">
@@ -316,16 +331,16 @@ export function AuthView({
 
         {/* Compact Login / Sign Up Card bathed in warm lamp glow */}
         <div
-          className={`relative z-20 w-full max-w-[430px] -mt-4 rounded-2xl border p-4 sm:p-5 transition-all duration-700 ${
+          className={`relative z-20 w-full max-w-[430px] -mt-4 rounded-3xl border-2 p-5 sm:p-6 transition-all duration-700 ${
             lampOn
-              ? 'bg-[#FCFBF7] border-[#E4CE95]/80 shadow-[0_20px_58px_-14px_rgba(235,190,90,0.32),0_10px_28px_rgba(0,0,0,0.45)]'
-              : 'bg-[#12201C] border-white/12 text-[#DDE3E0] shadow-[0_18px_46px_rgba(0,0,0,0.65)]'
+              ? 'bg-[#FFFDF8] border-[#D4AF37]/70 shadow-[0_22px_60px_-14px_rgba(235,190,90,0.34),0_12px_30px_rgba(0,0,0,0.42)]'
+              : 'bg-[#12201C] border-white/15 text-[#DDE3E0] shadow-[0_18px_46px_rgba(0,0,0,0.65)]'
           }`}
         >
           {/* Tabs */}
           <div
-            className={`grid grid-cols-3 gap-1 p-1 rounded-xl mb-3 ${
-              lampOn ? 'bg-[#EFECE4]' : 'bg-[#0A1411]'
+            className={`grid grid-cols-3 gap-1 p-1 rounded-2xl mb-3 ${
+              lampOn ? 'bg-[#F2EDE1]' : 'bg-[#0A1411]'
             }`}
           >
             {(
@@ -339,13 +354,13 @@ export function AuthView({
                 key={k}
                 type="button"
                 onClick={() => switchTab(k)}
-                className={`py-1.5 px-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                className={`py-1.5 px-2 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap cursor-pointer ${
                   tab === k
                     ? lampOn
-                      ? 'bg-white text-[#0F3D34] shadow-xs'
+                      ? 'bg-[#FFFDF8] text-[#0B3D2E] shadow-xs'
                       : 'bg-[#1F3A33] text-[#F2D58C]'
                     : lampOn
-                      ? 'text-[#525E59] hover:text-[#1A211F]'
+                      ? 'text-[#52615B] hover:text-[#16221E]'
                       : 'text-[#8FA09A] hover:text-white'
                 }`}
               >
@@ -412,10 +427,10 @@ export function AuthView({
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
                     placeholder="student@example.com"
-                    className={`w-full h-9 sm:h-10 pl-9 pr-3 text-xs sm:text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                    className={`w-full h-9 sm:h-10 pl-9 pr-3 text-xs sm:text-sm font-ui rounded-2xl border focus:outline-none transition-colors ${
                       lampOn
-                        ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
-                        : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
+                        ? 'bg-[#F7F4EC] border-[#E2DAC6] focus:bg-white focus:border-[#0B3D2E] text-[#16221E]'
+                        : 'bg-[#0A1411] border-white/15 focus:border-[#D4AF37] text-white placeholder:text-white/35'
                     }`}
                   />
                 </div>
@@ -434,7 +449,7 @@ export function AuthView({
                     type="button"
                     onClick={() => switchTab('reset')}
                     className={`text-[11px] font-semibold hover:underline cursor-pointer ${
-                      lampOn ? 'text-[#0F3D34]' : 'text-[#E8C872]'
+                      lampOn ? 'text-[#0B3D2E]' : 'text-[#E8C872]'
                     }`}
                   >
                     Forgot password?
@@ -448,10 +463,10 @@ export function AuthView({
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="Enter password"
-                    className={`w-full h-9 sm:h-10 pl-9 pr-10 text-xs sm:text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                    className={`w-full h-9 sm:h-10 pl-9 pr-10 text-xs sm:text-sm font-ui rounded-2xl border focus:outline-none transition-colors ${
                       lampOn
-                        ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
-                        : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
+                        ? 'bg-[#F7F4EC] border-[#E2DAC6] focus:bg-white focus:border-[#0B3D2E] text-[#16221E]'
+                        : 'bg-[#0A1411] border-white/15 focus:border-[#D4AF37] text-white placeholder:text-white/35'
                     }`}
                   />
                   <button
@@ -468,7 +483,7 @@ export function AuthView({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-10 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer"
+                className="w-full h-10 bg-[#0B3D2E] hover:bg-[#14532D] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-2xl transition-colors cursor-pointer shadow-xs"
               >
                 {loading ? 'Signing in...' : 'Sign In'}
               </button>
@@ -625,7 +640,7 @@ export function AuthView({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-10 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors cursor-pointer"
+                className="w-full h-10 bg-[#0B3D2E] hover:bg-[#14532D] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-2xl transition-colors cursor-pointer shadow-xs"
               >
                 {loading ? 'Creating account...' : 'Create Account'}
               </button>
@@ -651,10 +666,10 @@ export function AuthView({
                     value={resetEmail}
                     onChange={(e) => setResetEmail(e.target.value)}
                     placeholder="student@example.com"
-                    className={`w-full h-11 pl-10 pr-4 text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                    className={`w-full h-11 pl-10 pr-4 text-sm font-ui rounded-2xl border focus:outline-none transition-colors ${
                       lampOn
-                        ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
-                        : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
+                        ? 'bg-[#F7F4EC] border-[#E2DAC6] focus:bg-white focus:border-[#0B3D2E] text-[#16221E]'
+                        : 'bg-[#0A1411] border-white/15 focus:border-[#D4AF37] text-white placeholder:text-white/35'
                     }`}
                   />
                 </div>
@@ -663,7 +678,7 @@ export function AuthView({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-11 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer"
+                className="w-full h-11 bg-[#0B3D2E] hover:bg-[#14532D] disabled:opacity-60 text-white text-sm font-semibold rounded-2xl transition-colors cursor-pointer shadow-xs"
               >
                 {loading ? 'Sending link...' : 'Send Reset Link'}
               </button>
@@ -682,13 +697,13 @@ export function AuthView({
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={loading}
-                className={`w-full h-10 px-4 border text-xs sm:text-sm font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer ${
+                className={`w-full h-10 px-4 border text-xs sm:text-sm font-semibold rounded-2xl transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                   lampOn
-                    ? 'border-[#DED9CC] bg-white hover:bg-[#F6F4EE] text-[#1A211F]'
+                    ? 'border-[#E2DAC6] bg-white hover:bg-[#F7F4EC] text-[#16221E]'
                     : 'border-white/15 bg-white/5 hover:bg-white/10 text-white'
                 }`}
               >
-                <span className="font-bold text-[#0F3D34] bg-[#E7F0ED] w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px]">
+                <span className="font-bold text-[#0B3D2E] bg-[#E8F2EE] w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px]">
                   G
                 </span>
                 <span>Continue with Google</span>

@@ -212,23 +212,23 @@ export function LevelLessonView({
       </div>
 
       {/* Lesson Header Card */}
-      <div className="bg-white dark:bg-[#14221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-5 sm:p-7 space-y-3 shadow-xs">
+      <div className="bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl p-5 sm:p-7 space-y-3 shadow-[0_10px_28px_-16px_rgba(11,61,46,0.16)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs font-bold text-[#0F3D34] dark:text-[#E5BC5E]">
+          <span className="text-xs font-bold text-[#0B3D2E] dark:text-[#E5BC5E]">
             درجہ {lesson.levelNumber} · سبق {lesson.order}
           </span>
           {isCompleted && (
-            <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#0F3D34] dark:text-[#A9DFCE]">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#0B3D2E] dark:text-[#A9DFCE]">
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#C9A227]" />
               <span>مکمل</span>
             </span>
           )}
         </div>
 
-        <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+        <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[#16221E] dark:text-[#F0ECE1]">
           {lesson.title}
         </h1>
-        <p className="text-sm text-[#525E59] dark:text-[#B5C4BE] leading-[2]">
+        <p className="text-sm text-[#52615B] dark:text-[#B5C4BE] leading-[2]">
           {lesson.summary}
         </p>
 
@@ -239,7 +239,7 @@ export function LevelLessonView({
           <button
             type="button"
             onClick={() => speakUrdu(`${lesson.title}. ${lesson.explanation}`)}
-            className="touch-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE] text-xs font-bold cursor-pointer shrink-0"
+            className="touch-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#A9DFCE] border border-[#0B3D2E]/15 text-xs font-bold cursor-pointer shrink-0"
           >
             <Volume2 className="w-4 h-4 shrink-0" />
             <span>سنیں</span>
@@ -253,7 +253,7 @@ export function LevelLessonView({
           {lesson.blocks.map((block, bIdx) => (
             <div
               key={bIdx}
-              className="bg-white dark:bg-[#14221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-5 sm:p-6 space-y-3 shadow-xs"
+              className="bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl p-5 sm:p-6 space-y-3 shadow-[0_8px_22px_-14px_rgba(11,61,46,0.14)]"
             >
               <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0F3D34] dark:text-[#F2D58C]">
                 {block.heading}
@@ -542,12 +542,12 @@ export function LevelLessonView({
       )}
 
       {/* Action Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#DED9CC] dark:border-[#243B35]">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E2DAC6] dark:border-[#243B35]">
         <button
           type="button"
           disabled={!hasPrev}
           onClick={onPrev}
-          className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-white dark:bg-[#14221F] border border-[#DED9CC] dark:border-[#243B35] rounded-xl text-sm font-bold text-[#1A211F] dark:text-[#F0ECE1] disabled:opacity-40 cursor-pointer"
+          className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-2xl text-sm font-bold text-[#16221E] dark:text-[#F0ECE1] disabled:opacity-40 cursor-pointer"
         >
           <ArrowRight className="w-4 h-4 shrink-0" />
           <span>پچھلا سبق</span>
@@ -558,9 +558,9 @@ export function LevelLessonView({
             <button
               type="button"
               onClick={onComplete}
-              className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#0F3D34] hover:bg-[#175246] text-white text-sm font-bold rounded-xl cursor-pointer"
+              className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#0B3D2E] hover:bg-[#14532D] text-white text-sm font-bold rounded-2xl cursor-pointer shadow-xs"
             >
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#F5D77A]" />
               <span>سبق مکمل کریں</span>
             </button>
           )}
@@ -572,7 +572,7 @@ export function LevelLessonView({
                 if (!isCompleted) onComplete();
                 onNext();
               }}
-              className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#1E3A5F] hover:bg-[#274A78] text-white text-sm font-bold rounded-xl cursor-pointer"
+              className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#1E3A5F] hover:bg-[#274A78] text-white text-sm font-bold rounded-2xl cursor-pointer shadow-xs"
             >
               <span>اگلا سبق</span>
               <ArrowLeft className="w-4 h-4 shrink-0" />
@@ -584,9 +584,9 @@ export function LevelLessonView({
                 if (!isCompleted) onComplete();
                 onOpenExam();
               }}
-              className="touch-btn inline-flex items-center gap-2 px-6 py-2.5 bg-[#5B2333] hover:bg-[#712D41] text-white text-sm font-bold rounded-xl cursor-pointer"
+              className="touch-btn inline-flex items-center gap-2 px-6 py-2.5 bg-[#5B2333] hover:bg-[#712D41] text-white text-sm font-bold rounded-2xl cursor-pointer shadow-xs"
             >
-              <ClipboardCheck className="w-4 h-4 shrink-0" />
+              <ClipboardCheck className="w-4 h-4 shrink-0 text-[#F5D77A]" />
               <span>درجہ {lesson.levelNumber} کا امتحان دیں</span>
             </button>
           )}

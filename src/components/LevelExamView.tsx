@@ -427,9 +427,9 @@ export function LevelExamView({
       </div>
 
       {/* Exam Header */}
-      <div className="bg-gradient-to-l from-[#5B2333] via-[#6B2B3D] to-[#0F3D34] text-white rounded-2xl p-6 sm:p-8 space-y-2 shadow-md">
+      <div className="bg-gradient-to-l from-[#5B2333] via-[#6B2B3D] to-[#0B3D2E] text-white rounded-3xl p-6 sm:p-8 space-y-2 shadow-lg border border-[#C9A227]/45">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-white/90">
-          <span className="inline-flex items-center gap-1.5 font-bold">
+          <span className="inline-flex items-center gap-1.5 font-bold text-[#F5D77A]">
             <ClipboardCheck className="w-4 h-4 shrink-0" />
             <span>درجہ {exam.levelNumber}</span>
           </span>
@@ -539,7 +539,7 @@ export function LevelExamView({
         {exam.questions.map((q, idx) => (
           <div
             key={q.id}
-            className="bg-white dark:bg-[#14221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-5 sm:p-6 space-y-4 shadow-xs"
+            className="bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl p-5 sm:p-6 space-y-4 shadow-[0_8px_22px_-14px_rgba(11,61,46,0.14)]"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE4] dark:border-[#203530] pb-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -715,9 +715,9 @@ export function LevelExamView({
             type="button"
             disabled={submitting}
             onClick={() => void handleSubmit()}
-            className="touch-btn inline-flex items-center gap-2 px-8 py-3.5 bg-[#5B2333] hover:bg-[#712D41] disabled:opacity-60 text-white text-base font-bold rounded-xl cursor-pointer shadow-md"
+            className="touch-btn inline-flex items-center gap-2 px-8 py-3.5 bg-[#0B3D2E] hover:bg-[#14532D] disabled:opacity-60 text-white text-base font-bold rounded-2xl cursor-pointer shadow-md border border-[#C9A227]/45"
           >
-            <ClipboardCheck className="w-5 h-5 shrink-0" />
+            <ClipboardCheck className="w-5 h-5 shrink-0 text-[#F5D77A]" />
             <span>{submitting ? 'امتحان اور آواز اپلوڈ ہو رہی ہے...' : 'امتحان جمع کروائیں'}</span>
           </button>
         </div>

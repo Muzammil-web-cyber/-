@@ -96,18 +96,18 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
   if (!user) {
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
-        <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-10 text-center space-y-5">
-          <Award className="w-10 h-10 text-[#0F3D34] dark:text-[#E5BC5E] mx-auto" strokeWidth={1.5} />
-          <h1 className="font-editorial text-3xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+        <div className="bg-[#FFFDF8] dark:bg-[#13221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl p-10 text-center space-y-5 shadow-sm">
+          <Award className="w-10 h-10 text-[#0B3D2E] dark:text-[#E5BC5E] mx-auto" strokeWidth={1.5} />
+          <h1 className="font-editorial text-3xl font-bold text-[#16221E] dark:text-[#F0ECE1]">
             My Test
           </h1>
-          <p className="text-sm sm:text-base text-[#525E59] dark:text-[#C5D1CC] max-w-md mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base text-[#52615B] dark:text-[#C5D1CC] max-w-md mx-auto leading-relaxed">
             اپنے درجے کے ٹیسٹ دیکھنے، جوابات اور کاپی کی تصاویر جمع کروانے اور نتائج جاننے کے لیے سائن ان کریں۔
           </p>
           <button
             type="button"
             onClick={onSignIn}
-            className="px-6 py-3 bg-[#0F3D34] text-white text-sm font-bold rounded-xl hover:bg-[#175246] transition-colors cursor-pointer"
+            className="px-6 py-3 bg-[#0B3D2E] text-white text-sm font-bold rounded-2xl hover:bg-[#14532D] transition-colors cursor-pointer"
           >
             سائن ان کریں
           </button>
@@ -291,7 +291,7 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
           const maxMarks = sub?.totalMarks || activeTest.totalMarks || 100;
 
           return (
-            <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-4 sm:p-7 space-y-6 shadow-sm">
+            <div className="bg-[#FFFDF8] dark:bg-[#13221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl p-4 sm:p-7 space-y-6 shadow-sm">
               {/* Test Top Bar */}
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#EFECE4] dark:border-[#243B35] pb-4">
                 <div className="space-y-1.5">
@@ -400,14 +400,14 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
                   {activeTest.questions.map((q, qIdx) => (
                     <div
                       key={q.id}
-                      className="p-4 sm:p-5 bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl space-y-3"
+                      className="p-4 sm:p-5 bg-[#FAF7F0] dark:bg-[#0E1A18] border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl space-y-3"
                     >
                       <div className="space-y-2">
-                        <span className="inline-flex px-2.5 py-0.5 rounded-md bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE] text-xs font-bold">
+                        <span className="inline-flex px-2.5 py-0.5 rounded-lg bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#A9DFCE] text-xs font-bold">
                           سوال {qIdx + 1}
                         </span>
                         {q.questionText && (
-                          <p className="text-sm sm:text-base font-bold text-[#1A211F] dark:text-[#F0ECE1] leading-[2] whitespace-pre-wrap">
+                          <p className="text-sm sm:text-base font-bold text-[#16221E] dark:text-[#F0ECE1] leading-[2] whitespace-pre-wrap">
                             {q.questionText}
                           </p>
                         )}
@@ -429,7 +429,7 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
                       </div>
 
                       <div className="space-y-1.5 pt-2 border-t border-[#DED9CC]/70 dark:border-[#243B35]">
-                        <label className="text-xs font-bold text-[#525E59] dark:text-[#C5D1CC]">
+                        <label className="text-xs font-bold text-[#52615B] dark:text-[#C5D1CC]">
                           آپ کا جواب:
                         </label>
                         <textarea
@@ -448,7 +448,7 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
                               ? 'کوئی تحریری جواب درج نہیں کیا گیا۔'
                               : 'اپنا جواب یہاں اردو یا عربی میں لکھیں...'
                           }
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] text-sm text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34] leading-[2] disabled:opacity-75"
+                          className="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFFDF8] dark:bg-[#13221F] border border-[#E2DAC6] dark:border-[#243B35] text-sm text-[#16221E] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0B3D2E] leading-[2] disabled:opacity-75"
                         />
                       </div>
                     </div>
@@ -457,8 +457,8 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
               )}
 
               {/* Overall Answer Box */}
-              <div className="p-4 sm:p-5 bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl space-y-2">
-                <label className="text-xs sm:text-sm font-bold text-[#0F3D34] dark:text-[#F2D58C]">
+              <div className="p-4 sm:p-5 bg-[#FAF7F0] dark:bg-[#0E1A18] border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl space-y-2">
+                <label className="text-xs sm:text-sm font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
                   مجموعی تحریری جواب / اضافی نوٹ (اختیاری)
                 </label>
                 <textarea
@@ -472,12 +472,12 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
                       ? 'کوئی اضافی تحریری نوٹ نہیں۔'
                       : 'اگر آپ تمام سوالات کا جواب اکٹھا لکھنا چاہیں یا استاد کے لیے کوئی نوٹ لکھنا چاہیں تو یہاں تحریر کریں...'
                   }
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] text-sm text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34] leading-[2] disabled:opacity-75"
+                  className="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFFDF8] dark:bg-[#13221F] border border-[#E2DAC6] dark:border-[#243B35] text-sm text-[#16221E] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0B3D2E] leading-[2] disabled:opacity-75"
                 />
               </div>
 
               {/* Copy / Notebook Photos Upload */}
-              <div className="p-4 sm:p-5 bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl space-y-3">
+              <div className="p-4 sm:p-5 bg-[#FAF7F0] dark:bg-[#0E1A18] border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <p className="text-xs sm:text-sm font-bold text-[#0F3D34] dark:text-[#F2D58C] flex items-center gap-1.5">
