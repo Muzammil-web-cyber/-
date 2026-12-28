@@ -1,8 +1,11 @@
 import crypto from 'crypto';
 import fs from 'fs';
+import { createRequire } from 'node:module';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import webpush from 'web-push';
+
+const require = createRequire(import.meta.url);
+const webpush = require('web-push');
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FIRESTORE_SCOPE = 'https://www.googleapis.com/auth/datastore';
