@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { isBrowserOnline } from '../hooks/usePWA';
 import { auth, googleProvider } from '../lib/firebase';
+import { Logo } from './Logo';
 const LampScene3D = lazy(() =>
   import('./LampScene3D').then((m) => ({ default: m.LampScene3D }))
 );
@@ -268,10 +269,9 @@ export function AuthView({
               </button>
             )}
             <div className="inline-flex items-center gap-2 sm:gap-2.5 min-w-0">
-              <img
-                src="/assets/app-logo.png"
-                alt="Maktab-e-Sarf"
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl object-contain ring-1 ring-[#D4AF37]/55 bg-[#FFFDF8]/10 p-0.5 shrink-0"
+              <Logo
+                size={36}
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl ring-1 ring-[#D4AF37]/55 shadow-sm shrink-0"
               />
               <div dir="rtl" className="flex flex-col items-start min-w-0 overflow-visible">
                 <span className="font-editorial text-[16px] sm:text-[19px] font-bold text-[#F5D77A] leading-[1.55] py-0 whitespace-nowrap overflow-visible drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">

@@ -22,7 +22,7 @@ export function PWAInstallBanner() {
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 text-xs sm:text-sm text-[#0F3D34] leading-[2.2] flex-1 min-w-0">
             <img
-              src="/pwa-192x192.png"
+              src="/icons/icon-192.png"
               alt="مکتبِ صرف"
               className="w-8 h-8 rounded-lg border border-[#0F3D34]/20 shrink-0"
             />

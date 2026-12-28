@@ -522,7 +522,7 @@ export function HomeView({
 
             <div className="flex flex-col items-center gap-2 pt-1">
               <img
-                src="/pwa-192x192.png"
+                src="/icons/icon-192.png"
                 alt="Maktab-e-Sarf"
                 className="w-14 h-14 rounded-2xl border border-[#C9A227]/60 shadow-md"
               />

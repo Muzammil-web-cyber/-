@@ -85,6 +85,7 @@ import {
 } from './components/PWABanners';
 import { PushNotificationPrompt } from './components/PushNotificationPrompt';
 import { InlineWhatsAppLink } from './components/WhatsAppButton';
+import { Logo } from './components/Logo';
 import {
   ALL_CHAPTERS,
   CURRICULUM_STAGES,
@@ -579,6 +580,10 @@ function MainApp() {
         <div className="h-2" aria-hidden="true" />
 
         <div className="space-y-4 max-w-xs w-full">
+          <Logo
+            size={64}
+            className="w-16 h-16 mx-auto rounded-2xl ring-1 ring-[#D4AF5A]/60 shadow-lg"
+          />
           <div className="space-y-1.5">
             <h1 className="font-ui text-2xl sm:text-4xl font-bold tracking-tight text-white py-0 leading-tight">
               Maktab-e-Sarf

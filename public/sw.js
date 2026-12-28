@@ -1,6 +1,6 @@
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDKWorker.js');
 /* Maktab-e-Sarf Service Worker — Offline Reading + OneSignal Web Push */
-const CACHE_VERSION = 'maktab-sarf-v25';
+const CACHE_VERSION = 'maktab-sarf-v26';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const FONT_CACHE = `${CACHE_VERSION}-fonts`;
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
@@ -10,9 +10,11 @@ const PRECACHE_URLS = [
   '/index.html',
   '/manifest.webmanifest',
   '/sarfi-qawanin.pdf',
-  '/assets/app-logo.png',
-  '/pwa-192x192.png',
-  '/pwa-512x512.png',
+  '/favicon.svg',
+  '/icons/icon-192.svg',
+  '/icons/icon-512.svg',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
   '/apple-touch-icon.png',
   '/icon.svg',
 ];

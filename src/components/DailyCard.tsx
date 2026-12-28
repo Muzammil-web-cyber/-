@@ -66,7 +66,7 @@ export function DailyCard({ lang, t }: DailyCardProps) {
           : 'آج کا صیغہ — Maktab-e-Sarf',
         {
           body: `${dailyItem.arabic} — ${dailyItem.title}`,
-          icon: '/pwa-192x192.png',
+          icon: '/icons/icon-192.png',
         },
       );
     } catch {

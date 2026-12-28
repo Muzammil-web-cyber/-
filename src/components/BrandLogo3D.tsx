@@ -1,3 +1,5 @@
+import { Logo } from './Logo';
+
 interface BrandLogo3DProps {
   compact?: boolean;
   label?: string;
@@ -13,12 +15,11 @@ export function BrandLogo3D({
 }: BrandLogo3DProps) {
   return (
     <span className="inline-flex items-center gap-2 sm:gap-2.5 select-none min-w-0">
-      <img
-        src="/assets/app-logo.png"
-        alt="Maktab-e-Sarf"
-        className={`shrink-0 rounded-2xl object-contain transition-transform ${
+      <Logo
+        size={compact ? 36 : 44}
+        className={`rounded-2xl transition-transform ${
           onDarkBand
-            ? 'ring-1 ring-[#D4AF37]/55 bg-[#FFFDF8]/10 p-0.5 shadow-sm'
+            ? 'ring-1 ring-[#D4AF37]/55 shadow-sm'
             : 'drop-shadow-sm'
         } ${
           compact ? 'w-8 h-8 sm:w-9 sm:h-9' : 'w-9 h-9 sm:w-11 sm:h-11'
