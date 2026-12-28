@@ -348,6 +348,28 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "submissionId", "studentId", "studentName", "stageId", "levelNumber", "questionId", "questionKind", "questionPrompt", "maxMarks", "teacherScore", "graded", "reviewedBy", "storageType", "storagePath", "downloadUrl", "audioDataUrl", "mimeType", "durationSec", "sizeBytes", "dateKey", "createdAt", "updatedAt"]
+    },
+    "PushSubscription": {
+      "title": "PushSubscription",
+      "description": "Web Push browser subscription stored strictly per student (student own only, zero PII).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "endpoint": { "type": "string", "minLength": 10, "maxLength": 2048 },
+        "keys": {
+          "type": "object",
+          "properties": {
+            "p256dh": { "type": "string", "minLength": 10, "maxLength": 512 },
+            "auth": { "type": "string", "minLength": 8, "maxLength": 256 }
+          },
+          "required": ["p256dh", "auth"]
+        },
+        "expirationTime": { "type": "integer" },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "endpoint", "keys", "expirationTime", "enabled", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -422,6 +444,10 @@
     "/levelExamRecordings/{recordingId}": {
       "schema": { "$ref": "#/entities/LevelExamRecording" },
       "description": "Level exam gardan voice recordings isolated strictly to owning student and verified teachers."
+    },
+    "/pushSubscriptions/{userId}": {
+      "schema": { "$ref": "#/entities/PushSubscription" },
+      "description": "Web Push subscriptions isolated strictly to the owning student (student own only; no list access)."
     }
   }
 }

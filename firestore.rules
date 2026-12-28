@@ -1148,5 +1148,53 @@ service cloud.firestore {
         ]);
       allow delete: if isBootstrappedAdmin() && isValidId(recordingId);
     }
+
+    // ------------------------------------------------------------------
+    // 19. pushSubscriptions/{userId} — Student-Own-Only Web Push Endpoints
+    // ------------------------------------------------------------------
+    function isValidPushSubscription(data, userId) {
+      return data.keys().hasAll([
+        'userId', 'endpoint', 'keys', 'expirationTime', 'enabled', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId', 'endpoint', 'keys', 'expirationTime', 'enabled', 'createdAt', 'updatedAt'
+      ]) &&
+      data.userId == userId &&
+      isValidId(data.userId) &&
+      isSafeString(data.endpoint, 10, 2048) &&
+      data.endpoint.matches('^https:\\/\\/.+$') &&
+      data.keys is map &&
+      data.keys.keys().hasAll(['p256dh', 'auth']) &&
+      data.keys.keys().hasOnly(['p256dh', 'auth']) &&
+      isSafeString(data.keys.p256dh, 10, 512) &&
+      isSafeString(data.keys.auth, 8, 256) &&
+      isValidIntRange(data.expirationTime, 0, 9999999999999) &&
+      data.enabled is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /pushSubscriptions/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidPushSubscription(incoming(), userId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidPushSubscription(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'endpoint', 'keys', 'expirationTime', 'enabled', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isSignedIn() && isOwner(userId);
+    }
   }
 }

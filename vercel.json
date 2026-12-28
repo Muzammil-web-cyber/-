@@ -6,8 +6,17 @@
   "functions": {
     "api/gemini/**/*.js": {
       "maxDuration": 60
+    },
+    "api/push/**/*.js": {
+      "maxDuration": 60
     }
   },
+  "crons": [
+    {
+      "path": "/api/push/cron",
+      "schedule": "0 3 * * *"
+    }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   Award,
+  Bell,
   BookOpen,
   Camera,
   CheckCircle2,
@@ -43,6 +44,7 @@ import {
   updateStudentLevelAccess,
 } from '../lib/firestoreService';
 import { auth } from '../lib/firebase';
+import { sendTeacherPushBroadcast } from '../lib/webPush';
 import { getWeeklyCutoffDateKey, getWeekStartDateKey } from '../lib/dailyQuestions';
 import { getRankForLights } from '../lib/ranks';
 import { isStudentLevelUnlockedForControlPanel } from '../lib/stageUnlock';
@@ -133,6 +135,74 @@ export function TeacherDashboardView({
   const [bookUploading, setBookUploading] = useState(false);
   const [bookProgress, setBookProgress] = useState('');
   const [bookStatus, setBookStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  // Teacher Web Push Broadcast
+  const [pushModalOpen, setPushModalOpen] = useState(false);
+  const [pushTitle, setPushTitle] = useState('آج کے نئے سوال آ گئے ہیں');
+  const [pushBody, setPushBody] = useState('آج کا صرفی قاعدہ دیکھیں');
+  const [pushSending, setPushSending] = useState(false);
+  const [pushStatus, setPushStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  const openPushBroadcastModal = () => {
+    setPushStatus(null);
+    setPushModalOpen(true);
+  };
+
+  const handleSendAllStudentsPush = async () => {
+    if (!isTeacher || pushSending) return;
+    setPushSending(true);
+    setPushStatus(null);
+    try {
+      const idToken = await auth.currentUser?.getIdToken();
+      if (!idToken) {
+        setPushStatus({
+          type: 'err',
+          text: 'نوٹیفکیشن بھیجنے کے لیے استاد اکاؤنٹ سے سائن ان ضروری ہے۔',
+        });
+        return;
+      }
+
+      const res = await sendTeacherPushBroadcast({
+        idToken,
+        title: pushTitle.trim() || 'آج کے نئے سوال آ گئے ہیں',
+        body: pushBody.trim() || 'آج کا صرفی قاعدہ دیکھیں',
+        url: '/',
+      });
+
+      if (!res.ok) {
+        setPushStatus({
+          type: 'err',
+          text:
+            res.data?.error ||
+            'نوٹیفکیشن بھیجنے میں مسئلہ پیش آیا۔ براہ کرم سرور کی ترتیبات چیک کریں۔',
+        });
+        return;
+      }
+
+      const total = res.data?.total ?? 0;
+      const sent = res.data?.sent ?? 0;
+      if (total === 0) {
+        setPushStatus({
+          type: 'ok',
+          text:
+            res.data?.message ||
+            'اس وقت کسی طالب علم نے نوٹیفکیشن فعال نہیں کیا ہوا۔',
+        });
+      } else {
+        setPushStatus({
+          type: 'ok',
+          text: `${sent}/${total} طلباء کو نوٹیفکیشن کامیابی سے بھیج دیا گیا۔`,
+        });
+      }
+    } catch {
+      setPushStatus({
+        type: 'err',
+        text: 'نوٹیفکیشن بھیجنے میں نیٹ ورک یا سرور کا مسئلہ پیش آیا۔',
+      });
+    } finally {
+      setPushSending(false);
+    }
+  };
 
   const openBookUploadDialog = (target: 'bhutral' | 'khadimiya') => {
     if (bookUploading) return;
@@ -930,6 +1000,15 @@ export function TeacherDashboardView({
                 ? bookProgress || 'تعلیلات خادمیہ اپلوڈ ہو رہی ہے...'
                 : 'تعلیلات خادمیہ کتاب شامل کریں'}
             </span>
+          </button>
+          <button
+            type="button"
+            onClick={openPushBroadcastModal}
+            disabled={pushSending}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-[#1E3A5F] hover:bg-[#274B7A] disabled:opacity-60 text-white rounded-lg transition-colors cursor-pointer"
+          >
+            <Bell className="w-3.5 h-3.5" />
+            <span>تمام طلباء کو نوٹیفکیشن بھیجیں</span>
           </button>
           <button
             onClick={loadData}
@@ -2038,6 +2117,106 @@ export function TeacherDashboardView({
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{msgSending ? 'بھیجا جا رہا ہے...' : 'پیغام ارسال کریں'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Teacher Broadcast Web Push Modal */}
+      {isTeacher && pushModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4"
+          onClick={() => {
+            if (!pushSending) setPushModalOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="teacher-push-broadcast-title"
+            className="w-full max-w-lg bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-3.5 bg-[#F6F4EE] dark:bg-[#0D1816] border-b border-[#DED9CC] dark:border-[#243B35] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Bell className="w-4 h-4 text-[#0F3D34] dark:text-[#F2D58C] shrink-0" />
+                <p
+                  id="teacher-push-broadcast-title"
+                  className="font-bold text-[#0F3D34] dark:text-[#F2D58C] text-sm sm:text-base truncate"
+                >
+                  تمام طلباء کو نوٹیفکیشن بھیجیں
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPushModalOpen(false)}
+                disabled={pushSending}
+                className="p-1.5 text-[#525E59] hover:text-[#1A211F] disabled:opacity-40 rounded cursor-pointer"
+                aria-label="بند کریں"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-[#525E59] dark:text-[#C5D1CC]">
+                  نوٹیفکیشن کا عنوان
+                </label>
+                <input
+                  type="text"
+                  maxLength={120}
+                  value={pushTitle}
+                  onChange={(e) => setPushTitle(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] text-sm text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-[#525E59] dark:text-[#C5D1CC]">
+                  نوٹیفکیشن کا پیغام
+                </label>
+                <textarea
+                  rows={3}
+                  maxLength={300}
+                  value={pushBody}
+                  onChange={(e) => setPushBody(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] text-sm text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34] leading-[2]"
+                />
+              </div>
+
+              {pushStatus && (
+                <div
+                  role="status"
+                  className={`p-3 rounded-xl border text-xs sm:text-sm font-semibold ${
+                    pushStatus.type === 'ok'
+                      ? 'bg-[#E7F0ED] border-[#0F3D34]/25 text-[#0F3D34]'
+                      : 'bg-[#FAF0F0] border-[#9A3434]/30 text-[#9A3434]'
+                  }`}
+                >
+                  {pushStatus.text}
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPushModalOpen(false)}
+                  disabled={pushSending}
+                  className="px-4 py-2 rounded-xl border border-[#DED9CC] dark:border-[#243B35] text-xs font-bold text-[#525E59] dark:text-[#C5D1CC] cursor-pointer"
+                >
+                  بند کریں
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSendAllStudentsPush}
+                  disabled={pushSending || !pushTitle.trim() || !pushBody.trim()}
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{pushSending ? 'بھیجا جا رہا ہے...' : 'ابھی بھیجیں'}</span>
                 </button>
               </div>
             </div>

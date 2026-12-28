@@ -8,6 +8,7 @@
 5. **Grading Integrity**: Only `isTeacher()` can update `status`, `teacherScore`, `teacherFeedback`, `reviewedBy`, or `lightsAwarded` on `writtenSubmissions`. Students can only create with `status: 'pending'`, `teacherScore: 0`, `lightsAwarded: 0`, or resubmit a `needs_revision` entry back to `pending`.
 6. **Temporal Integrity**: All `createdAt`, `updatedAt`, and `completedAt` fields must equal `request.time`.
 7. **Immutable Identity**: `uid`, `studentId`, `userId`, `id`, and `createdAt` can never change on update.
+8. **Web Push Subscription Isolation**: `pushSubscriptions/{userId}` endpoints and encryption keys (`p256dh`, `auth`) are strictly accessible by the owning student (`isOwner(userId)`) only, with client `list` denied (`allow list: if false`).
 
 ## 2. The Dirty Dozen Adversarial Payloads (All MUST Return `PERMISSION_DENIED`)
 1. **Identity Spoofing on Submission**: Student A submits `writtenSubmissions/sub1` with `studentId: "studentB"`.

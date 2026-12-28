@@ -83,6 +83,7 @@ import {
   PWAInstallBanner,
   PWAUpdateBanner,
 } from './components/PWABanners';
+import { PushNotificationPrompt } from './components/PushNotificationPrompt';
 import { FloatingWhatsAppButton, InlineWhatsAppLink } from './components/WhatsAppButton';
 import {
   ALL_CHAPTERS,
@@ -706,6 +707,7 @@ function MainApp() {
 
       <OfflineStatusBanner />
       <PWAInstallBanner />
+      <PushNotificationPrompt uid={userProfile?.uid} />
       <PWAUpdateBanner />
 
       {welcomeOpen && userProfile && (

@@ -18,6 +18,12 @@ import {
   uploadResumableBookChunk,
   verifyTeacherAuth,
 } from './api/_lib/gemini.js';
+import {
+  broadcastWebPushNotification,
+  DEFAULT_DAILY_PUSH_PAYLOAD,
+  getPublicPushConfig,
+  verifyCronAuth,
+} from './api/_lib/push.js';
 
 dotenv.config();
 
@@ -178,6 +184,33 @@ app.post('/api/gemini/upload-book/status', jsonParser, async (req, res) => {
 
 app.post('/api/gemini/chat', jsonParser, async (req, res) => {
   const result = await runGeminiChat(req.body);
+  res.status(result.status).json(result.payload);
+});
+
+app.get('/api/push/config', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(getPublicPushConfig());
+});
+
+app.get('/api/push/cron', async (req, res) => {
+  const cronCheck = verifyCronAuth(req.headers.authorization);
+  if (!cronCheck.ok) {
+    res.status(cronCheck.status ?? 403).json({ error: cronCheck.message, code: cronCheck.code });
+    return;
+  }
+  const result = await broadcastWebPushNotification(DEFAULT_DAILY_PUSH_PAYLOAD);
+  res.status(result.status).json(result.payload);
+});
+
+app.post('/api/push/send', jsonParser, async (req, res) => {
+  const auth = await verifyTeacherAuth(req.headers.authorization);
+  if (!auth.ok) {
+    res.status(auth.status ?? 403).json({ error: auth.message });
+    return;
+  }
+  const result = await broadcastWebPushNotification(
+    req.body && typeof req.body === 'object' ? req.body : {}
+  );
   res.status(result.status).json(result.payload);
 });
 

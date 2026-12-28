@@ -1985,3 +1985,71 @@ export async function gradeLevelExamRecording(params: {
   };
 }
 
+export async function savePushSubscription(params: {
+  userId: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  expirationTime?: number;
+  enabled?: boolean;
+}): Promise<void> {
+  const uid = params.userId.trim();
+  const endpoint = params.endpoint.trim();
+  const p256dh = params.p256dh.trim();
+  const authKey = params.auth.trim();
+  const expirationTime =
+    typeof params.expirationTime === 'number' &&
+    Number.isFinite(params.expirationTime) &&
+    params.expirationTime > 0
+      ? Math.round(params.expirationTime)
+      : 0;
+  const enabled = params.enabled !== false;
+
+  if (!uid || !endpoint.startsWith('https://') || !p256dh || !authKey) {
+    throw new Error('Invalid push subscription payload.');
+  }
+
+  const subRef = doc(db, 'pushSubscriptions', uid);
+  try {
+    const existingSnap = await getDoc(subRef);
+    if (existingSnap.exists()) {
+      const existingData = existingSnap.data() as {
+        endpoint?: string;
+        keys?: { p256dh?: string; auth?: string };
+        expirationTime?: number;
+        enabled?: boolean;
+      };
+      if (
+        existingData.endpoint === endpoint &&
+        existingData.keys?.p256dh === p256dh &&
+        existingData.keys?.auth === authKey &&
+        existingData.expirationTime === expirationTime &&
+        existingData.enabled === enabled
+      ) {
+        return;
+      }
+      await updateDoc(subRef, {
+        endpoint,
+        keys: { p256dh, auth: authKey },
+        expirationTime,
+        enabled,
+        updatedAt: serverTimestamp(),
+      });
+      return;
+    }
+
+    await setDoc(subRef, {
+      userId: uid,
+      endpoint,
+      keys: { p256dh, auth: authKey },
+      expirationTime,
+      enabled,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `pushSubscriptions/${uid}`);
+  }
+}
+
+
