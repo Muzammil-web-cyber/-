@@ -575,7 +575,7 @@ function MainApp() {
       <div
         dir="ltr"
         lang="en"
-        className="h-dvh overflow-hidden bg-[#0B4F42] text-white flex flex-col items-center justify-between px-4 py-6 text-center font-ui"
+        className="h-dvh overflow-hidden bg-[#0B3D2E] text-white flex flex-col items-center justify-between px-4 py-6 text-center font-ui"
       >
         <div className="h-2" aria-hidden="true" />
 
@@ -967,16 +967,16 @@ function MainApp() {
         </Suspense>
       </main>
 
-      <footer className="border-t border-[#B08D57]/45 dark:border-[#1E332E] bg-[#F7F0E1]/90 dark:bg-[#0B1412]/85 backdrop-blur-sm py-6 px-4 sm:px-6 no-print transition-colors">
+      <footer className="border-t border-[#E2DAC6] dark:border-[#1E332E] bg-[#FAF8F2]/90 dark:bg-[#0B1412]/85 backdrop-blur-sm py-6 px-4 sm:px-6 no-print transition-colors">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-[#52615B] dark:text-[#B5C4BE]">
-          <p className="font-editorial text-[20px] sm:text-[24px] font-bold text-[#0E5A4C] dark:text-[#F2D58C] py-1 overflow-visible">
+          <p className="font-editorial text-[20px] sm:text-[24px] font-bold text-[#0B3D2E] dark:text-[#F2D58C] py-1 overflow-visible">
             {t.brand}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => handleNavigate('guide')}
-              className="touch-btn px-2 hover:text-[#0E5A4C] dark:hover:text-[#F2D58C] cursor-pointer"
+              className="touch-btn px-2 hover:text-[#0B3D2E] dark:hover:text-[#F2D58C] cursor-pointer"
             >
               {t.navGuide}
             </button>
@@ -985,7 +985,7 @@ function MainApp() {
                 key={st.id}
                 type="button"
                 onClick={() => handleOpenStage(st.id)}
-                className="touch-btn px-2 hover:text-[#0E5A4C] dark:hover:text-[#F2D58C] cursor-pointer"
+                className="touch-btn px-2 hover:text-[#0B3D2E] dark:hover:text-[#F2D58C] cursor-pointer"
               >
                 {t.stageWord} {lang === 'ur' ? toUrduDigits(idx + 1) : idx + 1}
               </button>
@@ -993,21 +993,21 @@ function MainApp() {
             <button
               type="button"
               onClick={() => handleNavigate('books')}
-              className="touch-btn px-2 hover:text-[#0E5A4C] dark:hover:text-[#F2D58C] cursor-pointer"
+              className="touch-btn px-2 hover:text-[#0B3D2E] dark:hover:text-[#F2D58C] cursor-pointer"
             >
               {t.navBooks}
             </button>
             <button
               type="button"
               onClick={() => handleNavigate('conjugator')}
-              className="touch-btn px-2 hover:text-[#0E5A4C] dark:hover:text-[#F2D58C] cursor-pointer"
+              className="touch-btn px-2 hover:text-[#0B3D2E] dark:hover:text-[#F2D58C] cursor-pointer"
             >
               {t.navConjugator}
             </button>
             <button
               type="button"
               onClick={() => handleNavigate('mistakes')}
-              className="touch-btn px-2 hover:text-[#0E5A4C] dark:hover:text-[#F2D58C] cursor-pointer"
+              className="touch-btn px-2 hover:text-[#0B3D2E] dark:hover:text-[#F2D58C] cursor-pointer"
             >
               {t.navMistakes}
             </button>
@@ -1015,7 +1015,7 @@ function MainApp() {
               <button
                 type="button"
                 onClick={() => handleNavigate('teacher')}
-                className="touch-btn px-2 hover:text-[#0E5A4C] dark:hover:text-[#F2D58C] cursor-pointer"
+                className="touch-btn px-2 hover:text-[#0B3D2E] dark:hover:text-[#F2D58C] cursor-pointer"
               >
                 {t.navTeacher}
               </button>
@@ -1023,8 +1023,8 @@ function MainApp() {
             <InlineWhatsAppLink label={lang === 'ur' ? 'رابطہ کریں' : 'Contact'} />
           </div>
         </div>
-        <p dir="ltr" className="text-center text-[11px] sm:text-xs font-ui text-[#52615B] dark:text-[#A8B6B0] mt-4 pt-3 border-t border-[#DFCFAF]/80 dark:border-[#1E332E]">
-          Developed by <span className="font-semibold text-[#0E5A4C] dark:text-[#F2D58C]">Muhammad Muzammil Hussain</span>
+        <p dir="ltr" className="text-center text-[11px] sm:text-xs font-ui text-[#52615B] dark:text-[#A8B6B0] mt-4 pt-3 border-t border-[#E2DAC6]/80 dark:border-[#1E332E]">
+          Developed by <span className="font-semibold text-[#0B3D2E] dark:text-[#F2D58C]">Muhammad Muzammil Hussain</span>
         </p>
       </footer>
     </div>

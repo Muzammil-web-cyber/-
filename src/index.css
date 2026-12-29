@@ -50,16 +50,16 @@
   --font-sans: "MaktabWesternDigits", "Noto Nastaliq Urdu", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  --color-parchment: #FBF6EC;
-  --color-surface: #FFFEF9;
-  --color-surface-muted: #F7F0E1;
-  --color-border-hairline: #DFCFAF;
-  --color-ink: #132A24;
+  --color-parchment: #FAF8F2;
+  --color-surface: #FFFDF8;
+  --color-surface-muted: #F5F1E6;
+  --color-border-hairline: #E2DAC6;
+  --color-ink: #16221E;
   --color-ink-muted: #52615B;
-  --color-emerald-ink: #0E5A4C;
-  --color-emerald-hover: #0B4F42;
-  --color-emerald-soft: #E6F2EF;
-  --color-brass: #B08D57;
+  --color-emerald-ink: #0B3D2E;
+  --color-emerald-hover: #14532D;
+  --color-emerald-soft: #E8F2EE;
+  --color-brass: #C9A227;
   --color-brass-soft: #FAF3DC;
   --color-crimson: #9A3434;
   --color-crimson-soft: #FAF0F0;
@@ -398,31 +398,31 @@ html[data-font="system"] body, html[data-font="system"] h1, html[data-font="syst
   }
 }
 
-/* Islamic geometric pattern background — warm ivory/cream canvas & dark variants */
+/* Islamic geometric pattern background — soft cream parchment & dark variants */
 .islamic-bg {
-  background-color: #FBF6EC;
+  background-color: #FAF8F2;
   background-image:
-    radial-gradient(circle at 18% 8%, rgba(14, 90, 76, 0.045), transparent 45%),
-    radial-gradient(circle at 86% 24%, rgba(176, 141, 87, 0.075), transparent 44%),
-    linear-gradient(180deg, #FBF6EC 0%, #F7F0E1 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%230E5A4C' stroke-width='0.7' stroke-opacity='0.045'%3E%3Cpath d='M48 8 L60 36 L88 48 L60 60 L48 88 L36 60 L8 48 L36 36 Z'/%3E%3Crect x='26' y='26' width='44' height='44' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='10'/%3E%3C/g%3E%3C/svg%3E");
+    radial-gradient(circle at 18% 8%, rgba(11, 61, 46, 0.045), transparent 45%),
+    radial-gradient(circle at 86% 24%, rgba(201, 162, 39, 0.065), transparent 42%),
+    linear-gradient(180deg, #FAF8F2 0%, #F5F1E6 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%230B3D2E' stroke-width='0.7' stroke-opacity='0.04'%3E%3Cpath d='M48 8 L60 36 L88 48 L60 60 L48 88 L36 60 L8 48 L36 36 Z'/%3E%3Crect x='26' y='26' width='44' height='44' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='10'/%3E%3C/g%3E%3C/svg%3E");
   background-size: auto, auto, auto, 96px 96px;
 }
 
 html[data-accent="emerald"] .islamic-bg {
   background-color: #ECF7F3;
   background-image:
-    radial-gradient(circle at 18% 8%, rgba(14, 90, 76, 0.06), transparent 44%),
-    radial-gradient(circle at 86% 24%, rgba(11, 79, 66, 0.06), transparent 42%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%230E5A4C' stroke-width='0.8' stroke-opacity='0.07'%3E%3Cpath d='M48 8 L60 36 L88 48 L60 60 L48 88 L36 60 L8 48 L36 36 Z'/%3E%3Crect x='26' y='26' width='44' height='44' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='10'/%3E%3C/g%3E%3C/svg%3E");
+    radial-gradient(circle at 18% 8%, rgba(11, 61, 46, 0.06), transparent 44%),
+    radial-gradient(circle at 86% 24%, rgba(20, 83, 45, 0.06), transparent 42%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%230B3D2E' stroke-width='0.8' stroke-opacity='0.07'%3E%3Cpath d='M48 8 L60 36 L88 48 L60 60 L48 88 L36 60 L8 48 L36 36 Z'/%3E%3Crect x='26' y='26' width='44' height='44' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='10'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 html[data-accent="gold"] .islamic-bg {
   background-color: #FAF6EA;
   background-image:
-    radial-gradient(circle at 18% 8%, rgba(176, 141, 87, 0.07), transparent 44%),
+    radial-gradient(circle at 18% 8%, rgba(180, 134, 40, 0.07), transparent 44%),
     radial-gradient(circle at 86% 24%, rgba(201, 162, 39, 0.08), transparent 42%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23B08D57' stroke-width='0.8' stroke-opacity='0.07'%3E%3Cpath d='M48 8 L60 36 L88 48 L60 60 L48 88 L36 60 L8 48 L36 36 Z'/%3E%3Crect x='26' y='26' width='44' height='44' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='10'/%3E%3C/g%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23A67C2E' stroke-width='0.8' stroke-opacity='0.07'%3E%3Cpath d='M48 8 L60 36 L88 48 L60 60 L48 88 L36 60 L8 48 L36 36 Z'/%3E%3Crect x='26' y='26' width='44' height='44' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='10'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 html.dark[data-accent="emerald"] .islamic-bg {
@@ -433,12 +433,12 @@ html.dark[data-accent="gold"] .islamic-bg {
   background-color: #161309;
 }
 
-/* Soft white & warm ivory card surface */
+/* Soft cream card surface */
 .glass-card {
-  background: rgba(255, 254, 249, 0.96);
+  background: rgba(255, 253, 248, 0.96);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 12px 32px -16px rgba(14, 90, 76, 0.16), 0 2px 6px -2px rgba(176, 141, 87, 0.11), 0 1px 0 rgba(255, 255, 255, 0.85) inset;
+  box-shadow: 0 12px 32px -16px rgba(11, 61, 46, 0.14), 0 2px 6px -2px rgba(201, 162, 39, 0.1), 0 1px 0 rgba(255, 255, 255, 0.85) inset;
 }
 
 html.dark .glass-card {
@@ -446,11 +446,11 @@ html.dark .glass-card {
   box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.68), 0 1px 0 rgba(255, 240, 194, 0.07) inset;
 }
 
-/* Lightweight 3D showcase banner elevation for arch verse slider */
+/* Lightweight 3D showcase banner elevation */
 .banner-3d {
   box-shadow:
-    0 16px 34px -16px rgba(14, 90, 76, 0.2),
-    0 6px 16px -6px rgba(176, 141, 87, 0.18),
+    0 16px 34px -16px rgba(11, 61, 46, 0.2),
+    0 6px 16px -6px rgba(201, 162, 39, 0.16),
     0 1px 0 rgba(255, 245, 210, 0.5) inset;
   transition: transform 280ms ease, box-shadow 280ms ease;
 }
@@ -458,31 +458,31 @@ html.dark .glass-card {
 .banner-3d:hover {
   transform: translateY(-2px);
   box-shadow:
-    0 20px 38px -16px rgba(14, 90, 76, 0.26),
-    0 8px 20px -6px rgba(176, 141, 87, 0.22),
+    0 20px 38px -16px rgba(11, 61, 46, 0.26),
+    0 8px 20px -6px rgba(201, 162, 39, 0.22),
     0 1px 0 rgba(255, 245, 210, 0.6) inset;
 }
 
-/* Deep teal & copper-gold brand logo */
+/* Deep emerald & gold brand logo */
 .logo-medallion-3d {
-  background: linear-gradient(145deg, #0E5A4C 0%, #0B4F42 58%, #07362D 100%);
+  background: linear-gradient(145deg, #14532D 0%, #0B3D2E 58%, #07281E 100%);
   box-shadow:
-    0 6px 14px -5px rgba(7, 34, 29, 0.65),
+    0 6px 14px -5px rgba(7, 34, 25, 0.65),
     0 2px 4px rgba(0, 0, 0, 0.22),
     inset 0 1px 1px rgba(255, 238, 185, 0.45),
     inset 0 -2px 4px rgba(0, 0, 0, 0.35);
 }
 
 .logo-3d-text {
-  background: linear-gradient(180deg, #0E5A4C 0%, #0B4F42 58%, #07362D 100%);
+  background: linear-gradient(180deg, #14532D 0%, #0B3D2E 58%, #07281E 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 1px 0 rgba(201, 162, 39, 0.72)) drop-shadow(0 3px 6px rgba(14, 90, 76, 0.2));
+  filter: drop-shadow(0 1px 0 rgba(201, 162, 39, 0.72)) drop-shadow(0 3px 6px rgba(11, 61, 46, 0.2));
 }
 
 html.dark .logo-3d-text {
-  background: linear-gradient(180deg, #FFF2C8 0%, #E5BC5E 58%, #B08D57 100%);
+  background: linear-gradient(180deg, #FFF2C8 0%, #E5BC5E 58%, #C9A227 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

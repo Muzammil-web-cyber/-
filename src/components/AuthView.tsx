@@ -254,8 +254,8 @@ export function AuthView({
             'radial-gradient(ellipse 120% 90% at 50% 14%, rgba(255,228,150,0.28) 0%, rgba(255,204,102,0.14) 42%, rgba(212,173,90,0.06) 72%, rgba(0,0,0,0) 100%), linear-gradient(180deg, rgba(255,220,130,0.16) 0%, rgba(255,205,110,0.08) 55%, rgba(255,195,90,0.03) 100%)',
         }}
       />
-      {/* Top Header Band — Deep Teal & Copper-Gold */}
-      <header className="relative z-20 w-full bg-gradient-to-r from-[#0B4F42] via-[#0E5A4C] to-[#0B4F42] border-b-2 border-[#C9A227]/80 shadow-[0_6px_22px_-10px_rgba(0,0,0,0.45)]">
+      {/* Top Header Band — Deep Green & Gold */}
+      <header className="relative z-20 w-full bg-gradient-to-r from-[#093326] via-[#0B3D2E] to-[#14532D] border-b-2 border-[#C9A227]/75 shadow-[0_6px_22px_-10px_rgba(0,0,0,0.45)]">
         <div className="max-w-5xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2 min-w-0">
             {!hideBack && (
@@ -333,7 +333,7 @@ export function AuthView({
         <div
           className={`relative z-20 w-full max-w-[430px] -mt-4 rounded-3xl border-2 p-5 sm:p-6 transition-all duration-700 ${
             lampOn
-              ? 'bg-[#FFFEF9] border-[#B08D57]/75 shadow-[0_22px_60px_-14px_rgba(235,190,90,0.34),0_12px_30px_rgba(0,0,0,0.42)]'
+              ? 'bg-[#FFFDF8] border-[#C9A227]/55 shadow-[0_22px_60px_-14px_rgba(235,190,90,0.34),0_12px_30px_rgba(0,0,0,0.42)]'
               : 'bg-[#12201C] border-white/15 text-[#DDE3E0] shadow-[0_18px_46px_rgba(0,0,0,0.65)]'
           }`}
         >
@@ -483,7 +483,7 @@ export function AuthView({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-10 bg-[#0E5A4C] hover:bg-[#B08D57] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-2xl transition-colors cursor-pointer shadow-xs"
+                className="w-full h-10 bg-[#0B3D2E] hover:bg-[#14532D] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-2xl transition-colors cursor-pointer shadow-xs"
               >
                 {loading ? 'Signing in...' : 'Sign In'}
               </button>
@@ -640,7 +640,7 @@ export function AuthView({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-10 bg-[#0E5A4C] hover:bg-[#B08D57] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-2xl transition-colors cursor-pointer shadow-xs"
+                className="w-full h-10 bg-[#0B3D2E] hover:bg-[#14532D] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-2xl transition-colors cursor-pointer shadow-xs"
               >
                 {loading ? 'Creating account...' : 'Create Account'}
               </button>
@@ -678,7 +678,7 @@ export function AuthView({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-11 bg-[#0E5A4C] hover:bg-[#B08D57] disabled:opacity-60 text-white text-sm font-semibold rounded-2xl transition-colors cursor-pointer shadow-xs"
+                className="w-full h-11 bg-[#0B3D2E] hover:bg-[#14532D] disabled:opacity-60 text-white text-sm font-semibold rounded-2xl transition-colors cursor-pointer shadow-xs"
               >
                 {loading ? 'Sending link...' : 'Send Reset Link'}
               </button>

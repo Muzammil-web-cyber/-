@@ -87,7 +87,7 @@ export function Header({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-gradient-to-l from-[#0B4F42] via-[#0E5A4C] to-[#0B4F42] border-b-2 border-[#C9A227]/85 shadow-[0_6px_22px_-10px_rgba(7,35,25,0.55)] transition-colors no-print overflow-visible">
+    <header className="sticky top-0 z-40 bg-gradient-to-l from-[#093326] via-[#0B3D2E] to-[#14532D] border-b-2 border-[#C9A227]/75 shadow-[0_6px_22px_-10px_rgba(7,35,25,0.55)] transition-colors no-print overflow-visible">
       <div className="max-w-6xl mx-auto px-3 sm:px-5 min-h-[62px] sm:min-h-[72px] py-1.5 flex items-center justify-between gap-2 sm:gap-3 overflow-visible">
         {/* Zone 1: Back Arrow (when inside sub-page) + Deep Green/Gold Brand Title & Subtitle */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 min-w-0">
@@ -394,7 +394,7 @@ export function Header({
 
       {/* Mobile / Tablet Navigation Drawer */}
       {mobileOpen && (
-        <div className="xl:hidden bg-[#FFFEF9] dark:bg-[#111E1B] border-b-2 border-[#B08D57]/55 dark:border-[#243B35] px-3 sm:px-4 py-3 space-y-1 shadow-lg">
+        <div className="xl:hidden bg-[#FFFDF8] dark:bg-[#111E1B] border-b-2 border-[#C9A227]/45 dark:border-[#243B35] px-3 sm:px-4 py-3 space-y-1 shadow-lg">
           <div className="flex flex-col gap-1">
             {navItems.map((item) => {
               const active =
@@ -410,8 +410,8 @@ export function Header({
                   onClick={() => handleNav(item.id)}
                   className={`touch-btn text-start px-3.5 py-2 rounded-2xl text-sm font-bold transition-colors cursor-pointer leading-[1.9] ${
                     active
-                      ? 'bg-[#E6F2EF] dark:bg-[#193B33] text-[#0E5A4C] dark:text-[#F2D58C]'
-                      : 'text-[#52615B] dark:text-[#C5D1CC] hover:bg-[#F7F0E1] dark:hover:bg-[#182B26]'
+                      ? 'bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#F2D58C]'
+                      : 'text-[#52615B] dark:text-[#C5D1CC] hover:bg-[#F7F4EC] dark:hover:bg-[#182B26]'
                   }`}
                 >
                   {item.label}
