@@ -791,11 +791,9 @@ export async function gradeSubmission(params: {
   teacherScore: number;
   teacherFeedback: string;
   chapterNumber?: number;
-}): Promise<{ lightsDelta: number }> {
+}): Promise<{ teacherScore: number }> {
   const { submission, teacherUid, status, teacherScore, teacherFeedback } = params;
   const clampedScore = Math.max(0, Math.min(10, Math.round(teacherScore)));
-  const newLights = status === 'approved' ? clampedScore * 4 : 0;
-  const lightsDelta = newLights - (submission.lightsAwarded || 0);
   const notifId = makeSafeId('ntf');
   const trimmedFeedback = teacherFeedback.trim().slice(0, 1500);
   const fallbackMsg =
@@ -810,20 +808,9 @@ export async function gradeSubmission(params: {
       teacherScore: clampedScore,
       teacherFeedback: trimmedFeedback,
       reviewedBy: teacherUid,
-      lightsAwarded: newLights,
+      lightsAwarded: 0,
       updatedAt: serverTimestamp(),
     });
-
-    if (lightsDelta !== 0) {
-      batch.update(doc(db, 'users', submission.studentId), {
-        knowledgeLights: increment(lightsDelta),
-        updatedAt: serverTimestamp(),
-      });
-      batch.update(doc(db, 'leaderboard', submission.studentId), {
-        knowledgeLights: increment(lightsDelta),
-        updatedAt: serverTimestamp(),
-      });
-    }
 
     batch.set(doc(db, 'notifications', notifId), {
       id: notifId,
@@ -844,7 +831,7 @@ export async function gradeSubmission(params: {
     handleFirestoreError(error, OperationType.UPDATE, `writtenSubmissions/${submission.id}`);
   }
 
-  return { lightsDelta };
+  return { teacherScore: clampedScore };
 }
 
 export async function markNotificationRead(notifId: string): Promise<void> {

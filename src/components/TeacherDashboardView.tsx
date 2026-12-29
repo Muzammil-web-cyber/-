@@ -65,7 +65,6 @@ import type {
   LeaderboardEntry,
   ObjectiveAttempt,
   StageId,
-  SubmissionStatus,
   Test,
   TestSubmission,
   UserProfile,
@@ -79,14 +78,15 @@ interface TeacherDashboardViewProps {
   onSignIn: () => void;
 }
 
-type FilterMode = 'all' | SubmissionStatus | 'photo_only';
+type PendingFilterMode = 'all' | 'photo_only' | 'typed_only';
+type CheckedFilterMode = 'all' | 'approved' | 'needs_revision' | 'photo_only';
 
 export function TeacherDashboardView({
   user,
   isTeacher,
   onSignIn,
 }: TeacherDashboardViewProps) {
-  const [tab, setTab] = useState<'submissions' | 'objectives' | 'students' | 'standings' | 'certificates' | 'tests' | 'voice_exams'>('submissions');
+  const [tab, setTab] = useState<'submissions' | 'checked' | 'objectives' | 'students' | 'standings' | 'certificates' | 'tests' | 'voice_exams'>('submissions');
   const [submissions, setSubmissions] = useState<WrittenSubmission[]>([]);
   const [objectiveAttempts, setObjectiveAttempts] = useState<ObjectiveAttempt[]>([]);
   const [students, setStudents] = useState<UserProfile[]>([]);
@@ -101,9 +101,13 @@ export function TeacherDashboardView({
   const [error, setError] = useState<string | null>(null);
 
   // Filters
-  const [filterMode, setFilterMode] = useState<FilterMode>('pending');
+  const [filterMode, setFilterMode] = useState<PendingFilterMode>('all');
   const [chapterFilter, setChapterFilter] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [checkedFilter, setCheckedFilter] = useState<CheckedFilterMode>('all');
+  const [checkedChapterFilter, setCheckedChapterFilter] = useState<string>('all');
+  const [checkedSearchTerm, setCheckedSearchTerm] = useState('');
+  const [movedNotice, setMovedNotice] = useState<string | null>(null);
   const [objChapterFilter, setObjChapterFilter] = useState<string>('all');
   const [objSearchTerm, setObjSearchTerm] = useState('');
   const [expandedAttemptId, setExpandedAttemptId] = useState<string | null>(null);
@@ -789,13 +793,6 @@ export function TeacherDashboardView({
 
     if (subsRes.status === 'fulfilled') {
       setSubmissions(subsRes.value);
-      // If there are written submissions but none pending, switch filter to 'all' so teacher sees them immediately
-      if (
-        subsRes.value.length > 0 &&
-        subsRes.value.filter((s) => s.status === 'pending').length === 0
-      ) {
-        setFilterMode((prev) => (prev === 'pending' ? 'all' : prev));
-      }
     } else {
       errors.push('تحریری جوابات لوڈ نہیں ہو سکے');
     }
@@ -916,9 +913,18 @@ export function TeacherDashboardView({
     );
   }
 
-  const pendingCount = submissions.filter((s) => s.status === 'pending').length;
-  const approvedCount = submissions.filter((s) => s.status === 'approved').length;
-  const needsRevisionCount = submissions.filter((s) => s.status === 'needs_revision').length;
+  const isSubmissionChecked = (s: WrittenSubmission) =>
+    s.status === 'approved' || s.status === 'needs_revision';
+
+  const pendingSubs = submissions.filter((s) => !isSubmissionChecked(s));
+  const checkedSubs = submissions.filter(isSubmissionChecked);
+
+  const pendingCount = pendingSubs.length;
+  const pendingPhotoCount = pendingSubs.filter((s) => s.hasPhoto).length;
+  const pendingTypedCount = pendingSubs.filter((s) => !s.hasPhoto).length;
+  const approvedCount = checkedSubs.filter((s) => s.status === 'approved').length;
+  const needsRevisionCount = checkedSubs.filter((s) => s.status === 'needs_revision').length;
+  const checkedPhotoCount = checkedSubs.filter((s) => s.hasPhoto).length;
   const photoCount = submissions.filter((s) => s.hasPhoto).length;
   const studentPhotoMap = new Map<string, string | undefined>(
     students.map((s) => [s.uid, s.photoUrl])
@@ -940,18 +946,32 @@ export function TeacherDashboardView({
     return true;
   });
 
-  const filteredSubs = submissions.filter((sub) => {
+  const filteredSubs = pendingSubs.filter((sub) => {
     if (filterMode === 'photo_only' && !sub.hasPhoto) return false;
-    if (
-      filterMode !== 'all' &&
-      filterMode !== 'photo_only' &&
-      sub.status !== filterMode
-    ) {
-      return false;
-    }
+    if (filterMode === 'typed_only' && sub.hasPhoto) return false;
     if (chapterFilter !== 'all' && sub.chapterId !== chapterFilter) return false;
     if (searchTerm.trim()) {
       const q = searchTerm.trim().toLowerCase();
+      return (
+        sub.studentName.toLowerCase().includes(q) ||
+        sub.questionText.toLowerCase().includes(q) ||
+        sub.typedAnswer.toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
+  const filteredCheckedSubs = checkedSubs.filter((sub) => {
+    if (checkedFilter === 'photo_only' && !sub.hasPhoto) return false;
+    if (
+      (checkedFilter === 'approved' || checkedFilter === 'needs_revision') &&
+      sub.status !== checkedFilter
+    ) {
+      return false;
+    }
+    if (checkedChapterFilter !== 'all' && sub.chapterId !== checkedChapterFilter) return false;
+    if (checkedSearchTerm.trim()) {
+      const q = checkedSearchTerm.trim().toLowerCase();
       return (
         sub.studentName.toLowerCase().includes(q) ||
         sub.questionText.toLowerCase().includes(q) ||
@@ -1086,7 +1106,18 @@ export function TeacherDashboardView({
           }`}
         >
           <FileText className="w-4 h-4" />
-          <span>تحریری و تصویری جوابات ({submissions.length})</span>
+          <span className="tabular-nums">تحریری و تصویری جوابات ({pendingCount})</span>
+        </button>
+        <button
+          onClick={() => setTab('checked')}
+          className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer transition-colors ${
+            tab === 'checked'
+              ? 'bg-[#FFFDF8] text-[#0B3D2E] shadow-xs border border-[#C9A227]/35'
+              : 'text-[#52615B] hover:text-[#16221E]'
+          }`}
+        >
+          <CheckCircle2 className="w-4 h-4" />
+          <span className="tabular-nums">چیک شدہ سوالات ({checkedSubs.length})</span>
         </button>
         <button
           onClick={() => setTab('objectives')}
@@ -1167,17 +1198,15 @@ export function TeacherDashboardView({
             <div className="flex flex-wrap items-center gap-1.5">
               {(
                 [
-                  ['pending', `زیرِ جائزہ (${pendingCount})`],
-                  ['all', `تمام (${submissions.length})`],
-                  ['photo_only', `صرف تصاویر (${photoCount})`],
-                  ['approved', `منظور شدہ (${approvedCount})`],
-                  ['needs_revision', `اصلاح درکار (${needsRevisionCount})`],
-                ] as [FilterMode, string][]
+                  ['all', `زیرِ جائزہ (${pendingCount})`],
+                  ['photo_only', `تصویری سوالات (${pendingPhotoCount})`],
+                  ['typed_only', `تحریری سوالات (${pendingTypedCount})`],
+                ] as [PendingFilterMode, string][]
               ).map(([key, label]) => (
                 <button
                   key={key}
                   onClick={() => setFilterMode(key)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors cursor-pointer tabular-nums ${
                     filterMode === key
                       ? 'bg-[#0B3D2E] text-white'
                       : 'bg-[#F7F4EC] text-[#52615B] hover:text-[#16221E]'
@@ -1215,6 +1244,28 @@ export function TeacherDashboardView({
             </div>
           </div>
 
+          {movedNotice && (
+            <div className="px-4 py-3 rounded-2xl bg-[#E8F2EE] border border-[#0B3D2E]/25 text-xs sm:text-sm font-semibold text-[#0B3D2E] flex flex-wrap items-center justify-between gap-3">
+              <span>{movedNotice}</span>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setTab('checked')}
+                  className="px-3 py-1 rounded-xl bg-[#0B3D2E] text-white text-xs font-bold hover:bg-[#14532D] cursor-pointer"
+                >
+                  چیک شدہ سوالات کھولیں
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMovedNotice(null)}
+                  className="text-xs font-bold hover:underline cursor-pointer"
+                >
+                  بند کریں
+                </button>
+              </div>
+            </div>
+          )}
+
           {loading ? (
             <div className="bg-white border border-[#DED9CC] rounded-xl p-12 text-center text-sm text-[#525E59]">
               طلباء کے جوابات لوڈ ہو رہے ہیں...
@@ -1222,16 +1273,112 @@ export function TeacherDashboardView({
           ) : filteredSubs.length === 0 ? (
             <div className="bg-white border border-[#DED9CC] rounded-xl p-12 text-center space-y-2">
               <p className="font-editorial text-xl font-bold text-[#1A211F]">
-                اس فلٹر میں کوئی جواب موجود نہیں
+                اس فلٹر میں کوئی زیرِ جائزہ جواب موجود نہیں
               </p>
               <p className="text-sm text-[#525E59]">
-                جب طلباء تحریری جواب یا رجسٹر کی تصویر اپلوڈ کریں گے تو وہ سوال سمیت یہاں ظاہر ہوگی۔
+                {pendingCount === 0 && checkedSubs.length > 0
+                  ? 'تمام موصول شدہ سوالات چیک ہو چکے ہیں اور «چیک شدہ سوالات» میں منتقل ہو چکے ہیں۔'
+                  : 'جب طلباء تحریری جواب یا رجسٹر کی تصویر اپلوڈ کریں گے تو وہ سوال سمیت یہاں ظاہر ہوگی۔'}
               </p>
             </div>
           ) : (
             <div className="space-y-5">
               {filteredSubs.map((sub) => (
                 <TeacherSubmissionCard
+                  key={sub.id}
+                  submission={sub}
+                  studentPhotoUrl={studentPhotoMap.get(sub.studentId)}
+                  teacherUid={user.uid}
+                  onOpenLightbox={(url, caption) => {
+                    setLightboxUrl(url);
+                    setLightboxCaption(caption);
+                  }}
+                  onGraded={(updated) => {
+                    setSubmissions((prev) =>
+                      prev.map((item) => (item.id === updated.id ? updated : item))
+                    );
+                    setMovedNotice(
+                      `${updated.studentName} کا سوال چیک ہو کر «چیک شدہ سوالات» میں منتقل کر دیا گیا (${updated.teacherScore}/10)۔`
+                    );
+                  }}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === 'checked' && (
+        <div className="space-y-6">
+          {/* Filter Controls */}
+          <div className="bg-[#FFFDF8] border border-[#E2DAC6] rounded-3xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xs">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  ['all', `تمام چیک شدہ (${checkedSubs.length})`],
+                  ['approved', `منظور شدہ (${approvedCount})`],
+                  ['needs_revision', `اصلاح درکار (${needsRevisionCount})`],
+                  ['photo_only', `صرف تصاویر (${checkedPhotoCount})`],
+                ] as [CheckedFilterMode, string][]
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  onClick={() => setCheckedFilter(key)}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-xl transition-colors cursor-pointer tabular-nums ${
+                    checkedFilter === key
+                      ? 'bg-[#0B3D2E] text-white'
+                      : 'bg-[#F7F4EC] text-[#52615B] hover:text-[#16221E]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <select
+                value={checkedChapterFilter}
+                onChange={(e) => setCheckedChapterFilter(e.target.value)}
+                className="px-3 py-1.5 text-xs border border-[#E2DAC6] rounded-2xl bg-[#F7F4EC] text-[#16221E] focus:outline-none focus:border-[#0B3D2E]"
+              >
+                <option value="all">تمام ابواب</option>
+                {ALL_CHAPTERS.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    باب {c.number}: {c.title.split(':')[1]?.trim() || c.title}
+                  </option>
+                ))}
+              </select>
+
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-[#525E59] absolute right-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={checkedSearchTerm}
+                  onChange={(e) => setCheckedSearchTerm(e.target.value)}
+                  placeholder="طالب علم یا سوال تلاش..."
+                  className="pr-8 pl-3 py-1.5 text-xs border border-[#DED9CC] rounded-lg bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34] w-48"
+                />
+              </div>
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="bg-white border border-[#DED9CC] rounded-xl p-12 text-center text-sm text-[#525E59]">
+              چیک شدہ سوالات لوڈ ہو رہے ہیں...
+            </div>
+          ) : filteredCheckedSubs.length === 0 ? (
+            <div className="bg-white border border-[#DED9CC] rounded-xl p-12 text-center space-y-2">
+              <p className="font-editorial text-xl font-bold text-[#1A211F]">
+                اس فلٹر میں کوئی چیک شدہ سوال موجود نہیں
+              </p>
+              <p className="text-sm text-[#525E59]">
+                جب آپ زیرِ جائزہ سوالات میں کسی طالب علم کا جواب چیک کر کے نمبر دیں گے تو وہ خودکار یہاں «چیک شدہ سوالات» میں محفوظ ہو جائے گا۔
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {filteredCheckedSubs.map((sub) => (
+                <CheckedSubmissionCard
                   key={sub.id}
                   submission={sub}
                   studentPhotoUrl={studentPhotoMap.get(sub.studentId)}
@@ -2278,27 +2425,28 @@ function TeacherSubmissionCard({
   const handleGrade = async (status: 'approved' | 'needs_revision') => {
     setSaving(true);
     setMsg(null);
+    const awardedScore = status === 'approved' ? score : Math.min(score, 5);
     try {
-      const { lightsDelta } = await gradeSubmission({
+      await gradeSubmission({
         submission,
         teacherUid,
         status,
-        teacherScore: status === 'approved' ? score : Math.min(score, 5),
+        teacherScore: awardedScore,
         teacherFeedback: feedback,
       });
+      const nowSeconds = Math.floor(Date.now() / 1000);
       onGraded({
         ...submission,
         status,
-        teacherScore: status === 'approved' ? score : Math.min(score, 5),
+        teacherScore: awardedScore,
         teacherFeedback: feedback.trim(),
         reviewedBy: teacherUid,
-        lightsAwarded: status === 'approved' ? score * 4 : 0,
+        lightsAwarded: 0,
+        updatedAt: { seconds: nowSeconds, nanoseconds: 0 },
       });
       setMsg(
         status === 'approved'
-          ? `منظور شدہ! طالب علم کو ${score}/10 نمبر دیے گئے${
-              lightsDelta > 0 ? ` (+${lightsDelta} انوارِ علم)` : ''
-            }۔`
+          ? `منظور شدہ! طالب علم کو ${awardedScore}/10 نمبر دیے گئے۔`
           : 'اصلاح کا پیغام طالب علم کو ارسال کر دیا گیا۔'
       );
     } catch {
@@ -2463,8 +2611,8 @@ function TeacherSubmissionCard({
               <span>{msg}</span>
             </span>
           ) : (
-            <span className="text-xs text-[#525E59] tabular-nums">
-              منظوری پر +{score * 4} انوارِ علم طالب علم کو ملیں گے
+            <span className="text-xs text-[#525E59]">
+              منظوری یا اصلاح پر صرف نمبرز اور تبصرہ محفوظ ہوں گے۔
             </span>
           )}
 
@@ -2486,6 +2634,292 @@ function TeacherSubmissionCard({
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function CheckedSubmissionCard({
+  submission,
+  studentPhotoUrl,
+  teacherUid,
+  onOpenLightbox,
+  onGraded,
+}: {
+  submission: WrittenSubmission;
+  studentPhotoUrl?: string;
+  teacherUid: string;
+  onOpenLightbox: (url: string, caption: string) => void;
+  onGraded: (updated: WrittenSubmission) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [loadingPhoto, setLoadingPhoto] = useState(false);
+  const [score, setScore] = useState<number>(submission.teacherScore ?? 0);
+  const [feedback, setFeedback] = useState(submission.teacherFeedback || '');
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const loadPhoto = async () => {
+    if (!submission.hasPhoto || photoUrl) return;
+    setLoadingPhoto(true);
+    try {
+      const p = await fetchSubmissionPhoto(submission.id);
+      if (p?.dataUrl) setPhotoUrl(p.dataUrl);
+    } catch {
+      setMsg('تصویر لوڈ کرنے میں مسئلہ پیش آیا۔');
+    } finally {
+      setLoadingPhoto(false);
+    }
+  };
+
+  useEffect(() => {
+    if (submission.hasPhoto) {
+      loadPhoto();
+    }
+  }, [submission.id]);
+
+  useEffect(() => {
+    setScore(submission.teacherScore ?? 0);
+    setFeedback(submission.teacherFeedback || '');
+  }, [submission.teacherScore, submission.teacherFeedback]);
+
+  const handleUpdateGrade = async (status: 'approved' | 'needs_revision') => {
+    setSaving(true);
+    setMsg(null);
+    const awardedScore = status === 'approved' ? score : Math.min(score, 5);
+    try {
+      await gradeSubmission({
+        submission,
+        teacherUid,
+        status,
+        teacherScore: awardedScore,
+        teacherFeedback: feedback,
+      });
+      const nowSeconds = Math.floor(Date.now() / 1000);
+      onGraded({
+        ...submission,
+        status,
+        teacherScore: awardedScore,
+        teacherFeedback: feedback.trim(),
+        reviewedBy: teacherUid,
+        lightsAwarded: 0,
+        updatedAt: { seconds: nowSeconds, nanoseconds: 0 },
+      });
+      setEditing(false);
+      setMsg(`تبدیلی محفوظ ہو گئی (${awardedScore}/10)۔`);
+    } catch {
+      setMsg('محفوظ کرنے میں ناکامی۔ دوبارہ کوشش کریں۔');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const checkedDateLabel = formatTimestampUrdu(submission.updatedAt || submission.createdAt);
+  const submittedDateLabel = submission.createdAt
+    ? formatTimestampUrdu(submission.createdAt)
+    : null;
+
+  return (
+    <div className="bg-[#FFFDF8] border border-[#E2DAC6] rounded-2xl p-6 space-y-4 shadow-xs">
+      {/* Top Meta Line: Student Name, Marks Given, Date */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFECE4] pb-3">
+        <div className="text-xs text-[#525E59] flex flex-wrap items-center gap-2">
+          <StudentAvatar
+            name={submission.studentName}
+            photoUrl={studentPhotoUrl}
+            size="sm"
+            onZoom={(url, name) => onOpenLightbox(url, `طالب علم کی تصویر: ${name}`)}
+          />
+          <span className="text-sm font-bold text-[#1A211F]">{submission.studentName}</span>
+          <span aria-hidden="true">·</span>
+          <span>{submission.chapterTitle}</span>
+          <span aria-hidden="true">·</span>
+          <span className="tabular-nums">سوال {submission.questionIndex}</span>
+          <span aria-hidden="true">·</span>
+          <span className="tabular-nums font-semibold text-[#0B3D2E]">
+            چیک کی تاریخ: {checkedDateLabel}
+          </span>
+          {submittedDateLabel && submittedDateLabel !== checkedDateLabel && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums">جمع: {submittedDateLabel}</span>
+            </>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`px-3 py-1 rounded-xl text-xs font-bold tabular-nums ${
+              submission.status === 'approved'
+                ? 'bg-[#E7F0ED] text-[#0F3D34]'
+                : 'bg-[#FAF0F0] text-[#9A3434]'
+            }`}
+          >
+            {submission.status === 'approved' ? 'منظور شدہ' : 'اصلاح درکار'} · دیے گئے نمبر: {submission.teacherScore}/10
+          </span>
+          <button
+            type="button"
+            onClick={() => setEditing((v) => !v)}
+            className="px-3 py-1 text-xs font-semibold border border-[#DED9CC] hover:border-[#0B3D2E] rounded-xl text-[#0B3D2E] bg-white cursor-pointer"
+          >
+            {editing ? 'بند کریں' : 'نمبر تبدیل کریں'}
+          </button>
+        </div>
+      </div>
+
+      {/* Question */}
+      <div className="p-4 bg-[#F6F4EE] border border-[#DED9CC] rounded-xl space-y-1">
+        <p className="text-xs font-semibold text-[#0F3D34]">مشقی سوال:</p>
+        <p className="text-sm sm:text-base font-medium text-[#1A211F] leading-relaxed">
+          {submission.questionText}
+        </p>
+      </div>
+
+      {/* Student Answer */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className={submission.hasPhoto ? 'lg:col-span-6 space-y-2' : 'lg:col-span-12 space-y-2'}>
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#525E59]">
+            {submission.submissionType === 'photo' ? (
+              <Camera className="w-3.5 h-3.5 text-[#0F3D34]" />
+            ) : (
+              <FileText className="w-3.5 h-3.5 text-[#0F3D34]" />
+            )}
+            <span>
+              {submission.submissionType === 'photo'
+                ? 'رجسٹر کی تصویر کے ساتھ نوٹ:'
+                : 'طالب علم کا جواب:'}
+            </span>
+          </div>
+
+          {submission.typedAnswer ? (
+            <div className="p-4 bg-white border border-[#DED9CC] rounded-xl font-arabic text-xl leading-[2] whitespace-pre-wrap text-[#1A211F]">
+              {submission.typedAnswer}
+            </div>
+          ) : (
+            <p className="text-xs text-[#525E59] italic">کوئی تحریری متن شامل نہیں۔</p>
+          )}
+        </div>
+
+        {submission.hasPhoto && (
+          <div className="lg:col-span-6 space-y-2">
+            <div className="flex items-center justify-between text-xs text-[#525E59]">
+              <span className="font-semibold">اپلوڈ شدہ رجسٹر تصویر</span>
+              {photoUrl && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenLightbox(
+                      photoUrl,
+                      `${submission.studentName} — ${submission.chapterTitle} (سوال ${submission.questionIndex})`
+                    )
+                  }
+                  className="inline-flex items-center gap-1 text-[#0F3D34] font-semibold hover:underline cursor-pointer"
+                >
+                  <ZoomIn className="w-3.5 h-3.5" />
+                  <span>بڑا کر کے دیکھیں</span>
+                </button>
+              )}
+            </div>
+
+            {photoUrl ? (
+              <button
+                type="button"
+                onClick={() =>
+                  onOpenLightbox(
+                    photoUrl,
+                    `${submission.studentName} — ${submission.chapterTitle} (سوال ${submission.questionIndex})`
+                  )
+                }
+                className="w-full bg-[#F6F4EE] border border-[#DED9CC] hover:border-[#0F3D34] rounded-xl overflow-hidden p-2 flex justify-center cursor-zoom-in transition-colors"
+              >
+                <img
+                  src={photoUrl}
+                  alt={`رجسٹر تصویر از ${submission.studentName}`}
+                  className="max-h-64 object-contain rounded"
+                />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={loadPhoto}
+                disabled={loadingPhoto}
+                className="w-full py-8 bg-[#F6F4EE] border border-[#DED9CC] rounded-xl flex flex-col items-center gap-2 text-xs text-[#525E59] cursor-pointer"
+              >
+                <Eye className="w-5 h-5" />
+                <span>{loadingPhoto ? 'تصویر لوڈ ہو رہی ہے...' : 'تصویر دیکھنے کے لیے کلک کریں'}</span>
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Saved Teacher Feedback */}
+      {submission.teacherFeedback && !editing && (
+        <div className="p-3.5 rounded-xl bg-[#E8F2EE]/70 border border-[#0B3D2E]/20 text-xs sm:text-sm text-[#0B3D2E]">
+          <span className="font-bold">استاد کا تبصرہ: </span>
+          <span>{submission.teacherFeedback}</span>
+        </div>
+      )}
+
+      {msg && !editing && (
+        <p className="text-xs text-[#0F3D34] font-semibold">{msg}</p>
+      )}
+
+      {/* Optional Re-grade Form */}
+      {editing && (
+        <div className="pt-4 border-t border-[#EFECE4] space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="flex items-center gap-2 shrink-0">
+              <label className="text-xs font-semibold text-[#1A211F]">نمبر (از 10):</label>
+              <input
+                type="range"
+                min={0}
+                max={10}
+                value={score}
+                onChange={(e) => setScore(Number(e.target.value))}
+                className="w-28 accent-[#0F3D34]"
+              />
+              <span className="text-sm font-bold text-[#0F3D34] tabular-nums w-10">
+                {score}/10
+              </span>
+            </div>
+
+            <input
+              type="text"
+              value={feedback}
+              onChange={(e) => setFeedback(e.target.value)}
+              maxLength={1500}
+              placeholder="استاد کا رہنما تبصرہ یا اصلاحی نوٹ تحریر کریں..."
+              className="flex-1 px-3.5 py-2 text-sm border border-[#DED9CC] rounded-lg bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs text-[#525E59]">
+              منظوری یا اصلاح پر صرف نمبرز اور تبصرہ محفوظ ہوں گے۔
+            </span>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleUpdateGrade('needs_revision')}
+                disabled={saving}
+                className="px-4 py-2 text-xs font-semibold text-[#9A3434] bg-[#FAF0F0] hover:bg-[#f4dfdf] border border-[#9A3434]/20 rounded-lg transition-colors cursor-pointer"
+              >
+                اصلاح کے لیے واپس
+              </button>
+              <button
+                type="button"
+                onClick={() => handleUpdateGrade('approved')}
+                disabled={saving}
+                className="px-5 py-2 text-xs font-semibold text-white bg-[#0F3D34] hover:bg-[#175246] rounded-lg transition-colors cursor-pointer"
+              >
+                {saving ? 'محفوظ ہو رہا ہے...' : 'نمبر محفوظ کریں'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
