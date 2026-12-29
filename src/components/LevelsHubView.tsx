@@ -45,7 +45,7 @@ export function LevelsHubView({
         <button
           type="button"
           onClick={() => onNavigate('home')}
-          className="touch-btn inline-flex items-center gap-2 px-3 rounded-2xl text-sm font-bold text-[#0B3D2E] dark:text-[#A9DFCE] hover:bg-[#E8F2EE] dark:hover:bg-[#193B33] transition-colors cursor-pointer"
+          className="touch-btn inline-flex items-center gap-2 px-3 rounded-2xl text-sm font-bold text-[#0E5A4C] dark:text-[#A9DFCE] hover:bg-[#E6F2EF] dark:hover:bg-[#193B33] transition-colors cursor-pointer"
         >
           <BackIcon className="w-4 h-4 shrink-0" />
           <span>{t.backHome}</span>
@@ -54,18 +54,18 @@ export function LevelsHubView({
         <button
           type="button"
           onClick={() => onNavigate('curriculum')}
-          className="touch-btn px-4 py-2 bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] hover:border-[#C9A227] text-[#0B3D2E] dark:text-[#E5BC5E] text-xs sm:text-sm font-bold rounded-2xl shadow-xs transition-colors cursor-pointer"
+          className="touch-btn px-4 py-2 bg-[#FFFEF9] dark:bg-[#14221F] border border-[#B08D57]/45 dark:border-[#243B35] hover:border-[#B08D57] hover:bg-[#F7F0E1] text-[#0E5A4C] dark:text-[#E5BC5E] text-xs sm:text-sm font-bold rounded-2xl shadow-xs transition-colors cursor-pointer"
         >
           {t.viewAllChapters}
         </button>
       </div>
 
       {/* Page heading */}
-      <div className="bg-gradient-to-l from-[#093326] via-[#0B3D2E] to-[#14532D] text-white rounded-3xl p-6 sm:p-8 space-y-2 shadow-lg border-2 border-[#C9A227]/45">
-        <h1 className="font-editorial text-[24px] sm:text-[30px] font-bold text-[#F7DC88]">
+      <div className="bg-gradient-to-l from-[#083C32] via-[#0E5A4C] to-[#0B4F42] text-white rounded-3xl p-6 sm:p-8 space-y-2 shadow-[0_16px_34px_-18px_rgba(14,90,76,0.45)] border-2 border-[#C9A227]/65">
+        <h1 className="font-editorial text-[24px] sm:text-[30px] font-bold text-[#F5D77A]">
           {lang === 'ur' ? 'تدریسی درجات (5 مراحل)' : 'Study Levels (5 Volumes)'}
         </h1>
-        <p className="text-sm sm:text-base text-[#E2F0EC] leading-[2.1]">
+        <p className="text-sm sm:text-base text-[#FAF5EA] leading-[2.1]">
           {lang === 'ur'
             ? 'کسی بھی درجے پر کلک کریں تاکہ اس کے اسباق اور امتحان کھل سکیں۔ ہر اگلا درجہ پچھلے درجے کے تمام اسباق مکمل ہونے پر کھلتا ہے۔'
             : 'Select any level to open its lessons and exam. Each next level unlocks after completing the previous level lessons.'}

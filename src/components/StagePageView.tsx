@@ -188,13 +188,13 @@ export function StagePageView({
         <button
           type="button"
           onClick={onGoHome}
-          className="touch-btn inline-flex items-center gap-2 px-2 text-sm font-bold text-[#0F3D34] dark:text-[#A9DFCE] hover:underline cursor-pointer"
+          className="touch-btn inline-flex items-center gap-2 px-2 text-sm font-bold text-[#0E5A4C] dark:text-[#A9DFCE] hover:underline cursor-pointer"
         >
           <ArrowRight className="w-4 h-4 shrink-0" />
           <span>تمام درجات پر واپس</span>
         </button>
 
-        <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#F2EDE1] dark:bg-[#162622] rounded-2xl border border-[#E2DAC6]/70 dark:border-[#243B35]">
+        <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#F7F0E1] dark:bg-[#162622] rounded-2xl border border-[#DFCFAF] dark:border-[#243B35]">
           {CURRICULUM_STAGES.map((st, idx) => {
             const stLock = getStageLockInfo(
               st.id,
@@ -211,9 +211,9 @@ export function StagePageView({
                 onClick={() => onSelectStage(st.id)}
                 className={`touch-btn px-3.5 py-2 text-sm font-bold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
                   st.id === stage.id
-                    ? 'bg-[#FFFDF8] dark:bg-[#0B3D2E] text-[#0B3D2E] dark:text-[#F5D77A] shadow-xs border border-[#C9A227]/40'
+                    ? 'bg-[#FFFEF9] dark:bg-[#0B4F42] text-[#0E5A4C] dark:text-[#F5D77A] shadow-xs border border-[#B08D57]/55'
                     : stLock.unlocked
-                      ? 'text-[#52615B] dark:text-[#B5C4BE] hover:text-[#16221E] dark:hover:text-white'
+                      ? 'text-[#4C625B] dark:text-[#B5C4BE] hover:text-[#0E5A4C] dark:hover:text-white'
                       : 'text-[#848C88] opacity-85'
                 }`}
               >
@@ -228,7 +228,7 @@ export function StagePageView({
       </div>
 
       {/* Stage Banner */}
-      <div className="relative rounded-3xl overflow-hidden border-2 border-[#C9A227]/45 dark:border-[#243B35] bg-[#0B3D2E] text-white shadow-lg">
+      <div className="relative rounded-3xl overflow-hidden border-2 border-[#C9A227]/65 dark:border-[#243B35] bg-[#0B4F42] text-white shadow-[0_16px_34px_-18px_rgba(14,90,76,0.45)]">
         <img
           src={LIBRARY_IMG}
           alt={stage.title}
@@ -275,20 +275,20 @@ export function StagePageView({
 
       {/* Locked State */}
       {!lockInfo.unlocked ? (
-        <div className="bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl p-8 sm:p-10 text-center space-y-5 shadow-sm">
+        <div className="bg-[#FFFEF9] dark:bg-[#14221F] border border-[#B08D57]/45 dark:border-[#243B35] rounded-3xl p-8 sm:p-10 text-center space-y-5 shadow-sm">
           <div className="w-16 h-16 rounded-2xl bg-[#FAF0F0] text-[#9A3434] flex items-center justify-center mx-auto">
             <Lock className="w-8 h-8" />
           </div>
-          <h2 className="font-editorial text-[26px] font-bold text-[#16221E] dark:text-[#F0ECE1]">
+          <h2 className="font-editorial text-[26px] font-bold text-[#132A24] dark:text-[#F0ECE1]">
             یہ درجہ ابھی بند ہے
           </h2>
           {lockInfo.teacherLocked ? (
-            <p className="text-[#52615B] dark:text-[#B5C4BE] max-w-xl mx-auto leading-[2.1]">
+            <p className="text-[#4C625B] dark:text-[#B5C4BE] max-w-xl mx-auto leading-[2.1]">
               یہ درجہ فی الحال استاد کی جانب سے بند کیا گیا ہے۔ کھولنے کے لیے استاد سے رابطہ کریں۔
             </p>
           ) : (
             <>
-              <p className="text-[#52615B] dark:text-[#B5C4BE] max-w-xl mx-auto leading-[2.1] tabular-nums">
+              <p className="text-[#4C625B] dark:text-[#B5C4BE] max-w-xl mx-auto leading-[2.1] tabular-nums">
                 {lockInfo.prevStageShortTitle} کے تمام{' '}
                 <strong>{lockInfo.requiredCount}</strong> اسباق مکمل کریں (
                 <strong dir="ltr">
@@ -300,7 +300,7 @@ export function StagePageView({
                 <button
                   type="button"
                   onClick={() => onSelectStage(lockInfo.prevStageId!)}
-                  className="touch-btn inline-flex items-center gap-2 px-6 py-3 bg-[#0B3D2E] hover:bg-[#14532D] text-white font-bold rounded-2xl transition-colors cursor-pointer"
+                  className="touch-btn inline-flex items-center gap-2 px-6 py-3 bg-[#0E5A4C] hover:bg-[#B08D57] text-white font-bold rounded-2xl transition-colors cursor-pointer"
                 >
                   <span>{lockInfo.prevStageShortTitle} کھولیں</span>
                   <ArrowLeft className="w-4 h-4 shrink-0" />
@@ -321,34 +321,34 @@ export function StagePageView({
                   setActiveLessonId(lesson.id);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] hover:border-[#C9A227] rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all cursor-pointer group shadow-[0_6px_18px_-12px_rgba(11,61,46,0.16)] hover:shadow-[0_12px_26px_-12px_rgba(201,162,39,0.28)]"
+                className="bg-[#FFFEF9] dark:bg-[#14221F] border border-[#C9A227]/45 dark:border-[#243B35] hover:border-[#B08D57] rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all cursor-pointer group shadow-[0_8px_22px_-14px_rgba(14,90,76,0.16)] hover:shadow-[0_14px_28px_-14px_rgba(176,141,87,0.3)]"
               >
                 <div className="space-y-1.5 flex-1">
-                  <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-[#52615B] dark:text-[#B5C4BE]">
-                    <span className="font-bold text-[#0B3D2E] dark:text-[#E5BC5E] tabular-nums">
+                  <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-[#4C625B] dark:text-[#B5C4BE]">
+                    <span className="font-bold text-[#0E5A4C] dark:text-[#E5BC5E] tabular-nums">
                       سبق {lesson.order}
                     </span>
                     {done && (
-                      <span className="inline-flex items-center gap-1 text-[#0B3D2E] dark:text-[#A9DFCE] font-bold">
+                      <span className="inline-flex items-center gap-1 text-[#0E5A4C] dark:text-[#A9DFCE] font-bold">
                         <CheckCircle2 className="w-4 h-4 shrink-0 text-[#C9A227]" />
                         <span>مکمل</span>
                       </span>
                     )}
                   </div>
 
-                  <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#16221E] dark:text-[#F0ECE1] group-hover:text-[#0B3D2E] dark:group-hover:text-[#F2D58C] transition-colors">
+                  <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#132A24] dark:text-[#F0ECE1] group-hover:text-[#0E5A4C] dark:group-hover:text-[#F2D58C] transition-colors">
                     {lesson.title}
                   </h2>
-                  <p className="text-sm text-[#52615B] dark:text-[#B5C4BE] leading-[2]">
+                  <p className="text-sm text-[#4C625B] dark:text-[#B5C4BE] leading-[2]">
                     {lesson.summary}
                   </p>
                 </div>
 
                 <button
                   type="button"
-                  className="touch-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0B3D2E] group-hover:bg-[#14532D] text-white text-sm font-bold rounded-2xl transition-colors self-start md:self-center whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+                  className="touch-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0E5A4C] group-hover:bg-[#B08D57] text-white text-sm font-bold rounded-2xl transition-colors self-start md:self-center whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
                 >
-                  <BookOpen className="w-4 h-4 shrink-0 text-[#F5D77A]" />
+                  <BookOpen className="w-4 h-4 shrink-0 text-[#F5D77A] group-hover:text-white transition-colors" />
                   <span>سبق پڑھیں</span>
                 </button>
               </div>

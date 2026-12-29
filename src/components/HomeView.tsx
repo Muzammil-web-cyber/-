@@ -26,6 +26,8 @@ import {
   X,
 } from 'lucide-react';
 import { DailyCard } from './DailyCard';
+import { Logo } from './Logo';
+import { GeometricArchDivider, MihrabArchCrown } from './MihrabOrnament';
 import { loadQuizWallet } from '../lib/quizWallet';
 import { KNOWLEDGE_SLIDES } from '../data/knowledgeGallery';
 import { usePWAInstall } from '../hooks/usePWA';
@@ -302,12 +304,35 @@ export function HomeView({
       dir="rtl"
       className="max-w-5xl mx-auto px-3 sm:px-6 pt-3 sm:pt-5 pb-12 space-y-4 sm:space-y-5 page-enter"
     >
+      {/* Mihrab Arch Hero Header — Deep Teal & Copper-Gold */}
+      <section className="relative overflow-hidden rounded-t-[54px] sm:rounded-t-[110px] rounded-b-3xl bg-gradient-to-b from-[#0E5A4C] via-[#0C5245] to-[#0B4F42] border-2 border-[#C9A227]/85 ring-1 ring-inset ring-[#F3D785]/35 shadow-[0_18px_40px_-16px_rgba(11,79,66,0.45)] px-4 pt-1.5 pb-5 sm:px-8 sm:pt-2 sm:pb-6 text-center">
+        <MihrabArchCrown variant="teal" />
+        <div className="relative z-10 flex flex-col items-center justify-center gap-1.5 pt-0.5">
+          <Logo
+            size={56}
+            className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl ring-2 ring-[#C9A227]/75 shadow-md"
+          />
+          <h1 className="font-editorial text-[22px] sm:text-[28px] font-bold text-[#F5D77A] leading-[1.65] py-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
+            مکتبِ صرف
+          </h1>
+          <p
+            dir="ltr"
+            className="font-ui text-xs sm:text-sm font-bold tracking-[0.14em] uppercase text-[#FFF8E7]/90 leading-tight"
+          >
+            Maktab-e-Sarf
+          </p>
+          <p className="font-editorial text-xs sm:text-sm text-[#DCECE7] leading-[1.85] py-0">
+            علمِ صرف آسان اردو میں
+          </p>
+        </div>
+      </section>
+
       {/* Weekend Featured Student Highlight (Saturday & Sunday only) */}
       {isWeekend && weekendChampion && (
         <button
           type="button"
           onClick={() => onNavigate('standings')}
-          className="w-full text-start relative overflow-hidden rounded-3xl border-2 border-[#C9A227] bg-gradient-to-l from-[#093326] via-[#0B3D2E] to-[#14532D] text-white px-4 py-4 sm:px-6 sm:py-4.5 shadow-lg hover:shadow-xl transition-all cursor-pointer group"
+          className="w-full text-start relative overflow-hidden rounded-3xl border-2 border-[#C9A227] bg-gradient-to-l from-[#0B4F42] via-[#0E5A4C] to-[#126858] text-white px-4 py-4 sm:px-6 sm:py-4.5 shadow-lg hover:shadow-xl transition-all cursor-pointer group"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -332,7 +357,7 @@ export function HomeView({
                 )}
               </div>
             </div>
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#D4AF5A]/25 border border-[#F2D58C]/50 text-[11px] sm:text-xs font-bold text-[#FFF4CE] shrink-0 group-hover:bg-[#D4AF5A]/35 transition-colors">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#D4AF5A]/25 border border-[#F2D58C]/50 text-[11px] sm:text-xs font-bold text-[#FFF4CE] shrink-0 group-hover:bg-[#C9A227] group-hover:text-[#0B4F42] transition-colors">
               <Trophy className="w-3.5 h-3.5" />
               <span>نمایاں طالب علم دیکھیں</span>
             </span>
@@ -340,16 +365,19 @@ export function HomeView({
         </button>
       )}
 
-      {/* Quran & Hadith Showcase Banner */}
+      {/* Arch Verse Card — Quran & Hadith Showcase Banner */}
       <section
-        className="banner-3d glass-card border-[1.5px] border-[#C9A227]/60 dark:border-[#E5BC5E]/40 rounded-3xl overflow-hidden bg-gradient-to-br from-[#FFFDF9] via-[#FAF6EA] to-[#F3ECDA] dark:from-[#0D1E1A] dark:via-[#122621] dark:to-[#0A1613]"
+        className="banner-3d relative rounded-t-[44px] sm:rounded-t-[84px] rounded-b-3xl overflow-hidden border-[1.5px] border-[#B08D57]/85 dark:border-[#C9A227]/55 ring-1 ring-inset ring-[#C9A227]/45 bg-gradient-to-b from-[#FFFEF9] via-[#FBF6EC] to-[#F7F0E1] dark:from-[#0D1E1A] dark:via-[#122621] dark:to-[#0A1613]"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         onTouchStart={() => setIsHovered(true)}
         onTouchEnd={() => setIsHovered(false)}
       >
-        <div className="grid grid-cols-1 sm:grid-cols-12 items-stretch">
-          <div className="relative sm:col-span-5 h-[108px] sm:h-[150px] bg-[#0F3D34] overflow-hidden">
+        <div className="bg-gradient-to-b from-[#F7F0E1]/75 to-transparent dark:from-[#0B4F42]/25 px-3 pt-1">
+          <MihrabArchCrown variant="ivory" />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-12 items-stretch border-t border-[#DFCFAF]/70 dark:border-[#243B35]">
+          <div className="relative sm:col-span-5 h-[108px] sm:h-[150px] bg-[#0B4F42] overflow-hidden">
             {KNOWLEDGE_SLIDES.map((slide, idx) => {
               const isActive = idx === activeSlide;
               const failed = failedSlides[slide.id];
@@ -411,20 +439,20 @@ export function HomeView({
               <p
                 key={`ar-${currentSlide.id}`}
                 lang="ar"
-                className="font-arabic text-[16px] sm:text-[20px] font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[2] page-enter"
+                className="font-arabic text-[16px] sm:text-[20px] font-bold text-[#0E5A4C] dark:text-[#F2D58C] leading-[2] page-enter"
               >
                 {currentSlide.arabic}
               </p>
               <p
                 key={`ur-${currentSlide.id}`}
-                className="text-xs sm:text-[13px] text-[#2A3330] dark:text-[#D9E0DC] leading-[2] page-enter"
+                className="text-xs sm:text-[13px] text-[#132A24] dark:text-[#D9E0DC] leading-[2] page-enter"
               >
                 {currentSlide.urdu}
               </p>
             </div>
 
-            <div className="pt-1.5 border-t border-[#E6E0D3]/80 dark:border-[#243B35] flex items-center justify-between gap-2">
-              <p className="text-[10.5px] sm:text-xs font-bold text-[#A67C2E] dark:text-[#E5BC5E] leading-[1.8]">
+            <div className="pt-1.5 border-t border-[#DFCFAF]/80 dark:border-[#243B35] flex items-center justify-between gap-2">
+              <p className="text-[10.5px] sm:text-xs font-bold text-[#B08D57] dark:text-[#E5BC5E] leading-[1.8]">
                 — {currentSlide.source}
               </p>
 
@@ -437,8 +465,8 @@ export function HomeView({
                     aria-label={`سلائیڈ ${toUrduDigits(idx + 1)}`}
                     className={`h-1.5 rounded-full transition-all cursor-pointer ${
                       idx === activeSlide
-                        ? 'w-3.5 bg-[#0F3D34] dark:bg-[#E5BC5E]'
-                        : 'w-1.5 bg-[#C8C2B4] dark:bg-[#3A4F49]'
+                        ? 'w-3.5 bg-[#0E5A4C] dark:bg-[#E5BC5E]'
+                        : 'w-1.5 bg-[#D4C6AA] dark:bg-[#3A4F49]'
                     }`}
                   />
                 ))}
@@ -446,7 +474,7 @@ export function HomeView({
                   type="button"
                   onClick={() => setIsPlaying((v) => !v)}
                   aria-label={isPlaying ? 'روکیں' : 'چلائیں'}
-                  className="ms-1 w-6 h-6 rounded-md border border-[#DED9CC] dark:border-[#254039] bg-white dark:bg-[#14221F] text-[#0F3D34] dark:text-[#E5BC5E] flex items-center justify-center cursor-pointer shrink-0"
+                  className="ms-1 w-6 h-6 rounded-md border border-[#B08D57]/45 dark:border-[#254039] bg-[#FFFEF9] dark:bg-[#14221F] text-[#0E5A4C] dark:text-[#E5BC5E] hover:border-[#C9A227] flex items-center justify-center cursor-pointer shrink-0"
                 >
                   {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                 </button>
@@ -456,7 +484,9 @@ export function HomeView({
         </div>
       </section>
 
-      {/* Compact Folder Card Grid — All visible at a glance without scrolling */}
+      <GeometricArchDivider />
+
+      {/* Compact Soft-White Lesson & Module Card Grid */}
       <section className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-2.5 sm:gap-3">
         {folders.map((folder) => {
           const Icon = folder.icon;
@@ -466,16 +496,14 @@ export function HomeView({
               key={folder.key}
               type="button"
               onClick={folder.onClick}
-              className="relative bg-[#FFFDF8] dark:bg-[#13221F] border border-[#E4DCC6] dark:border-[#243B35] hover:border-[#C9A227] dark:hover:border-[#D4AF37] rounded-2xl sm:rounded-3xl px-2 py-2.5 sm:px-2.5 sm:py-3 flex flex-col items-center justify-center text-center gap-1.5 shadow-[0_6px_18px_-10px_rgba(11,61,46,0.14)] hover:shadow-[0_12px_24px_-10px_rgba(201,162,39,0.28)] hover:-translate-y-0.5 active:scale-[0.97] transition-all cursor-pointer group min-h-[82px] sm:min-h-[92px]"
+              className="relative bg-[#FFFEF9] dark:bg-[#13221F] border border-[#C9A227]/45 dark:border-[#B08D57]/40 hover:border-[#B08D57] dark:hover:border-[#C9A227] rounded-2xl sm:rounded-3xl px-2 py-2.5 sm:px-2.5 sm:py-3.5 flex flex-col items-center justify-center text-center gap-1.5 shadow-[0_8px_22px_-12px_rgba(14,90,76,0.14),0_2px_6px_-2px_rgba(176,141,87,0.12)] hover:shadow-[0_14px_28px_-12px_rgba(14,90,76,0.22),0_4px_12px_-4px_rgba(201,162,39,0.24)] hover:-translate-y-0.5 active:scale-[0.97] transition-all cursor-pointer group min-h-[84px] sm:min-h-[96px]"
             >
               {folder.badgeText && (
                 <span className="absolute top-1.5 left-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#9A3434] text-white text-[9.5px] font-bold flex items-center justify-center shadow-xs">
                   {folder.badgeText}
                 </span>
               )}
-              <span
-                className={`w-9 h-9 sm:w-10 sm:h-10 rounded-2xl border border-[#C9A227]/20 flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${folder.iconClass}`}
-              >
+              <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#E6F2EF] dark:bg-[#163B33] text-[#0E5A4C] dark:text-[#7FD4C0] border border-[#0E5A4C]/18 ring-1 ring-[#C9A227]/30 flex items-center justify-center shrink-0 transition-all group-hover:scale-105 group-hover:bg-[#0E5A4C] group-hover:text-[#F5D77A] dark:group-hover:bg-[#C9A227] dark:group-hover:text-[#0B3D2E]">
                 <Icon className="w-[18px] h-[18px] sm:w-5 sm:h-5" strokeWidth={1.85} />
               </span>
               <div className="w-full min-w-0">
@@ -484,7 +512,7 @@ export function HomeView({
                     isLatin
                       ? 'font-ui text-[10.5px] sm:text-[11.5px] font-extrabold leading-[1.25] py-0.5'
                       : 'font-editorial text-[12.5px] sm:text-[13.5px] font-bold leading-[1.75] overflow-visible'
-                  } text-[#16221E] dark:text-[#F0ECE1] group-hover:text-[#0B3D2E] dark:group-hover:text-[#F2D58C]`}
+                  } text-[#132A24] dark:text-[#F0ECE1] group-hover:text-[#0E5A4C] dark:group-hover:text-[#F2D58C]`}
                 >
                   {folder.title}
                 </h2>
@@ -496,6 +524,8 @@ export function HomeView({
           );
         })}
       </section>
+
+      <GeometricArchDivider />
 
       {/* Daily Sarfi Rule / Sigha & Verbatim آج کا سوال Section */}
       <DailyCard lang={lang} t={t} />
@@ -558,7 +588,7 @@ export function HomeView({
             <button
               type="button"
               onClick={() => setInstallGuideOpen(false)}
-              className="touch-btn w-full px-5 py-2 bg-[#0B3D2E] hover:bg-[#14532D] text-white text-xs sm:text-sm font-bold rounded-2xl cursor-pointer"
+              className="touch-btn w-full px-5 py-2 bg-[#0E5A4C] hover:bg-[#B08D57] text-white text-xs sm:text-sm font-bold rounded-2xl transition-colors cursor-pointer"
             >
               ٹھیک ہے
             </button>

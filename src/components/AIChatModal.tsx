@@ -114,13 +114,13 @@ export function AIChatModal({ open, onClose, lang }: AIChatModalProps) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg h-[82vh] sm:h-[620px] bg-[#FFFDF8] dark:bg-[#13221F] border-2 border-[#C9A227]/45 dark:border-[#254039] rounded-3xl shadow-2xl flex flex-col overflow-hidden page-enter"
+        className="w-full max-w-lg h-[82vh] sm:h-[620px] bg-[#FFFEF9] dark:bg-[#13221F] border-2 border-[#B08D57]/60 dark:border-[#254039] rounded-3xl shadow-2xl flex flex-col overflow-hidden page-enter"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-4 py-3.5 bg-gradient-to-l from-[#093326] via-[#0B3D2E] to-[#14532D] border-b border-[#C9A227]/50 text-white flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 py-3.5 bg-gradient-to-l from-[#0B4F42] via-[#0E5A4C] to-[#0B4F42] border-b border-[#C9A227]/60 text-white flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-white/15 border border-[#D4AF37]/45 flex items-center justify-center text-[#F5D77A] shrink-0">
+            <div className="w-9 h-9 rounded-full bg-white/15 border border-[#D4AF37]/50 flex items-center justify-center text-[#F5D77A] shrink-0">
               <Bot className="w-5 h-5" />
             </div>
             <div>
@@ -143,7 +143,7 @@ export function AIChatModal({ open, onClose, lang }: AIChatModalProps) {
         </div>
 
         {/* Message Thread */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#FAF7F0] dark:bg-[#0A1412]">
+        <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#FBF6EC] dark:bg-[#0A1412]">
           {messages.map((m, idx) => {
             const isAsst = m.role === 'assistant';
             return (
@@ -209,7 +209,7 @@ export function AIChatModal({ open, onClose, lang }: AIChatModalProps) {
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="min-h-[42px] px-4 bg-[#0B3D2E] hover:bg-[#14532D] disabled:opacity-50 text-white text-xs font-bold rounded-2xl flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-xs"
+            className="min-h-[42px] px-4 bg-[#0E5A4C] hover:bg-[#B08D57] disabled:opacity-50 text-white text-xs font-bold rounded-2xl flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-xs"
           >
             <span>{lang === 'ur' ? 'بھیجیں' : 'Send'}</span>
             <Send className="w-3.5 h-3.5" />

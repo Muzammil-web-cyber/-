@@ -539,7 +539,7 @@ export function LevelExamView({
         {exam.questions.map((q, idx) => (
           <div
             key={q.id}
-            className="bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl p-5 sm:p-6 space-y-4 shadow-[0_8px_22px_-14px_rgba(11,61,46,0.14)]"
+            className="bg-[#FFFEF9] dark:bg-[#14221F] border border-[#C9A227]/45 dark:border-[#243B35] rounded-3xl p-5 sm:p-6 space-y-4 shadow-[0_8px_22px_-14px_rgba(14,90,76,0.14)]"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE4] dark:border-[#203530] pb-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -604,17 +604,17 @@ export function LevelExamView({
                   const active = picked === oIdx;
                   const isCorrect = oIdx === q.correctIndex;
                   let cls =
-                    'bg-[#FAF9F5] dark:bg-[#101C19] border-[#DED9CC] dark:border-[#243B35] text-[#1A211F] dark:text-[#F0ECE1] hover:border-[#0F3D34]';
+                    'bg-[#FBF6EC] dark:bg-[#101C19] border-[#DFCFAF] dark:border-[#243B35] text-[#132A24] dark:text-[#F0ECE1] hover:border-[#0E5A4C]';
                   if (submitted) {
                     if (isCorrect) {
-                      cls = 'bg-[#E7F0ED] border-[#0F3D34] text-[#0F3D34] font-bold';
+                      cls = 'bg-[#E6F2EF] border-[#0E5A4C] text-[#0E5A4C] font-bold';
                     } else if (active && !isCorrect) {
                       cls = 'bg-[#FAF0F0] border-[#9A3434] text-[#9A3434] font-bold';
                     } else {
                       cls = 'bg-[#F4F3EF] dark:bg-[#0D1614] border-[#E3DFD4] dark:border-[#1E332E] text-[#7D8582] opacity-75';
                     }
                   } else if (active) {
-                    cls = 'bg-[#0F3D34] border-[#0F3D34] text-white font-bold';
+                    cls = 'bg-[#0E5A4C] border-[#0E5A4C] text-white font-bold';
                   }
 
                   return (
@@ -653,7 +653,7 @@ export function LevelExamView({
                     }))
                   }
                   placeholder="اپنا جواب یہاں لکھیں..."
-                  className="w-full px-4 py-3 bg-[#FAF9F5] dark:bg-[#101C19] border border-[#DED9CC] dark:border-[#243B35] rounded-xl text-sm sm:text-base text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34] leading-[2]"
+                  className="w-full px-4 py-3 bg-[#FBF6EC] dark:bg-[#101C19] border border-[#DFCFAF] dark:border-[#243B35] rounded-xl text-sm sm:text-base text-[#132A24] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0E5A4C] leading-[2]"
                 />
                 {!submitted && (
                   <div className="space-y-2">
@@ -715,7 +715,7 @@ export function LevelExamView({
             type="button"
             disabled={submitting}
             onClick={() => void handleSubmit()}
-            className="touch-btn inline-flex items-center gap-2 px-8 py-3.5 bg-[#0B3D2E] hover:bg-[#14532D] disabled:opacity-60 text-white text-base font-bold rounded-2xl cursor-pointer shadow-md border border-[#C9A227]/45"
+            className="touch-btn inline-flex items-center gap-2 px-8 py-3.5 bg-[#0E5A4C] hover:bg-[#B08D57] disabled:opacity-60 text-white text-base font-bold rounded-2xl cursor-pointer shadow-md border border-[#C9A227]/65 transition-colors"
           >
             <ClipboardCheck className="w-5 h-5 shrink-0 text-[#F5D77A]" />
             <span>{submitting ? 'امتحان اور آواز اپلوڈ ہو رہی ہے...' : 'امتحان جمع کروائیں'}</span>

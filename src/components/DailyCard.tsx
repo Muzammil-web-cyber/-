@@ -114,20 +114,20 @@ export function DailyCard({ lang, t }: DailyCardProps) {
   return (
     <section
       dir={t.dir}
-      className="rounded-3xl border-[3px] border-[#C9A227] dark:border-[#D4AF37]/85 bg-gradient-to-br from-[#FFFDF8] via-[#FCF8EC] to-[#F7F1E0] dark:from-[#12241F] dark:via-[#142923] dark:to-[#0F1E1A] p-5 sm:p-8 space-y-4 shadow-[0_18px_42px_-16px_rgba(166,124,46,0.28),0_8px_20px_-10px_rgba(11,61,46,0.16)]"
+      className="rounded-3xl border-2 border-[#C9A227] ring-1 ring-inset ring-[#B08D57]/55 bg-gradient-to-br from-[#0E5A4C] via-[#0C5144] to-[#083C32] p-5 sm:p-8 space-y-4 shadow-[0_20px_44px_-16px_rgba(11,79,66,0.45),0_8px_20px_-10px_rgba(176,141,87,0.28)] text-[#FFF9EB]"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl gold-seal-3d ring-2 ring-[#D4AF37]/45 flex items-center justify-center text-[#0B2822] shrink-0">
+          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full gold-seal-3d ring-2 ring-[#F5D77A]/55 flex items-center justify-center text-[#083C32] shrink-0">
             <BookOpenCheck className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <div>
-            <p className="text-xs sm:text-[13px] font-bold text-[#9A7418] dark:text-[#E5BC5E] leading-[1.8]">
+            <p className="text-xs sm:text-[13px] font-bold text-[#F5D77A] leading-[1.8]">
               {dailyItem.type === 'rule' ? t.dailyRuleTitle : t.dailySeeghaTitle}
             </p>
             <h2
               dir="rtl"
-              className="font-editorial text-[19px] sm:text-[23px] font-bold text-[#0B3D2E] dark:text-[#F5E2A8] py-0 leading-[1.9]"
+              className="font-editorial text-[19px] sm:text-[23px] font-bold text-[#FFF9EB] py-0 leading-[1.9]"
             >
               {dailyItem.title}
             </h2>
@@ -139,36 +139,40 @@ export function DailyCard({ lang, t }: DailyCardProps) {
           onClick={handleToggleReminder}
           className={`touch-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl text-xs font-bold border transition-colors cursor-pointer ${
             reminderEnabled
-              ? 'bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#A9DFCE] border-[#0B3D2E]/30 dark:border-[#2B6356]'
-              : 'bg-[#FFFDF9] dark:bg-[#12201D] text-[#52615B] dark:text-[#B9C5C0] border-[#E2DAC6] dark:border-[#2A423C] hover:border-[#C9A227]'
+              ? 'bg-[#C9A227] text-[#08332B] border-[#F5D77A] hover:bg-[#B08D57] hover:text-white'
+              : 'bg-[#FFF9EB]/12 text-[#FFF9EB] border-[#C9A227]/55 hover:bg-[#C9A227]/25'
           }`}
         >
-          {reminderEnabled ? <BellRing className="w-3.5 h-3.5 text-[#0B3D2E] dark:text-[#D4AF37]" /> : <Bell className="w-3.5 h-3.5 text-[#9A7418] dark:text-[#D4AF37]" />}
+          {reminderEnabled ? (
+            <BellRing className="w-3.5 h-3.5" />
+          ) : (
+            <Bell className="w-3.5 h-3.5 text-[#F5D77A]" />
+          )}
           <span>{reminderEnabled ? t.dailyReminderOn : t.enableDailyReminder}</span>
         </button>
       </div>
 
       {dailyItem.badge && (
-        <p dir="rtl" className="text-xs sm:text-[13px] text-[#52615B] dark:text-[#A8B6B0] font-bold">
+        <p dir="rtl" className="text-xs sm:text-[13px] text-[#DCECE7] font-bold">
           {dailyItem.badge}
         </p>
       )}
 
       {dailyItem.arabic && (
-        <div className="bg-[#FFFDF9] dark:bg-[#0D1A17] border border-[#E5D399] dark:border-[#D4AF37]/30 rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+        <div className="bg-[#08382F]/85 border border-[#C9A227]/50 rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
           <p
             dir="rtl"
             lang="ar"
-            className="font-arabic text-[23px] sm:text-[28px] font-bold text-[#0B3D2E] dark:text-[#F2D58C] leading-[2]"
+            className="font-arabic text-[23px] sm:text-[28px] font-bold text-[#F5D77A] leading-[2]"
           >
             {dailyItem.arabic}
           </p>
           <button
             type="button"
             onClick={() => speakArabic(dailyItem.arabic.replace(/[←،/]/g, ' '))}
-            className="touch-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-[#0B3D2E] hover:bg-[#14532D] text-white text-xs font-bold cursor-pointer shrink-0 shadow-xs"
+            className="touch-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-[#C9A227] hover:bg-[#B08D57] text-[#08332B] hover:text-white text-xs font-bold cursor-pointer shrink-0 shadow-xs transition-colors"
           >
-            <Volume2 className="w-4 h-4 text-[#F5D77A]" />
+            <Volume2 className="w-4 h-4" />
             <span>{t.listenAudio}</span>
           </button>
         </div>
@@ -177,36 +181,36 @@ export function DailyCard({ lang, t }: DailyCardProps) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p
           dir="rtl"
-          className="text-[13px] sm:text-[15px] text-[#24302C] dark:text-[#D9E0DC] leading-[2.25] flex-1 min-w-[200px]"
+          className="text-[13px] sm:text-[15px] text-[#FAF5EA] leading-[2.25] flex-1 min-w-[200px]"
         >
           {dailyItem.text}
         </p>
         <button
           type="button"
           onClick={() => speakUrdu(`${dailyItem.title}. ${dailyItem.text}`)}
-          className="touch-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-[#E8F2EE] dark:bg-[#1A332D] hover:bg-[#DAE9E3] dark:hover:bg-[#23453D] text-[#0B3D2E] dark:text-[#D9ECE5] border border-[#0B3D2E]/15 text-xs font-bold cursor-pointer shrink-0"
+          className="touch-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-[#FFF9EB]/12 hover:bg-[#C9A227] text-[#FFF9EB] hover:text-[#08332B] border border-[#C9A227]/45 text-xs font-bold cursor-pointer shrink-0 transition-colors"
         >
-          <Volume2 className="w-4 h-4 text-[#0B3D2E] dark:text-[#D4AF37]" />
+          <Volume2 className="w-4 h-4 text-[#F5D77A]" />
           <span>{lang === 'ur' ? 'قاعدہ سنیں' : 'Listen Rule'}</span>
         </button>
       </div>
 
       {reminderNotice && (
-        <p className="text-xs text-[#9A3434] dark:text-[#F09A9A] leading-[2]">{reminderNotice}</p>
+        <p className="text-xs text-[#FCD5D5] leading-[2]">{reminderNotice}</p>
       )}
 
       {/* آج کا سوال */}
       <div
         dir="rtl"
-        className="pt-4 border-t border-[#E5D399]/70 dark:border-[#243B35] space-y-3"
+        className="pt-4 border-t border-[#C9A227]/45 space-y-3"
       >
-        <p className="text-xs sm:text-[13px] font-bold text-[#9A7418] dark:text-[#E5BC5E] leading-[1.8]">
+        <p className="text-xs sm:text-[13px] font-bold text-[#F5D77A] leading-[1.8]">
           آج کا سوال
         </p>
 
-        <div className="bg-[#FFFDF9] dark:bg-[#0D1A17] border border-[#E5D399] dark:border-[#D4AF37]/30 rounded-2xl px-4 sm:px-5 py-3.5 space-y-1.5 shadow-xs">
+        <div className="bg-[#08382F]/80 border border-[#C9A227]/45 rounded-2xl px-4 sm:px-5 py-3.5 space-y-1.5 shadow-xs">
           <div className="flex items-start justify-between gap-2">
-            <p className="text-xs sm:text-sm font-bold text-[#0B3D2E] dark:text-[#F2D58C] leading-[2.1]">
+            <p className="text-xs sm:text-sm font-bold text-[#F5D77A] leading-[2.1]">
               سوال 1: اسم فاعل کے شروع میں ھٰذا اور اسم مفعول کے شروع میں ذٰلک لانے کی کیا وجہ ہے؟
             </p>
             <button
@@ -217,20 +221,20 @@ export function DailyCard({ lang, t }: DailyCardProps) {
                 )
               }
               aria-label={t.listenAudio}
-              className="p-2 rounded-xl bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#A9DFCE] hover:opacity-85 cursor-pointer shrink-0"
+              className="p-2 rounded-xl bg-[#C9A227]/20 hover:bg-[#C9A227] text-[#F5D77A] hover:text-[#08332B] border border-[#C9A227]/40 transition-colors cursor-pointer shrink-0"
             >
               <Volume2 className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-xs sm:text-sm text-[#24302C] dark:text-[#D9E0DC] leading-[2.15]">
-            <strong className="text-[#0B3D2E] dark:text-[#A9DFCE]">جواب:</strong>{' '}
+          <p className="text-xs sm:text-sm text-[#FAF5EA] leading-[2.15]">
+            <strong className="text-[#F5D77A]">جواب:</strong>{' '}
             ضَارِبٌ اور مَضْرُوبٌ (اسم فاعل اور اسم مفعول) صفت ہیں، اور صفت کے لیے موصوف کا ہونا ضروری ہے، ھٰذا اور ذٰلک موصوف ہے۔
           </p>
         </div>
 
-        <div className="bg-[#FFFDF9] dark:bg-[#0D1A17] border border-[#E5D399] dark:border-[#D4AF37]/30 rounded-2xl px-4 sm:px-5 py-3.5 space-y-1.5 shadow-xs">
+        <div className="bg-[#08382F]/80 border border-[#C9A227]/45 rounded-2xl px-4 sm:px-5 py-3.5 space-y-1.5 shadow-xs">
           <div className="flex items-start justify-between gap-2">
-            <p className="text-xs sm:text-sm font-bold text-[#0B3D2E] dark:text-[#F2D58C] leading-[2.1]">
+            <p className="text-xs sm:text-sm font-bold text-[#F5D77A] leading-[2.1]">
               سوال 2: اسم فاعل کے لیے ھٰذا اور اسم مفعول کے لیے ذٰلک کیوں استعمال ہوتا ہے؟
             </p>
             <button
@@ -241,13 +245,13 @@ export function DailyCard({ lang, t }: DailyCardProps) {
                 )
               }
               aria-label={t.listenAudio}
-              className="p-2 rounded-xl bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#A9DFCE] hover:opacity-85 cursor-pointer shrink-0"
+              className="p-2 rounded-xl bg-[#C9A227]/20 hover:bg-[#C9A227] text-[#F5D77A] hover:text-[#08332B] border border-[#C9A227]/40 transition-colors cursor-pointer shrink-0"
             >
               <Volume2 className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-xs sm:text-sm text-[#24302C] dark:text-[#D9E0DC] leading-[2.15]">
-            <strong className="text-[#0B3D2E] dark:text-[#A9DFCE]">جواب:</strong>{' '}
+          <p className="text-xs sm:text-sm text-[#FAF5EA] leading-[2.15]">
+            <strong className="text-[#F5D77A]">جواب:</strong>{' '}
             ذٰلک اسم اشارہ بعید کے لیے ہے اور مفعول بھی بعید ہوتا ہے، جبکہ فاعل قریب ہوتا ہے، اسی مناسبت سے اسم فاعل کے لیے ھٰذا اور اسم مفعول کے لیے ذٰلک لایا گیا۔
           </p>
         </div>

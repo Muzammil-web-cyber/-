@@ -125,8 +125,8 @@ function TayseerVerbCard({ verbId, compact = false }: { verbId: string; compact?
             onClick={() => setTableIdx(idx)}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors border ${
               idx === tableIdx
-                ? 'bg-[#0F3D34] text-white border-[#0F3D34]'
-                : 'bg-white dark:bg-[#162722] text-[#525E59] dark:text-[#B5C4BE] border-[#DED9CC] dark:border-[#263F38] hover:border-[#0F3D34]'
+                ? 'bg-[#0E5A4C] text-white border-[#0E5A4C]'
+                : 'bg-[#FFFEF9] dark:bg-[#162722] text-[#4C625B] dark:text-[#B5C4BE] border-[#DFCFAF] dark:border-[#263F38] hover:border-[#B08D57]'
             }`}
           >
             {tb.title}
@@ -542,12 +542,12 @@ export function LevelLessonView({
       )}
 
       {/* Action Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E2DAC6] dark:border-[#243B35]">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#DFCFAF] dark:border-[#243B35]">
         <button
           type="button"
           disabled={!hasPrev}
           onClick={onPrev}
-          className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-2xl text-sm font-bold text-[#16221E] dark:text-[#F0ECE1] disabled:opacity-40 cursor-pointer"
+          className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#FFFEF9] dark:bg-[#14221F] border border-[#B08D57]/45 dark:border-[#243B35] hover:border-[#B08D57] rounded-2xl text-sm font-bold text-[#132A24] dark:text-[#F0ECE1] disabled:opacity-40 cursor-pointer"
         >
           <ArrowRight className="w-4 h-4 shrink-0" />
           <span>پچھلا سبق</span>
@@ -558,7 +558,7 @@ export function LevelLessonView({
             <button
               type="button"
               onClick={onComplete}
-              className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#0B3D2E] hover:bg-[#14532D] text-white text-sm font-bold rounded-2xl cursor-pointer shadow-xs"
+              className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#0E5A4C] hover:bg-[#B08D57] text-white text-sm font-bold rounded-2xl cursor-pointer shadow-xs transition-colors"
             >
               <CheckCircle2 className="w-4 h-4 shrink-0 text-[#F5D77A]" />
               <span>سبق مکمل کریں</span>
@@ -572,7 +572,7 @@ export function LevelLessonView({
                 if (!isCompleted) onComplete();
                 onNext();
               }}
-              className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#1E3A5F] hover:bg-[#274A78] text-white text-sm font-bold rounded-2xl cursor-pointer shadow-xs"
+              className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#0B4F42] hover:bg-[#B08D57] text-white text-sm font-bold rounded-2xl cursor-pointer shadow-xs transition-colors"
             >
               <span>اگلا سبق</span>
               <ArrowLeft className="w-4 h-4 shrink-0" />
@@ -584,7 +584,7 @@ export function LevelLessonView({
                 if (!isCompleted) onComplete();
                 onOpenExam();
               }}
-              className="touch-btn inline-flex items-center gap-2 px-6 py-2.5 bg-[#5B2333] hover:bg-[#712D41] text-white text-sm font-bold rounded-2xl cursor-pointer shadow-xs"
+              className="touch-btn inline-flex items-center gap-2 px-6 py-2.5 bg-[#5B2333] hover:bg-[#712D41] text-white text-sm font-bold rounded-2xl cursor-pointer shadow-xs transition-colors"
             >
               <ClipboardCheck className="w-4 h-4 shrink-0 text-[#F5D77A]" />
               <span>درجہ {lesson.levelNumber} کا امتحان دیں</span>
