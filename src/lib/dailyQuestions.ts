@@ -281,8 +281,142 @@ export function getNextSaturdayAnnouncementCountdown(now: Date = new Date()): {
   }
 }
 
+const DIACRITICS_AND_MARKS_RE = /[\u064B-\u065F\u0670\u0640«»()[\]؟،۔:\s/·—\-]/g;
+const HAS_TASHKEEL_RE = /[\u064B-\u065F\u0670]/;
+
+function normalizeQuizText(value: string): string {
+  return String(value || '')
+    .replace(DIACRITICS_AND_MARKS_RE, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/[ىی]/g, 'ي')
+    .trim();
+}
+
+function normalizeWords(value: string, keepTashkeel = false): string[] {
+  const withoutMarks = String(value || '').replace(
+    keepTashkeel ? /\u0640/g : /[\u064B-\u065F\u0670\u0640]/g,
+    ''
+  );
+  return withoutMarks
+    .replace(/[«»()[\]؟،۔:\s/·—\-]+/g, ' ')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/[ىی]/g, 'ي')
+    .split(/\s+/)
+    .map((w) => w.trim())
+    .filter(Boolean);
+}
+
+function wordMatchesAnswer(source: string, correctAns: string): boolean {
+  const ansWords = normalizeWords(correctAns, false);
+  if (ansWords.length !== 1) return false;
+  const bothVocalized = HAS_TASHKEEL_RE.test(source) && HAS_TASHKEEL_RE.test(correctAns);
+  if (bothVocalized) {
+    const srcVoc = normalizeWords(source, true);
+    const ansVoc = normalizeWords(correctAns, true);
+    return ansVoc.length === 1 && srcVoc.includes(ansVoc[0]);
+  }
+  const srcPlain = normalizeWords(source, false);
+  return ansWords[0].length >= 1 && srcPlain.includes(ansWords[0]);
+}
+
 /**
- * Deterministic shuffle order over the full SARF_QUIZ_BANK so each calendar
+ * Checks whether a question stem or Arabic display prompt leaks its correct answer
+ * before the student responds.
+ */
+export function hasDailyQuestionAnswerLeak(q: SarfQuizQuestion): boolean {
+  const correctAns = q.options?.[q.correctIndex] ?? '';
+  const normAns = normalizeQuizText(correctAns);
+  if (!normAns) return true;
+
+  // 1) Check Arabic display prompt: must never equal or include the exact correct answer token
+  if (q.arabic) {
+    const bothVocalized = HAS_TASHKEEL_RE.test(q.arabic) && HAS_TASHKEEL_RE.test(correctAns);
+    if (bothVocalized) {
+      const arVoc = normalizeWords(q.arabic, true).join(' ');
+      const ansVoc = normalizeWords(correctAns, true).join(' ');
+      if (arVoc === ansVoc || wordMatchesAnswer(q.arabic, correctAns)) return true;
+    } else {
+      const normAr = normalizeQuizText(q.arabic);
+      if (normAr === normAns || wordMatchesAnswer(q.arabic, correctAns)) return true;
+    }
+  }
+
+  // 2) Check question stem for parenthetical leaks like "(أ، ت، ي، ن)" matching the answer
+  const parenMatches = q.question.match(/\(([^)]+)\)/g) || [];
+  for (const seg of parenMatches) {
+    const normSeg = normalizeQuizText(seg);
+    if (normSeg && (normSeg === normAns || (normAns.length >= 3 && normSeg.includes(normAns)))) {
+      return true;
+    }
+  }
+
+  // 3) Check if stem explicitly includes the exact answer phrase (2+ word or >=4 char non-subject token)
+  const ansWords = normalizeWords(correctAns, false);
+  if (ansWords.length >= 2) {
+    const joinedStem = normalizeWords(q.question, false).join(' ');
+    const joinedAns = ansWords.join(' ');
+    if (joinedAns.length >= 4 && joinedStem.includes(joinedAns)) {
+      return true;
+    }
+  } else if (ansWords.length === 1 && ansWords[0].length >= 4) {
+    const stemWithoutGrammarCompound = q.question.replace(/اسم\s+مفعول|اسم\s+فاعل/g, '');
+    if (wordMatchesAnswer(stemWithoutGrammarCompound, correctAns)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Strips any leaked parenthetical answer hints from the question stem and strips
+ * an Arabic prompt that directly reveals the answer.
+ */
+export function sanitizeDailyQuestion(q: SarfQuizQuestion): SarfQuizQuestion {
+  const correctAns = q.options?.[q.correctIndex] ?? '';
+  const normAns = normalizeQuizText(correctAns);
+
+  let cleanQuestion = q.question
+    .replace(/\s*\(([^)]+)\)/g, (full, inner: string) => {
+      const normInner = normalizeQuizText(inner);
+      if (normInner && normAns && (normInner === normAns || normInner.includes(normAns))) {
+        return '';
+      }
+      return full;
+    })
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
+  // Strip trailing leaked "= answer" or ": answer" if accidentally embedded in stem
+  if (normAns.length >= 3) {
+    cleanQuestion = cleanQuestion.replace(/\s*[:=]\s*[^؟?]+([؟?]?)$/u, '$1').trim();
+  }
+
+  let cleanArabic = q.arabic;
+  if (cleanArabic) {
+    const bothVocalized = HAS_TASHKEEL_RE.test(cleanArabic) && HAS_TASHKEEL_RE.test(correctAns);
+    const matches = bothVocalized
+      ? normalizeWords(cleanArabic, true).join(' ') === normalizeWords(correctAns, true).join(' ') ||
+        wordMatchesAnswer(cleanArabic, correctAns)
+      : normalizeQuizText(cleanArabic) === normAns || wordMatchesAnswer(cleanArabic, correctAns);
+    if (matches) {
+      cleanArabic = undefined;
+    }
+  }
+
+  return {
+    ...q,
+    question: cleanQuestion,
+    arabic: cleanArabic,
+  };
+}
+
+export const SAFE_DAILY_QUIZ_BANK: SarfQuizQuestion[] = SARF_QUIZ_BANK
+  .map(sanitizeDailyQuestion)
+  .filter((q) => !hasDailyQuestionAnswerLeak(q));
+
+/**
+ * Deterministic shuffle order over the validated daily bank so each calendar
  * day gets 5 fresh questions without repeating until the full bank cycles.
  */
 function buildStableOrder(total: number): number[] {
@@ -300,11 +434,12 @@ function buildStableOrder(total: number): number[] {
   return indices;
 }
 
-const STABLE_POOL_ORDER = buildStableOrder(SARF_QUIZ_BANK.length);
+const STABLE_POOL_ORDER = buildStableOrder(SAFE_DAILY_QUIZ_BANK.length);
 
 export function getDailyQuestionsForDate(date: Date = new Date()): SarfQuizQuestion[] {
-  const total = SARF_QUIZ_BANK.length;
-  if (total <= DAILY_QUESTIONS_COUNT) return [...SARF_QUIZ_BANK];
+  const pool = SAFE_DAILY_QUIZ_BANK;
+  const total = pool.length;
+  if (total <= DAILY_QUESTIONS_COUNT) return [...pool];
 
   const dayNumber = Math.floor(
     Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000
@@ -313,7 +448,7 @@ export function getDailyQuestionsForDate(date: Date = new Date()): SarfQuizQuest
   const picked: SarfQuizQuestion[] = [];
   for (let i = 0; i < DAILY_QUESTIONS_COUNT; i += 1) {
     const poolIdx = STABLE_POOL_ORDER[(startOffset + i) % total];
-    picked.push(SARF_QUIZ_BANK[poolIdx]);
+    picked.push(pool[poolIdx]);
   }
   return picked;
 }
@@ -343,9 +478,15 @@ export function loadDailyDraft(
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<DailyQuestionsDraft>;
       if (parsed.dateKey === dateKey && parsed.answers && typeof parsed.answers === 'object') {
+        const cleanAnswers: Record<string, number> = {};
+        for (const [k, v] of Object.entries(parsed.answers)) {
+          if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 3) {
+            cleanAnswers[k] = v;
+          }
+        }
         return {
           dateKey,
-          answers: parsed.answers,
+          answers: cleanAnswers,
           currentIndex:
             typeof parsed.currentIndex === 'number'
               ? Math.max(0, Math.min(DAILY_QUESTIONS_COUNT - 1, parsed.currentIndex))

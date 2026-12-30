@@ -79,7 +79,10 @@ export function DailyQuestionsRunner({
 
   const currentQ = questions[Math.min(currentIndex, questions.length - 1)];
   const selectedForCurrent = currentQ ? answers[currentQ.id] : undefined;
-  const isCurrentAnswered = selectedForCurrent !== undefined;
+  const isCurrentAnswered =
+    typeof selectedForCurrent === 'number' &&
+    selectedForCurrent >= 0 &&
+    selectedForCurrent < (currentQ?.options.length ?? 0);
   const isCurrentCorrect = isCurrentAnswered && selectedForCurrent === currentQ.correctIndex;
 
   const handleSelectOption = async (optIdx: number) => {

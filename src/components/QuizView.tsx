@@ -6,7 +6,7 @@ import {
   Volume2,
   XCircle,
 } from 'lucide-react';
-import { SARF_QUIZ_BANK } from '../data/quizBank';
+import { SAFE_DAILY_QUIZ_BANK } from '../lib/dailyQuestions';
 import { toUrduDigits } from '../lib/numerals';
 import { speakArabic } from '../lib/speech';
 import { addMistake } from '../lib/mistakeNotebook';
@@ -33,13 +33,13 @@ export function QuizView({ userId }: QuizViewProps) {
   const [justAwarded, setJustAwarded] = useState(false);
 
   const topics = useMemo(() => {
-    const unique = new Set(SARF_QUIZ_BANK.map((q) => q.topic));
+    const unique = new Set(SAFE_DAILY_QUIZ_BANK.map((q) => q.topic));
     return ['all', ...Array.from(unique)];
   }, []);
 
   const filteredQuestions = useMemo(() => {
-    if (topicFilter === 'all') return SARF_QUIZ_BANK;
-    return SARF_QUIZ_BANK.filter((q) => q.topic === topicFilter);
+    if (topicFilter === 'all') return SAFE_DAILY_QUIZ_BANK;
+    return SAFE_DAILY_QUIZ_BANK.filter((q) => q.topic === topicFilter);
   }, [topicFilter]);
 
   const currentQ = filteredQuestions[currentIndex] ?? filteredQuestions[0];
@@ -140,7 +140,7 @@ export function QuizView({ userId }: QuizViewProps) {
                 : 'bg-white dark:bg-[#13221F] text-[#525E59] dark:text-[#B5C4BE] border-[#DED9CC] dark:border-[#243B35]'
             }`}
           >
-            {tp === 'all' ? `سب (${toUrduDigits(SARF_QUIZ_BANK.length)})` : tp}
+            {tp === 'all' ? `سب (${toUrduDigits(SAFE_DAILY_QUIZ_BANK.length)})` : tp}
           </button>
         ))}
       </div>

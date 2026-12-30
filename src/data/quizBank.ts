@@ -28,10 +28,10 @@ export const SARF_QUIZ_BANK: SarfQuizQuestion[] = [
   {
     id: 'q3',
     topic: 'مضارع',
-    question: 'حروفِ اتین (مضارع کی علامات) کون سے ہیں؟',
+    question: 'حروفِ اتین مضارع میں سے کون سے ہیں؟',
     options: ['ا، ت، ی، ن', 'و، ا، ی', 'ف، ع، ل', 'ب، ت، ث، ج'],
     correctIndex: 0,
-    explanation: 'مضارع کے شروع میں آنے والے چار حروف (أ، ت، ي، ن) کو حروفِ اتین کہتے ہیں۔',
+    explanation: 'حروفِ اتین = ا، ت، ی، ن (أَتَيْنَ / أنيت) — یہی چار حروف فعل مضارع کے شروع میں آتے ہیں۔',
   },
   {
     id: 'q4',
@@ -394,7 +394,6 @@ export const SARF_QUIZ_BANK: SarfQuizQuestion[] = [
   {
     id: 'q44',
     topic: 'مشتقات',
-    arabic: 'مَنصُورٌ',
     question: 'ثلاثی مجرد سے اسم مفعول کا عام وزن کیا ہے؟',
     options: ['فَاعِلٌ', 'مَفْعُولٌ', 'فَعِيلٌ', 'أَفْعَلُ'],
     correctIndex: 1,
@@ -403,7 +402,7 @@ export const SARF_QUIZ_BANK: SarfQuizQuestion[] = [
   {
     id: 'q45',
     topic: 'مشتقات',
-    arabic: 'قُلْ',
+    arabic: 'قَالَ يَقُولُ',
     question: '«قَالَ» کا واحد مذکر حاضر امر کیا ہے؟',
     options: ['اُقْوُلْ', 'قُولْ', 'قُلْ', 'اِقْلْ'],
     correctIndex: 2,
@@ -412,7 +411,7 @@ export const SARF_QUIZ_BANK: SarfQuizQuestion[] = [
   {
     id: 'q46',
     topic: 'مشتقات',
-    arabic: 'بِعْ',
+    arabic: 'بَاعَ يَبِيعُ',
     question: '«بَاعَ يَبِيعُ» کا امر واحد مذکر حاضر کیا ہے؟',
     options: ['بِيعْ', 'بِعْ', 'اِبْيِعْ', 'بَاعْ'],
     correctIndex: 1,
@@ -421,7 +420,7 @@ export const SARF_QUIZ_BANK: SarfQuizQuestion[] = [
   {
     id: 'q47',
     topic: 'مشتقات',
-    arabic: 'قِ',
+    arabic: 'وَقَى يَقِي',
     question: '«وَقَى يَقِي» کا امر واحد مذکر حاضر کیا ہے؟',
     options: ['اِوْقِ', 'قِيْ', 'قِ', 'وَقْ'],
     correctIndex: 2,
@@ -430,7 +429,7 @@ export const SARF_QUIZ_BANK: SarfQuizQuestion[] = [
   {
     id: 'q48',
     topic: 'مشتقات',
-    arabic: 'خُذْ',
+    arabic: 'أَخَذَ يَأْخُذُ',
     question: '«أَخَذَ» کا امر واحد مذکر حاضر کیا ہے؟',
     options: ['اُؤْخُذْ', 'خُذْ', 'أَخِذْ', 'اُخُذْ'],
     correctIndex: 1,
