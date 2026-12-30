@@ -23,6 +23,7 @@ import {
 import { isBrowserOnline } from '../hooks/usePWA';
 import { auth, googleProvider } from '../lib/firebase';
 import { Logo } from './Logo';
+import { OwnerContactLinks } from './WhatsAppButton';
 const LampScene3D = lazy(() =>
   import('./LampScene3D').then((m) => ({ default: m.LampScene3D }))
 );
@@ -713,8 +714,9 @@ export function AuthView({
         </div>
       </div>
 
-      {/* Compact Footer Credit */}
-      <footer className="relative z-10 pb-2.5 text-center">
+      {/* Compact Contact & Footer Credit */}
+      <footer className="relative z-10 pb-2.5 px-3 flex flex-col items-center gap-1.5 text-center">
+        <OwnerContactLinks variant="auth" />
         <p className="text-[11px] font-ui text-white/65">
           Developed by{' '}
           <span className="font-semibold text-[#F2D58C]">Muhammad Muzammil Hussain</span>

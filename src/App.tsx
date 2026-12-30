@@ -84,7 +84,7 @@ import {
   PWAUpdateBanner,
 } from './components/PWABanners';
 import { PushNotificationPrompt } from './components/PushNotificationPrompt';
-import { InlineWhatsAppLink } from './components/WhatsAppButton';
+import { OwnerContactLinks } from './components/WhatsAppButton';
 import { Logo } from './components/Logo';
 import {
   ALL_CHAPTERS,
@@ -1020,7 +1020,7 @@ function MainApp() {
                 {t.navTeacher}
               </button>
             )}
-            <InlineWhatsAppLink label={lang === 'ur' ? 'رابطہ کریں' : 'Contact'} />
+            <OwnerContactLinks variant="footer" showUrduPrefix={lang === 'ur'} />
           </div>
         </div>
         <p dir="ltr" className="text-center text-[11px] sm:text-xs font-ui text-[#52615B] dark:text-[#A8B6B0] mt-4 pt-3 border-t border-[#E2DAC6]/80 dark:border-[#1E332E]">
