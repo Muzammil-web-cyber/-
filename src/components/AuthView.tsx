@@ -237,7 +237,7 @@ export function AuthView({
     <div
       dir="ltr"
       lang="en"
-      className="relative min-h-screen w-full overflow-hidden font-ui text-[#1A211F] flex flex-col justify-between transition-colors duration-700"
+      className="relative min-h-[100dvh] w-full overflow-x-hidden font-ui text-[#1A211F] flex flex-col justify-between transition-colors duration-700"
       style={{
         background: lampOn
           ? 'radial-gradient(ellipse 135% 110% at 50% 8%, rgba(255,216,120,0.38) 0%, #245c4b 30%, #10352b 65%, #071915 100%)'
@@ -256,29 +256,29 @@ export function AuthView({
         }}
       />
       {/* Top Header Band — Deep Green & Gold */}
-      <header className="relative z-20 w-full bg-gradient-to-r from-[#093326] via-[#0B3D2E] to-[#14532D] border-b-2 border-[#C9A227]/75 shadow-[0_6px_22px_-10px_rgba(0,0,0,0.45)]">
-        <div className="max-w-5xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2.5">
+      <header className="relative z-20 w-full bg-gradient-to-r from-[#093326] via-[#0B3D2E] to-[#14532D] border-b-2 border-[#C9A227]/75 shadow-[0_6px_22px_-10px_rgba(0,0,0,0.45)] shrink-0">
+        <div className="max-w-5xl mx-auto px-3 sm:px-5 py-1.5 sm:py-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             {!hideBack && (
               <button
                 type="button"
                 onClick={onBack}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-medium text-[#F5D77A] border border-[#D4AF37]/45 bg-white/10 hover:bg-white/20 transition-colors cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-2xl text-[11px] sm:text-sm font-medium text-[#F5D77A] border border-[#D4AF37]/45 bg-white/10 hover:bg-white/20 transition-colors cursor-pointer shrink-0"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>Back</span>
               </button>
             )}
             <div className="inline-flex items-center gap-2 sm:gap-2.5 min-w-0">
               <Logo
                 size={36}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl ring-1 ring-[#D4AF37]/55 shadow-sm shrink-0"
+                className="w-7 h-7 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl ring-1 ring-[#D4AF37]/55 shadow-sm shrink-0"
               />
               <div dir="rtl" className="flex flex-col items-start min-w-0 overflow-visible">
-                <span className="font-editorial text-[16px] sm:text-[19px] font-bold text-[#F5D77A] leading-[1.55] py-0 whitespace-nowrap overflow-visible drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
+                <span className="font-editorial text-[15px] sm:text-[19px] font-bold text-[#F5D77A] leading-[1.45] sm:leading-[1.55] py-0 whitespace-nowrap overflow-visible drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
                   مکتبِ صرف
                 </span>
-                <span className="font-editorial text-[9.5px] sm:text-[11px] font-medium text-[#D7EAE2] leading-[1.45] py-0 whitespace-nowrap overflow-visible">
+                <span className="font-editorial text-[9px] sm:text-[11px] font-medium text-[#D7EAE2] leading-[1.35] sm:leading-[1.45] py-0 whitespace-nowrap overflow-visible">
                   علمِ صرف آسان اردو میں
                 </span>
               </div>
@@ -289,7 +289,7 @@ export function AuthView({
             type="button"
             onClick={() => setLampOn((v) => !v)}
             aria-pressed={lampOn}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl text-xs font-medium border transition-colors cursor-pointer shrink-0 ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-2xl text-[11px] sm:text-xs font-medium border transition-colors cursor-pointer shrink-0 ${
               lampOn
                 ? 'bg-[#D4AF37]/25 border-[#D4AF37]/65 text-[#F7DC88] hover:bg-[#D4AF37]/35'
                 : 'bg-white/10 border-white/25 text-white/80 hover:bg-white/15'
@@ -311,8 +311,8 @@ export function AuthView({
       </header>
 
       {/* Compact 3D Hanging Illuminated Lamp Directly Above the Login Card */}
-      <div className="relative z-10 w-full flex flex-col items-center justify-start px-3 sm:px-6 pb-3">
-        <div className="relative w-full max-w-xl h-[132px] sm:h-[152px] -mt-3 pointer-events-none">
+      <div className="relative z-10 w-full flex flex-col items-center justify-center px-3 sm:px-6 pb-1.5 sm:pb-3 flex-1">
+        <div className="relative w-full max-w-xl h-[74px] sm:h-[144px] -mt-2 sm:-mt-3 pointer-events-none">
           <Suspense fallback={null}>
             <LampScene3D lampOn={lampOn} />
           </Suspense>
@@ -321,7 +321,7 @@ export function AuthView({
         {/* Soft warm pool of light under the lamp onto the form */}
         <div
           aria-hidden="true"
-          className={`w-[290px] sm:w-[440px] h-10 -mt-9 rounded-full transition-opacity duration-700 pointer-events-none ${
+          className={`w-[260px] sm:w-[440px] h-7 sm:h-10 -mt-6 sm:-mt-9 rounded-full transition-opacity duration-700 pointer-events-none ${
             lampOn ? 'opacity-100' : 'opacity-0'
           }`}
           style={{
@@ -332,7 +332,7 @@ export function AuthView({
 
         {/* Compact Login / Sign Up Card bathed in warm lamp glow */}
         <div
-          className={`relative z-20 w-full max-w-[430px] -mt-4 rounded-3xl border-2 p-5 sm:p-6 transition-all duration-700 ${
+          className={`relative z-20 w-full max-w-[430px] -mt-3 sm:-mt-4 rounded-3xl border-2 p-3.5 sm:p-6 transition-all duration-700 ${
             lampOn
               ? 'bg-[#FFFDF8] border-[#C9A227]/55 shadow-[0_22px_60px_-14px_rgba(235,190,90,0.34),0_12px_30px_rgba(0,0,0,0.42)]'
               : 'bg-[#12201C] border-white/15 text-[#DDE3E0] shadow-[0_18px_46px_rgba(0,0,0,0.65)]'
@@ -340,7 +340,7 @@ export function AuthView({
         >
           {/* Tabs */}
           <div
-            className={`grid grid-cols-3 gap-1 p-1 rounded-2xl mb-3 ${
+            className={`grid grid-cols-3 gap-1 p-1 rounded-2xl mb-2 sm:mb-3 ${
               lampOn ? 'bg-[#F2EDE1]' : 'bg-[#0A1411]'
             }`}
           >
@@ -355,7 +355,7 @@ export function AuthView({
                 key={k}
                 type="button"
                 onClick={() => switchTab(k)}
-                className={`py-1.5 px-2 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap cursor-pointer ${
+                className={`py-1 sm:py-1.5 px-2 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap cursor-pointer ${
                   tab === k
                     ? lampOn
                       ? 'bg-[#FFFDF8] text-[#0B3D2E] shadow-xs'
@@ -370,9 +370,9 @@ export function AuthView({
             ))}
           </div>
 
-          <div className="space-y-0.5 mb-3">
+          <div className="space-y-0.5 mb-2 sm:mb-3">
             <h1
-              className={`font-ui text-lg sm:text-xl font-bold tracking-tight py-0 leading-snug ${
+              className={`font-ui text-base sm:text-xl font-bold tracking-tight py-0 leading-snug ${
                 lampOn ? 'text-[#0F3D34]' : 'text-[#F0E6CA]'
               }`}
             >
@@ -383,7 +383,7 @@ export function AuthView({
                   : 'Reset your password'}
             </h1>
             <p
-              className={`text-[11px] sm:text-xs font-ui leading-snug ${
+              className={`text-[10.5px] sm:text-xs font-ui leading-snug ${
                 lampOn ? 'text-[#525E59]' : 'text-[#9FB0AA]'
               }`}
             >
@@ -396,14 +396,14 @@ export function AuthView({
           </div>
 
           {error && (
-            <div className="mb-4 p-3 bg-[#FAF0F0] border border-[#9A3434]/30 rounded-xl text-xs sm:text-sm text-[#8F2727] flex items-start gap-2 font-ui leading-snug">
+            <div className="mb-2.5 sm:mb-4 p-2.5 sm:p-3 bg-[#FAF0F0] border border-[#9A3434]/30 rounded-xl text-[11px] sm:text-sm text-[#8F2727] flex items-start gap-2 font-ui leading-snug">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
           {successMsg && (
-            <div className="mb-4 p-3 bg-[#E7F0ED] border border-[#0F3D34]/30 rounded-xl text-xs sm:text-sm text-[#0F3D34] flex items-start gap-2 font-ui leading-snug">
+            <div className="mb-2.5 sm:mb-4 p-2.5 sm:p-3 bg-[#E7F0ED] border border-[#0F3D34]/30 rounded-xl text-[11px] sm:text-sm text-[#0F3D34] flex items-start gap-2 font-ui leading-snug">
               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{successMsg}</span>
             </div>
@@ -411,10 +411,10 @@ export function AuthView({
 
           {/* SIGN IN */}
           {tab === 'signin' && (
-            <form onSubmit={handleSignIn} className="space-y-2.5">
-              <div className="space-y-1">
+            <form onSubmit={handleSignIn} className="space-y-2 sm:space-y-2.5">
+              <div className="space-y-0.5 sm:space-y-1">
                 <label
-                  className={`block text-[11px] font-semibold font-ui ${
+                  className={`block text-[10.5px] sm:text-[11px] font-semibold font-ui ${
                     lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
                   }`}
                 >
@@ -437,10 +437,10 @@ export function AuthView({
                 </div>
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-0.5 sm:space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <label
-                    className={`text-[11px] font-semibold font-ui ${
+                    className={`text-[10.5px] sm:text-[11px] font-semibold font-ui ${
                       lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
                     }`}
                   >
@@ -449,7 +449,7 @@ export function AuthView({
                   <button
                     type="button"
                     onClick={() => switchTab('reset')}
-                    className={`text-[11px] font-semibold hover:underline cursor-pointer ${
+                    className={`text-[10.5px] sm:text-[11px] font-semibold hover:underline cursor-pointer ${
                       lampOn ? 'text-[#0B3D2E]' : 'text-[#E8C872]'
                     }`}
                   >
@@ -473,7 +473,7 @@ export function AuthView({
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="w-9 h-9 text-[#6B7672] hover:text-[#1A211F] absolute right-0.5 top-1/2 -translate-y-1/2 cursor-pointer flex items-center justify-center"
+                    className="w-8 h-8 sm:w-9 sm:h-9 text-[#6B7672] hover:text-[#1A211F] absolute right-0.5 top-1/2 -translate-y-1/2 cursor-pointer flex items-center justify-center"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -484,7 +484,7 @@ export function AuthView({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-10 bg-[#0B3D2E] hover:bg-[#14532D] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-2xl transition-colors cursor-pointer shadow-xs"
+                className="w-full h-9 sm:h-10 bg-[#0B3D2E] hover:bg-[#14532D] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-2xl transition-colors cursor-pointer shadow-xs"
               >
                 {loading ? 'Signing in...' : 'Sign In'}
               </button>
@@ -493,18 +493,18 @@ export function AuthView({
 
           {/* SIGN UP (COMPACT, ENGLISH, NO CAPTCHA) */}
           {tab === 'signup' && (
-            <form onSubmit={handleSignUp} className="space-y-2">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <form onSubmit={handleSignUp} className="space-y-1.5 sm:space-y-2">
+              <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
                 <div className="space-y-0.5">
                   <label
-                    className={`block text-[11px] font-semibold font-ui ${
+                    className={`block text-[10.5px] sm:text-[11px] font-semibold font-ui ${
                       lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
                     }`}
                   >
                     Username
                   </label>
                   <div className="relative">
-                    <UserIcon className="w-3.5 h-3.5 text-[#6B7672] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <UserIcon className="w-3.5 h-3.5 text-[#6B7672] absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       required
@@ -512,7 +512,7 @@ export function AuthView({
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       placeholder="student_01"
-                      className={`w-full h-9 pl-8 pr-2.5 text-xs sm:text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                      className={`w-full h-8 sm:h-9 pl-7 sm:pl-8 pr-2 sm:pr-2.5 text-xs sm:text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
                         lampOn
                           ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
                           : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
@@ -523,21 +523,21 @@ export function AuthView({
 
                 <div className="space-y-0.5">
                   <label
-                    className={`block text-[11px] font-semibold font-ui ${
+                    className={`block text-[10.5px] sm:text-[11px] font-semibold font-ui ${
                       lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
                     }`}
                   >
                     Email address
                   </label>
                   <div className="relative">
-                    <Mail className="w-3.5 h-3.5 text-[#6B7672] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Mail className="w-3.5 h-3.5 text-[#6B7672] absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="email"
                       required
                       value={signupEmail}
                       onChange={(e) => setSignupEmail(e.target.value)}
                       placeholder="you@email.com"
-                      className={`w-full h-9 pl-8 pr-2.5 text-xs sm:text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                      className={`w-full h-8 sm:h-9 pl-7 sm:pl-8 pr-2 sm:pr-2.5 text-xs sm:text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
                         lampOn
                           ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
                           : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
@@ -547,24 +547,24 @@ export function AuthView({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
                 <div className="space-y-0.5">
                   <label
-                    className={`block text-[11px] font-semibold font-ui ${
+                    className={`block text-[10.5px] sm:text-[11px] font-semibold font-ui ${
                       lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
                     }`}
                   >
                     Password
                   </label>
                   <div className="relative">
-                    <KeyRound className="w-3.5 h-3.5 text-[#6B7672] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <KeyRound className="w-3.5 h-3.5 text-[#6B7672] absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type={showPassword ? 'text' : 'password'}
                       required
                       value={signupPassword}
                       onChange={(e) => setSignupPassword(e.target.value)}
-                      placeholder="6+ chars (e.g. 123456)"
-                      className={`w-full h-9 pl-8 pr-9 text-xs sm:text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                      placeholder="6+ chars"
+                      className={`w-full h-8 sm:h-9 pl-7 sm:pl-8 pr-8 text-xs sm:text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
                         lampOn
                           ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
                           : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
@@ -573,7 +573,7 @@ export function AuthView({
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      className="w-8 h-8 text-[#6B7672] hover:text-[#1A211F] absolute right-0.5 top-1/2 -translate-y-1/2 cursor-pointer flex items-center justify-center"
+                      className="w-7 h-7 sm:w-8 sm:h-8 text-[#6B7672] hover:text-[#1A211F] absolute right-0.5 top-1/2 -translate-y-1/2 cursor-pointer flex items-center justify-center"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -583,7 +583,7 @@ export function AuthView({
 
                 <div className="space-y-0.5">
                   <label
-                    className={`block text-[11px] font-semibold font-ui ${
+                    className={`block text-[10.5px] sm:text-[11px] font-semibold font-ui ${
                       lampOn ? 'text-[#1A211F]' : 'text-[#DCE3E0]'
                     }`}
                   >
@@ -594,8 +594,8 @@ export function AuthView({
                     required
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Re-enter password"
-                    className={`w-full h-9 px-3 text-xs sm:text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
+                    placeholder="Re-enter"
+                    className={`w-full h-8 sm:h-9 px-2.5 sm:px-3 text-xs sm:text-sm font-ui rounded-xl border focus:outline-none transition-colors ${
                       lampOn
                         ? 'bg-[#F6F4EE] border-[#DED9CC] focus:bg-white focus:border-[#0F3D34] text-[#1A211F]'
                         : 'bg-[#0A1411] border-white/15 focus:border-[#D4AD5A] text-white placeholder:text-white/35'
@@ -604,7 +604,7 @@ export function AuthView({
                 </div>
               </div>
 
-              <ul className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] pt-0.5">
+              <ul className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] sm:text-[10.5px]">
                 {rulesCheck.map((item, i) => (
                   <li
                     key={i}
@@ -641,7 +641,7 @@ export function AuthView({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-10 bg-[#0B3D2E] hover:bg-[#14532D] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-2xl transition-colors cursor-pointer shadow-xs"
+                className="w-full h-9 sm:h-10 bg-[#0B3D2E] hover:bg-[#14532D] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-2xl transition-colors cursor-pointer shadow-xs"
               >
                 {loading ? 'Creating account...' : 'Create Account'}
               </button>
@@ -687,8 +687,8 @@ export function AuthView({
           )}
 
           {tab !== 'reset' && (
-            <div className="space-y-2 pt-3 mt-3 border-t border-[#DED9CC]/50">
-              <div className="flex items-center gap-3 text-[11px] text-[#6B7672]">
+            <div className="space-y-1.5 sm:space-y-2 pt-2 sm:pt-3 mt-2 sm:mt-3 border-t border-[#DED9CC]/50">
+              <div className="flex items-center gap-2.5 text-[10.5px] sm:text-[11px] text-[#6B7672]">
                 <div className="flex-1 h-px bg-[#DED9CC]/60" />
                 <span>or</span>
                 <div className="flex-1 h-px bg-[#DED9CC]/60" />
@@ -698,7 +698,7 @@ export function AuthView({
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={loading}
-                className={`w-full h-10 px-4 border text-xs sm:text-sm font-semibold rounded-2xl transition-colors flex items-center justify-center gap-2 cursor-pointer ${
+                className={`w-full h-9 sm:h-10 px-4 border text-xs sm:text-sm font-semibold rounded-2xl transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                   lampOn
                     ? 'border-[#E2DAC6] bg-white hover:bg-[#F7F4EC] text-[#16221E]'
                     : 'border-white/15 bg-white/5 hover:bg-white/10 text-white'
@@ -715,9 +715,9 @@ export function AuthView({
       </div>
 
       {/* Compact Contact & Footer Credit */}
-      <footer className="relative z-10 pb-2.5 px-3 flex flex-col items-center gap-1.5 text-center">
+      <footer className="relative z-10 pb-2 sm:pb-2.5 px-2.5 flex flex-col items-center gap-1 sm:gap-1.5 text-center shrink-0">
         <OwnerContactLinks variant="auth" />
-        <p className="text-[11px] font-ui text-white/65">
+        <p className="text-[10px] sm:text-[11px] font-ui text-white/65">
           Developed by{' '}
           <span className="font-semibold text-[#F2D58C]">Muhammad Muzammil Hussain</span>
         </p>

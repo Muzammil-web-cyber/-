@@ -1,7 +1,6 @@
 import { Mail } from 'lucide-react';
 
 export const WHATSAPP_URL = 'https://wa.me/923085035128';
-export const WHATSAPP_DISPLAY_NUMBER = '03085035128';
 export const CONTACT_EMAIL = 'maktabesarf@gmail.com';
 
 export function WhatsAppIcon({ className = 'w-6 h-6' }: { className?: string }) {
@@ -17,7 +16,13 @@ export function WhatsAppIcon({ className = 'w-6 h-6' }: { className?: string }) 
   );
 }
 
-export function WhatsAppBadgeIcon({ sizeClass = 'w-5 h-5', iconClass = 'w-3 h-3' }: { sizeClass?: string; iconClass?: string }) {
+export function WhatsAppBadgeIcon({
+  sizeClass = 'w-5 h-5',
+  iconClass = 'w-3 h-3',
+}: {
+  sizeClass?: string;
+  iconClass?: string;
+}) {
   return (
     <span
       className={`${sizeClass} rounded-full bg-[#25D366] text-white inline-flex items-center justify-center shrink-0 shadow-xs`}
@@ -35,7 +40,7 @@ export function FloatingWhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="WhatsApp"
-      title="رابطہ کریں (WhatsApp)"
+      title="WhatsApp"
       className="fixed bottom-5 start-5 z-40 no-print w-13 h-13 rounded-full bg-[#25D366] hover:bg-[#1FB858] text-white shadow-lg hover:shadow-xl transition-all hover:scale-105 flex items-center justify-center"
     >
       <WhatsAppIcon className="w-7 h-7" />
@@ -43,17 +48,17 @@ export function FloatingWhatsAppButton() {
   );
 }
 
-export function InlineWhatsAppLink({ label = WHATSAPP_DISPLAY_NUMBER }: { label?: string }) {
+export function InlineWhatsAppLink() {
   return (
     <a
       href={WHATSAPP_URL}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`WhatsApp ${WHATSAPP_DISPLAY_NUMBER}`}
-      className="inline-flex items-center gap-1.5 text-[#1A8A45] hover:text-[#156D37] font-semibold transition-colors"
+      aria-label="WhatsApp"
+      title="WhatsApp"
+      className="inline-flex items-center justify-center rounded-full hover:scale-105 transition-transform"
     >
-      <WhatsAppBadgeIcon sizeClass="w-4 h-4" iconClass="w-2.5 h-2.5" />
-      <span dir="ltr" className="tabular-nums">{label}</span>
+      <WhatsAppBadgeIcon sizeClass="w-5 h-5" iconClass="w-3 h-3" />
     </a>
   );
 }
@@ -69,17 +74,17 @@ export function OwnerContactLinks({
     return (
       <div
         dir="ltr"
-        className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 px-3.5 py-1.5 rounded-2xl bg-[#0B3D2E]/65 border border-[#C9A227]/35 text-[11.5px] font-ui text-white/90 shadow-xs"
+        className="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 px-3 py-1 rounded-2xl bg-[#0B3D2E]/65 border border-[#C9A227]/35 text-[10.5px] sm:text-[11.5px] font-ui text-white/90 shadow-xs"
       >
         <a
           href={WHATSAPP_URL}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`WhatsApp ${WHATSAPP_DISPLAY_NUMBER}`}
-          className="inline-flex items-center gap-1.5 font-semibold text-[#A7F3C5] hover:text-white transition-colors tabular-nums"
+          aria-label="WhatsApp"
+          title="WhatsApp"
+          className="inline-flex items-center justify-center rounded-full hover:scale-105 transition-transform"
         >
-          <WhatsAppBadgeIcon sizeClass="w-4 h-4" iconClass="w-2.5 h-2.5" />
-          <span>{WHATSAPP_DISPLAY_NUMBER}</span>
+          <WhatsAppBadgeIcon sizeClass="w-5 h-5" iconClass="w-3 h-3" />
         </a>
         <span className="text-[#C9A227]/60" aria-hidden="true">·</span>
         <a
@@ -94,7 +99,7 @@ export function OwnerContactLinks({
   }
 
   return (
-    <div className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 px-3 py-1 rounded-2xl bg-[#FFFDF8] dark:bg-[#10201C] border border-[#E2DAC6] dark:border-[#243B35] text-xs font-ui">
+    <div className="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 px-3 py-1 rounded-2xl bg-[#FFFDF8] dark:bg-[#10201C] border border-[#E2DAC6] dark:border-[#243B35] text-xs font-ui">
       {showUrduPrefix && (
         <span className="font-editorial font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
           برائے رابطہ:
@@ -104,11 +109,11 @@ export function OwnerContactLinks({
         href={WHATSAPP_URL}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`WhatsApp ${WHATSAPP_DISPLAY_NUMBER}`}
-        className="inline-flex items-center gap-1.5 font-semibold text-[#156D37] dark:text-[#84E1A7] hover:underline transition-colors tabular-nums"
+        aria-label="WhatsApp"
+        title="WhatsApp"
+        className="inline-flex items-center justify-center rounded-full hover:scale-105 transition-transform"
       >
-        <WhatsAppBadgeIcon sizeClass="w-4 h-4" iconClass="w-2.5 h-2.5" />
-        <span dir="ltr">{WHATSAPP_DISPLAY_NUMBER}</span>
+        <WhatsAppBadgeIcon sizeClass="w-5 h-5" iconClass="w-3 h-3" />
       </a>
       <span className="text-[#C9A227]" aria-hidden="true">·</span>
       <a
@@ -122,4 +127,5 @@ export function OwnerContactLinks({
     </div>
   );
 }
+
 

@@ -198,64 +198,6 @@ export function DailyCard({ lang, t }: DailyCardProps) {
       {reminderNotice && (
         <p className="text-xs text-[#9A3434] dark:text-[#F09A9A] leading-[2]">{reminderNotice}</p>
       )}
-
-      {/* آج کا سوال */}
-      <div
-        dir="rtl"
-        className="pt-4 border-t border-[#E2DAC6] dark:border-[#243B35] space-y-3"
-      >
-        <p className="text-xs sm:text-[13px] font-bold text-[#9A7418] dark:text-[#F2D58C] leading-[1.8]">
-          آج کا سوال
-        </p>
-
-        <div className="bg-[#FFFDF8] dark:bg-[#0D1A17] border border-[#E2DAC6] dark:border-[#243B35] rounded-2xl px-4 sm:px-5 py-3.5 space-y-1.5 shadow-xs">
-          <div className="flex items-start justify-between gap-2">
-            <p className="text-xs sm:text-sm font-bold text-[#0B3D2E] dark:text-[#F2D58C] leading-[2.1]">
-              سوال 1: اسم فاعل کے شروع میں ھٰذا اور اسم مفعول کے شروع میں ذٰلک لانے کی کیا وجہ ہے؟
-            </p>
-            <button
-              type="button"
-              onClick={() =>
-                speakUrdu(
-                  'سوال 1: اسم فاعل کے شروع میں ھٰذا اور اسم مفعول کے شروع میں ذٰلک لانے کی کیا وجہ ہے؟ جواب: ضَارِبٌ اور مَضْرُوبٌ (اسم فاعل اور اسم مفعول) صفت ہیں، اور صفت کے لیے موصوف کا ہونا ضروری ہے، ھٰذا اور ذٰلک موصوف ہے۔'
-                )
-              }
-              aria-label={t.listenAudio}
-              className="p-2 rounded-xl bg-[#E8F2EE] dark:bg-[#193B33] hover:bg-[#0B3D2E] text-[#0B3D2E] dark:text-[#F2D58C] hover:text-white border border-[#C9A227]/40 transition-colors cursor-pointer shrink-0"
-            >
-              <Volume2 className="w-4 h-4" />
-            </button>
-          </div>
-          <p className="text-xs sm:text-sm text-[#16221E] dark:text-[#DCE4E0] leading-[2.15]">
-            <strong className="text-[#0B3D2E] dark:text-[#F2D58C]">جواب:</strong>{' '}
-            ضَارِبٌ اور مَضْرُوبٌ (اسم فاعل اور اسم مفعول) صفت ہیں، اور صفت کے لیے موصوف کا ہونا ضروری ہے، ھٰذا اور ذٰلک موصوف ہے۔
-          </p>
-        </div>
-
-        <div className="bg-[#FFFDF8] dark:bg-[#0D1A17] border border-[#E2DAC6] dark:border-[#243B35] rounded-2xl px-4 sm:px-5 py-3.5 space-y-1.5 shadow-xs">
-          <div className="flex items-start justify-between gap-2">
-            <p className="text-xs sm:text-sm font-bold text-[#0B3D2E] dark:text-[#F2D58C] leading-[2.1]">
-              سوال 2: اسم فاعل کے لیے ھٰذا اور اسم مفعول کے لیے ذٰلک کیوں استعمال ہوتا ہے؟
-            </p>
-            <button
-              type="button"
-              onClick={() =>
-                speakUrdu(
-                  'سوال 2: اسم فاعل کے لیے ھٰذا اور اسم مفعول کے لیے ذٰلک کیوں استعمال ہوتا ہے؟ جواب: ذٰلک اسم اشارہ بعید کے لیے ہے اور مفعول بھی بعید ہوتا ہے، جبکہ فاعل قریب ہوتا ہے، اسی مناسبت سے اسم فاعل کے لیے ھٰذا اور اسم مفعول کے لیے ذٰلک لایا گیا۔'
-                )
-              }
-              aria-label={t.listenAudio}
-              className="p-2 rounded-xl bg-[#E8F2EE] dark:bg-[#193B33] hover:bg-[#0B3D2E] text-[#0B3D2E] dark:text-[#F2D58C] hover:text-white border border-[#C9A227]/40 transition-colors cursor-pointer shrink-0"
-            >
-              <Volume2 className="w-4 h-4" />
-            </button>
-          </div>
-          <p className="text-xs sm:text-sm text-[#16221E] dark:text-[#DCE4E0] leading-[2.15]">
-            <strong className="text-[#0B3D2E] dark:text-[#F2D58C]">جواب:</strong>{' '}
-            ذٰلک اسم اشارہ بعید کے لیے ہے اور مفعول بھی بعید ہوتا ہے، جبکہ فاعل قریب ہوتا ہے، اسی مناسبت سے اسم فاعل کے لیے ھٰذا اور اسم مفعول کے لیے ذٰلک لایا گیا۔
-          </p>
-        </div>
-      </div>
     </section>
   );
 }

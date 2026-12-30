@@ -495,7 +495,7 @@ export function HomeView({
         })}
       </section>
 
-      {/* Daily Sarfi Rule / Sigha & Verbatim آج کا سوال Section */}
+      {/* Daily Sarfi Rule / Sigha Section */}
       <DailyCard lang={lang} t={t} />
 
       {/* Install App Instructions Modal */}
