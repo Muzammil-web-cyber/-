@@ -1,5 +1,3 @@
-import { Mail } from 'lucide-react';
-
 export const WHATSAPP_URL = 'https://wa.me/923085035128';
 export const CONTACT_EMAIL = 'maktabesarf@gmail.com';
 
@@ -33,32 +31,18 @@ export function WhatsAppBadgeIcon({
   );
 }
 
-export function FloatingWhatsAppButton() {
-  return (
-    <a
-      href={WHATSAPP_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="WhatsApp"
-      title="WhatsApp"
-      className="fixed bottom-5 start-5 z-40 no-print w-13 h-13 rounded-full bg-[#25D366] hover:bg-[#1FB858] text-white shadow-lg hover:shadow-xl transition-all hover:scale-105 flex items-center justify-center"
-    >
-      <WhatsAppIcon className="w-7 h-7" />
-    </a>
-  );
-}
-
 export function InlineWhatsAppLink() {
   return (
     <a
       href={WHATSAPP_URL}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="WhatsApp"
-      title="WhatsApp"
-      className="inline-flex items-center justify-center rounded-full hover:scale-105 transition-transform"
+      aria-label="Whatsapp"
+      title="Whatsapp"
+      className="inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity"
     >
-      <WhatsAppBadgeIcon sizeClass="w-5 h-5" iconClass="w-3 h-3" />
+      <span>Whatsapp</span>
+      <WhatsAppBadgeIcon sizeClass="w-4 h-4" iconClass="w-2.5 h-2.5" />
     </a>
   );
 }
@@ -74,58 +58,59 @@ export function OwnerContactLinks({
     return (
       <div
         dir="ltr"
-        className="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 px-3 py-1 rounded-2xl bg-[#0B3D2E]/65 border border-[#C9A227]/35 text-[10.5px] sm:text-[11.5px] font-ui text-white/90 shadow-xs"
+        className="inline-flex flex-col items-center justify-center gap-0.5 px-3.5 py-1 rounded-2xl bg-[#0B3D2E]/65 border border-[#C9A227]/35 text-[10.5px] sm:text-xs leading-tight font-ui text-white/95 shadow-xs"
       >
+        <p className="font-semibold text-[#F5D77A]">Contact us 💬</p>
+        <a
+          href={`mailto:${CONTACT_EMAIL}`}
+          className="text-white/90 hover:text-[#F5D77A] hover:underline transition-colors"
+        >
+          ✉️ {CONTACT_EMAIL}
+        </a>
         <a
           href={WHATSAPP_URL}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="WhatsApp"
-          title="WhatsApp"
-          className="inline-flex items-center justify-center rounded-full hover:scale-105 transition-transform"
+          aria-label="Whatsapp"
+          title="Whatsapp"
+          className="inline-flex items-center gap-1.5 font-medium text-white/95 hover:text-[#F5D77A] transition-colors"
         >
-          <WhatsAppBadgeIcon sizeClass="w-5 h-5" iconClass="w-3 h-3" />
-        </a>
-        <span className="text-[#C9A227]/60" aria-hidden="true">·</span>
-        <a
-          href={`mailto:${CONTACT_EMAIL}`}
-          className="inline-flex items-center gap-1.5 font-medium text-[#F5D77A] hover:text-white transition-colors"
-        >
-          <Mail className="w-3.5 h-3.5 text-[#C9A227] shrink-0" />
-          <span>Contact us: {CONTACT_EMAIL}</span>
+          <span>Whatsapp</span>
+          <WhatsAppBadgeIcon sizeClass="w-4 h-4" iconClass="w-2.5 h-2.5" />
         </a>
       </div>
     );
   }
 
   return (
-    <div className="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 px-3 py-1 rounded-2xl bg-[#FFFDF8] dark:bg-[#10201C] border border-[#E2DAC6] dark:border-[#243B35] text-xs font-ui">
+    <div className="inline-flex flex-col items-center justify-center gap-1 px-4 py-2 rounded-2xl bg-[#FFFDF8] dark:bg-[#10201C] border border-[#E2DAC6] dark:border-[#243B35] text-xs font-ui shadow-xs">
       {showUrduPrefix && (
-        <span className="font-editorial font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
-          برائے رابطہ:
+        <span className="font-editorial text-xs font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
+          برائے رابطہ
         </span>
       )}
-      <a
-        href={WHATSAPP_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="WhatsApp"
-        title="WhatsApp"
-        className="inline-flex items-center justify-center rounded-full hover:scale-105 transition-transform"
-      >
-        <WhatsAppBadgeIcon sizeClass="w-5 h-5" iconClass="w-3 h-3" />
-      </a>
-      <span className="text-[#C9A227]" aria-hidden="true">·</span>
-      <a
-        href={`mailto:${CONTACT_EMAIL}`}
-        dir="ltr"
-        className="inline-flex items-center gap-1.5 font-semibold text-[#0B3D2E] dark:text-[#F2D58C] hover:underline transition-colors"
-      >
-        <Mail className="w-3.5 h-3.5 text-[#9A7418] dark:text-[#C9A227] shrink-0" />
-        <span>Contact us: {CONTACT_EMAIL}</span>
-      </a>
+      <div dir="ltr" className="flex flex-col items-center gap-0.5 leading-snug">
+        <p className="font-semibold text-[#0B3D2E] dark:text-[#F2D58C]">
+          Contact us 💬
+        </p>
+        <a
+          href={`mailto:${CONTACT_EMAIL}`}
+          className="font-medium text-[#16221E] dark:text-[#DCE3E0] hover:text-[#0B3D2E] dark:hover:text-[#F2D58C] hover:underline transition-colors"
+        >
+          ✉️ {CONTACT_EMAIL}
+        </a>
+        <a
+          href={WHATSAPP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Whatsapp"
+          title="Whatsapp"
+          className="inline-flex items-center gap-1.5 font-semibold text-[#0B3D2E] dark:text-[#F2D58C] hover:underline transition-colors"
+        >
+          <span>Whatsapp</span>
+          <WhatsAppBadgeIcon sizeClass="w-4 h-4" iconClass="w-2.5 h-2.5" />
+        </a>
+      </div>
     </div>
   );
 }
-
-

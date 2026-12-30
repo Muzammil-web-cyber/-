@@ -311,8 +311,8 @@ export function AuthView({
       </header>
 
       {/* Compact 3D Hanging Illuminated Lamp Directly Above the Login Card */}
-      <div className="relative z-10 w-full flex flex-col items-center justify-center px-3 sm:px-6 pb-1.5 sm:pb-3 flex-1">
-        <div className="relative w-full max-w-xl h-[74px] sm:h-[144px] -mt-2 sm:-mt-3 pointer-events-none">
+      <div className="relative z-10 w-full flex flex-col items-center justify-center px-3 sm:px-6 pb-1 sm:pb-3 flex-1">
+        <div className="relative w-full max-w-xl h-[56px] sm:h-[144px] -mt-1 sm:-mt-3 pointer-events-none">
           <Suspense fallback={null}>
             <LampScene3D lampOn={lampOn} />
           </Suspense>
@@ -321,7 +321,7 @@ export function AuthView({
         {/* Soft warm pool of light under the lamp onto the form */}
         <div
           aria-hidden="true"
-          className={`w-[260px] sm:w-[440px] h-7 sm:h-10 -mt-6 sm:-mt-9 rounded-full transition-opacity duration-700 pointer-events-none ${
+          className={`w-[240px] sm:w-[440px] h-5 sm:h-10 -mt-5 sm:-mt-9 rounded-full transition-opacity duration-700 pointer-events-none ${
             lampOn ? 'opacity-100' : 'opacity-0'
           }`}
           style={{
@@ -332,7 +332,7 @@ export function AuthView({
 
         {/* Compact Login / Sign Up Card bathed in warm lamp glow */}
         <div
-          className={`relative z-20 w-full max-w-[430px] -mt-3 sm:-mt-4 rounded-3xl border-2 p-3.5 sm:p-6 transition-all duration-700 ${
+          className={`relative z-20 w-full max-w-[430px] -mt-2.5 sm:-mt-4 rounded-3xl border-2 p-3 sm:p-6 transition-all duration-700 ${
             lampOn
               ? 'bg-[#FFFDF8] border-[#C9A227]/55 shadow-[0_22px_60px_-14px_rgba(235,190,90,0.34),0_12px_30px_rgba(0,0,0,0.42)]'
               : 'bg-[#12201C] border-white/15 text-[#DDE3E0] shadow-[0_18px_46px_rgba(0,0,0,0.65)]'
@@ -715,9 +715,9 @@ export function AuthView({
       </div>
 
       {/* Compact Contact & Footer Credit */}
-      <footer className="relative z-10 pb-2 sm:pb-2.5 px-2.5 flex flex-col items-center gap-1 sm:gap-1.5 text-center shrink-0">
+      <footer className="relative z-10 pb-1.5 sm:pb-2.5 px-2.5 flex flex-col items-center gap-1 text-center shrink-0">
         <OwnerContactLinks variant="auth" />
-        <p className="text-[10px] sm:text-[11px] font-ui text-white/65">
+        <p className="text-[10px] sm:text-[11px] font-ui text-white/65 leading-tight">
           Developed by{' '}
           <span className="font-semibold text-[#F2D58C]">Muhammad Muzammil Hussain</span>
         </p>

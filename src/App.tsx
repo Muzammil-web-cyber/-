@@ -1020,10 +1020,12 @@ function MainApp() {
                 {t.navTeacher}
               </button>
             )}
-            <OwnerContactLinks variant="footer" showUrduPrefix={lang === 'ur'} />
           </div>
         </div>
-        <p dir="ltr" className="text-center text-[11px] sm:text-xs font-ui text-[#52615B] dark:text-[#A8B6B0] mt-4 pt-3 border-t border-[#E2DAC6]/80 dark:border-[#1E332E]">
+        <div className="max-w-6xl mx-auto mt-4 flex justify-center">
+          <OwnerContactLinks variant="footer" showUrduPrefix={lang === 'ur'} />
+        </div>
+        <p dir="ltr" className="text-center text-[11px] sm:text-xs font-ui text-[#52615B] dark:text-[#A8B6B0] mt-3 pt-3 border-t border-[#E2DAC6]/80 dark:border-[#1E332E]">
           Developed by <span className="font-semibold text-[#0B3D2E] dark:text-[#F2D58C]">Muhammad Muzammil Hussain</span>
         </p>
       </footer>
