@@ -283,12 +283,13 @@ export function getNextSaturdayAnnouncementCountdown(now: Date = new Date()): {
 
 const DIACRITICS_AND_MARKS_RE = /[\u064B-\u065F\u0670\u0640«»()[\]؟،۔:\s/·—\-]/g;
 const HAS_TASHKEEL_RE = /[\u064B-\u065F\u0670]/;
+const ATAYNA_MNEMONIC_RE = /اتين|انيت/;
 
 function normalizeQuizText(value: string): string {
   return String(value || '')
     .replace(DIACRITICS_AND_MARKS_RE, '')
     .replace(/[أإآ]/g, 'ا')
-    .replace(/[ىی]/g, 'ي')
+    .replace(/[ىیيئ]/g, 'ي')
     .trim();
 }
 
@@ -300,7 +301,7 @@ function normalizeWords(value: string, keepTashkeel = false): string[] {
   return withoutMarks
     .replace(/[«»()[\]؟،۔:\s/·—\-]+/g, ' ')
     .replace(/[أإآ]/g, 'ا')
-    .replace(/[ىی]/g, 'ي')
+    .replace(/[ىیيئ]/g, 'ي')
     .split(/\s+/)
     .map((w) => w.trim())
     .filter(Boolean);
@@ -319,8 +320,36 @@ function wordMatchesAnswer(source: string, correctAns: string): boolean {
   return ansWords[0].length >= 1 && srcPlain.includes(ansWords[0]);
 }
 
+function containsCompactSequenceLeak(surface: string, correctAns: string): boolean {
+  const normAns = normalizeQuizText(correctAns);
+  if (normAns.length < 4) return false;
+
+  const bothVocalized = HAS_TASHKEEL_RE.test(surface) && HAS_TASHKEEL_RE.test(correctAns);
+  if (bothVocalized) {
+    // Check word-level vocalized match or exact vocalized sequence
+    const srcWordsVoc = normalizeWords(surface, true);
+    const ansWordsVoc = normalizeWords(correctAns, true);
+    if (ansWordsVoc.length === 1 && srcWordsVoc.includes(ansWordsVoc[0])) {
+      return true;
+    }
+    if (ansWordsVoc.length >= 2 && srcWordsVoc.join(' ').includes(ansWordsVoc.join(' '))) {
+      return true;
+    }
+    // Check if an unvocalized stem word still matches compact answer sequence
+    const unvocalizedTokens = String(surface || '')
+      .replace(/[«»()[\]؟،۔:\s/·—\-]+/g, ' ')
+      .split(/\s+/)
+      .filter((tok) => tok && !HAS_TASHKEEL_RE.test(tok));
+    return unvocalizedTokens.some((tok) => normalizeQuizText(tok).includes(normAns));
+  }
+
+  const normSurf = normalizeQuizText(surface);
+  return normSurf.includes(normAns);
+}
+
 /**
- * Checks whether a question stem or Arabic display prompt leaks its correct answer
+ * Checks whether a question stem, topic, or Arabic display prompt leaks its
+ * correct answer (including mnemonic words like اتین / أنيت whose letters spell the answer)
  * before the student responds.
  */
 export function hasDailyQuestionAnswerLeak(q: SarfQuizQuestion): boolean {
@@ -328,7 +357,16 @@ export function hasDailyQuestionAnswerLeak(q: SarfQuizQuestion): boolean {
   const normAns = normalizeQuizText(correctAns);
   if (!normAns) return true;
 
-  // 1) Check Arabic display prompt: must never equal or include the exact correct answer token
+  // 0) Reject mnemonic اتین / أنيت anywhere in pre-answer surfaces (stem, topic, arabic)
+  const preAnswerText = `${q.topic || ''} ${q.arabic || ''} ${q.question || ''}`;
+  if (ATAYNA_MNEMONIC_RE.test(normalizeQuizText(preAnswerText))) {
+    return true;
+  }
+
+  // 1) Check topic and Arabic display prompt
+  if (q.topic && containsCompactSequenceLeak(q.topic, correctAns)) {
+    return true;
+  }
   if (q.arabic) {
     const bothVocalized = HAS_TASHKEEL_RE.test(q.arabic) && HAS_TASHKEEL_RE.test(correctAns);
     if (bothVocalized) {
@@ -350,7 +388,11 @@ export function hasDailyQuestionAnswerLeak(q: SarfQuizQuestion): boolean {
     }
   }
 
-  // 3) Check if stem explicitly includes the exact answer phrase (2+ word or >=4 char non-subject token)
+  // 3) Check if stem contains compact answer sequence / exact answer word or phrase
+  if (containsCompactSequenceLeak(q.question, correctAns)) {
+    return true;
+  }
+
   const ansWords = normalizeWords(correctAns, false);
   if (ansWords.length >= 2) {
     const joinedStem = normalizeWords(q.question, false).join(' ');
@@ -358,19 +400,16 @@ export function hasDailyQuestionAnswerLeak(q: SarfQuizQuestion): boolean {
     if (joinedAns.length >= 4 && joinedStem.includes(joinedAns)) {
       return true;
     }
-  } else if (ansWords.length === 1 && ansWords[0].length >= 4) {
-    const stemWithoutGrammarCompound = q.question.replace(/اسم\s+مفعول|اسم\s+فاعل/g, '');
-    if (wordMatchesAnswer(stemWithoutGrammarCompound, correctAns)) {
-      return true;
-    }
+  } else if (ansWords.length === 1 && ansWords[0].length >= 4 && wordMatchesAnswer(q.question, correctAns)) {
+    return true;
   }
 
   return false;
 }
 
 /**
- * Strips any leaked parenthetical answer hints from the question stem and strips
- * an Arabic prompt that directly reveals the answer.
+ * Strips any leaked parenthetical answer hints, mnemonic اتین/أنيت words, or
+ * answer-revealing Arabic prompts before rendering.
  */
 export function sanitizeDailyQuestion(q: SarfQuizQuestion): SarfQuizQuestion {
   const correctAns = q.options?.[q.correctIndex] ?? '';
@@ -379,11 +418,19 @@ export function sanitizeDailyQuestion(q: SarfQuizQuestion): SarfQuizQuestion {
   let cleanQuestion = q.question
     .replace(/\s*\(([^)]+)\)/g, (full, inner: string) => {
       const normInner = normalizeQuizText(inner);
-      if (normInner && normAns && (normInner === normAns || normInner.includes(normAns))) {
+      if (
+        normInner &&
+        ((normAns && (normInner === normAns || normInner.includes(normAns))) ||
+          ATAYNA_MNEMONIC_RE.test(normInner))
+      ) {
         return '';
       }
       return full;
     })
+    .replace(/(?:حروفِ\s*)?(?:ا|أ|إ|آ)?[\u064B-\u065F]*ت[\u064B-\u065F]*(?:ی|ي|ئ)[\u064B-\u065F]*ن[\u064B-\u065F]*/gu, (m) =>
+      ATAYNA_MNEMONIC_RE.test(normalizeQuizText(m)) ? '' : m
+    )
+    .replace(/أ[\u064B-\u065F]*ن[\u064B-\u065F]*(?:ی|ي|ئ)[\u064B-\u065F]*ت[\u064B-\u065F]*/gu, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
 
@@ -399,7 +446,7 @@ export function sanitizeDailyQuestion(q: SarfQuizQuestion): SarfQuizQuestion {
       ? normalizeWords(cleanArabic, true).join(' ') === normalizeWords(correctAns, true).join(' ') ||
         wordMatchesAnswer(cleanArabic, correctAns)
       : normalizeQuizText(cleanArabic) === normAns || wordMatchesAnswer(cleanArabic, correctAns);
-    if (matches) {
+    if (matches || ATAYNA_MNEMONIC_RE.test(normalizeQuizText(cleanArabic))) {
       cleanArabic = undefined;
     }
   }

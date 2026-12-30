@@ -860,7 +860,9 @@ export function RulesLevelView({
                           ({qIdx + 1}/{combinedQuestions.length})
                         </span>
                       </span>
-                      <span className="font-arabic text-xl text-[#0F3D34]">{q.example}</span>
+                      {babTestSubmitted && (
+                        <span className="font-arabic text-xl text-[#0F3D34]">{q.example}</span>
+                      )}
                     </div>
                     <p className="font-bold text-[#1A211F] leading-[2.1]">{q.question}</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
