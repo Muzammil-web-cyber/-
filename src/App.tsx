@@ -78,6 +78,12 @@ const FlowerShower = lazy(() =>
 const AIChatModal = lazy(() =>
   import('./components/AIChatModal').then((m) => ({ default: m.AIChatModal }))
 );
+const RootTreeExplorerView = lazy(() =>
+  import('./components/RootTreeExplorerView').then((m) => ({ default: m.RootTreeExplorerView }))
+);
+const StudyGroupsView = lazy(() =>
+  import('./components/StudyGroupsView').then((m) => ({ default: m.StudyGroupsView }))
+);
 import {
   OfflineStatusBanner,
   PWAInstallBanner,
@@ -106,6 +112,7 @@ import {
   ensureUserProfile,
   fetchStudentData,
   fetchStudentDailyQuizAttempts,
+  flushOfflineQueue,
   markAllNotificationsRead,
   markNotificationRead,
   markRulesLevelComplete,
@@ -239,9 +246,14 @@ function MainApp() {
     ogUrl.setAttribute('content', pageUrl);
   }, [lang, t.dir]);
 
-  // Initial Firestore connectivity verification
+  // Initial Firestore connectivity verification and offline sync flush
   useEffect(() => {
     testConnection();
+    const onOnline = () => {
+      flushOfflineQueue().catch(() => {});
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
   }, []);
 
   // Auth readiness gate
@@ -911,6 +923,20 @@ function MainApp() {
             />
           )}
 
+          {view === 'roots' && (
+            <RootTreeExplorerView lang={lang} t={t} onNavigate={handleNavigate} />
+          )}
+
+          {view === 'groups' && (
+            <StudyGroupsView
+              user={userProfile}
+              lang={lang}
+              t={t}
+              onNavigate={handleNavigate}
+              onSignIn={() => handleOpenAuth('signin')}
+            />
+          )}
+
           {view === 'teacher' && (
             isTeacher ? (
               <TeacherDashboardView
@@ -1010,6 +1036,20 @@ function MainApp() {
               className="touch-btn px-2 hover:text-[#0B3D2E] dark:hover:text-[#F2D58C] cursor-pointer"
             >
               {t.navMistakes}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNavigate('roots')}
+              className="touch-btn px-2 hover:text-[#0B3D2E] dark:hover:text-[#F2D58C] cursor-pointer"
+            >
+              {lang === 'ur' ? 'شجرۂ مادہ' : 'Root Explorer'}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNavigate('groups')}
+              className="touch-btn px-2 hover:text-[#0B3D2E] dark:hover:text-[#F2D58C] cursor-pointer"
+            >
+              {lang === 'ur' ? 'مطالعاتی حلقے' : 'Study Groups'}
             </button>
             {isTeacher && (
               <button

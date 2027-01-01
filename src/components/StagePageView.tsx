@@ -273,6 +273,30 @@ export function StagePageView({
         </div>
       </div>
 
+      {/* Downloadable Milestone Certificate for Completed Level / Stage */}
+      {lockInfo.unlocked && pct === 100 && (
+        <div className="maktab-card-gold p-6 sm:p-8 text-center space-y-4 no-print">
+          <div className="w-14 h-14 rounded-full gold-seal-3d flex items-center justify-center text-[#0B2822] mx-auto shadow-md">
+            <span>🏆</span>
+          </div>
+          <div className="space-y-1">
+            <h3 className="font-editorial text-2xl sm:text-3xl font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
+              مبارک ہو! آپ نے {stage.title} مکمل کر لیا ہے
+            </h3>
+            <p className="text-xs sm:text-sm text-[#52615B] dark:text-[#C5D1CC]">
+              آپ اس درجے کی کامیابی کی سند (Milestone Certificate) پرنٹ یا PDF کے طور پر ڈاؤن لوڈ کر سکتے ہیں۔
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="maktab-btn-primary px-6 py-2.5 text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+          >
+            <span>درجے کی سند ڈاؤن لوڈ یا پرنٹ کریں (PDF)</span>
+          </button>
+        </div>
+      )}
+
       {/* Locked State */}
       {!lockInfo.unlocked ? (
         <div className="bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl p-8 sm:p-10 text-center space-y-5 shadow-sm">

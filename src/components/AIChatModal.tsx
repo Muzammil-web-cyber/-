@@ -35,6 +35,10 @@ export function AIChatModal({ open, onClose, lang }: AIChatModalProps) {
     }
   }, [messages, open]);
 
+  const handleParseText = (arabicText: string) => {
+    setInput(`براہ کرم اس عربی متن کا تفصیلی نحو اور صرفی تجزیہ (مادہ، باب، وزن، صیغہ، ترکیب) پیش کریں:\n\n"${arabicText}"`);
+  };
+
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     const text = input.trim();
@@ -215,6 +219,23 @@ export function AIChatModal({ open, onClose, lang }: AIChatModalProps) {
             <Send className="w-3.5 h-3.5" />
           </button>
         </form>
+
+        <div className="px-4 py-2 bg-[#FAF6EA] dark:bg-[#0D1816] border-t border-[#E2DAC6] dark:border-[#243B35] flex flex-wrap gap-1.5 text-xs">
+          <button
+            type="button"
+            onClick={() => handleParseText('نَصَرَ اللهُ الْمُؤْمِنِينَ')}
+            className="px-2.5 py-1 rounded-xl bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#A9DFCE] font-bold hover:opacity-85 cursor-pointer"
+          >
+            🔍 تجزیہ: نَصَرَ اللهُ...
+          </button>
+          <button
+            type="button"
+            onClick={() => handleParseText('فَاصْبِرْ صَبْرًا جَمِيلًا')}
+            className="px-2.5 py-1 rounded-xl bg-[#FAF3DC] dark:bg-[#2E2411] text-[#8B6B16] dark:text-[#F2D58C] font-bold hover:opacity-85 cursor-pointer"
+          >
+            🔍 تجزیہ: فَاصْبِرْ صَبْرًا...
+          </button>
+        </div>
       </div>
     </div>
   );

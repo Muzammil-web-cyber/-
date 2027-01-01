@@ -4,7 +4,9 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  Printer,
   RotateCcw,
+  Share2,
   Trash2,
   Volume2,
 } from 'lucide-react';
@@ -37,6 +39,7 @@ export function MistakeNotebookView({
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [picked, setPicked] = useState<Record<string, number>>({});
   const [filter, setFilter] = useState<'all' | 'chapter' | 'rules' | 'conjugator'>('all');
+  const [sharedToastId, setSharedToastId] = useState<string | null>(null);
 
   useEffect(() => {
     const refresh = () => setItems(loadMistakes(userId));
@@ -55,12 +58,27 @@ export function MistakeNotebookView({
     return lang === 'ur' ? 'گردان و اجراء' : 'Conjugation';
   };
 
+  const handleShareMistake = (item: MistakeEntry) => {
+    const text = `مکتبِ صرف — غلطی کا نوٹ\n(${sourceLabel(item.source)}: ${item.sourceTitle})\n\nسوال: ${item.question}\n${item.arabicPrompt ? `عربی: ${item.arabicPrompt}\n` : ''}درست جواب: ${item.correctAnswer}\n${item.explanation ? `وضاحت: ${item.explanation}\n` : ''}\n(مکتبِ صرف - علمِ صرف آسان اردو میں)`;
+    if (navigator.share) {
+      navigator.share({
+        title: 'مکتبِ صرف — غلطی کا نوٹ',
+        text,
+      }).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(text).then(() => {
+        setSharedToastId(item.id);
+        window.setTimeout(() => setSharedToastId(null), 2500);
+      });
+    }
+  };
+
   return (
     <div
       dir={t.dir}
       className="max-w-4xl mx-auto px-3 sm:px-6 py-6 sm:py-10 pb-20 space-y-6 page-enter"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 no-print">
         <button
           type="button"
           onClick={() => onNavigate('home')}
@@ -71,17 +89,27 @@ export function MistakeNotebookView({
         </button>
 
         {items.length > 0 && (
-          <button
-            type="button"
-            onClick={() => {
-              clearMistakes(userId);
-              setItems([]);
-            }}
-            className="touch-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-2xl border border-[#9A3434]/35 text-[#9A3434] dark:text-[#F09A9A] hover:bg-[#FAF0F0] dark:hover:bg-[#3A1D1D] cursor-pointer"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span>{lang === 'ur' ? 'بیاض صاف کریں' : 'Clear All'}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 no-print">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="touch-btn inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-2xl bg-[#0B3D2E] text-white hover:bg-[#14532D] shadow-sm cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span>{lang === 'ur' ? 'PDF پرنٹ / محفوظ کریں' : 'Export / Print PDF'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                clearMistakes(userId);
+                setItems([]);
+              }}
+              className="touch-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-2xl border border-[#9A3434]/35 text-[#9A3434] dark:text-[#F09A9A] hover:bg-[#FAF0F0] dark:hover:bg-[#3A1D1D] cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>{lang === 'ur' ? 'بیاض صاف کریں' : 'Clear All'}</span>
+            </button>
+          </div>
         )}
       </div>
 
@@ -137,7 +165,7 @@ export function MistakeNotebookView({
             return (
               <article
                 key={item.id}
-                className="maktab-card p-4 sm:p-6 space-y-3"
+                className="maktab-card p-4 sm:p-6 space-y-3 relative"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#52615B] dark:text-[#A9B8B2]">
                   <span className="font-bold text-[#0B3D2E] dark:text-[#A9DFCE]">
@@ -153,6 +181,15 @@ export function MistakeNotebookView({
                     )}
                     <button
                       type="button"
+                      onClick={() => handleShareMistake(item)}
+                      title={lang === 'ur' ? 'شیئر کریں یا کاپی کریں' : 'Share or copy'}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#FAF6EA] dark:bg-[#242E29] text-[#0B3D2E] dark:text-[#F2D58C] border border-[#C9A227]/40 font-bold hover:bg-[#F2E8D0] cursor-pointer"
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                      <span>{lang === 'ur' ? 'شیئر' : 'Share'}</span>
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setItems(removeMistake(userId, item.id))}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#A9DFCE] font-bold hover:opacity-85 cursor-pointer"
                     >
@@ -161,6 +198,12 @@ export function MistakeNotebookView({
                     </button>
                   </div>
                 </div>
+
+                {sharedToastId === item.id && (
+                  <div className="absolute top-2 left-2 z-10 bg-[#0B3D2E] text-[#F2D58C] text-[11px] px-3 py-1 rounded-lg shadow-lg font-bold star-pop">
+                    {lang === 'ur' ? 'کلپ بورڈ پر کاپی ہو گیا!' : 'Copied to clipboard!'}
+                  </div>
+                )}
 
                 <p
                   dir="rtl"
@@ -271,6 +314,38 @@ export function MistakeNotebookView({
           })}
         </div>
       )}
+
+      {/* Printable Document for PDF Export / Offline Review */}
+      <div className="hidden print:block print-mistakes-notebook bg-white text-[#1A211F] p-6 space-y-6 font-ui" dir="rtl">
+        <div className="border-b-2 border-[#0B3D2E] pb-4 text-center space-y-1">
+          <h2 className="text-2xl font-bold text-[#0B3D2E]">مکتبِ صرف — غلطیوں کی بیاض (Offline Study Notes)</h2>
+          <p className="text-xs text-[#52615B]">Maktab-e-Sarf · علمِ صرف آسان اردو میں</p>
+        </div>
+
+        <div className="space-y-4">
+          {items.map((item, idx) => (
+            <div key={item.id} className="border border-[#E2DAC6] rounded-xl p-4 space-y-2 break-inside-avoid">
+              <div className="flex justify-between items-center text-xs font-bold text-[#0B3D2E]">
+                <span>سوال #{idx + 1} — {sourceLabel(item.source)}: {item.sourceTitle}</span>
+                {item.reviewCount > 0 && <span>دہرایا گیا: {item.reviewCount} بار</span>}
+              </div>
+              <p className="text-base font-bold text-[#16221E]">{item.question}</p>
+              {item.arabicPrompt && (
+                <p className="font-arabic text-xl text-[#0B3D2E] bg-[#FAF6EA] p-2 rounded-lg">{item.arabicPrompt}</p>
+              )}
+              <div className="bg-[#FAF8F2] p-3 rounded-lg space-y-1 text-xs">
+                <p className="text-[#0B3D2E] font-bold">درست جواب: {item.correctAnswer}</p>
+                {item.yourAnswer && <p className="text-[#9A3434]">آپ کا پچھلا جواب: {item.yourAnswer}</p>}
+                {item.explanation && <p className="text-[#52615B]">وضاحت: {item.explanation}</p>}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="pt-6 border-t border-[#E2DAC6] text-center text-xs text-[#52615B]">
+          مکتبِ صرف · maktabesarf@gmail.com
+        </div>
+      </div>
     </div>
   );
 }

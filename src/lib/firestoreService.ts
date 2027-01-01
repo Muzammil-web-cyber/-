@@ -2043,4 +2043,41 @@ export async function savePushSubscription(params: {
   }
 }
 
+export function queueOfflineSubmission(payload: { collectionName: string; docId: string; data: any }): void {
+  try {
+    const queue = JSON.parse(localStorage.getItem('maktab_offline_queue') || '[]') as any[];
+    queue.push({ ...payload, timestamp: Date.now() });
+    localStorage.setItem('maktab_offline_queue', JSON.stringify(queue));
+  } catch {
+    // ignore
+  }
+}
+
+export async function flushOfflineQueue(): Promise<number> {
+  try {
+    const raw = localStorage.getItem('maktab_offline_queue');
+    if (!raw) return 0;
+    const queue = JSON.parse(raw) as any[];
+    if (!Array.isArray(queue) || queue.length === 0) return 0;
+    
+    let flushedCount = 0;
+    const remaining: any[] = [];
+    for (const item of queue) {
+      try {
+        await setDoc(doc(db, item.collectionName, item.docId), {
+          ...item.data,
+          syncedAt: serverTimestamp(),
+        }, { merge: true });
+        flushedCount += 1;
+      } catch {
+        remaining.push(item);
+      }
+    }
+    localStorage.setItem('maktab_offline_queue', JSON.stringify(remaining));
+    return flushedCount;
+  } catch {
+    return 0;
+  }
+}
+
 

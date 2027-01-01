@@ -918,23 +918,51 @@ export function TeacherTestsPanel({
                     <FileText className="w-4 h-4 text-[#0B3D2E] dark:text-[#F2D58C]" />
                     <span>تحریری سوالات ({questions.length})</span>
                   </p>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setQuestions((prev) => [
-                        ...prev,
-                        {
-                          id: `q_${prev.length + 1}_${Date.now().toString(36)}`,
-                          questionText: '',
-                          photoIds: [],
-                        },
-                      ])
-                    }
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#A9DFCE] text-xs font-bold cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>سوال بڑھائیں</span>
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuestions([
+                          {
+                            id: `q_preset_1_${Date.now().toString(36)}`,
+                            questionText: 'فعل ماضی مطلق کی تعریف مع مثال تحریر کریں۔',
+                            photoIds: [],
+                          },
+                          {
+                            id: `q_preset_2_${Date.now().toString(36)}`,
+                            questionText: 'کلماتِ مضارع کے شروع میں آنے والے حروفِ اتین کون سے ہیں؟',
+                            photoIds: [],
+                          },
+                          {
+                            id: `q_preset_3_${Date.now().toString(36)}`,
+                            questionText: 'صحیح اور معتل فعل میں کیا فرق ہے؟',
+                            photoIds: [],
+                          },
+                        ]);
+                        setTotalMarks(100);
+                      }}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FAF3DC] dark:bg-[#2E2411] text-[#8B6B16] dark:text-[#F2D58C] text-xs font-bold border border-[#C9A227]/40 cursor-pointer"
+                    >
+                      <span>⚡ آٹو کوئز پریفٹ</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setQuestions((prev) => [
+                          ...prev,
+                          {
+                            id: `q_${prev.length + 1}_${Date.now().toString(36)}`,
+                            questionText: '',
+                            photoIds: [],
+                          },
+                        ])
+                      }
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#A9DFCE] text-xs font-bold cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>سوال بڑھائیں</span>
+                    </button>
+                  </div>
                 </div>
 
                 <div className="space-y-3">

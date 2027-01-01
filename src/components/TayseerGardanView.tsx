@@ -17,6 +17,7 @@ import {
 } from '../lib/tayseerEngine';
 import { toUrduDigits } from '../lib/numerals';
 import { speakArabic } from '../lib/speech';
+import { VoiceRecorderField, type VoiceRecordingPayload } from './VoiceRecorderField';
 
 interface TayseerGardanViewProps {
   initialVerbId?: string;
@@ -47,6 +48,7 @@ export function TayseerGardanView({
   const [categoryFilter, setCategoryFilter] = useState<TayseerCategoryId | 'all' | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [groupFilter, setGroupFilter] = useState<GroupFilter>('all');
+  const [recordingPayload, setRecordingPayload] = useState<VoiceRecordingPayload | null>(null);
   const [activeSeegha, setActiveSeegha] = useState<{
     tableTitle: string;
     form: TayseerForm;
@@ -159,6 +161,24 @@ export function TayseerGardanView({
             {selectedVerb.khasiyatUr}
           </p>
         </section>
+
+        {/* Voice Recitation Recording & AI Feedback for this Gardan */}
+        <div className="maktab-card p-4 sm:p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-editorial text-base sm:text-lg font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
+                🎙️ صوتی گردان ریکارڈنگ اور AI کوچنگ
+              </h2>
+              <p className="text-xs text-[#52615B] dark:text-[#B5C4BE]">
+                اس باب کی گردان بلند آواز سے پڑھ کر ریکارڈ کریں اور فوری AI تلفظ و مخرج کا تجزیہ حاصل کریں۔
+              </p>
+            </div>
+          </div>
+          <VoiceRecorderField
+            value={recordingPayload}
+            onChange={setRecordingPayload}
+          />
+        </div>
 
         {/* Tense Group Filter Tabs */}
         <div className="flex flex-wrap items-center gap-1.5">

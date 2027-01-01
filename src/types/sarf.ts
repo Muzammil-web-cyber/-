@@ -310,4 +310,6 @@ export type AppView =
   | 'tests'
   | 'certificate'
   | 'auth'
-  | 'profile';
+  | 'profile'
+  | 'roots'
+  | 'groups';

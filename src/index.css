@@ -812,9 +812,11 @@ html.dark .lock-badge-3d {
     background: #ffffff !important;
     color: #1A211F !important;
   }
-  .print-certificate {
+  .print-certificate,
+  .print-mistakes-notebook {
+    display: block !important;
     box-shadow: none !important;
-    border: 2px solid #0F3D34 !important;
+    border: none !important;
     margin: 0 !important;
     max-width: 100% !important;
     background: #FFFFFF !important;

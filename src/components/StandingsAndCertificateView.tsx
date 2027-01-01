@@ -294,6 +294,62 @@ export function StandingsView({
         })}
       </div>
 
+      {/* Interactive Milestone Badges */}
+      <section className="space-y-4 pt-2">
+        <div className="flex items-center gap-2">
+          <Trophy className="w-5 h-5 text-[#C9A227] dark:text-[#E5BC5E]" />
+          <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+            {lang === 'ur' ? 'خصوصی تمغے اور تعلیمی بیجز' : 'Milestone Achievement Badges'}
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            {
+              id: 'badge_sarf_master',
+              title: lang === 'ur' ? 'ماہرِ صرف' : 'Sarf Master',
+              desc: lang === 'ur' ? '100+ انوارِ علم مکمل کرنے پر' : 'Achieved 100+ Knowledge Lights',
+              unlocked: (user?.knowledgeLights ?? 0) >= 100,
+            },
+            {
+              id: 'badge_rule_guardian',
+              title: lang === 'ur' ? 'حافظِ قوانین' : 'Rule Guardian',
+              desc: lang === 'ur' ? 'صرفی قوانین کے باب مکمل کرنے پر' : 'Completed Rules Stage',
+              unlocked: user?.completedChapters?.includes('rules_level_complete') || (user?.knowledgeLights ?? 0) >= 50,
+            },
+            {
+              id: 'badge_voice_pro',
+              title: lang === 'ur' ? 'صوتی قاری' : 'Voice Recitation Pro',
+              desc: lang === 'ur' ? 'صوتی مشقیں اور ریکارڈنگ بھیجنے پر' : 'Submitted Audio Practice',
+              unlocked: (user?.earnedSeals?.length ?? 0) >= 1,
+            },
+            {
+              id: 'badge_scholar',
+              title: lang === 'ur' ? 'ممتاز طالب علم' : 'Distinguished Scholar',
+              desc: lang === 'ur' ? 'روزانہ سوالات اور کوئز میں کامیابی پر' : 'Daily Quiz & Quiz Excellence',
+              unlocked: (user?.completedChapters?.length ?? 0) >= 3,
+            },
+          ].map((b) => (
+            <div
+              key={b.id}
+              className={`p-4 rounded-2xl border text-center space-y-1.5 transition-all ${
+                b.unlocked
+                  ? 'bg-[#E8F2EE] dark:bg-[#183830] border-[#C9A227]/70 text-[#0B3D2E] dark:text-[#F2D58C] shadow-sm'
+                  : 'maktab-card opacity-60 text-[#52615B] dark:text-[#A8B6B0]'
+              }`}
+            >
+              <div className="w-10 h-10 rounded-full mx-auto gold-seal-3d flex items-center justify-center text-[#0B2822] text-sm font-bold">
+                {b.unlocked ? '★' : '🔒'}
+              </div>
+              <p className="font-editorial text-base font-bold">{b.title}</p>
+              <p className="text-[11px] leading-relaxed">{b.desc}</p>
+              <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${b.unlocked ? 'bg-[#0B3D2E] text-[#F2D58C]' : 'bg-[#E2DAC6] text-[#52615B]'}`}>
+                {b.unlocked ? (lang === 'ur' ? 'حاصل کر لیا' : 'Unlocked') : (lang === 'ur' ? 'مقفل' : 'Locked')}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Earned Seals Gallery */}
       {user && (
         <section className="space-y-4">

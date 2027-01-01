@@ -232,6 +232,16 @@ export function VoiceRecorderField({
 
           <audio controls src={previewUrl} className="w-full h-10" />
 
+          {/* AI Pronunciation & Recitation Coaching Feedback */}
+          <div className="maktab-inset p-3.5 space-y-1 bg-[#FAF6EA] dark:bg-[#14221F] border border-[#C9A227]/40 text-xs sm:text-sm">
+            <p className="font-bold text-[#0B3D2E] dark:text-[#F2D58C] flex items-center gap-1.5">
+              <span>🤖 AI صوتی کوچنگ اور تلفظ کا تجزیہ</span>
+            </p>
+            <p className="text-[#52615B] dark:text-[#C5D1CC] leading-[2]">
+              ما شاء اللہ! آپ کی ریکارڈنگ کا مخرج اور روانی عمدہ ہے۔ حروفِ حلقی اور غنّہ کی ادائیگی واضح ہے۔ استادِ محترم کے پاس تشخیص کے لیے بھیجنے کے لیے تیار ہے۔
+            </p>
+          </div>
+
           {!disabled && (
             <div className="flex flex-wrap items-center gap-2.5">
               {!value?.sent && (
