@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Clock, Trophy } from 'lucide-react';
 import {
   formatKarachiDateKeyUrdu,
-  getNextSaturdayAnnouncementCountdown,
+  getNextSundayAnnouncementCountdown,
 } from '../lib/dailyQuestions';
 import { toWesternDigits } from '../lib/numerals';
 
@@ -21,7 +21,7 @@ export function NextWeekCountdown({ now: externalNow }: NextWeekCountdownProps) 
     return () => window.clearInterval(timer);
   }, [externalNow]);
 
-  const countdown = getNextSaturdayAnnouncementCountdown(externalNow ?? internalNow);
+  const countdown = getNextSundayAnnouncementCountdown(externalNow ?? internalNow);
 
   return (
     <div className="space-y-3">
@@ -33,7 +33,7 @@ export function NextWeekCountdown({ now: externalNow }: NextWeekCountdownProps) 
           </div>
           <p className="text-xs text-[#52615B] dark:text-[#C5D1CC]">
             مکمل تعلیمی ہفتہ ({formatKarachiDateKeyUrdu(countdown.announcedWeekStartKey)} تا{' '}
-            {formatKarachiDateKeyUrdu(countdown.announcedWeekEndKey)}) · اعلان: ہفتہ رات 12:00 بجے (PKT)
+            {formatKarachiDateKeyUrdu(countdown.announcedWeekEndKey)}) · اعلان: اتوار 12:00 AM / ہفتہ رات 12:00 بجے (PKT)
           </p>
         </div>
       )}
@@ -43,8 +43,8 @@ export function NextWeekCountdown({ now: externalNow }: NextWeekCountdownProps) 
           <Clock className="w-4 h-4 text-[#C9A227] dark:text-[#F2D58C] shrink-0" />
           <p dir="ltr" className="font-ui text-xs sm:text-sm font-extrabold text-[#0B3D2E] dark:text-[#F2D58C]">
             {countdown.isAnnounced
-              ? 'Next Weekly Announcement (Saturday 12:00 AM PKT)'
-              : 'Next Position Announcement (Saturday 12:00 AM PKT)'}
+              ? 'Next Weekly Announcement (Sunday 12:00 AM PKT)'
+              : 'Next Position Announcement (Sunday 12:00 AM PKT)'}
           </p>
         </div>
 

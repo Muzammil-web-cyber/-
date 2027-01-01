@@ -80,15 +80,15 @@ export function LeaderBoardView({ user, onSignIn }: LeaderBoardViewProps) {
             Leader Board
           </h1>
           <p className="text-xs sm:text-sm text-[#D7EAE4] font-semibold">
-            ہفتہ وار پوزیشنز · ہر ہفتہ رات 12:00 بجے (00:00 PKT)
+            ہفتہ وار پوزیشنز · ہر اتوار 12:00 AM / ہفتہ رات 12:00 بجے (00:00 PKT)
           </p>
         </div>
       </div>
 
-      {/* Live Countdown to Saturday 00:00 Pakistan Time */}
+      {/* Live Countdown to Sunday 00:00 Pakistan Time */}
       <NextWeekCountdown now={now} />
 
-      {/* Waiting State (Outside Reveal Window: Mon 00:00 - Fri 23:59:59 PKT) */}
+      {/* Waiting State (Outside Reveal Window: Mon 00:00 - Sat 23:59:59 PKT) */}
       {!isRevealed ? (
         <div className="maktab-card p-8 sm:p-12 text-center space-y-3">
           <div className="w-14 h-14 rounded-2xl bg-[#FAF3DC] dark:bg-[#332712] text-[#C9A227] dark:text-[#F2D58C] flex items-center justify-center mx-auto border border-[#C9A227]/45">
@@ -96,10 +96,10 @@ export function LeaderBoardView({ user, onSignIn }: LeaderBoardViewProps) {
           </div>
 
           <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#0B3D2E] dark:text-[#F2D58C] leading-[2.1] overflow-visible">
-            نتائج کا اعلان ہر ہفتہ رات 12:00 بجے (00:00 PKT) ہوگا
+            نتائج کا اعلان ہر اتوار 12:00 AM (ہفتہ رات 12:00 بجے PKT) ہوگا
           </h2>
           <p className="text-xs sm:text-sm text-[#52615B] dark:text-[#C5D1CC] max-w-md mx-auto">
-            پیر تا جمعہ کی روزانہ مشقوں کے نمبرز جمع ہو رہے ہیں۔ ہفتہ 00:00 PKT پر پہلی تین پوزیشنز یہاں ظاہر ہوں گی۔
+            پیر تا جمعہ کی روزانہ مشقوں کے نمبرز جمع ہو رہے ہیں۔ اتوار 12:00 AM (ہفتہ رات 12:00 بجے PKT) پر پہلی تین پوزیشنز یہاں ظاہر ہوں گی۔
           </p>
         </div>
       ) : !user ? (

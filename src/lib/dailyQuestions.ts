@@ -134,7 +134,7 @@ export function getWeekStartDateKeyFromDateKey(dateKey: string): string {
 
 /**
  * Competition week runs Monday 00:00:00 through Sunday 23:59:59 in Asia/Karachi (PKT).
- * On Saturday and Sunday, this returns the Monday key of the Mon-Fri study week just ended.
+ * On Sunday, this returns the Monday key of the Mon-Fri study week just ended.
  */
 export function getWeekStartDateKey(date: Date = new Date()): string {
   const p = getKarachiDateParts(date);
@@ -170,36 +170,38 @@ export function formatKarachiDateKeyUrdu(dateKey: string): string {
 }
 
 /**
- * Weekly Top 3 positions are announced every Saturday at 00:00 PKT (Asia/Karachi midnight)
- * and remain displayed through Sunday 23:59:59 PKT (resetting Monday 00:00 PKT).
+ * Weekly Top 3 positions are announced as soon as Saturday ends — Sunday at 00:00 PKT
+ * (Saturday night 12:00 AM Asia/Karachi) and remain displayed through Sunday 23:59:59 PKT
+ * until the new week begins Monday 00:00 PKT.
  */
 export function isLeaderBoardRevealWindow(now: Date = new Date()): boolean {
   const p = getKarachiDateParts(now);
-  return p.dayOfWeek === 6 || p.dayOfWeek === 0;
+  return p.dayOfWeek === 0;
 }
 
-export interface SaturdayAnnouncementCountdown {
+export interface SundayAnnouncementCountdown {
   days: number;
   hours: number;
   minutes: number;
   seconds: number;
   isAnnounced: boolean;
-  targetSaturdayKey: string;
+  targetSundayKey: string;
   announcedWeekStartKey: string;
   announcedWeekEndKey: string;
 }
 
 /**
- * Live time remaining until the upcoming Saturday 00:00:00 Pakistan time (Asia/Karachi).
- * From Saturday 00:00:00 PKT through Sunday 23:59:59 PKT, `isAnnounced` is true
- * and the countdown points to next week's Saturday 00:00:00 PKT announcement.
+ * Live time remaining until the upcoming Sunday 00:00:00 Pakistan time (Asia/Karachi),
+ * i.e. Saturday night 12:00 AM PKT.
+ * From Sunday 00:00:00 PKT through Sunday 23:59:59 PKT, `isAnnounced` is true
+ * and the countdown points to next week's Sunday 00:00:00 PKT announcement.
  */
-export function getNextSaturdayAnnouncementCountdown(
+export function getNextSundayAnnouncementCountdown(
   now: Date = new Date()
-): SaturdayAnnouncementCountdown {
+): SundayAnnouncementCountdown {
   const p = getKarachiDateParts(now);
-  const isAnnounced = p.dayOfWeek === 6 || p.dayOfWeek === 0;
-  let daysUntilSaturday = (6 - p.dayOfWeek + 7) % 7;
+  const isAnnounced = p.dayOfWeek === 0;
+  let daysUntilSunday = (0 - p.dayOfWeek + 7) % 7;
 
   const karachiNowPseudoUtc = Date.UTC(
     p.year,
@@ -212,18 +214,18 @@ export function getNextSaturdayAnnouncementCountdown(
   let karachiTargetPseudoUtc = Date.UTC(
     p.year,
     p.month - 1,
-    p.day + daysUntilSaturday,
+    p.day + daysUntilSunday,
     0,
     0,
     0
   );
 
   if (karachiTargetPseudoUtc <= karachiNowPseudoUtc) {
-    daysUntilSaturday += 7;
+    daysUntilSunday += 7;
     karachiTargetPseudoUtc = Date.UTC(
       p.year,
       p.month - 1,
-      p.day + daysUntilSaturday,
+      p.day + daysUntilSunday,
       0,
       0,
       0
@@ -234,8 +236,8 @@ export function getNextSaturdayAnnouncementCountdown(
     0,
     Math.floor((karachiTargetPseudoUtc - karachiNowPseudoUtc) / 1000)
   );
-  const targetSaturdayKey = formatUtcDateKey(
-    new Date(Date.UTC(p.year, p.month - 1, p.day + daysUntilSaturday))
+  const targetSundayKey = formatUtcDateKey(
+    new Date(Date.UTC(p.year, p.month - 1, p.day + daysUntilSunday))
   );
   const announcedWeekStartKey = getWeekStartDateKey(now);
   const announcedWeekEndKey = getWeekEndDateKey(announcedWeekStartKey);
@@ -246,7 +248,7 @@ export function getNextSaturdayAnnouncementCountdown(
     minutes: Math.floor((totalSec % 3600) / 60),
     seconds: totalSec % 60,
     isAnnounced,
-    targetSaturdayKey,
+    targetSundayKey,
     announcedWeekStartKey,
     announcedWeekEndKey,
   };
@@ -258,7 +260,7 @@ export function getNextRevealCountdown(now: Date = new Date()): {
   minutes: number;
   seconds: number;
 } {
-  const { days, hours, minutes, seconds } = getNextSaturdayAnnouncementCountdown(now);
+  const { days, hours, minutes, seconds } = getNextSundayAnnouncementCountdown(now);
   return { days, hours, minutes, seconds };
 }
 

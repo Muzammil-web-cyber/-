@@ -94,7 +94,7 @@ export function StandingsView({
         </div>
       </div>
 
-      {/* Live Countdown to Saturday 00:00 Pakistan Time */}
+      {/* Live Countdown to Sunday 00:00 Pakistan Time */}
       <NextWeekCountdown now={now} />
 
       {/* Teacher-Nominated Weekly Top Students Section */}
@@ -118,11 +118,11 @@ export function StandingsView({
             <span>
               {lang === 'ur'
                 ? weekendLive
-                  ? 'ہفتہ 12:00 AM تا اتوار (PKT): ڈسپلے پر فعال'
-                  : 'ہفتہ رات 12:00 بجے (00:00 PKT) سے ہوم ڈسپلے پر'
+                  ? 'اتوار 12:00 AM تا اتوار رات (PKT): ڈسپلے پر فعال'
+                  : 'اتوار 12:00 AM / ہفتہ رات 12:00 بجے (00:00 PKT) سے ہوم ڈسپلے پر'
                 : weekendLive
-                  ? 'Weekend Display Active (Sat 00:00 PKT)'
-                  : 'Announced Sat 12:00 AM PKT'}
+                  ? 'Sunday Display Active (Sun 00:00 PKT)'
+                  : 'Announced Sun 12:00 AM PKT'}
             </span>
           </span>
         </div>

@@ -433,7 +433,7 @@ export async function fetchLeaderboard(): Promise<LeaderboardEntry[]> {
 }
 
 export function isWeekendDisplayDay(date: Date = new Date()): boolean {
-  return isLeaderBoardRevealWindow(date); // Saturday 00:00 PKT through Sunday 23:59:59 PKT (Asia/Karachi)
+  return isLeaderBoardRevealWindow(date); // Sunday 00:00 PKT through Sunday 23:59:59 PKT (Asia/Karachi)
 }
 
 export function getDefaultWeekLabel(date: Date = new Date()): string {
