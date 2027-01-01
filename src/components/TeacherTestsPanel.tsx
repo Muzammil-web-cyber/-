@@ -340,21 +340,21 @@ export function TeacherTestsPanel({
 
     return (
       <div className="space-y-6">
-        <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-5 sm:p-6 space-y-4">
+        <div className="maktab-card p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="px-2.5 py-0.5 rounded-lg bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE] font-bold">
+                <span className="px-2.5 py-0.5 rounded-lg bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#A9DFCE] font-bold">
                   {getTestLevelLabel(freshTest.level)}
                 </span>
-                <span className="text-[#525E59] dark:text-[#A8B6B0]">
+                <span className="text-[#52615B] dark:text-[#A8B6B0]">
                   تاریخ: {formatDateUrdu(freshTest.testDate)}
                 </span>
-                <span className="text-[#A67C2E] dark:text-[#E5BC5E] font-semibold">
+                <span className="text-[#9A7418] dark:text-[#F2D58C] font-semibold">
                   آخری تاریخ: {formatDeadlineUrdu(freshTest.deadline)}
                 </span>
               </div>
-              <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+              <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#16221E] dark:text-[#F0ECE1]">
                 {freshTest.title}
               </h2>
             </div>
@@ -362,7 +362,7 @@ export function TeacherTestsPanel({
             <button
               type="button"
               onClick={() => setCheckingTest(null)}
-              className="px-4 py-2 rounded-xl border border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34] text-xs font-bold text-[#0F3D34] dark:text-[#F2D58C] cursor-pointer"
+              className="maktab-btn-secondary px-4 py-2 text-xs cursor-pointer"
             >
               ← تمام ٹیسٹ
             </button>
@@ -370,25 +370,25 @@ export function TeacherTestsPanel({
 
           {/* Attendance & Submission KPIs */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-            <div className="rounded-xl bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] p-3">
-              <p className="text-[11px] text-[#525E59] dark:text-[#A8B6B0]">کل متعلقہ طلباء</p>
-              <p className="text-2xl font-bold text-[#1A211F] dark:text-[#F0ECE1] tabular-nums">
+            <div className="maktab-inset p-3">
+              <p className="text-[11px] text-[#52615B] dark:text-[#A8B6B0]">کل متعلقہ طلباء</p>
+              <p className="text-2xl font-bold text-[#16221E] dark:text-[#F0ECE1] tabular-nums">
                 {eligibleStudents.length}
               </p>
             </div>
-            <div className="rounded-xl bg-[#E7F0ED] dark:bg-[#16312B] border border-[#0F3D34]/20 p-3">
-              <p className="text-[11px] text-[#0F3D34] dark:text-[#A9DFCE]">جمع کروا دیے</p>
-              <p className="text-2xl font-bold text-[#0F3D34] dark:text-[#A9DFCE] tabular-nums">
+            <div className="rounded-2xl bg-[#E8F2EE] dark:bg-[#16312B] border border-[#0B3D2E]/20 p-3">
+              <p className="text-[11px] text-[#0B3D2E] dark:text-[#A9DFCE]">جمع کروا دیے</p>
+              <p className="text-2xl font-bold text-[#0B3D2E] dark:text-[#A9DFCE] tabular-nums">
                 {subsForTest.length}
               </p>
             </div>
-            <div className="rounded-xl bg-[#FBF3E0] dark:bg-[#2F2411] border border-[#A67C2E]/25 p-3">
-              <p className="text-[11px] text-[#7A5917] dark:text-[#F2D58C]">چیک ہو گئے</p>
-              <p className="text-2xl font-bold text-[#7A5917] dark:text-[#F2D58C] tabular-nums">
+            <div className="rounded-2xl bg-[#FAF3DC] dark:bg-[#2F2411] border border-[#C9A227]/35 p-3">
+              <p className="text-[11px] text-[#8B6B16] dark:text-[#F2D58C]">چیک ہو گئے</p>
+              <p className="text-2xl font-bold text-[#8B6B16] dark:text-[#F2D58C] tabular-nums">
                 {gradedSubs.length}
               </p>
             </div>
-            <div className="rounded-xl bg-[#FAF0F0] dark:bg-[#321B1B] border border-[#9A3434]/25 p-3">
+            <div className="rounded-2xl bg-[#FAF0F0] dark:bg-[#321B1B] border border-[#9A3434]/25 p-3">
               <p className="text-[11px] text-[#9A3434] dark:text-[#F09A9A]">نہیں بھیجا</p>
               <p className="text-2xl font-bold text-[#9A3434] dark:text-[#F09A9A] tabular-nums">
                 {missingStudents.length}
@@ -397,7 +397,7 @@ export function TeacherTestsPanel({
           </div>
 
           {/* Filter pills */}
-          <div className="flex flex-wrap items-center gap-2 pt-1">
+          <div className="maktab-tab-bar pt-1">
             {(
               [
                 ['all', `تمام جمع شدہ (${subsForTest.length})`],
@@ -410,10 +410,8 @@ export function TeacherTestsPanel({
                 key={k}
                 type="button"
                 onClick={() => setCheckFilter(k)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
-                  checkFilter === k
-                    ? 'bg-[#0F3D34] text-white'
-                    : 'bg-[#F6F4EE] dark:bg-[#0E1A18] text-[#525E59] dark:text-[#C5D1CC] hover:text-[#0F3D34]'
+                className={`px-3 py-1.5 text-xs cursor-pointer ${
+                  checkFilter === k ? 'maktab-tab-active' : 'maktab-tab-idle'
                 }`}
               >
                 {label}
@@ -424,15 +422,15 @@ export function TeacherTestsPanel({
 
         {/* Question Paper Reference Preview */}
         {(freshTest.questionPhotoIds?.length > 0 || freshTest.questions.length > 0) && (
-          <details className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-4">
-            <summary className="text-xs sm:text-sm font-bold text-[#0F3D34] dark:text-[#F2D58C] cursor-pointer">
+          <details className="maktab-card p-4">
+            <summary className="text-xs sm:text-sm font-bold text-[#0B3D2E] dark:text-[#F2D58C] cursor-pointer">
               سوالنامہ دیکھیں ({freshTest.questions.length} سوالات
               {freshTest.questionPhotoIds?.length > 0
                 ? ` · ${freshTest.questionPhotoIds.length} تصاویر`
                 : ''}
               )
             </summary>
-            <div className="mt-4 space-y-3 border-t border-[#EFECE4] dark:border-[#243B35] pt-3">
+            <div className="mt-4 space-y-3 border-t border-[#E2DAC6] dark:border-[#243B35] pt-3">
               {freshTest.questionPhotoIds?.length > 0 && (
                 <div className="flex flex-wrap gap-3">
                   {freshTest.questionPhotoIds.map((pid, idx) => (
@@ -448,7 +446,7 @@ export function TeacherTestsPanel({
               )}
               {freshTest.questions.map((q, idx) => (
                 <div key={q.id} className="text-xs sm:text-sm space-y-1.5">
-                  <p className="font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+                  <p className="font-bold text-[#16221E] dark:text-[#F0ECE1]">
                     سوال {idx + 1}: {q.questionText}
                   </p>
                   {q.photoIds?.length > 0 && (
@@ -472,7 +470,7 @@ export function TeacherTestsPanel({
 
         {/* Who Did NOT Submit */}
         {checkFilter === 'missing' ? (
-          <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-5 space-y-3">
+          <div className="maktab-card p-5 space-y-3">
             <h3 className="font-bold text-[#9A3434] dark:text-[#F09A9A] text-sm flex items-center gap-2">
               <Users className="w-4 h-4" />
               <span>جن طلباء نے ابھی تک یہ ٹیسٹ جمع نہیں کروایا ({missingStudents.length})</span>
@@ -542,7 +540,7 @@ export function TeacherTestsPanel({
                   ? s.status === 'graded'
                   : true
             ).length === 0 && (
-              <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-10 text-center text-sm text-[#525E59] dark:text-[#A8B6B0]">
+              <div className="maktab-card p-10 text-center text-sm text-[#52615B] dark:text-[#A8B6B0]">
                 اس زمرے میں ابھی کوئی جمع شدہ ٹیسٹ موجود نہیں۔
               </div>
             )}
@@ -555,12 +553,12 @@ export function TeacherTestsPanel({
   return (
     <div className="space-y-5">
       {/* Top Action Bar */}
-      <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="maktab-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+          <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
             ٹیسٹ اور امتحانات کا انتظام
           </h2>
-          <p className="text-xs text-[#525E59] dark:text-[#A8B6B0]">
+          <p className="text-xs text-[#52615B] dark:text-[#A8B6B0]">
             نیا ٹیسٹ تحریری یا تصویری سوالات کے ساتھ بنائیں، ڈیڈ لائن مقرر کریں، اور طلباء کی کاپیاں چیک کریں۔
           </p>
         </div>
@@ -568,15 +566,15 @@ export function TeacherTestsPanel({
         <button
           type="button"
           onClick={openNewTest}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F3D34] hover:bg-[#175246] text-white text-sm font-bold shadow-sm transition-colors cursor-pointer shrink-0"
+          className="maktab-btn-primary px-5 py-2.5 text-sm cursor-pointer shrink-0"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4 text-[#F5D77A]" />
           <span>نیا ٹیسٹ بنائیں</span>
         </button>
       </div>
 
       {bannerMsg && (
-        <div className="p-3.5 rounded-xl bg-[#E7F0ED] dark:bg-[#17362F] border border-[#0F3D34]/25 text-xs sm:text-sm font-semibold text-[#0F3D34] dark:text-[#A9DFCE] flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-2xl bg-[#E8F2EE] dark:bg-[#17362F] border border-[#0B3D2E]/25 text-xs sm:text-sm font-semibold text-[#0B3D2E] dark:text-[#A9DFCE] flex items-center justify-between gap-3">
           <span className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{bannerMsg}</span>
@@ -593,7 +591,7 @@ export function TeacherTestsPanel({
       )}
 
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="maktab-tab-bar">
         {(
           [
             ['all', `تمام ریکارڈ (${tests.length})`],
@@ -612,10 +610,8 @@ export function TeacherTestsPanel({
             key={key}
             type="button"
             onClick={() => setStatusFilter(key)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
-              statusFilter === key
-                ? 'bg-[#0F3D34] text-white'
-                : 'bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] text-[#525E59] dark:text-[#C5D1CC]'
+            className={`px-3 py-1.5 text-xs cursor-pointer ${
+              statusFilter === key ? 'maktab-tab-active' : 'maktab-tab-idle'
             }`}
           >
             {label}
@@ -625,12 +621,12 @@ export function TeacherTestsPanel({
 
       {/* Tests List */}
       {filteredTests.length === 0 ? (
-        <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-12 text-center space-y-3">
-          <ClipboardCheck className="w-10 h-10 text-[#0F3D34] dark:text-[#E5BC5E] mx-auto" strokeWidth={1.5} />
-          <p className="font-editorial text-xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+        <div className="maktab-card p-12 text-center space-y-3">
+          <ClipboardCheck className="w-10 h-10 text-[#0B3D2E] dark:text-[#F2D58C] mx-auto" strokeWidth={1.5} />
+          <p className="font-editorial text-xl font-bold text-[#16221E] dark:text-[#F0ECE1]">
             اس فہرست میں کوئی ٹیسٹ موجود نہیں
           </p>
-          <p className="text-sm text-[#525E59] dark:text-[#A8B6B0]">
+          <p className="text-sm text-[#52615B] dark:text-[#A8B6B0]">
             اوپر دیے گئے «نیا ٹیسٹ بنائیں» بٹن پر کلک کر کے پہلا ٹیسٹ شامل کریں۔
           </p>
         </div>
@@ -651,18 +647,18 @@ export function TeacherTestsPanel({
             return (
               <div
                 key={t.id}
-                className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-5 space-y-4"
+                className="maktab-card p-5 space-y-4"
               >
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span
-                        className={`px-2.5 py-0.5 rounded-md font-bold ${
+                        className={`px-2.5 py-0.5 rounded-lg font-bold ${
                           !t.isPublished
-                            ? 'bg-[#EFECE4] text-[#525E59]'
+                            ? 'bg-[#F2EDE1] dark:bg-[#1A2A26] text-[#52615B] dark:text-[#B5C4BE]'
                             : closedNow
-                              ? 'bg-[#FAF0F0] text-[#9A3434]'
-                              : 'bg-[#E7F0ED] text-[#0F3D34]'
+                              ? 'bg-[#FAF0F0] dark:bg-[#321B1B] text-[#9A3434] dark:text-[#F09A9A]'
+                              : 'bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#A9DFCE]'
                         }`}
                       >
                         {!t.isPublished
@@ -673,34 +669,34 @@ export function TeacherTestsPanel({
                               ? 'ڈیڈ لائن ختم'
                               : 'جاری و شائع شدہ'}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-md bg-[#FBF3E0] dark:bg-[#2E2411] text-[#7A5917] dark:text-[#F2D58C] font-bold">
+                      <span className="px-2.5 py-0.5 rounded-lg bg-[#FAF3DC] dark:bg-[#2E2411] text-[#8B6B16] dark:text-[#F2D58C] font-bold">
                         {getTestLevelLabel(t.level, true)}
                       </span>
-                      <span className="text-[#525E59] dark:text-[#A8B6B0] inline-flex items-center gap-1">
+                      <span className="text-[#52615B] dark:text-[#A8B6B0] inline-flex items-center gap-1">
                         <Calendar className="w-3.5 h-3.5" />
                         {formatDateUrdu(t.testDate)}
                       </span>
-                      <span className="text-[#525E59] dark:text-[#A8B6B0] inline-flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-[#A67C2E]" />
+                      <span className="text-[#52615B] dark:text-[#A8B6B0] inline-flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5 text-[#C9A227]" />
                         آخری تاریخ: {formatDeadlineUrdu(t.deadline)}
                       </span>
                     </div>
 
-                    <h3 className="font-editorial text-xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+                    <h3 className="font-editorial text-xl font-bold text-[#16221E] dark:text-[#F0ECE1]">
                       {t.title}
                     </h3>
 
-                    <p className="text-xs text-[#525E59] dark:text-[#A8B6B0] tabular-nums">
+                    <p className="text-xs text-[#52615B] dark:text-[#A8B6B0] tabular-nums">
                       کل نمبر: <strong>{t.totalMarks}</strong> · سوالات: <strong>{t.questions.length}</strong>
                       {t.questionPhotoIds?.length > 0
                         ? ` · سوالنامہ تصاویر: ${t.questionPhotoIds.length}`
                         : ''}
                       {' · '}جمع کروائے: <strong>{subsForTest.length}/{eligibleCount}</strong>
                       {pendingCount > 0 ? (
-                        <span className="text-[#A67C2E] font-bold"> ({pendingCount} چیکنگ کی منتظر)</span>
+                        <span className="text-[#9A7418] dark:text-[#F2D58C] font-bold"> ({pendingCount} چیکنگ کی منتظر)</span>
                       ) : null}
                       {gradedCount > 0 ? (
-                        <span className="text-[#0F3D34] dark:text-[#A9DFCE] font-bold">
+                        <span className="text-[#0B3D2E] dark:text-[#A9DFCE] font-bold">
                           {' '}
                           ({gradedCount} چیک شدہ)
                         </span>
@@ -715,16 +711,16 @@ export function TeacherTestsPanel({
                         setCheckingTest(t);
                         setCheckFilter('all');
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0F3D34] hover:bg-[#175246] text-white text-xs font-bold cursor-pointer"
+                      className="maktab-btn-primary px-4 py-2 text-xs cursor-pointer"
                     >
-                      <ClipboardCheck className="w-3.5 h-3.5" />
+                      <ClipboardCheck className="w-3.5 h-3.5 text-[#F5D77A]" />
                       <span>چیکنگ و نتائج ({subsForTest.length})</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => openEditTest(t)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34] text-xs font-bold text-[#1A211F] dark:text-[#F0ECE1] cursor-pointer"
+                      className="maktab-btn-secondary px-3 py-2 text-xs cursor-pointer"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>ترمیم</span>
@@ -733,10 +729,10 @@ export function TeacherTestsPanel({
                     <button
                       type="button"
                       onClick={() => handleToggleClosed(t)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl border text-xs font-bold cursor-pointer ${
                         t.isClosed
-                          ? 'border-[#0F3D34]/30 text-[#0F3D34] bg-[#E7F0ED]'
-                          : 'border-[#9A3434]/30 text-[#9A3434] bg-[#FAF0F0]'
+                          ? 'border-[#0B3D2E]/30 text-[#0B3D2E] dark:text-[#A9DFCE] bg-[#E8F2EE] dark:bg-[#193B33]'
+                          : 'border-[#9A3434]/30 text-[#9A3434] dark:text-[#F09A9A] bg-[#FAF0F0] dark:bg-[#2F1B1B]'
                       }`}
                     >
                       {t.isClosed ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
@@ -746,7 +742,7 @@ export function TeacherTestsPanel({
                     <button
                       type="button"
                       onClick={() => handleTogglePublish(t)}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#DED9CC] dark:border-[#243B35] text-xs font-bold text-[#525E59] dark:text-[#C5D1CC] hover:text-[#0F3D34] cursor-pointer"
+                      className="maktab-btn-secondary px-3 py-2 text-xs cursor-pointer"
                       title={t.isPublished ? 'مخفی کریں' : 'شائع کریں'}
                     >
                       {t.isPublished ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -769,16 +765,16 @@ export function TeacherTestsPanel({
           <form
             onSubmit={handleSaveTest}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl shadow-2xl overflow-hidden my-4"
+            className="maktab-card w-full max-w-3xl border-[#C9A227]/60 shadow-2xl overflow-hidden my-4"
           >
-            <div className="px-5 py-4 bg-[#F6F4EE] dark:bg-[#0D1816] border-b border-[#DED9CC] dark:border-[#243B35] flex items-center justify-between gap-3">
-              <h3 className="font-editorial text-xl font-bold text-[#0F3D34] dark:text-[#F2D58C]">
+            <div className="px-5 py-4 bg-[#FAF6EA] dark:bg-[#0D1816] border-b border-[#E2DAC6] dark:border-[#243B35] flex items-center justify-between gap-3">
+              <h3 className="font-editorial text-xl font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
                 {editingTest ? 'ٹیسٹ میں ترمیم کریں' : 'نیا ٹیسٹ بنائیں'}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditorOpen(false)}
-                className="p-1.5 text-[#525E59] hover:text-[#1A211F] rounded-lg cursor-pointer"
+                className="p-1.5 text-[#52615B] hover:text-[#0B3D2E] dark:hover:text-[#F2D58C] rounded-xl cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -786,7 +782,7 @@ export function TeacherTestsPanel({
 
             <div className="p-5 sm:p-6 space-y-5 max-h-[75vh] overflow-y-auto">
               {formError && (
-                <div className="p-3 bg-[#FAF0F0] border border-[#9A3434]/30 rounded-xl text-xs sm:text-sm text-[#9A3434] flex items-center gap-2 font-semibold">
+                <div className="p-3 bg-[#FAF0F0] border border-[#9A3434]/30 rounded-2xl text-xs sm:text-sm text-[#9A3434] flex items-center gap-2 font-semibold">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   <span>{formError}</span>
                 </div>
@@ -794,7 +790,7 @@ export function TeacherTestsPanel({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2 space-y-1">
-                  <label className="text-xs font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+                  <label className="text-xs font-bold text-[#16221E] dark:text-[#F0ECE1]">
                     ٹیسٹ کا نام *
                   </label>
                   <input
@@ -804,18 +800,18 @@ export function TeacherTestsPanel({
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="مثلاً: ہفتہ وار ٹیسٹ — فعل ماضی اور مضارع کی گردان"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] text-sm text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34]"
+                    className="maktab-input w-full px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+                  <label className="text-xs font-bold text-[#16221E] dark:text-[#F0ECE1]">
                     درجہ (کون سے طلباء کے لیے) *
                   </label>
                   <select
                     value={level}
                     onChange={(e) => setLevel(e.target.value as TestLevelId)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] text-sm text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34]"
+                    className="maktab-input w-full px-3.5 py-2.5 text-sm"
                   >
                     {TEST_LEVEL_OPTIONS.map((opt) => (
                       <option key={opt.id} value={opt.id}>
@@ -826,7 +822,7 @@ export function TeacherTestsPanel({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+                  <label className="text-xs font-bold text-[#16221E] dark:text-[#F0ECE1]">
                     ٹیسٹ کی تاریخ *
                   </label>
                   <input
@@ -834,13 +830,13 @@ export function TeacherTestsPanel({
                     required
                     value={testDate}
                     onChange={(e) => setTestDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] text-sm text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34]"
+                    className="maktab-input w-full px-3.5 py-2.5 text-sm"
                     dir="ltr"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+                  <label className="text-xs font-bold text-[#16221E] dark:text-[#F0ECE1]">
                     آخری تاریخ اور وقت (ڈیڈ لائن) *
                   </label>
                   <input
@@ -848,13 +844,13 @@ export function TeacherTestsPanel({
                     required
                     value={deadline}
                     onChange={(e) => setDeadline(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] text-sm text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34]"
+                    className="maktab-input w-full px-3.5 py-2.5 text-sm"
                     dir="ltr"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+                  <label className="text-xs font-bold text-[#16221E] dark:text-[#F0ECE1]">
                     کل نمبر
                   </label>
                   <input
@@ -863,24 +859,24 @@ export function TeacherTestsPanel({
                     max={1000}
                     value={totalMarks}
                     onChange={(e) => setTotalMarks(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] text-sm text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34]"
+                    className="maktab-input w-full px-3.5 py-2.5 text-sm"
                     dir="ltr"
                   />
                 </div>
               </div>
 
               {/* Option 1: Upload Question Paper Photos */}
-              <div className="p-4 rounded-xl bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] space-y-3">
+              <div className="maktab-inset p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs sm:text-sm font-bold text-[#0F3D34] dark:text-[#F2D58C]">
+                    <p className="text-xs sm:text-sm font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
                       سوالنامے کی تصاویر (اختیاری)
                     </p>
-                    <p className="text-[11px] text-[#525E59] dark:text-[#A8B6B0]">
+                    <p className="text-[11px] text-[#52615B] dark:text-[#A8B6B0]">
                       ہاتھ سے لکھا ہوا یا کتاب کا پرچہ تصویر کے طور پر اپلوڈ کریں۔
                     </p>
                   </div>
-                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#13221F] border border-[#0F3D34]/35 text-xs font-bold text-[#0F3D34] dark:text-[#F2D58C] hover:bg-[#E7F0ED] cursor-pointer">
+                  <label className="maktab-btn-secondary px-3.5 py-2 text-xs cursor-pointer">
                     <Camera className="w-4 h-4" />
                     <span>{uploadingPhoto === 'paper' ? 'اپلوڈ ہو رہی ہے...' : 'تصویر شامل کریں'}</span>
                     <input
@@ -918,8 +914,8 @@ export function TeacherTestsPanel({
               {/* Option 2: Written Questions (with optional per-question photos) */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs sm:text-sm font-bold text-[#1A211F] dark:text-[#F0ECE1] flex items-center gap-1.5">
-                    <FileText className="w-4 h-4 text-[#0F3D34] dark:text-[#E5BC5E]" />
+                  <p className="text-xs sm:text-sm font-bold text-[#16221E] dark:text-[#F0ECE1] flex items-center gap-1.5">
+                    <FileText className="w-4 h-4 text-[#0B3D2E] dark:text-[#F2D58C]" />
                     <span>تحریری سوالات ({questions.length})</span>
                   </p>
                   <button
@@ -934,7 +930,7 @@ export function TeacherTestsPanel({
                         },
                       ])
                     }
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE] text-xs font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#A9DFCE] text-xs font-bold cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>سوال بڑھائیں</span>
@@ -945,14 +941,14 @@ export function TeacherTestsPanel({
                   {questions.map((q, idx) => (
                     <div
                       key={q.id}
-                      className="p-3.5 rounded-xl bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] space-y-2.5"
+                      className="maktab-inset p-3.5 space-y-2.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-[#0F3D34] dark:text-[#F2D58C]">
+                        <span className="text-xs font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
                           سوال {idx + 1}
                         </span>
                         <div className="flex items-center gap-2">
-                          <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] text-[11px] font-bold text-[#0F3D34] dark:text-[#A9DFCE] cursor-pointer">
+                          <label className="maktab-btn-secondary px-2.5 py-1 rounded-xl text-[11px] cursor-pointer">
                             <Camera className="w-3 h-3" />
                             <span>{uploadingPhoto === q.id ? 'اپلوڈ...' : 'تصویر'}</span>
                             <input
@@ -996,7 +992,7 @@ export function TeacherTestsPanel({
                           )
                         }
                         placeholder="سوال یہاں تحریر کریں (اردو یا عربی)..."
-                        className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] text-sm text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34] leading-[1.9]"
+                        className="maktab-input w-full px-3 py-2 text-sm leading-[1.9]"
                       />
 
                       {q.photoIds.length > 0 && (
@@ -1027,13 +1023,13 @@ export function TeacherTestsPanel({
               </div>
 
               {/* Publish Controls */}
-              <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-[#EFECE4] dark:border-[#243B35]">
-                <label className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#0F3D34] dark:text-[#A9DFCE] cursor-pointer">
+              <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-[#E2DAC6] dark:border-[#243B35]">
+                <label className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#0B3D2E] dark:text-[#A9DFCE] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={publishNow}
                     onChange={(e) => setPublishNow(e.target.checked)}
-                    className="w-4 h-4 accent-[#0F3D34]"
+                    className="w-4 h-4 accent-[#0B3D2E]"
                   />
                   <span>شائع کریں (طلباء کو فوراً نظر آئے اور اطلاع جائے)</span>
                 </label>
@@ -1052,21 +1048,21 @@ export function TeacherTestsPanel({
               </div>
             </div>
 
-            <div className="px-5 py-3.5 bg-[#F6F4EE] dark:bg-[#0D1816] border-t border-[#DED9CC] dark:border-[#243B35] flex items-center justify-end gap-2">
+            <div className="px-5 py-3.5 bg-[#FAF6EA] dark:bg-[#0D1816] border-t border-[#E2DAC6] dark:border-[#243B35] flex items-center justify-end gap-2">
               <button
                 type="button"
                 disabled={saving}
                 onClick={() => setEditorOpen(false)}
-                className="px-4 py-2 rounded-xl border border-[#DED9CC] dark:border-[#243B35] text-xs font-bold text-[#525E59] dark:text-[#C5D1CC] cursor-pointer"
+                className="maktab-btn-secondary px-4 py-2 text-xs cursor-pointer"
               >
                 منسوخ کریں
               </button>
               <button
                 type="submit"
                 disabled={saving || uploadingPhoto !== null}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-50 text-white text-xs sm:text-sm font-bold cursor-pointer"
+                className="maktab-btn-primary px-5 py-2.5 disabled:opacity-50 text-xs sm:text-sm cursor-pointer"
               >
-                <Send className="w-4 h-4" />
+                <Send className="w-4 h-4 text-[#F5D77A]" />
                 <span>
                   {saving
                     ? 'محفوظ ہو رہا ہے...'
@@ -1132,8 +1128,8 @@ function TestSubmissionGradeCard({
   };
 
   return (
-    <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE4] dark:border-[#243B35] pb-3">
+    <div className="maktab-card p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2DAC6] dark:border-[#243B35] pb-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <StudentAvatar
             name={submission.studentName}
@@ -1142,10 +1138,10 @@ function TestSubmissionGradeCard({
             onZoom={(url, name) => onOpenLightbox(url, `طالب علم کی تصویر: ${name}`)}
           />
           <div className="min-w-0">
-            <p className="text-base font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+            <p className="text-base font-bold text-[#16221E] dark:text-[#F0ECE1]">
               {submission.studentName}
             </p>
-            <p className="text-[11px] text-[#525E59] dark:text-[#A8B6B0]">
+            <p className="text-[11px] text-[#52615B] dark:text-[#A8B6B0]">
               جمع کروانے کی تاریخ:{' '}
               {submission.submittedAt?.seconds
                 ? new Date(submission.submittedAt.seconds * 1000).toLocaleString('en-US')
@@ -1155,10 +1151,10 @@ function TestSubmissionGradeCard({
         </div>
 
         <span
-          className={`px-3 py-1 rounded-lg text-xs font-bold ${
+          className={`px-3 py-1 rounded-xl text-xs font-bold ${
             submission.status === 'graded'
-              ? 'bg-[#E7F0ED] text-[#0F3D34]'
-              : 'bg-[#FBF3E0] text-[#7A5917]'
+              ? 'bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#A9DFCE]'
+              : 'bg-[#FAF3DC] dark:bg-[#2E2411] text-[#8B6B16] dark:text-[#F2D58C]'
           }`}
         >
           {submission.status === 'graded'
@@ -1177,13 +1173,13 @@ function TestSubmissionGradeCard({
             return (
               <div
                 key={ans.questionId}
-                className="p-3.5 rounded-xl bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] space-y-1"
+                className="maktab-inset p-3.5 space-y-1"
               >
-                <p className="text-xs font-bold text-[#0F3D34] dark:text-[#F2D58C]">
+                <p className="text-xs font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
                   سوال {qIdx >= 0 ? qIdx + 1 : '—'}
                   {qObj?.questionText ? `: ${qObj.questionText}` : ''}
                 </p>
-                <p className="text-sm text-[#1A211F] dark:text-[#F0ECE1] whitespace-pre-wrap leading-[2]">
+                <p className="text-sm text-[#16221E] dark:text-[#F0ECE1] whitespace-pre-wrap leading-[2]">
                   {ans.typedAnswer}
                 </p>
               </div>
@@ -1194,11 +1190,11 @@ function TestSubmissionGradeCard({
 
       {/* Overall Written Answer */}
       {submission.overallAnswer?.trim() && (
-        <div className="p-3.5 rounded-xl bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] space-y-1">
-          <p className="text-xs font-bold text-[#0F3D34] dark:text-[#F2D58C]">
+        <div className="maktab-inset p-3.5 space-y-1">
+          <p className="text-xs font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
             مجموعی تحریری جواب:
           </p>
-          <p className="text-sm text-[#1A211F] dark:text-[#F0ECE1] whitespace-pre-wrap leading-[2]">
+          <p className="text-sm text-[#16221E] dark:text-[#F0ECE1] whitespace-pre-wrap leading-[2]">
             {submission.overallAnswer}
           </p>
         </div>
@@ -1207,8 +1203,8 @@ function TestSubmissionGradeCard({
       {/* Student Notebook Photos */}
       {submission.answerPhotoIds?.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-bold text-[#525E59] dark:text-[#C5D1CC] flex items-center gap-1.5">
-            <Camera className="w-3.5 h-3.5 text-[#0F3D34]" />
+          <p className="text-xs font-bold text-[#52615B] dark:text-[#C5D1CC] flex items-center gap-1.5">
+            <Camera className="w-3.5 h-3.5 text-[#0B3D2E] dark:text-[#F2D58C]" />
             <span>طالب علم کی کاپی کی تصاویر ({submission.answerPhotoIds.length})</span>
           </p>
           <div className="flex flex-wrap gap-3">
@@ -1225,10 +1221,10 @@ function TestSubmissionGradeCard({
       )}
 
       {/* Marks & Feedback Form */}
-      <div className="pt-3 border-t border-[#EFECE4] dark:border-[#243B35] space-y-3">
+      <div className="pt-3 border-t border-[#E2DAC6] dark:border-[#243B35] space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
           <div className="sm:col-span-3 flex items-center gap-2">
-            <label className="text-xs font-bold text-[#1A211F] dark:text-[#F0ECE1] shrink-0">
+            <label className="text-xs font-bold text-[#16221E] dark:text-[#F0ECE1] shrink-0">
               نمبر:
             </label>
             <input
@@ -1237,10 +1233,10 @@ function TestSubmissionGradeCard({
               max={maxMarks}
               value={score}
               onChange={(e) => setScore(Number(e.target.value))}
-              className="w-20 px-2.5 py-2 rounded-lg border border-[#DED9CC] dark:border-[#243B35] bg-[#F6F4EE] dark:bg-[#0E1A18] text-sm font-bold text-[#0F3D34] dark:text-[#F2D58C]"
+              className="maktab-input w-20 px-2.5 py-2 text-sm font-bold text-[#0B3D2E] dark:text-[#F2D58C]"
               dir="ltr"
             />
-            <span className="text-xs font-bold text-[#525E59]">/ {maxMarks}</span>
+            <span className="text-xs font-bold text-[#52615B] dark:text-[#A8B6B0]">/ {maxMarks}</span>
           </div>
 
           <div className="sm:col-span-9">
@@ -1250,22 +1246,22 @@ function TestSubmissionGradeCard({
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
               placeholder="استاد کا تبصرہ یا رہنمائی لکھیں..."
-              className="w-full px-3.5 py-2 rounded-lg border border-[#DED9CC] dark:border-[#243B35] bg-[#F6F4EE] dark:bg-[#0E1A18] text-sm text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34]"
+              className="maktab-input w-full px-3.5 py-2 text-sm"
             />
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-[#0F3D34] dark:text-[#A9DFCE]">
+          <span className="text-xs font-semibold text-[#0B3D2E] dark:text-[#A9DFCE]">
             {msg || ''}
           </span>
           <button
             type="button"
             disabled={saving}
             onClick={handleSaveGrade}
-            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+            className="maktab-btn-primary px-5 py-2 disabled:opacity-50 text-xs cursor-pointer"
           >
-            <CheckCircle2 className="w-4 h-4" />
+            <CheckCircle2 className="w-4 h-4 text-[#F5D77A]" />
             <span>{saving ? 'محفوظ ہو رہا ہے...' : 'نمبر اور تبصرہ محفوظ کریں'}</span>
           </button>
         </div>

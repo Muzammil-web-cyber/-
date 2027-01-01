@@ -33,14 +33,14 @@ function renderStandardTable(table: LevelTable, keyPrefix: string) {
           {table.title}
         </h4>
       )}
-      <div className="scroll-table-wrap border border-[#DED9CC] dark:border-[#243B35] rounded-xl overflow-hidden bg-white dark:bg-[#101C19]">
+      <div className="scroll-table-wrap border border-[#E2DAC6] dark:border-[#243B35] rounded-2xl overflow-hidden bg-[#FFFDF8] dark:bg-[#101C19]">
         <table className="w-full text-sm border-collapse min-w-[460px]">
           <thead>
-            <tr className="bg-[#EFECE4] dark:bg-[#19302A] border-b border-[#DED9CC] dark:border-[#243B35]">
+            <tr className="bg-[#FAF6EA] dark:bg-[#19302A] border-b border-[#E2DAC6] dark:border-[#243B35]">
               {table.headers.map((h, i) => (
                 <th
                   key={i}
-                  className="py-2.5 px-3 text-right font-bold text-xs sm:text-sm text-[#1A211F] dark:text-[#F0ECE1]"
+                  className="py-2.5 px-3 text-right font-bold text-xs sm:text-sm text-[#0B3D2E] dark:text-[#F2D58C]"
                 >
                   {h}
                 </th>
@@ -55,8 +55,8 @@ function renderStandardTable(table: LevelTable, keyPrefix: string) {
                     key={cIdx}
                     className={`py-2.5 px-3 ${
                       /[\u064B-\u0652]/.test(cell)
-                        ? 'font-arabic text-lg sm:text-xl text-[#0F3D34] dark:text-[#F2D58C]'
-                        : 'text-xs sm:text-sm text-[#1A211F] dark:text-[#E6EFEA]'
+                        ? 'font-arabic text-lg sm:text-xl text-[#0B3D2E] dark:text-[#F2D58C]'
+                        : 'text-xs sm:text-sm text-[#16221E] dark:text-[#E6EFEA]'
                     }`}
                   >
                     {cell}
@@ -85,33 +85,33 @@ function TayseerVerbCard({ verbId, compact = false }: { verbId: string; compact?
   const activeTable = visibleTables[tableIdx] ?? visibleTables[0];
 
   return (
-    <div className="bg-[#FAF9F5] dark:bg-[#12211D] border border-[#DED9CC] dark:border-[#263F38] rounded-2xl p-4 sm:p-5 space-y-4">
+    <div className="maktab-inset p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <p className="text-xs font-bold text-[#6E521E] dark:text-[#E5BC5E]">
+          <p className="text-xs font-bold text-[#6E521E] dark:text-[#F2D58C]">
             {spec.babName} · {spec.wazn}
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <h4 className="font-arabic text-2xl sm:text-3xl font-bold text-[#0F3D34] dark:text-[#F2D58C]">
+            <h4 className="font-arabic text-2xl sm:text-3xl font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
               {spec.verbTitle}
             </h4>
             <button
               type="button"
               onClick={() => speakArabic(spec.verbTitle)}
-              className="p-1.5 rounded-lg bg-[#E7F0ED] dark:bg-[#1B3A32] text-[#0F3D34] dark:text-[#A9DFCE] cursor-pointer"
+              className="p-1.5 rounded-xl bg-[#E8F2EE] dark:bg-[#19382F] text-[#0B3D2E] dark:text-[#A9DFCE] cursor-pointer"
               aria-label="سنیں"
             >
               <Volume2 className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-xs sm:text-sm text-[#525E59] dark:text-[#B5C4BE]">
-            مصدر: <span className="font-arabic text-base text-[#1A211F] dark:text-[#F0ECE1]">{spec.masdar}</span> · معنی: {spec.meaning}
+          <p className="text-xs sm:text-sm text-[#52615B] dark:text-[#B5C4BE]">
+            مصدر: <span className="font-arabic text-base text-[#16221E] dark:text-[#F0ECE1]">{spec.masdar}</span> · معنی: {spec.meaning}
           </p>
         </div>
       </div>
 
       {spec.khasiyatUr && (
-        <p className="text-xs sm:text-sm text-[#343E3B] dark:text-[#D5DFDB] bg-white dark:bg-[#162722] border border-[#E6DFCF] dark:border-[#243B35] rounded-xl px-3.5 py-2.5 leading-[2]">
+        <p className="text-xs sm:text-sm text-[#343E3B] dark:text-[#D5DFDB] bg-[#FFFDF8] dark:bg-[#162722] border border-[#E2DAC6] dark:border-[#243B35] rounded-2xl px-3.5 py-2.5 leading-[2]">
           {spec.khasiyatUr}
         </p>
       )}
@@ -123,10 +123,10 @@ function TayseerVerbCard({ verbId, compact = false }: { verbId: string; compact?
             key={tb.id}
             type="button"
             onClick={() => setTableIdx(idx)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors border ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors border ${
               idx === tableIdx
-                ? 'bg-[#0F3D34] text-white border-[#0F3D34]'
-                : 'bg-white dark:bg-[#162722] text-[#525E59] dark:text-[#B5C4BE] border-[#DED9CC] dark:border-[#263F38] hover:border-[#0F3D34]'
+                ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
+                : 'bg-[#FFFDF8] dark:bg-[#162722] text-[#52615B] dark:text-[#B5C4BE] border-[#E2DAC6] dark:border-[#263F38] hover:border-[#C9A227]'
             }`}
           >
             {tb.title}
@@ -135,27 +135,27 @@ function TayseerVerbCard({ verbId, compact = false }: { verbId: string; compact?
       </div>
 
       {activeTable && (
-        <div className="scroll-table-wrap border border-[#DED9CC] dark:border-[#243B35] rounded-xl overflow-hidden bg-white dark:bg-[#101C19]">
+        <div className="scroll-table-wrap border border-[#E2DAC6] dark:border-[#243B35] rounded-2xl overflow-hidden bg-[#FFFDF8] dark:bg-[#101C19]">
           <table className="w-full text-sm border-collapse min-w-[420px]">
             <thead>
-              <tr className="bg-[#EFECE4] dark:bg-[#19302A] border-b border-[#DED9CC] dark:border-[#243B35]">
-                <th className="py-2 px-3 text-right text-xs font-bold text-[#1A211F] dark:text-[#F0ECE1]">نمبر</th>
-                <th className="py-2 px-3 text-right text-xs font-bold text-[#1A211F] dark:text-[#F0ECE1]">صیغہ</th>
-                <th className="py-2 px-3 text-right text-xs font-bold text-[#1A211F] dark:text-[#F0ECE1]">عربی</th>
-                <th className="py-2 px-3 text-right text-xs font-bold text-[#1A211F] dark:text-[#F0ECE1]">آواز</th>
+              <tr className="bg-[#FAF6EA] dark:bg-[#19302A] border-b border-[#E2DAC6] dark:border-[#243B35]">
+                <th className="py-2 px-3 text-right text-xs font-bold text-[#0B3D2E] dark:text-[#F2D58C]">نمبر</th>
+                <th className="py-2 px-3 text-right text-xs font-bold text-[#0B3D2E] dark:text-[#F2D58C]">صیغہ</th>
+                <th className="py-2 px-3 text-right text-xs font-bold text-[#0B3D2E] dark:text-[#F2D58C]">عربی</th>
+                <th className="py-2 px-3 text-right text-xs font-bold text-[#0B3D2E] dark:text-[#F2D58C]">آواز</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EFECE4] dark:divide-[#1E332E]">
               {activeTable.forms.map((f, fIdx) => (
                 <tr key={fIdx}>
-                  <td className="py-2 px-3 text-xs tabular-nums text-[#525E59] dark:text-[#A8B6B0]">{fIdx + 1}</td>
-                  <td className="py-2 px-3 text-xs sm:text-sm text-[#1A211F] dark:text-[#E6EFEA]">{f.label}</td>
-                  <td className="py-2 px-3 font-arabic text-xl text-[#0F3D34] dark:text-[#F2D58C]">{f.arabic}</td>
+                  <td className="py-2 px-3 text-xs tabular-nums text-[#52615B] dark:text-[#A8B6B0]">{fIdx + 1}</td>
+                  <td className="py-2 px-3 text-xs sm:text-sm text-[#16221E] dark:text-[#E6EFEA]">{f.label}</td>
+                  <td className="py-2 px-3 font-arabic text-xl text-[#0B3D2E] dark:text-[#F2D58C]">{f.arabic}</td>
                   <td className="py-2 px-3">
                     <button
                       type="button"
                       onClick={() => speakArabic(f.arabic)}
-                      className="p-1 rounded-md hover:bg-[#E7F0ED] dark:hover:bg-[#1B3A32] text-[#0F3D34] dark:text-[#A9DFCE] cursor-pointer"
+                      className="p-1 rounded-lg hover:bg-[#E8F2EE] dark:hover:bg-[#1B3A32] text-[#0B3D2E] dark:text-[#A9DFCE] cursor-pointer"
                       aria-label="سنیں"
                     >
                       <Volume2 className="w-4 h-4" />
@@ -266,14 +266,14 @@ export function LevelLessonView({
                   {block.examples.map((ex, eIdx) => (
                     <div
                       key={eIdx}
-                      className="bg-[#FAF9F5] dark:bg-[#101C19] border border-[#DED9CC] dark:border-[#243B35] rounded-xl p-3.5 space-y-1"
+                      className="maktab-inset p-3.5 space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <p className="font-arabic text-xl text-[#0F3D34] dark:text-[#F2D58C]">{ex.arabic}</p>
+                        <p className="font-arabic text-xl text-[#0B3D2E] dark:text-[#F2D58C]">{ex.arabic}</p>
                         <button
                           type="button"
                           onClick={() => speakArabic(ex.arabic.replace(/[←/()]/g, ' '))}
-                          className="p-1.5 text-[#0F3D34] dark:text-[#A9DFCE] hover:bg-white dark:hover:bg-[#19302A] rounded-lg cursor-pointer"
+                          className="p-1.5 text-[#0B3D2E] dark:text-[#A9DFCE] hover:bg-[#FFFDF8] dark:hover:bg-[#19302A] rounded-lg cursor-pointer"
                         >
                           <Volume2 className="w-4 h-4" />
                         </button>
@@ -294,9 +294,9 @@ export function LevelLessonView({
       {lesson.gardanPair && (
         <div className="space-y-5">
           {(lesson.gardanPair.mujarradVerbId || lesson.gardanPair.mujarradTable) && (
-            <div className="bg-white dark:bg-[#14221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-5 sm:p-6 space-y-4 shadow-xs">
+            <div className="maktab-card p-5 sm:p-6 space-y-4">
               {lesson.gardanPair.mujarradTitle && (
-                <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0F3D34] dark:text-[#F2D58C]">
+                <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
                   {lesson.gardanPair.mujarradTitle}
                 </h2>
               )}
@@ -309,9 +309,9 @@ export function LevelLessonView({
           )}
 
           {lesson.gardanPair.mazeedTable && (
-            <div className="bg-white dark:bg-[#14221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-5 sm:p-6 space-y-4 shadow-xs">
+            <div className="maktab-card p-5 sm:p-6 space-y-4">
               {lesson.gardanPair.mazeedTitle && (
-                <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#5B2333] dark:text-[#F2BAC9]">
+                <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
                   {lesson.gardanPair.mazeedTitle}
                 </h2>
               )}
@@ -323,8 +323,8 @@ export function LevelLessonView({
 
       {/* Level 3 Taysir Abwab al-Sarf Full Traditional Gardanein Selector */}
       {lesson.tayseerVerbIds && lesson.tayseerVerbIds.length > 0 && (
-        <div className="bg-white dark:bg-[#14221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-5 sm:p-6 space-y-4 shadow-xs">
-          <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0F3D34] dark:text-[#F2D58C]">
+        <div className="maktab-card p-5 sm:p-6 space-y-4">
+          <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
             مکمل گردانیں
           </h2>
           <div className="flex flex-wrap gap-2">
@@ -336,10 +336,10 @@ export function LevelLessonView({
                   key={id}
                   type="button"
                   onClick={() => setSelectedVerbTab(idx)}
-                  className={`touch-btn px-4 py-2 rounded-xl font-arabic text-lg font-bold border cursor-pointer transition-colors ${
+                  className={`touch-btn px-4 py-2 rounded-2xl font-arabic text-lg font-bold border cursor-pointer transition-colors ${
                     idx === selectedVerbTab
-                      ? 'bg-[#0F3D34] text-white border-[#0F3D34]'
-                      : 'bg-[#FAF9F5] dark:bg-[#101C19] text-[#1A211F] dark:text-[#F0ECE1] border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34]'
+                      ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
+                      : 'bg-[#FAF6EA] dark:bg-[#101C19] text-[#16221E] dark:text-[#F0ECE1] border-[#E2DAC6] dark:border-[#243B35] hover:border-[#C9A227]'
                   }`}
                 >
                   {v.verbTitle}
@@ -353,47 +353,47 @@ export function LevelLessonView({
 
       {/* Standard Tables */}
       {lesson.tables && lesson.tables.length > 0 && (
-        <div className="bg-white dark:bg-[#14221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-5 sm:p-6 space-y-5 shadow-xs">
+        <div className="maktab-card p-5 sm:p-6 space-y-5">
           {lesson.tables.map((tb, idx) => renderStandardTable(tb, `tb-${idx}`))}
         </div>
       )}
 
       {/* Rules (with واجب / جائز markings) */}
       {lesson.rules && lesson.rules.length > 0 && (
-        <div className="bg-white dark:bg-[#14221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-5 sm:p-6 space-y-4 shadow-xs">
-          <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0F3D34] dark:text-[#F2D58C]">
+        <div className="maktab-card p-5 sm:p-6 space-y-4">
+          <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
             صرفی قواعد
           </h2>
           <div className="space-y-3">
             {lesson.rules.map((r, rIdx) => {
               const badgeCls =
                 r.ruling === 'wajib'
-                  ? 'bg-[#FAF0F0] border-[#9A3434]/35 text-[#7F2424]'
+                  ? 'bg-[#FAF0F0] dark:bg-[#321B1B] border-[#9A3434]/35 text-[#7F2424] dark:text-[#F09A9A]'
                   : r.ruling === 'jaiz'
-                    ? 'bg-[#F7F1E3] border-[#A67C2E]/40 text-[#6B4E16]'
-                    : 'bg-[#E7F0ED] border-[#0F3D34]/30 text-[#0F3D34]';
+                    ? 'bg-[#FAF6EA] dark:bg-[#241C0C] border-[#C9A227]/45 text-[#6B4E16] dark:text-[#F2D58C]'
+                    : 'bg-[#E8F2EE] dark:bg-[#19382F] border-[#0B3D2E]/30 text-[#0B3D2E] dark:text-[#A9DFCE]';
               return (
                 <div
                   key={rIdx}
-                  className="bg-[#FAF9F5] dark:bg-[#101C19] border border-[#DED9CC] dark:border-[#243B35] rounded-xl p-4 space-y-2.5"
+                  className="maktab-inset p-4 space-y-2.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#525E59] dark:text-[#A8B6B0] tabular-nums">
+                    <span className="text-xs font-bold text-[#52615B] dark:text-[#A8B6B0] tabular-nums">
                       قاعدہ {rIdx + 1}
                     </span>
-                    <span className={`px-3 py-0.5 rounded-lg border text-xs font-bold ${badgeCls}`}>
+                    <span className={`px-3 py-0.5 rounded-xl border text-xs font-bold ${badgeCls}`}>
                       {r.rulingLabel}
                     </span>
                   </div>
-                  <p className="text-sm sm:text-base font-bold text-[#1A211F] dark:text-[#F0ECE1] leading-[2]">
+                  <p className="text-sm sm:text-base font-bold text-[#16221E] dark:text-[#F0ECE1] leading-[2]">
                     {r.text}
                   </p>
-                  <div className="flex items-center justify-between gap-2 bg-white dark:bg-[#162722] border border-[#E6DFCF] dark:border-[#243B35] rounded-lg px-3.5 py-2">
-                    <p className="font-arabic text-xl text-[#0F3D34] dark:text-[#F2D58C]">{r.example}</p>
+                  <div className="flex items-center justify-between gap-2 bg-[#FFFDF8] dark:bg-[#162722] border border-[#E2DAC6] dark:border-[#243B35] rounded-xl px-3.5 py-2">
+                    <p className="font-arabic text-xl text-[#0B3D2E] dark:text-[#F2D58C]">{r.example}</p>
                     <button
                       type="button"
                       onClick={() => speakArabic(r.example.replace(/[←،/]/g, ' '))}
-                      className="p-1.5 text-[#0F3D34] dark:text-[#A9DFCE] cursor-pointer"
+                      className="p-1.5 text-[#0B3D2E] dark:text-[#A9DFCE] cursor-pointer"
                     >
                       <Volume2 className="w-4 h-4" />
                     </button>
@@ -407,22 +407,22 @@ export function LevelLessonView({
 
       {/* Talilat (2-3 from the same gardan) */}
       {lesson.talilat && lesson.talilat.length > 0 && (
-        <div className="bg-white dark:bg-[#14221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-5 sm:p-6 space-y-4 shadow-xs">
-          <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0F3D34] dark:text-[#F2D58C]">
+        <div className="maktab-card p-5 sm:p-6 space-y-4">
+          <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
             تعلیلات
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {lesson.talilat.map((t, tIdx) => (
               <div
                 key={tIdx}
-                className="bg-[#FAF9F5] dark:bg-[#101C19] border border-[#DED9CC] dark:border-[#243B35] rounded-xl p-4 space-y-2.5"
+                className="maktab-inset p-4 space-y-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-arabic text-2xl font-bold text-[#0F3D34] dark:text-[#F2D58C]">
+                  <span className="font-arabic text-2xl font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
                     {t.word}
                   </span>
-                  <span className="text-xs font-bold text-[#525E59] dark:text-[#B5C4BE]">
-                    اصل: <span className="font-arabic text-lg text-[#5B2333] dark:text-[#F2BAC9]">{t.original}</span>
+                  <span className="text-xs font-bold text-[#52615B] dark:text-[#B5C4BE]">
+                    اصل: <span className="font-arabic text-lg text-[#6B4E16] dark:text-[#F2D58C]">{t.original}</span>
                   </span>
                 </div>
                 <ol className="space-y-1.5 list-decimal list-inside text-xs sm:text-sm text-[#343E3B] dark:text-[#DCE4E0] leading-[2]">
@@ -438,28 +438,28 @@ export function LevelLessonView({
 
       {/* Standalone Examples */}
       {lesson.examples && lesson.examples.length > 0 && (
-        <div className="bg-white dark:bg-[#14221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-5 sm:p-6 space-y-4 shadow-xs">
-          <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0F3D34] dark:text-[#F2D58C]">
+        <div className="maktab-card p-5 sm:p-6 space-y-4">
+          <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
             مثالیں
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {lesson.examples.map((ex, idx) => (
               <div
                 key={idx}
-                className="bg-[#FAF9F5] dark:bg-[#101C19] border border-[#DED9CC] dark:border-[#243B35] rounded-xl p-3.5 space-y-1"
+                className="maktab-inset p-3.5 space-y-1"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-arabic text-xl text-[#0F3D34] dark:text-[#F2D58C]">{ex.arabic}</p>
+                  <p className="font-arabic text-xl text-[#0B3D2E] dark:text-[#F2D58C]">{ex.arabic}</p>
                   <button
                     type="button"
                     onClick={() => speakArabic(ex.arabic.replace(/[←/()]/g, ' '))}
-                    className="p-1.5 text-[#0F3D34] dark:text-[#A9DFCE] hover:bg-white dark:hover:bg-[#19302A] rounded-lg cursor-pointer"
+                    className="p-1.5 text-[#0B3D2E] dark:text-[#A9DFCE] hover:bg-[#FFFDF8] dark:hover:bg-[#19302A] rounded-lg cursor-pointer"
                   >
                     <Volume2 className="w-4 h-4" />
                   </button>
                 </div>
-                <p className="text-xs sm:text-sm text-[#1A211F] dark:text-[#E6EFEA]">{ex.meaning}</p>
-                {ex.note && <p className="text-xs text-[#525E59] dark:text-[#A8B6B0]">{ex.note}</p>}
+                <p className="text-xs sm:text-sm text-[#16221E] dark:text-[#E6EFEA]">{ex.meaning}</p>
+                {ex.note && <p className="text-xs text-[#52615B] dark:text-[#A8B6B0]">{ex.note}</p>}
               </div>
             ))}
           </div>
@@ -468,8 +468,8 @@ export function LevelLessonView({
 
       {/* Practice Questions (NO marks shown in lessons!) */}
       {lesson.practiceQuestions.length > 0 && (
-        <div className="bg-white dark:bg-[#14221F] border border-[#0F3D34]/25 dark:border-[#2C5C50] rounded-2xl p-5 sm:p-6 space-y-4 shadow-xs">
-          <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0F3D34] dark:text-[#F2D58C]">
+        <div className="maktab-card p-5 sm:p-6 space-y-4">
+          <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
             مشقی سوالات
           </h2>
           <div className="space-y-4">
@@ -479,19 +479,19 @@ export function LevelLessonView({
               return (
                 <div
                   key={q.id}
-                  className="bg-[#FAF9F5] dark:bg-[#101C19] border border-[#DED9CC] dark:border-[#243B35] rounded-xl p-4 space-y-3"
+                  className="maktab-inset p-4 space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#0F3D34] dark:text-[#A9DFCE] tabular-nums">
+                    <span className="text-xs font-bold text-[#0B3D2E] dark:text-[#A9DFCE] tabular-nums">
                       سوال {qIdx + 1}
                     </span>
                     {q.arabicPrompt && (
-                      <span className="font-arabic text-xl text-[#0F3D34] dark:text-[#F2D58C]">
+                      <span className="font-arabic text-xl text-[#0B3D2E] dark:text-[#F2D58C]">
                         {q.arabicPrompt}
                       </span>
                     )}
                   </div>
-                  <p className="font-bold text-sm sm:text-base text-[#1A211F] dark:text-[#F0ECE1] leading-[2]">
+                  <p className="font-bold text-sm sm:text-base text-[#16221E] dark:text-[#F0ECE1] leading-[2]">
                     {q.question}
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -499,14 +499,14 @@ export function LevelLessonView({
                       const chosen = picked === oIdx;
                       const isCorrect = oIdx === q.correctIndex;
                       let cls =
-                        'bg-white dark:bg-[#162722] border-[#DED9CC] dark:border-[#243B35] text-[#1A211F] dark:text-[#F0ECE1] hover:border-[#0F3D34]';
+                        'bg-[#FFFDF8] dark:bg-[#162722] border-[#E2DAC6] dark:border-[#243B35] text-[#16221E] dark:text-[#F0ECE1] hover:border-[#C9A227]';
                       if (locked) {
                         if (isCorrect) {
-                          cls = 'bg-[#E7F0ED] border-[#0F3D34] text-[#0F3D34] font-bold';
+                          cls = 'bg-[#E8F2EE] dark:bg-[#16362E] border-[#0B3D2E] dark:border-[#4BA38E] text-[#0B3D2E] dark:text-[#A9DFCE] font-bold';
                         } else if (chosen) {
-                          cls = 'bg-[#FAF0F0] border-[#9A3434] text-[#9A3434] font-bold';
+                          cls = 'bg-[#FAF0F0] dark:bg-[#2F1616] border-[#9A3434] text-[#9A3434] dark:text-[#F2A6A6] font-bold';
                         } else {
-                          cls = 'bg-[#F4F3EF] dark:bg-[#101C19] border-[#E3DFD4] dark:border-[#1E332E] text-[#7D8582] opacity-75';
+                          cls = 'bg-[#FAF6EA] dark:bg-[#101C19] border-[#E2DAC6] dark:border-[#1E332E] text-[#7D8582] opacity-75';
                         }
                       }
                       return (
@@ -530,7 +530,7 @@ export function LevelLessonView({
                     })}
                   </div>
                   {locked && (
-                    <p className="text-xs sm:text-sm text-[#343E3B] dark:text-[#DCE4E0] pt-2 border-t border-[#DED9CC] dark:border-[#243B35] leading-[2]">
+                    <p className="text-xs sm:text-sm text-[#343E3B] dark:text-[#DCE4E0] pt-2 border-t border-[#E2DAC6] dark:border-[#243B35] leading-[2]">
                       <strong>وضاحت:</strong> {q.explanation}
                     </p>
                   )}
@@ -572,7 +572,7 @@ export function LevelLessonView({
                 if (!isCompleted) onComplete();
                 onNext();
               }}
-              className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#1E3A5F] hover:bg-[#274A78] text-white text-sm font-bold rounded-2xl cursor-pointer shadow-xs"
+              className="maktab-btn-gold touch-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm cursor-pointer"
             >
               <span>اگلا سبق</span>
               <ArrowLeft className="w-4 h-4 shrink-0" />
@@ -584,9 +584,9 @@ export function LevelLessonView({
                 if (!isCompleted) onComplete();
                 onOpenExam();
               }}
-              className="touch-btn inline-flex items-center gap-2 px-6 py-2.5 bg-[#5B2333] hover:bg-[#712D41] text-white text-sm font-bold rounded-2xl cursor-pointer shadow-xs"
+              className="maktab-btn-gold touch-btn inline-flex items-center gap-2 px-6 py-2.5 text-sm cursor-pointer"
             >
-              <ClipboardCheck className="w-4 h-4 shrink-0 text-[#F5D77A]" />
+              <ClipboardCheck className="w-4 h-4 shrink-0" />
               <span>درجہ {lesson.levelNumber} کا امتحان دیں</span>
             </button>
           )}

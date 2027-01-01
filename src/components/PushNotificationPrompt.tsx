@@ -80,10 +80,10 @@ export function PushNotificationPrompt({ uid }: PushNotificationPromptProps) {
   };
 
   return (
-    <div className="no-print bg-[#FBF7EC] dark:bg-[#13221E] border-b border-[#D4AF5A]/45 px-3 sm:px-6 py-2.5">
+    <div className="no-print bg-[#FAF6EA] dark:bg-[#13221E] border-b border-[#C9A227]/45 px-3 sm:px-6 py-2.5">
       <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2.5 text-xs sm:text-sm text-[#0F3D34] dark:text-[#F2D58C] leading-[2.1] flex-1 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-[#0F3D34] text-[#F2D58C] flex items-center justify-center shrink-0">
+        <div className="flex items-center gap-2.5 text-xs sm:text-sm text-[#0B3D2E] dark:text-[#F2D58C] leading-[2.1] flex-1 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-[#0B3D2E] border border-[#C9A227]/50 text-[#F5D77A] flex items-center justify-center shrink-0">
             <Bell className="w-4 h-4" />
           </div>
           <div className="min-w-0">
@@ -103,7 +103,7 @@ export function PushNotificationPrompt({ uid }: PushNotificationPromptProps) {
             type="button"
             onClick={handleAccept}
             disabled={busy}
-            className="touch-btn inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-xs sm:text-sm font-bold rounded-xl cursor-pointer whitespace-nowrap"
+            className="maktab-btn-primary touch-btn px-4 py-1.5 disabled:opacity-60 text-xs sm:text-sm cursor-pointer whitespace-nowrap"
           >
             <Bell className="w-4 h-4 shrink-0" />
             <span>{busy ? 'فعال ہو رہا ہے...' : 'اجازت دیں'}</span>
@@ -113,7 +113,7 @@ export function PushNotificationPrompt({ uid }: PushNotificationPromptProps) {
             type="button"
             onClick={handleDismiss}
             aria-label="ابھی نہیں"
-            className="touch-btn px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#525E59] dark:text-[#B5C4BE] hover:text-[#1A211F] dark:hover:text-white rounded-xl cursor-pointer"
+            className="touch-btn px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#52615B] dark:text-[#B5C4BE] hover:text-[#0B3D2E] dark:hover:text-[#F2D58C] rounded-xl cursor-pointer"
           >
             ابھی نہیں
           </button>
@@ -122,7 +122,7 @@ export function PushNotificationPrompt({ uid }: PushNotificationPromptProps) {
             type="button"
             onClick={handleDismiss}
             aria-label="بند کریں"
-            className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-[#525E59] dark:text-[#B5C4BE] hover:text-[#1A211F] dark:hover:text-white rounded-xl cursor-pointer"
+            className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-[#52615B] dark:text-[#B5C4BE] hover:text-[#0B3D2E] dark:hover:text-[#F2D58C] rounded-xl cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

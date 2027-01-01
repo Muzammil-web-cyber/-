@@ -38,6 +38,12 @@ export function StandingsView({
 }) {
   const [featured, setFeatured] = useState<FeaturedStudent[]>([]);
   const [loading, setLoading] = useState(false);
+  const [now, setNow] = useState<Date>(() => new Date());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -50,15 +56,19 @@ export function StandingsView({
 
   const champion = featured.find((f) => f.position === 1) ?? featured[0] ?? null;
   const others = champion ? featured.filter((f) => f.id !== champion.id) : [];
-  const weekendLive = isWeekendDisplayDay();
+  const weekendLive = isWeekendDisplayDay(now);
   const dir = t?.dir ?? 'rtl';
 
   return (
     <div dir={dir} className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 pb-20 space-y-8 page-enter">
       {/* Header Banner */}
-      <div className="bg-gradient-to-l from-[#6B4E16] via-[#7E5D1E] to-[#563E10] text-white rounded-2xl p-6 sm:p-9 shadow-md border border-[#E5BC5E]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1.5">
-          <p className="text-xs text-[#F5E4BE]">
+      <div className="maktab-hero p-6 sm:p-9 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-2 rounded-2xl border border-[#F2D58C]/20"
+        />
+        <div className="relative z-10 space-y-1.5">
+          <p className="text-xs text-[#F5D77A] font-semibold">
             {lang === 'ur'
               ? 'استادِ محترم کے نامزد کردہ ہفتہ وار نمایاں طالب علم'
               : 'Weekly featured students nominated by the teacher'}
@@ -67,14 +77,14 @@ export function StandingsView({
             {lang === 'ur' ? 'نمایاں طالب علم، انوارِ علم اور مہریں' : 'Top Students, Knowledge Lights & Seals'}
           </h1>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="relative z-10 flex items-center gap-3 shrink-0">
           {isTeacher && onNavigate && (
             <button
               type="button"
               onClick={() => onNavigate('teacher')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-[#F5E4BE]/40 text-xs font-bold text-[#FFF4CE] cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-white/12 hover:bg-white/22 border border-[#F5D77A]/45 text-xs font-bold text-[#FFF4CE] cursor-pointer transition-colors"
             >
-              <ShieldCheck className="w-4 h-4" />
+              <ShieldCheck className="w-4 h-4 text-[#F5D77A]" />
               <span>{lang === 'ur' ? 'مکمل فہرست و نامزدگی' : 'Manage'}</span>
             </button>
           )}
@@ -84,15 +94,15 @@ export function StandingsView({
         </div>
       </div>
 
-      {/* Live Countdown to Next Monday 00:00 Pakistan Time */}
-      <NextWeekCountdown />
+      {/* Live Countdown to Saturday 00:00 Pakistan Time */}
+      <NextWeekCountdown now={now} />
 
       {/* Teacher-Nominated Weekly Top Students Section */}
       <section className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Crown className="w-5 h-5 text-[#A67C2E] dark:text-[#E5BC5E]" />
-            <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+            <Crown className="w-5 h-5 text-[#C9A227] dark:text-[#E5BC5E]" />
+            <h2 className="font-editorial text-xl sm:text-2xl font-bold text-[#0B3D2E] dark:text-[#F0ECE1]">
               {lang === 'ur' ? 'اس ہفتے کے نمایاں طالب علم' : 'This Week’s Featured Students'}
             </h2>
           </div>
@@ -100,26 +110,26 @@ export function StandingsView({
           <span
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border ${
               weekendLive
-                ? 'bg-[#E7F0ED] dark:bg-[#193B33] border-[#0F3D34]/25 text-[#0F3D34] dark:text-[#A9DFCE]'
-                : 'bg-[#FAF5E8] dark:bg-[#2C2312] border-[#D4AF5A]/45 text-[#7A5917] dark:text-[#F2D58C]'
+                ? 'bg-[#E8F2EE] dark:bg-[#193B33] border-[#0B3D2E]/25 text-[#0B3D2E] dark:text-[#A9DFCE]'
+                : 'bg-[#FAF3DC] dark:bg-[#2C2312] border-[#C9A227]/45 text-[#8A651E] dark:text-[#F2D58C]'
             }`}
           >
             <CalendarDays className="w-3.5 h-3.5 shrink-0" />
             <span>
               {lang === 'ur'
                 ? weekendLive
-                  ? 'ہفتہ اور اتوار: ڈسپلے پر نمایاں'
-                  : 'ہوم ڈسپلے: ہر ہفتہ اور اتوار'
+                  ? 'ہفتہ 12:00 AM تا اتوار (PKT): ڈسپلے پر فعال'
+                  : 'ہفتہ رات 12:00 بجے (00:00 PKT) سے ہوم ڈسپلے پر'
                 : weekendLive
-                  ? 'Weekend Display Active'
-                  : 'Featured on Sat & Sun'}
+                  ? 'Weekend Display Active (Sat 00:00 PKT)'
+                  : 'Announced Sat 12:00 AM PKT'}
             </span>
           </span>
         </div>
 
         {!user ? (
-          <div className="glass-card border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-8 text-center space-y-3">
-            <p className="text-sm text-[#525E59] dark:text-[#C5D1CC]">
+          <div className="maktab-card p-8 text-center space-y-3">
+            <p className="text-sm text-[#52615B] dark:text-[#C5D1CC]">
               {lang === 'ur'
                 ? 'اس ہفتے کے نامزد نمایاں طالب علم دیکھنے کے لیے سائن ان کریں۔'
                 : 'Sign in to view this week’s teacher-nominated featured students.'}
@@ -127,24 +137,24 @@ export function StandingsView({
             <button
               type="button"
               onClick={onSignIn}
-              className="px-5 py-2.5 bg-[#0F3D34] text-white text-xs font-semibold rounded-lg cursor-pointer"
+              className="maktab-btn-primary px-5 py-2.5 text-xs cursor-pointer"
             >
               {lang === 'ur' ? 'سائن ان کریں' : 'Sign In'}
             </button>
           </div>
         ) : loading ? (
-          <div className="glass-card border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-10 text-center text-sm text-[#525E59] dark:text-[#C5D1CC]">
+          <div className="maktab-card p-10 text-center text-sm text-[#52615B] dark:text-[#C5D1CC]">
             {lang === 'ur' ? 'نمایاں طالب علم لوڈ ہو رہے ہیں...' : 'Loading featured students...'}
           </div>
         ) : !champion ? (
-          <div className="glass-card border border-[#E6DAC0] dark:border-[#243B35] rounded-2xl p-10 text-center space-y-2.5">
-            <Trophy className="w-10 h-10 text-[#A67C2E]/70 mx-auto" strokeWidth={1.5} />
-            <p className="font-editorial text-xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+          <div className="maktab-card p-10 text-center space-y-2.5">
+            <Trophy className="w-10 h-10 text-[#C9A227]/80 mx-auto" strokeWidth={1.5} />
+            <p className="font-editorial text-xl font-bold text-[#0B3D2E] dark:text-[#F0ECE1]">
               {lang === 'ur'
                 ? 'اس ہفتے کا اعلان جلد متوقع ہے'
                 : 'No featured students nominated yet'}
             </p>
-            <p className="text-sm text-[#525E59] dark:text-[#C5D1CC] max-w-md mx-auto leading-[2]">
+            <p className="text-sm text-[#52615B] dark:text-[#C5D1CC] max-w-md mx-auto leading-[2]">
               {lang === 'ur'
                 ? 'اس ہفتے ابھی استادِ محترم کی طرف سے کوئی نمایاں طالب علم نامزد نہیں کیا گیا۔ محنت جاری رکھیں، شاید اگلی پہلی پوزیشن آپ کی ہو!'
                 : 'The teacher has not nominated featured students for this week yet. Keep studying hard!'}
@@ -222,9 +232,9 @@ export function StandingsView({
                 {others.map((st) => (
                   <div
                     key={st.id}
-                    className="glass-card border border-[#E3D3AE] dark:border-[#3A311A] rounded-2xl p-5 flex items-start gap-4 bg-gradient-to-l from-[#FFFBF0] via-white to-[#F7F1E3]/60 dark:from-[#241E12] dark:via-[#13221F] dark:to-[#18160F]"
+                    className="maktab-card-gold p-5 flex items-start gap-4"
                   >
-                    <div className="w-12 h-12 rounded-xl bg-[#0F3D34] text-[#F2D58C] flex flex-col items-center justify-center shrink-0 font-bold shadow-sm">
+                    <div className="w-12 h-12 rounded-2xl bg-[#0B3D2E] text-[#F2D58C] flex flex-col items-center justify-center shrink-0 font-bold shadow-xs">
                       <Trophy className="w-4 h-4 mb-0.5" />
                       <span className="text-[11px] leading-none tabular-nums">
                         {st.position}
@@ -271,10 +281,10 @@ export function StandingsView({
           return (
             <div
               key={r.id}
-              className={`rounded-xl p-4 border text-center space-y-1 transition-all ${
+              className={`rounded-2xl p-4 border text-center space-y-1 transition-all ${
                 achieved
-                  ? 'bg-[#E7F0ED] dark:bg-[#183830] border-[#0F3D34]/40 dark:border-[#4BA38E]/50 text-[#0F3D34] dark:text-[#A9DFCE] star-pop'
-                  : 'glass-card border-[#DED9CC] dark:border-[#243B35] text-[#525E59] dark:text-[#A8B6B0]'
+                  ? 'bg-[#E8F2EE] dark:bg-[#183830] border-[#C9A227]/65 text-[#0B3D2E] dark:text-[#F2D58C] star-pop'
+                  : 'maktab-card text-[#52615B] dark:text-[#A8B6B0]'
               }`}
             >
               <p className="font-editorial text-base sm:text-lg font-bold">{r.title}</p>
@@ -361,19 +371,19 @@ export function CertificateView({
 
   if (!user) {
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16">
-        <div className="glass-card border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-10 text-center space-y-4">
-          <Award className="w-10 h-10 text-[#A67C2E] dark:text-[#E5BC5E] mx-auto" strokeWidth={1.5} />
-          <h1 className="font-editorial text-3xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 page-enter">
+        <div className="maktab-card p-10 text-center space-y-4">
+          <Award className="w-10 h-10 text-[#C9A227] dark:text-[#E5BC5E] mx-auto" strokeWidth={1.5} />
+          <h1 className="font-editorial text-3xl font-bold text-[#0B3D2E] dark:text-[#F0ECE1]">
             Official Examination Certificate
           </h1>
-          <p className="text-sm text-[#525E59] dark:text-[#C5D1CC] max-w-md mx-auto leading-[2]">
+          <p className="text-sm text-[#52615B] dark:text-[#C5D1CC] max-w-md mx-auto leading-[2]">
             سند خودکار تیار ہوتی ہے اور استاد کی منظوری کے بعد یہاں شائع ہوتی ہے۔ پہلے امتحانات مکمل کریں اور سائن ان کریں۔
           </p>
           <button
             type="button"
             onClick={onSignIn}
-            className="px-6 py-2.5 bg-[#0F3D34] text-white text-sm font-ui font-semibold rounded-lg cursor-pointer"
+            className="maktab-btn-primary px-6 py-2.5 text-sm font-ui cursor-pointer"
           >
             Sign In
           </button>
@@ -580,26 +590,26 @@ export function CertificateView({
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 pb-20 space-y-6 page-enter">
-      <div className="glass-card border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-8 sm:p-10 text-center space-y-5">
+      <div className="maktab-card p-8 sm:p-10 text-center space-y-5">
         <div
           className={`w-16 h-16 rounded-full mx-auto flex items-center justify-center ${
             certReq?.status === 'pending'
-              ? 'bg-[#F7F1E3] dark:bg-[#332712] text-[#A67C2E] dark:text-[#F2D58C]'
+              ? 'bg-[#FAF3DC] dark:bg-[#332712] text-[#C9A227] dark:text-[#F2D58C]'
               : certReq?.status === 'rejected'
                 ? 'bg-[#FAF0F0] dark:bg-[#3A1E1E] text-[#9A3434] dark:text-[#F09A9A]'
                 : isEligible
                   ? 'gold-seal-3d text-[#0B2822]'
-                  : 'bg-[#EFECE4] dark:bg-[#192824] text-[#525E59] dark:text-[#A8B6B0]'
+                  : 'bg-[#F2EDE1] dark:bg-[#192824] text-[#52615B] dark:text-[#A8B6B0]'
           }`}
         >
           <Award className="w-8 h-8" strokeWidth={1.6} />
         </div>
 
-        <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+        <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#0B3D2E] dark:text-[#F0ECE1]">
           اعزازی سند کی صورتحال
         </h1>
 
-        <p className="text-sm sm:text-base text-[#525E59] dark:text-[#C5D1CC] max-w-lg mx-auto leading-[2.1]">
+        <p className="text-sm sm:text-base text-[#52615B] dark:text-[#C5D1CC] max-w-lg mx-auto leading-[2.1]">
           {certReq?.status === 'pending'
             ? 'آپ کی خودکار تیار شدہ سند استاد کو موصول ہو چکی ہے اور منظوری کے مرحلے میں ہے۔ جیسے ہی استاد منظور کریں گے، مہر لگی سند یہاں شائع ہو جائے گی۔'
             : certReq?.status === 'rejected'
@@ -609,35 +619,35 @@ export function CertificateView({
                 : 'سند تمام درجات کے امتحانات مکمل ہونے پر خودکار تیار ہوتی ہے، جسے صرف استاد منظور کرتے ہیں۔'}
         </p>
 
-        <div className="max-w-md mx-auto bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] rounded-xl p-5 space-y-3">
+        <div className="max-w-md mx-auto maktab-inset p-5 space-y-3">
           <div className="flex items-center justify-between text-xs sm:text-sm tabular-nums">
-            <span className="text-[#525E59] dark:text-[#A8B6B0]">مکمل شدہ امتحانات</span>
-            <strong className="text-[#0F3D34] dark:text-[#A9DFCE] ltr-frac">
+            <span className="text-[#52615B] dark:text-[#A8B6B0]">مکمل شدہ امتحانات</span>
+            <strong className="text-[#0B3D2E] dark:text-[#A9DFCE] ltr-frac">
               {completedCount}/{requiredChapters}
             </strong>
           </div>
-          <div className="w-full h-2.5 bg-[#DED9CC] dark:bg-[#243B35] rounded-full overflow-hidden">
+          <div className="w-full h-2.5 bg-[#E2DAC6] dark:bg-[#243B35] rounded-full overflow-hidden">
             <div
-              className="h-full bg-[#0F3D34] dark:bg-[#E5BC5E] rounded-full transition-all"
+              className="h-full bg-[#0B3D2E] dark:bg-[#E5BC5E] rounded-full transition-all"
               style={{ width: `${Math.min(100, Math.round((completedCount / requiredChapters) * 100))}%` }}
             />
           </div>
-          <div className="grid grid-cols-2 gap-3 pt-2 text-xs text-[#525E59] dark:text-[#C5D1CC] tabular-nums">
+          <div className="grid grid-cols-2 gap-3 pt-2 text-xs text-[#52615B] dark:text-[#C5D1CC] tabular-nums">
             <span>
-              اوسط اسکور: <strong className="text-[#1A211F] dark:text-[#F0ECE1]">{avgScore}%</strong>
+              اوسط اسکور: <strong className="text-[#16221E] dark:text-[#F0ECE1]">{avgScore}%</strong>
             </span>
             <span>
               منظور شدہ مشقیں:{' '}
-              <strong className="text-[#1A211F] dark:text-[#F0ECE1]">{approvedWritten}</strong>
+              <strong className="text-[#16221E] dark:text-[#F0ECE1]">{approvedWritten}</strong>
             </span>
           </div>
         </div>
 
         {message && (
           <div
-            className={`max-w-md mx-auto px-4 py-3 rounded-xl text-sm ${
+            className={`max-w-md mx-auto px-4 py-3 rounded-2xl text-sm ${
               message.type === 'ok'
-                ? 'bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE] border border-[#0F3D34]/20'
+                ? 'bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#A9DFCE] border border-[#0B3D2E]/20'
                 : 'bg-[#FAF0F0] dark:bg-[#3A1E1E] text-[#9A3434] dark:text-[#F09A9A] border border-[#9A3434]/30'
             }`}
           >
@@ -646,7 +656,7 @@ export function CertificateView({
         )}
 
         {certReq?.status === 'pending' ? (
-          <div className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#F7F1E3] dark:bg-[#332712] text-[#7a5a1d] dark:text-[#F2D58C] text-xs sm:text-sm font-semibold rounded-xl border border-[#A67C2E]/35">
+          <div className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#FAF3DC] dark:bg-[#332712] text-[#8A651E] dark:text-[#F2D58C] text-xs sm:text-sm font-semibold rounded-2xl border border-[#C9A227]/40">
             <span>زیرِ جائزہ · استاد کی منظوری کا انتظار ہے</span>
           </div>
         ) : isEligible ? (
@@ -654,7 +664,7 @@ export function CertificateView({
             type="button"
             onClick={handleRequestCertificate}
             disabled={submitting}
-            className="px-7 py-3 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-sm font-semibold rounded-xl cursor-pointer transition-colors"
+            className="maktab-btn-primary px-7 py-3 disabled:opacity-60 text-sm cursor-pointer"
           >
             {submitting
               ? 'درخواست ارسال ہو رہی ہے...'
@@ -667,7 +677,7 @@ export function CertificateView({
             <button
               type="button"
               onClick={() => onNavigate('levels')}
-              className="px-6 py-2.5 bg-[#0F3D34] hover:bg-[#175246] text-white text-sm font-semibold rounded-xl cursor-pointer"
+              className="maktab-btn-primary px-6 py-2.5 text-sm cursor-pointer"
             >
               درجات اور امتحانات کی طرف جائیں
             </button>

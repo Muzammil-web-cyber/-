@@ -143,7 +143,7 @@ export function AIChatModal({ open, onClose, lang }: AIChatModalProps) {
         </div>
 
         {/* Message Thread */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#FAF8F2] dark:bg-[#0A1412]">
+        <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#FAF6EA]/70 dark:bg-[#0A1412]">
           {messages.map((m, idx) => {
             const isAsst = m.role === 'assistant';
             return (
@@ -156,8 +156,8 @@ export function AIChatModal({ open, onClose, lang }: AIChatModalProps) {
                     m.isError
                       ? 'bg-[#9A3434] text-white'
                       : isAsst
-                        ? 'bg-[#0F3D34] text-[#F2D58C] border border-[#D4AF5A]/40'
-                        : 'bg-[#A67C2E] text-white'
+                        ? 'bg-[#0B3D2E] text-[#F5D77A] border border-[#C9A227]/50'
+                        : 'bg-[#9A711D] text-white'
                   }`}
                 >
                   {isAsst ? <Bot className="w-4 h-4" /> : <User className="w-4 h-4" />}
@@ -167,8 +167,8 @@ export function AIChatModal({ open, onClose, lang }: AIChatModalProps) {
                     m.isError
                       ? 'bg-[#FAF0F0] dark:bg-[#3A1E1E] border border-[#9A3434]/35 text-[#9A3434] dark:text-[#F5B5B5]'
                       : isAsst
-                        ? 'bg-white dark:bg-[#142622] border border-[#DED9CC] dark:border-[#243B35] text-[#1A211F] dark:text-[#F0ECE1] shadow-xs'
-                        : 'bg-[#0F3D34] text-white shadow-xs'
+                        ? 'bg-[#FFFDF8] dark:bg-[#142622] border border-[#E2DAC6] dark:border-[#243B35] text-[#16221E] dark:text-[#F0ECE1] shadow-xs'
+                        : 'bg-[#0B3D2E] text-white shadow-xs'
                   }`}
                 >
                   {m.content}
@@ -178,11 +178,11 @@ export function AIChatModal({ open, onClose, lang }: AIChatModalProps) {
           })}
           {loading && (
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-[#0F3D34] text-[#F2D58C] flex items-center justify-center shrink-0">
+              <div className="w-8 h-8 rounded-full bg-[#0B3D2E] text-[#F5D77A] flex items-center justify-center shrink-0">
                 <Bot className="w-4 h-4" />
               </div>
-              <div className="px-4 py-2.5 rounded-2xl bg-white dark:bg-[#142622] border border-[#DED9CC] dark:border-[#243B35] text-xs text-[#525E59] dark:text-[#A8B6B0] flex items-center gap-2">
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0F3D34] dark:text-[#E5BC5E]" />
+              <div className="px-4 py-2.5 rounded-2xl bg-[#FFFDF8] dark:bg-[#142622] border border-[#E2DAC6] dark:border-[#243B35] text-xs text-[#52615B] dark:text-[#A8B6B0] flex items-center gap-2">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0B3D2E] dark:text-[#E5BC5E]" />
                 <span>{lang === 'ur' ? 'جواب تیار ہو رہا ہے...' : 'Thinking...'}</span>
               </div>
             </div>
@@ -236,11 +236,11 @@ export function AIChatFloatingButton({ onClick, lang }: AIChatFloatingButtonProp
     >
       <span
         dir="ltr"
-        className="px-2 py-0.5 rounded-full bg-[#0F3D34]/95 border border-[#D4AF5A]/80 text-[#F2D58C] font-ui text-[9px] sm:text-[10px] font-bold tracking-tight whitespace-nowrap shadow-md"
+        className="px-2 py-0.5 rounded-full bg-[#0B3D2E]/95 border border-[#C9A227]/80 text-[#F5D77A] font-ui text-[9px] sm:text-[10px] font-bold tracking-tight whitespace-nowrap shadow-md"
       >
         Help by Maktab-e-sarf AI
       </span>
-      <span className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-[#0F3D34] via-[#175246] to-[#0D352D] group-hover:scale-105 group-active:scale-95 text-[#F2D58C] border-2 border-[#D4AF5A]/75 shadow-[0_8px_24px_rgba(15,61,52,0.45)] flex items-center justify-center transition-all">
+      <span className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-[#093326] via-[#0B3D2E] to-[#14532D] group-hover:scale-105 group-active:scale-95 text-[#F5D77A] border-2 border-[#C9A227]/80 shadow-[0_8px_24px_rgba(11,61,46,0.45)] flex items-center justify-center transition-all">
         <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 group-hover:rotate-12 transition-transform" />
       </span>
     </button>

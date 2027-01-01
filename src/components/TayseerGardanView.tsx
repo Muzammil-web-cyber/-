@@ -107,7 +107,7 @@ export function TayseerGardanView({
               setGroupFilter('all');
               setActiveSeegha(null);
             }}
-            className="touch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#DED9CC] dark:border-[#254039] bg-white dark:bg-[#13221F] text-[#0F3D34] dark:text-[#F2D58C] text-xs font-bold cursor-pointer hover:border-[#0F3D34]"
+            className="maktab-btn-secondary touch-btn px-3.5 py-2 text-xs cursor-pointer"
           >
             <ArrowRight className="w-4 h-4 shrink-0" />
             <span>تمام ابواب پر واپس</span>
@@ -117,7 +117,7 @@ export function TayseerGardanView({
             <button
               type="button"
               onClick={onOpenIjra}
-              className="touch-btn px-3 py-1.5 rounded-xl bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE] text-xs font-bold cursor-pointer"
+              className="touch-btn px-3.5 py-2 rounded-2xl bg-[#E8F2EE] dark:bg-[#193B33] border border-[#0B3D2E]/20 dark:border-[#C9A227]/35 text-[#0B3D2E] dark:text-[#A9DFCE] text-xs font-bold cursor-pointer"
             >
               اجراء کی مشق کھولیں
             </button>
@@ -125,37 +125,37 @@ export function TayseerGardanView({
         </div>
 
         {/* Bab Header Card */}
-        <section className="glass-card border border-[#D4AF5A]/55 dark:border-[#E5BC5E]/35 rounded-2xl p-4 sm:p-5 space-y-2.5">
+        <section className="maktab-card-gold p-4 sm:p-5 space-y-2.5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="space-y-1">
-              <span className="text-[11px] font-bold text-[#A67C2E] dark:text-[#E5BC5E]">
+              <span className="text-[11px] font-bold text-[#9A711D] dark:text-[#E5BC5E]">
                 {selectedVerb.categoryTitle} · مادہ: {selectedVerb.root}
               </span>
-              <h1 className="font-editorial text-[19px] sm:text-[23px] font-bold text-[#0F3D34] dark:text-[#F2D58C] py-0">
+              <h1 className="font-editorial text-[19px] sm:text-[23px] font-bold text-[#0B3D2E] dark:text-[#F2D58C] py-0">
                 {selectedVerb.babName}
               </h1>
             </div>
-            <div className="text-end bg-[#FAF8F2] dark:bg-[#0E1A17] border border-[#E5DEC9] dark:border-[#243B35] rounded-xl px-3 py-2">
-              <p lang="ar" className="font-arabic text-[18px] sm:text-[21px] font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[1.7]">
+            <div className="text-end bg-[#FAF6EA] dark:bg-[#0E1A17] border border-[#E2DAC6] dark:border-[#243B35] rounded-2xl px-3.5 py-2">
+              <p lang="ar" className="font-arabic text-[18px] sm:text-[21px] font-bold text-[#0B3D2E] dark:text-[#F2D58C] leading-[1.7]">
                 {selectedVerb.verbTitle}
               </p>
-              <p lang="ar" className="font-arabic text-[13px] text-[#525E59] dark:text-[#B5C4BE] leading-[1.5]">
+              <p lang="ar" className="font-arabic text-[13px] text-[#52615B] dark:text-[#B5C4BE] leading-[1.5]">
                 وزن: {selectedVerb.wazn}
               </p>
             </div>
           </div>
 
           <p className="text-xs sm:text-sm text-[#2A3330] dark:text-[#DCE3E0] leading-[2]">
-            <strong className="text-[#0F3D34] dark:text-[#A9DFCE]">معنی:</strong>{' '}
+            <strong className="text-[#0B3D2E] dark:text-[#A9DFCE]">معنی:</strong>{' '}
             {selectedVerb.meaning} &nbsp;|&nbsp;{' '}
-            <strong className="text-[#0F3D34] dark:text-[#A9DFCE]">مصدر:</strong>{' '}
+            <strong className="text-[#0B3D2E] dark:text-[#A9DFCE]">مصدر:</strong>{' '}
             <span lang="ar" className="font-arabic text-[16px] font-bold">
               {selectedVerb.masdar}
             </span>
           </p>
 
-          <p className="text-xs text-[#525E59] dark:text-[#B5C4BE] leading-[2] pt-1 border-t border-[#E6E0D3] dark:border-[#243B35]">
-            <strong className="text-[#A67C2E] dark:text-[#E5BC5E]">خاصیت:</strong>{' '}
+          <p className="text-xs text-[#52615B] dark:text-[#B5C4BE] leading-[2] pt-1 border-t border-[#E2DAC6] dark:border-[#243B35]">
+            <strong className="text-[#9A711D] dark:text-[#E5BC5E]">خاصیت:</strong>{' '}
             {selectedVerb.khasiyatUr}
           </p>
         </section>
@@ -167,10 +167,10 @@ export function TayseerGardanView({
               key={gt.id}
               type="button"
               onClick={() => setGroupFilter(gt.id)}
-              className={`touch-btn px-3 py-1 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+              className={`touch-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                 groupFilter === gt.id
-                  ? 'bg-[#0F3D34] text-white border-[#0F3D34]'
-                  : 'bg-white dark:bg-[#13221F] text-[#525E59] dark:text-[#B5C4BE] border-[#DED9CC] dark:border-[#254039] hover:border-[#0F3D34]'
+                  ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
+                  : 'bg-[#FFFDF8] dark:bg-[#13221F] text-[#52615B] dark:text-[#B5C4BE] border-[#E2DAC6] dark:border-[#243B35] hover:border-[#C9A227]'
               }`}
             >
               {gt.label}
@@ -180,7 +180,7 @@ export function TayseerGardanView({
 
         {/* Selected Seegha Meaning & Audio Strip */}
         {activeSeegha && (
-          <div className="sticky top-[56px] z-30 bg-[#0F3D34] text-white border border-[#D4AF5A]/60 rounded-xl px-3.5 py-2.5 shadow-lg flex items-center justify-between gap-3">
+          <div className="sticky top-[56px] z-30 bg-[#0B3D2E] text-white border border-[#C9A227]/65 rounded-2xl px-3.5 py-2.5 shadow-lg flex items-center justify-between gap-3">
             <div className="min-w-0 flex flex-wrap items-center gap-x-3 gap-y-0.5">
               <span
                 lang="ar"
@@ -223,10 +223,10 @@ export function TayseerGardanView({
           {tables.map((tb) => (
             <div
               key={tb.id}
-              className="glass-card border border-[#DED9CC] dark:border-[#243B35] rounded-2xl overflow-hidden"
+              className="maktab-card overflow-hidden"
             >
-              <div className="px-3.5 py-2.5 bg-[#E7F0ED]/75 dark:bg-[#162E28] border-b border-[#D2DFDA] dark:border-[#243B35] flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-editorial text-[15px] sm:text-[17px] font-bold text-[#0F3D34] dark:text-[#F2D58C] py-0">
+              <div className="px-3.5 py-2.5 bg-[#E8F2EE]/80 dark:bg-[#162E28] border-b border-[#D2DFDA] dark:border-[#243B35] flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-editorial text-[15px] sm:text-[17px] font-bold text-[#0B3D2E] dark:text-[#F2D58C] py-0">
                   {tb.number}. {tb.title}
                 </h2>
                 {tb.forms.length > 0 && (
@@ -290,13 +290,13 @@ export function TayseerGardanView({
       dir="rtl"
       className="max-w-5xl mx-auto px-2.5 sm:px-5 py-4 sm:py-6 pb-16 space-y-4 page-enter"
     >
-      <div className="glass-card border border-[#CFE0D8] dark:border-[#254039] rounded-2xl p-4 sm:p-5 space-y-3">
+      <div className="maktab-card-gold p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 className="font-editorial text-[19px] sm:text-[23px] font-bold text-[#0F3D34] dark:text-[#F2D58C] py-0">
+            <h1 className="font-editorial text-[19px] sm:text-[23px] font-bold text-[#0B3D2E] dark:text-[#F2D58C] py-0">
               گردانیں (تيسير أبواب الصرف)
             </h1>
-            <p className="text-xs text-[#525E59] dark:text-[#B5C4BE] leading-[1.9]">
+            <p className="text-xs text-[#52615B] dark:text-[#B5C4BE] leading-[1.9]">
               ثلاثی مجرد، مزید فیہ، رباعی، ملحق برباعی اور غیر صحیح ابواب کی مکمل مستند 37 گردانیں بمع مکمل اعراب۔
             </p>
           </div>
@@ -304,7 +304,7 @@ export function TayseerGardanView({
             <button
               type="button"
               onClick={onOpenIjra}
-              className="touch-btn px-3.5 py-1.5 rounded-xl bg-[#0F3D34] hover:bg-[#175246] text-white text-xs font-bold cursor-pointer shrink-0"
+              className="maktab-btn-primary touch-btn px-4 py-2 text-xs cursor-pointer shrink-0"
             >
               اجراء والے فولڈر پر جائیں
             </button>
@@ -319,7 +319,7 @@ export function TayseerGardanView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="باب، فعل، مادہ یا معنی تلاش کریں (مثلاً: نصر، اکرم، قال، اجوف)..."
-            className="w-full h-10 pr-9 pl-3 rounded-xl border border-[#DED9CC] dark:border-[#2A423C] bg-white dark:bg-[#0D1816] text-xs sm:text-sm text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34]"
+            className="maktab-input w-full h-10 pr-9 pl-3 text-xs sm:text-sm"
           />
         </div>
 
@@ -328,10 +328,10 @@ export function TayseerGardanView({
           <button
             type="button"
             onClick={() => setCategoryFilter(null)}
-            className={`px-3 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${
+            className={`px-3 py-1 rounded-xl text-[11px] font-bold border cursor-pointer transition-colors ${
               categoryFilter === null
-                ? 'bg-[#0F3D34] text-white border-[#0F3D34]'
-                : 'bg-white dark:bg-[#101D1A] text-[#525E59] dark:text-[#B5C4BE] border-[#DED9CC] dark:border-[#243B35]'
+                ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
+                : 'bg-[#FFFDF8] dark:bg-[#101D1A] text-[#52615B] dark:text-[#B5C4BE] border-[#E2DAC6] dark:border-[#243B35] hover:border-[#C9A227]'
             }`}
           >
             فولڈرز ({toUrduDigits(TAYSEER_CATEGORIES.length)})
@@ -339,10 +339,10 @@ export function TayseerGardanView({
           <button
             type="button"
             onClick={() => setCategoryFilter('all')}
-            className={`px-3 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${
+            className={`px-3 py-1 rounded-xl text-[11px] font-bold border cursor-pointer transition-colors ${
               categoryFilter === 'all'
-                ? 'bg-[#0F3D34] text-white border-[#0F3D34]'
-                : 'bg-white dark:bg-[#101D1A] text-[#525E59] dark:text-[#B5C4BE] border-[#DED9CC] dark:border-[#243B35]'
+                ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
+                : 'bg-[#FFFDF8] dark:bg-[#101D1A] text-[#52615B] dark:text-[#B5C4BE] border-[#E2DAC6] dark:border-[#243B35] hover:border-[#C9A227]'
             }`}
           >
             تمام گردانیں ({toUrduDigits(ALL_TAYSEER_VERBS.length)})
@@ -352,10 +352,10 @@ export function TayseerGardanView({
               key={cat.id}
               type="button"
               onClick={() => setCategoryFilter(cat.id)}
-              className={`px-3 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${
+              className={`px-3 py-1 rounded-xl text-[11px] font-bold border cursor-pointer transition-colors ${
                 categoryFilter === cat.id
-                  ? 'bg-[#0F3D34] text-white border-[#0F3D34]'
-                  : 'bg-white dark:bg-[#101D1A] text-[#525E59] dark:text-[#B5C4BE] border-[#DED9CC] dark:border-[#243B35]'
+                  ? 'bg-[#0B3D2E] text-white border-[#0B3D2E]'
+                  : 'bg-[#FFFDF8] dark:bg-[#101D1A] text-[#52615B] dark:text-[#B5C4BE] border-[#E2DAC6] dark:border-[#243B35] hover:border-[#C9A227]'
               }`}
             >
               {cat.title}
@@ -378,18 +378,18 @@ export function TayseerGardanView({
                 key={cat.id}
                 type="button"
                 onClick={() => setCategoryFilter(cat.id)}
-                className="glass-card border border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34] dark:hover:border-[#E5BC5E] rounded-2xl p-4 sm:p-5 text-start flex flex-col justify-between gap-3 transition-all hover:-translate-y-0.5 hover:shadow-md cursor-pointer group overflow-visible"
+                className="maktab-card-interactive p-4 sm:p-5 text-start flex flex-col justify-between gap-3 hover:-translate-y-0.5 cursor-pointer group overflow-visible"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1 min-w-0">
-                    <span className="text-[11px] font-bold text-[#A67C2E] dark:text-[#E5BC5E]">
+                    <span className="text-[11px] font-bold text-[#9A711D] dark:text-[#E5BC5E]">
                       {toUrduDigits(catVerbs.length)} گردانیں
                     </span>
-                    <h2 className="font-editorial text-[16px] sm:text-[18px] font-bold text-[#0F3D34] dark:text-[#F2D58C] py-0.5 leading-[2.15] overflow-visible">
+                    <h2 className="font-editorial text-[16px] sm:text-[18px] font-bold text-[#0B3D2E] dark:text-[#F2D58C] py-0.5 leading-[2.15] overflow-visible">
                       {cat.title.replace(/\s*\([^)]*\)/, '')}
                     </h2>
                   </div>
-                  <span className="w-10 h-10 rounded-xl bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE] flex items-center justify-center shrink-0">
+                  <span className="w-10 h-10 rounded-2xl bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#A9DFCE] flex items-center justify-center shrink-0">
                     <FolderOpen className="w-5 h-5" />
                   </span>
                 </div>
@@ -405,7 +405,7 @@ export function TayseerGardanView({
           })}
         </div>
       ) : filteredVerbs.length === 0 ? (
-        <div className="glass-card border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-8 text-center text-xs sm:text-sm text-[#525E59] dark:text-[#B5C4BE]">
+        <div className="maktab-card p-8 text-center text-xs sm:text-sm text-[#52615B] dark:text-[#B5C4BE]">
           کوئی باب یا فعل نہیں ملا۔ دوسرا لفظ آزمائیں۔
         </div>
       ) : (
@@ -415,12 +415,12 @@ export function TayseerGardanView({
               <button
                 type="button"
                 onClick={() => setCategoryFilter(null)}
-                className="touch-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border border-[#DED9CC] dark:border-[#254039] bg-white dark:bg-[#13221F] text-[#0F3D34] dark:text-[#F2D58C] text-xs font-bold cursor-pointer hover:border-[#0F3D34]"
+                className="maktab-btn-secondary touch-btn px-3 py-1.5 text-xs cursor-pointer"
               >
                 <ArrowRight className="w-4 h-4 shrink-0" />
                 <span>تمام فولڈرز پر واپس</span>
               </button>
-              <span className="text-xs font-bold text-[#525E59] dark:text-[#B5C4BE]">
+              <span className="text-xs font-bold text-[#52615B] dark:text-[#B5C4BE]">
                 {TAYSEER_CATEGORIES.find((c) => c.id === categoryFilter)?.title}
               </span>
             </div>
@@ -431,18 +431,18 @@ export function TayseerGardanView({
                 key={v.id}
                 type="button"
                 onClick={() => setSelectedVerbId(v.id)}
-                className="glass-card border border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34] dark:hover:border-[#E5BC5E] rounded-xl p-3.5 text-start flex flex-col justify-between gap-2 transition-all hover:-translate-y-0.5 cursor-pointer group overflow-visible"
+                className="maktab-card-interactive p-3.5 text-start flex flex-col justify-between gap-2 hover:-translate-y-0.5 cursor-pointer group overflow-visible"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <span className="text-[10.5px] font-bold text-[#A67C2E] dark:text-[#E5BC5E]">
+                    <span className="text-[10.5px] font-bold text-[#9A711D] dark:text-[#E5BC5E]">
                       {v.categoryTitle}
                     </span>
-                    <h3 className="font-editorial text-[14.5px] sm:text-[16px] font-bold text-[#1A211F] dark:text-[#F0ECE1] group-hover:text-[#0F3D34] dark:group-hover:text-[#F2D58C] py-0.5 leading-[2.1] overflow-visible">
+                    <h3 className="font-editorial text-[14.5px] sm:text-[16px] font-bold text-[#16221E] dark:text-[#F0ECE1] group-hover:text-[#0B3D2E] dark:group-hover:text-[#F2D58C] py-0.5 leading-[2.1] overflow-visible">
                       {v.babName}
                     </h3>
                   </div>
-                  <span className="w-8 h-8 rounded-lg bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE] flex items-center justify-center shrink-0">
+                  <span className="w-8 h-8 rounded-xl bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#A9DFCE] flex items-center justify-center shrink-0">
                     <BookOpen className="w-4 h-4" />
                   </span>
                 </div>

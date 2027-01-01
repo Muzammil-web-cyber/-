@@ -373,7 +373,7 @@ export function ChapterView({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0F3D34] hover:underline cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0B3D2E] dark:text-[#A9DFCE] hover:underline cursor-pointer"
         >
           <ArrowRight className="w-4 h-4" />
           <span>واپس</span>
@@ -383,7 +383,7 @@ export function ChapterView({
           {!existingBookmark && user && (
             <button
               onClick={() => setBmNoteOpen((v) => !v)}
-              className="px-3 py-1.5 text-xs text-[#525E59] hover:text-[#1A211F] border border-[#DED9CC] bg-white rounded-lg cursor-pointer"
+              className="maktab-btn-secondary px-3 py-1.5 text-xs cursor-pointer"
             >
               یادداشت
             </button>
@@ -391,10 +391,10 @@ export function ChapterView({
           <button
             onClick={handleToggleBookmark}
             disabled={bmSaving}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-[#DED9CC] bg-white hover:bg-[#EFECE4] rounded-lg text-[#1A211F] cursor-pointer"
+            className="maktab-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer"
           >
             {existingBookmark ? (
-              <BookmarkCheck className="w-4 h-4 text-[#A67C2E]" />
+              <BookmarkCheck className="w-4 h-4 text-[#C9A227]" />
             ) : (
               <Bookmark className="w-4 h-4" />
             )}
@@ -404,18 +404,18 @@ export function ChapterView({
       </div>
 
       {bmNoteOpen && !existingBookmark && (
-        <div className="bg-white border border-[#DED9CC] rounded-xl p-3 flex flex-col sm:flex-row gap-2">
+        <div className="maktab-card p-3 flex flex-col sm:flex-row gap-2">
           <input
             type="text"
             value={bmNote}
             onChange={(e) => setBmNote(e.target.value)}
             placeholder="ذاتی یادداشت (اختیاری)..."
-            className="flex-1 px-3 py-2 text-sm border border-[#DED9CC] rounded-lg bg-[#F6F4EE]"
+            className="maktab-input flex-1 px-3 py-2 text-sm"
           />
           <button
             onClick={handleToggleBookmark}
             disabled={bmSaving}
-            className="px-4 py-2 bg-[#0F3D34] text-white text-xs font-semibold rounded-lg cursor-pointer"
+            className="maktab-btn-primary px-4 py-2 text-xs cursor-pointer"
           >
             محفوظ کریں
           </button>
@@ -423,7 +423,7 @@ export function ChapterView({
       )}
 
       {/* Compact Title + 2 Focused Tabs */}
-      <div className="bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[0_10px_28px_-16px_rgba(11,61,46,0.16)]">
+      <div className="maktab-card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
           <p className="text-xs text-[#52615B] dark:text-[#A8B6B0]">
             {chapter.stageTitle} · {chapter.difficulty} · 5 معروضی + 15 مشقی (20 سوالات · 45 منٹ)
@@ -433,23 +433,19 @@ export function ChapterView({
           </h1>
         </div>
 
-        <div className="flex items-center gap-1.5 bg-[#F2EDE1] dark:bg-[#162622] p-1.5 rounded-2xl shrink-0 w-fit">
+        <div className="maktab-tab-bar flex items-center gap-1.5 shrink-0 w-fit">
           <button
             onClick={() => setTab('lesson')}
-            className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer transition-colors ${
-              tab === 'lesson'
-                ? 'bg-[#0B3D2E] text-white shadow-xs'
-                : 'text-[#52615B] dark:text-[#B5C4BE] hover:text-[#16221E]'
+            className={`px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
+              tab === 'lesson' ? 'maktab-tab-active' : 'maktab-tab-idle'
             }`}
           >
             📖 سبق و قواعد
           </button>
           <button
             onClick={() => setTab('exam')}
-            className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl cursor-pointer transition-colors ${
-              tab === 'exam'
-                ? 'bg-[#0B3D2E] text-white shadow-xs'
-                : 'text-[#52615B] dark:text-[#B5C4BE] hover:text-[#16221E]'
+            className={`px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
+              tab === 'exam' ? 'maktab-tab-active' : 'maktab-tab-idle'
             }`}
           >
             ⏱️ مکمل امتحان (20 · 45 منٹ)
@@ -461,8 +457,8 @@ export function ChapterView({
         <div
           className={`px-4 py-2.5 rounded-2xl border text-xs sm:text-sm flex items-center gap-2 ${
             notice.type === 'ok'
-              ? 'bg-[#E8F2EE] border-[#0B3D2E]/25 text-[#0B3D2E]'
-              : 'bg-[#FAF0F0] border-[#9A3434]/30 text-[#9A3434]'
+              ? 'bg-[#E8F2EE] dark:bg-[#19382F] border-[#0B3D2E]/25 text-[#0B3D2E] dark:text-[#A9DFCE]'
+              : 'bg-[#FAF0F0] dark:bg-[#321B1B] border-[#9A3434]/30 text-[#9A3434] dark:text-[#F09A9A]'
           }`}
         >
           {notice.type === 'ok' ? (
@@ -478,39 +474,39 @@ export function ChapterView({
           TAB 1: LESSON (Compact Stepper — No Long Scroll!)
           ────────────────────────────────────────── */}
       {tab === 'lesson' && activeLessonSection && (
-        <div className="bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl p-5 sm:p-7 space-y-5 shadow-[0_10px_28px_-16px_rgba(11,61,46,0.16)]">
+        <div className="maktab-card p-5 sm:p-7 space-y-5">
           {stageMeta?.revisionHint && lessonIdx === 0 && (
-            <div className="bg-[#FAF6EA] border border-[#DEC98A] rounded-xl px-4 py-3 text-sm text-[#563E10] leading-[2.1]">
+            <div className="maktab-card-gold px-4 py-3 text-sm text-[#563E10] dark:text-[#F2D58C] leading-[2.1]">
               <strong>اعادہ: </strong>
               {stageMeta.revisionHint}
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE4] pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2DAC6] dark:border-[#243B35] pb-3">
             <div className="flex flex-wrap items-center gap-1.5">
               {chapter.sections.map((sec, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => setLessonIdx(idx)}
-                  className={`touch-btn px-3.5 py-2 text-sm font-bold rounded-lg cursor-pointer transition-colors ${
+                  className={`touch-btn px-3.5 py-2 text-sm font-bold rounded-xl cursor-pointer transition-colors ${
                     idx === lessonIdx
-                      ? 'bg-[#0F3D34] text-white'
-                      : 'bg-[#F6F4EE] text-[#525E59] hover:text-[#1A211F]'
+                      ? 'bg-[#0B3D2E] text-white'
+                      : 'bg-[#FAF6EA] dark:bg-[#101C19] text-[#52615B] dark:text-[#B5C4BE] hover:text-[#16221E] border border-[#E2DAC6] dark:border-[#243B35]'
                   }`}
                 >
                   حصہ {idx + 1}
                 </button>
               ))}
             </div>
-            <span className="text-sm text-[#525E59] ltr-frac font-bold">
+            <span className="text-sm text-[#52615B] dark:text-[#A8B6B0] ltr-frac font-bold">
               {lessonIdx + 1}/{chapter.sections.length}
             </span>
           </div>
 
           <div className="space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <h2 className="font-editorial text-2xl font-bold text-[#0F3D34] dark:text-[#F2D58C]">
+              <h2 className="font-editorial text-2xl font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
                 {activeLessonSection.heading}
               </h2>
               <button
@@ -518,7 +514,7 @@ export function ChapterView({
                 onClick={() =>
                   speakUrdu(`${activeLessonSection.heading}. ${activeLessonSection.body}`)
                 }
-                className="touch-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#E7F0ED] dark:bg-[#193B33] hover:bg-[#d8e7e2] text-[#0F3D34] dark:text-[#A9DFCE] text-xs font-bold cursor-pointer shrink-0"
+                className="touch-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-[#E8F2EE] dark:bg-[#193B33] hover:bg-[#d8e7e2] text-[#0B3D2E] dark:text-[#A9DFCE] border border-[#0B3D2E]/15 text-xs font-bold cursor-pointer shrink-0"
               >
                 <Volume2 className="w-4 h-4 shrink-0" />
                 <span>سبق سنیں</span>
@@ -533,40 +529,40 @@ export function ChapterView({
                 {activeLessonSection.examples.map((ex, eIdx) => (
                   <div
                     key={eIdx}
-                    className="bg-[#F6F4EE] border border-[#DED9CC] rounded-xl p-3.5 space-y-1"
+                    className="maktab-inset p-3.5 space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <p className="font-arabic text-xl text-[#0F3D34]">{ex.arabic}</p>
+                      <p className="font-arabic text-xl text-[#0B3D2E] dark:text-[#F2D58C]">{ex.arabic}</p>
                       <button
                         onClick={() => speakArabic(ex.arabic.replace(/←/g, ' '))}
-                        className="p-1.5 text-[#0F3D34] hover:bg-white rounded-lg cursor-pointer"
+                        className="p-1.5 text-[#0B3D2E] dark:text-[#A9DFCE] hover:bg-[#FFFDF8] dark:hover:bg-[#19302A] rounded-lg cursor-pointer"
                       >
                         <Volume2 className="w-4 h-4" />
                       </button>
                     </div>
-                    <p className="text-xs text-[#1A211F]">{ex.meaning}</p>
-                    {ex.pattern && <p className="text-[11px] text-[#525E59]">{ex.pattern}</p>}
+                    <p className="text-xs text-[#16221E] dark:text-[#E6EFEA]">{ex.meaning}</p>
+                    {ex.pattern && <p className="text-[11px] text-[#52615B] dark:text-[#A8B6B0]">{ex.pattern}</p>}
                   </div>
                 ))}
               </div>
             )}
 
             {activeLessonSection.table && (
-              <div className="scroll-table-wrap pt-1 border border-[#DED9CC] rounded-xl">
+              <div className="scroll-table-wrap pt-1 border border-[#E2DAC6] dark:border-[#243B35] rounded-2xl overflow-hidden bg-[#FFFDF8] dark:bg-[#101C19]">
                 <table className="w-full text-sm border-collapse min-w-[520px]">
                   <thead>
-                    <tr className="bg-[#EFECE4] border-b border-[#DED9CC]">
+                    <tr className="bg-[#FAF6EA] dark:bg-[#19302A] border-b border-[#E2DAC6] dark:border-[#243B35]">
                       {activeLessonSection.table.headers.map((h, hIdx) => (
                         <th
                           key={hIdx}
-                          className="py-2.5 px-3 text-right font-semibold text-xs text-[#1A211F]"
+                          className="py-2.5 px-3 text-right font-semibold text-xs text-[#0B3D2E] dark:text-[#F2D58C]"
                         >
                           {h}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFECE4]">
+                  <tbody className="divide-y divide-[#EFECE4] dark:divide-[#1E332E]">
                     {activeLessonSection.table.rows.map((row, rIdx) => (
                       <tr key={rIdx}>
                         {row.map((cell, cIdx) => (
@@ -574,8 +570,8 @@ export function ChapterView({
                             key={cIdx}
                             className={`py-2.5 px-3 ${
                               /[\u064B-\u0652]/.test(cell)
-                                ? 'font-arabic text-lg text-[#0F3D34]'
-                                : 'text-xs sm:text-sm text-[#1A211F]'
+                                ? 'font-arabic text-lg text-[#0B3D2E] dark:text-[#F2D58C]'
+                                : 'text-xs sm:text-sm text-[#16221E] dark:text-[#E6EFEA]'
                             }`}
                           >
                             {cell}
@@ -589,12 +585,12 @@ export function ChapterView({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#EFECE4]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E2DAC6] dark:border-[#243B35]">
             <div className="flex items-center gap-2">
               <button
                 disabled={lessonIdx === 0}
                 onClick={() => setLessonIdx((i) => Math.max(0, i - 1))}
-                className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-semibold border border-[#DED9CC] rounded-lg disabled:opacity-40 cursor-pointer"
+                className="maktab-btn-secondary inline-flex items-center gap-1 px-3.5 py-2 text-xs disabled:opacity-40 cursor-pointer"
               >
                 <ArrowRight className="w-3.5 h-3.5" />
                 <span>پچھلا حصہ</span>
@@ -602,7 +598,7 @@ export function ChapterView({
               <button
                 disabled={lessonIdx === chapter.sections.length - 1}
                 onClick={() => setLessonIdx((i) => Math.min(chapter.sections.length - 1, i + 1))}
-                className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-semibold border border-[#DED9CC] rounded-lg disabled:opacity-40 cursor-pointer"
+                className="maktab-btn-secondary inline-flex items-center gap-1 px-3.5 py-2 text-xs disabled:opacity-40 cursor-pointer"
               >
                 <span>اگلا حصہ</span>
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -611,7 +607,7 @@ export function ChapterView({
             <button
               type="button"
               onClick={() => setTab('exam')}
-              className="touch-btn px-5 py-2.5 bg-[#0F3D34] hover:bg-[#175246] text-white text-sm font-bold rounded-xl cursor-pointer"
+              className="maktab-btn-primary touch-btn px-5 py-2.5 text-sm cursor-pointer"
             >
               اب مکمل امتحان (20 سوالات · 45 منٹ) شروع کریں ←
             </button>
@@ -623,30 +619,30 @@ export function ChapterView({
           TAB 2: UNIFIED 20-QUESTION EXAM (5 OBJ + 15 WRITTEN · 45 MIN)
           ────────────────────────────────────────── */}
       {tab === 'exam' && !examStarted && (
-        <div className="bg-white border border-[#DED9CC] rounded-2xl p-7 sm:p-10 text-center space-y-5 shadow-xs">
-          <div className="w-14 h-14 rounded-2xl bg-[#E7F0ED] text-[#0F3D34] flex items-center justify-center mx-auto">
+        <div className="maktab-card p-7 sm:p-10 text-center space-y-5">
+          <div className="w-14 h-14 rounded-2xl bg-[#E8F2EE] dark:bg-[#19382F] border border-[#C9A227]/35 text-[#0B3D2E] dark:text-[#F2D58C] flex items-center justify-center mx-auto">
             <Clock className="w-7 h-7" />
           </div>
-          <h2 className="font-editorial text-3xl font-bold text-[#1A211F]">
+          <h2 className="font-editorial text-3xl font-bold text-[#16221E] dark:text-[#F0ECE1]">
             باب {chapter.number} کا مکمل امتحان
           </h2>
-          <p className="text-sm sm:text-base text-[#525E59] max-w-lg mx-auto leading-[2]">
+          <p className="text-sm sm:text-base text-[#52615B] dark:text-[#A8B6B0] max-w-lg mx-auto leading-[2]">
             اس امتحان میں کل <strong>20 سوالات</strong> ایک ہی وقت میں حل کرنے ہیں:{' '}
             <strong>5 معروضی سوالات</strong> اور <strong>15 مشقی/تحریری سوالات</strong>۔
             کل مقررہ وقت صرف <strong>45 منٹ</strong> ہے۔ وقت ختم ہونے پر حل شدہ سوالات خودکار جمع ہو جائیں گے۔
           </p>
           <div className="grid grid-cols-3 gap-3 max-w-md mx-auto text-xs sm:text-sm">
-            <div className="bg-[#F6F4EE] border border-[#DED9CC] rounded-xl p-3">
-              <p className="text-[#525E59]">معروضی</p>
-              <p className="font-bold text-[#0F3D34] text-lg tabular-nums">5</p>
+            <div className="maktab-inset p-3">
+              <p className="text-[#52615B] dark:text-[#A8B6B0]">معروضی</p>
+              <p className="font-bold text-[#0B3D2E] dark:text-[#A9DFCE] text-lg tabular-nums">5</p>
             </div>
-            <div className="bg-[#F6F4EE] border border-[#DED9CC] rounded-xl p-3">
-              <p className="text-[#525E59]">مشقی</p>
-              <p className="font-bold text-[#0F3D34] text-lg tabular-nums">15</p>
+            <div className="maktab-inset p-3">
+              <p className="text-[#52615B] dark:text-[#A8B6B0]">مشقی</p>
+              <p className="font-bold text-[#0B3D2E] dark:text-[#A9DFCE] text-lg tabular-nums">15</p>
             </div>
-            <div className="bg-[#F6F4EE] border border-[#DED9CC] rounded-xl p-3">
-              <p className="text-[#525E59]">مقررہ وقت</p>
-              <p className="font-bold text-[#A67C2E] text-lg tabular-nums">45 منٹ</p>
+            <div className="maktab-inset p-3">
+              <p className="text-[#52615B] dark:text-[#A8B6B0]">مقررہ وقت</p>
+              <p className="font-bold text-[#C9A227] dark:text-[#F2D58C] text-lg tabular-nums">45 منٹ</p>
             </div>
           </div>
           <div className="pt-2">
@@ -656,7 +652,7 @@ export function ChapterView({
                 setTimeLeft(EXAM_DURATION_SECONDS);
                 autoSubmitTriggeredRef.current = false;
               }}
-              className="px-7 py-3 bg-[#0F3D34] hover:bg-[#175246] text-white text-sm font-semibold rounded-xl cursor-pointer shadow-sm"
+              className="maktab-btn-primary px-7 py-3 text-sm cursor-pointer"
             >
               ⏱️ امتحان شروع کریں (45:00)
             </button>
@@ -667,24 +663,24 @@ export function ChapterView({
       {tab === 'exam' && examStarted && (
         <div className="space-y-4">
           {/* Compact Sticky Timer + Progress + Numbered Pills */}
-          <div className="bg-white border border-[#DED9CC] rounded-2xl p-4 space-y-3 shadow-xs sticky top-16 z-20">
+          <div className="maktab-card p-4 space-y-3 sticky top-16 z-20">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border text-sm font-bold tabular-nums ${timerColor}`}>
+              <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl border text-sm font-bold tabular-nums ${timerColor}`}>
                 <Clock className="w-4 h-4" />
                 <span>{formatTimer(timeLeft)}</span>
               </div>
 
-              <div className="flex items-center gap-3 text-xs sm:text-sm text-[#525E59]">
+              <div className="flex items-center gap-3 text-xs sm:text-sm text-[#52615B] dark:text-[#A8B6B0]">
                 <span>معروضی: <strong className="ltr-frac">{answeredObjCount}/5</strong></span>
                 <span>مشقی: <strong className="ltr-frac">{filledWrittenCount}/15</strong></span>
-                <span className="font-bold text-[#0F3D34]">کل: <span className="ltr-frac">{totalAnswered}/20</span></span>
+                <span className="font-bold text-[#0B3D2E] dark:text-[#F2D58C]">کل: <span className="ltr-frac">{totalAnswered}/20</span></span>
               </div>
 
               {!examSubmitted ? (
                 <button
                   onClick={() => void handleSubmitFullExam(false)}
                   disabled={examSaving}
-                  className="px-4 py-2 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-xs font-semibold rounded-lg cursor-pointer"
+                  className="maktab-btn-primary px-4 py-2 text-xs cursor-pointer"
                 >
                   {examSaving ? 'جمع ہو رہا ہے...' : submitLabel}
                 </button>
@@ -700,7 +696,7 @@ export function ChapterView({
                     setExamStep(0);
                     autoSubmitTriggeredRef.current = false;
                   }}
-                  className="px-4 py-2 bg-[#EEF3FA] text-[#1E3A5F] text-xs font-semibold rounded-lg cursor-pointer"
+                  className="maktab-btn-secondary px-4 py-2 text-xs cursor-pointer"
                 >
                   دوبارہ امتحان دیں
                 </button>
@@ -731,14 +727,14 @@ export function ChapterView({
                     key={idx}
                     onClick={() => setExamStep(idx)}
                     title={isObj ? `معروضی ${idx + 1}` : `مشقی ${idx - 4}`}
-                    className={`w-8 h-8 rounded-lg text-[11px] font-bold tabular-nums border cursor-pointer transition-colors ${
+                    className={`w-8 h-8 rounded-xl text-[11px] font-bold tabular-nums border cursor-pointer transition-colors ${
                       active
-                        ? 'bg-[#0F3D34] border-[#0F3D34] text-white'
+                        ? 'bg-[#0B3D2E] border-[#0B3D2E] text-white'
                         : done
-                          ? 'bg-[#E7F0ED] border-[#0F3D34]/40 text-[#0F3D34]'
+                          ? 'bg-[#E8F2EE] dark:bg-[#19382F] border-[#0B3D2E]/40 text-[#0B3D2E] dark:text-[#A9DFCE]'
                           : isObj
-                            ? 'bg-[#FAF6EA] border-[#DEC98A] text-[#6B4E16]'
-                            : 'bg-[#F6F4EE] border-[#DED9CC] text-[#525E59]'
+                            ? 'bg-[#FAF6EA] dark:bg-[#241C0C] border-[#C9A227]/50 text-[#6B4E16] dark:text-[#F2D58C]'
+                            : 'bg-[#FAF6EA]/60 dark:bg-[#101C19] border-[#E2DAC6] dark:border-[#243B35] text-[#52615B] dark:text-[#A8B6B0]'
                     }`}
                   >
                     {idx + 1}
@@ -753,8 +749,8 @@ export function ChapterView({
             <div
               className={`rounded-2xl p-5 border space-y-1 ${
                 examResult.objPassed
-                  ? 'bg-[#E7F0ED] border-[#0F3D34]/30 text-[#0F3D34]'
-                  : 'bg-[#FAF0F0] border-[#9A3434]/30 text-[#9A3434]'
+                  ? 'bg-[#E8F2EE] dark:bg-[#19382F] border-[#0B3D2E]/30 text-[#0B3D2E] dark:text-[#A9DFCE]'
+                  : 'bg-[#FAF0F0] dark:bg-[#321B1B] border-[#9A3434]/30 text-[#9A3434] dark:text-[#F09A9A]'
               }`}
             >
               <p className="font-editorial text-2xl font-bold">
@@ -764,7 +760,7 @@ export function ChapterView({
                   {examResult.objScore}/{examResult.objTotal} ({Math.round((examResult.objScore / examResult.objTotal) * 100)}%)
                 </span>
               </p>
-              <p className="text-sm text-[#1A211F] leading-[2]">
+              <p className="text-sm text-[#16221E] dark:text-[#DCE8E3] leading-[2]">
                 {examResult.objPassed
                   ? 'ماشاءاللہ! آپ 90% یا اس سے زائد نمبروں کے ساتھ کامیاب ہو گئے ہیں۔'
                   : 'کامیابی اور اگلا درجہ کھولنے کے لیے کم از کم 5/5 (90%+) نمبر ضروری ہیں۔'}{' '}
@@ -776,23 +772,23 @@ export function ChapterView({
 
           {/* Active Question Card (1 of 20) */}
           {isObjStep && activeObjQ && (
-            <div className="bg-white border border-[#DED9CC] rounded-2xl p-5 sm:p-7 space-y-4 shadow-xs">
-              <div className="flex items-center justify-between text-xs text-[#6B4E16]">
+            <div className="maktab-card p-5 sm:p-7 space-y-4">
+              <div className="flex items-center justify-between text-xs text-[#6B4E16] dark:text-[#F2D58C]">
                 <span className="font-bold">
                   حصہ اول: معروضی سوال {examStep + 1} / 5 (کل سوال {examStep + 1} / 20)
                 </span>
               </div>
-              <p className="text-base sm:text-lg font-semibold text-[#1A211F] leading-relaxed">
+              <p className="text-base sm:text-lg font-semibold text-[#16221E] dark:text-[#F0ECE1] leading-relaxed">
                 {activeObjQ.question}
               </p>
               {activeObjQ.arabicPrompt && (
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#F6F4EE] border border-[#DED9CC] rounded-lg">
-                  <span className="font-arabic text-2xl text-[#0F3D34]">
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 maktab-inset">
+                  <span className="font-arabic text-2xl text-[#0B3D2E] dark:text-[#F2D58C]">
                     {activeObjQ.arabicPrompt}
                   </span>
                   <button
                     onClick={() => speakArabic(activeObjQ.arabicPrompt!.replace(/·/g, ' '))}
-                    className="p-1 text-[#0F3D34] cursor-pointer"
+                    className="p-1 text-[#0B3D2E] dark:text-[#A9DFCE] cursor-pointer"
                   >
                     <Volume2 className="w-4 h-4" />
                   </button>
@@ -807,17 +803,17 @@ export function ChapterView({
                   const isCorrect = optIdx === activeObjQ.correctIndex;
                   const isLocked = examSubmitted || alreadyAnswered;
                   let btnStyle =
-                    'bg-[#F6F4EE] border-[#DED9CC] text-[#1A211F] hover:border-[#0F3D34]';
+                    'bg-[#FAF6EA]/80 dark:bg-[#101C19] border-[#E2DAC6] dark:border-[#243B35] text-[#16221E] dark:text-[#F0ECE1] hover:border-[#C9A227]';
                   if (examSubmitted) {
                     if (isCorrect) {
-                      btnStyle = 'bg-[#E7F0ED] border-[#0F3D34] text-[#0F3D34] font-semibold';
+                      btnStyle = 'bg-[#E8F2EE] dark:bg-[#19382F] border-[#0B3D2E] text-[#0B3D2E] dark:text-[#A9DFCE] font-semibold';
                     } else if (active && !isCorrect) {
-                      btnStyle = 'bg-[#FAF0F0] border-[#9A3434] text-[#9A3434]';
+                      btnStyle = 'bg-[#FAF0F0] dark:bg-[#321B1B] border-[#9A3434] text-[#9A3434] dark:text-[#F09A9A]';
                     }
                   } else if (active) {
-                    btnStyle = 'bg-[#0F3D34] border-[#0F3D34] text-white font-semibold';
+                    btnStyle = 'bg-[#0B3D2E] border-[#0B3D2E] text-white font-semibold';
                   } else if (alreadyAnswered) {
-                    btnStyle = 'bg-[#F4F3EF] border-[#E3DFD4] text-[#7D8582] opacity-70';
+                    btnStyle = 'bg-[#F4F3EF] dark:bg-[#0D1614] border-[#E2DAC6] dark:border-[#1E332E] text-[#7D8582] opacity-70';
                   }
                   return (
                     <button
@@ -830,7 +826,7 @@ export function ChapterView({
                           [activeObjQ.id]: optIdx,
                         }));
                       }}
-                      className={`text-right px-4 py-3 rounded-xl border text-sm flex items-center justify-between gap-2 cursor-pointer disabled:cursor-not-allowed ${btnStyle}`}
+                      className={`text-right px-4 py-3 rounded-2xl border text-sm flex items-center justify-between gap-2 cursor-pointer disabled:cursor-not-allowed ${btnStyle}`}
                     >
                       <span>{opt}</span>
                       {examSubmitted && isCorrect && <CheckCircle2 className="w-4 h-4 shrink-0" />}
@@ -843,13 +839,13 @@ export function ChapterView({
               </div>
 
               {!examSubmitted && selectedAnswers[activeObjQ.id] !== undefined && (
-                <p className="text-xs text-[#6B4E16] bg-[#FAF6EA] border border-[#DEC98A] rounded-lg px-3 py-2">
+                <p className="text-xs text-[#6B4E16] dark:text-[#F2D58C] bg-[#FAF6EA] dark:bg-[#241C0C] border border-[#C9A227]/45 rounded-xl px-3 py-2">
                   آپ کا جواب محفوظ ہو چکا ہے — منتخب ہونے کے بعد تبدیل نہیں کیا جا سکتا۔
                 </p>
               )}
 
               {examSubmitted && (
-                <p className="text-xs text-[#525E59] pt-2 border-t border-[#EFECE4]">
+                <p className="text-xs text-[#52615B] dark:text-[#A8B6B0] pt-2 border-t border-[#E2DAC6] dark:border-[#243B35]">
                   <strong>وضاحت:</strong> {activeObjQ.explanation}
                 </p>
               )}
@@ -884,7 +880,7 @@ export function ChapterView({
             <button
               disabled={examStep === 0}
               onClick={() => setExamStep((i) => Math.max(0, i - 1))}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white border border-[#DED9CC] rounded-xl text-xs sm:text-sm font-semibold text-[#1A211F] disabled:opacity-40 cursor-pointer"
+              className="maktab-btn-secondary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm disabled:opacity-40 cursor-pointer"
             >
               <ArrowRight className="w-4 h-4" />
               <span>پچھلا سوال</span>
@@ -892,7 +888,7 @@ export function ChapterView({
             <button
               disabled={examStep === exam.totalCount - 1}
               onClick={() => setExamStep((i) => Math.min(exam.totalCount - 1, i + 1))}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#0F3D34] text-white rounded-xl text-xs sm:text-sm font-semibold disabled:opacity-40 cursor-pointer"
+              className="maktab-btn-primary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm disabled:opacity-40 cursor-pointer"
             >
               <span>اگلا سوال</span>
               <ArrowLeft className="w-4 h-4" />
@@ -1068,13 +1064,13 @@ function WrittenQuestionCard({
   };
 
   return (
-    <div className="bg-white border border-[#DED9CC] rounded-2xl p-5 sm:p-6 space-y-4 shadow-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#525E59]">
-        <span className="font-bold text-[#0F3D34] tabular-nums">
+    <div className="maktab-card p-5 sm:p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#52615B] dark:text-[#A8B6B0]">
+        <span className="font-bold text-[#0B3D2E] dark:text-[#F2D58C] tabular-nums">
           حصہ دوم: مشقی سوال {question.index} / 15 (کل سوال {question.index + 5} / 20)
         </span>
         {existingSub && (
-          <span className="font-semibold text-[#0F3D34]">
+          <span className="font-semibold text-[#0B3D2E] dark:text-[#A9DFCE]">
             {existingSub.status === 'approved'
               ? `منظور شدہ · ${existingSub.teacherScore}/10`
               : existingSub.status === 'needs_revision'
@@ -1084,16 +1080,16 @@ function WrittenQuestionCard({
         )}
       </div>
 
-      <p className="text-base font-semibold text-[#1A211F] leading-relaxed">
+      <p className="text-base font-semibold text-[#16221E] dark:text-[#F0ECE1] leading-relaxed">
         {question.prompt}
       </p>
 
       {question.arabicReference && (
-        <div className="p-3 bg-[#F6F4EE] border border-[#DED9CC] rounded-lg flex items-center justify-between gap-3">
-          <span className="font-arabic text-xl text-[#0F3D34]">{question.arabicReference}</span>
+        <div className="p-3 maktab-inset flex items-center justify-between gap-3">
+          <span className="font-arabic text-xl text-[#0B3D2E] dark:text-[#F2D58C]">{question.arabicReference}</span>
           <button
             onClick={() => speakArabic(question.arabicReference!.replace(/·/g, ' '))}
-            className="p-1.5 text-[#0F3D34] cursor-pointer"
+            className="p-1.5 text-[#0B3D2E] dark:text-[#A9DFCE] cursor-pointer"
           >
             <Volume2 className="w-4 h-4" />
           </button>
@@ -1101,20 +1097,20 @@ function WrittenQuestionCard({
       )}
 
       {existingSub?.teacherFeedback && (
-        <div className="p-3 bg-[#E7F0ED] border border-[#0F3D34]/20 rounded-lg text-xs text-[#1A211F]">
-          <strong className="text-[#0F3D34]">استاد کا تبصرہ: </strong>
+        <div className="p-3 bg-[#E8F2EE] dark:bg-[#19382F] border border-[#0B3D2E]/20 rounded-2xl text-xs text-[#16221E] dark:text-[#DCE8E3]">
+          <strong className="text-[#0B3D2E] dark:text-[#F2D58C]">استاد کا تبصرہ: </strong>
           {existingSub.teacherFeedback}
         </div>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 p-1 bg-[#EFECE4] rounded-lg">
+        <div className="maktab-tab-bar flex items-center gap-1.5">
           <button
             type="button"
             disabled={locked}
             onClick={() => onDraftChange({ mode: 'typed' })}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md cursor-pointer ${
-              mode === 'typed' ? 'bg-white text-[#0F3D34] shadow-xs' : 'text-[#525E59]'
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+              mode === 'typed' ? 'maktab-tab-active' : 'maktab-tab-idle'
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
@@ -1124,8 +1120,8 @@ function WrittenQuestionCard({
             type="button"
             disabled={locked}
             onClick={() => onDraftChange({ mode: 'photo' })}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md cursor-pointer ${
-              mode === 'photo' ? 'bg-white text-[#0F3D34] shadow-xs' : 'text-[#525E59]'
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+              mode === 'photo' ? 'maktab-tab-active' : 'maktab-tab-idle'
             }`}
           >
             <Camera className="w-3.5 h-3.5" />
@@ -1136,14 +1132,14 @@ function WrittenQuestionCard({
         <button
           type="button"
           onClick={() => setShowHint((v) => !v)}
-          className="text-xs text-[#0F3D34] font-medium hover:underline cursor-pointer"
+          className="text-xs text-[#0B3D2E] dark:text-[#F2D58C] font-medium hover:underline cursor-pointer"
         >
           {showHint ? 'رہنمائی چھپائیں' : 'رہنمائی دیکھیں'}
         </button>
       </div>
 
       {showHint && (
-        <div className="p-3 bg-[#F7F1E3] border border-[#A67C2E]/25 rounded-lg text-xs text-[#1A211F] space-y-1">
+        <div className="p-3 maktab-card-gold text-xs text-[#16221E] dark:text-[#DCE8E3] space-y-1">
           <p><strong>معیار:</strong> {question.rubricHint}</p>
           {question.sampleAnswerPreview && (
             <p><strong>اشارہ:</strong> {question.sampleAnswerPreview}</p>
@@ -1157,20 +1153,20 @@ function WrittenQuestionCard({
             <button
               type="button"
               onClick={() => setShowKeyboard((v) => !v)}
-              className="inline-flex items-center gap-1 text-xs text-[#0F3D34] cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs text-[#0B3D2E] dark:text-[#A9DFCE] cursor-pointer"
             >
               <Keyboard className="w-3.5 h-3.5" />
               <span>{showKeyboard ? 'اعراب پٹی بند کریں' : 'اعراب کی بورڈ'}</span>
             </button>
           </div>
           {showKeyboard && (
-            <div className="flex flex-wrap gap-1 p-2 bg-[#F6F4EE] border border-[#DED9CC] rounded-lg">
+            <div className="flex flex-wrap gap-1 p-2 maktab-inset">
               {HARAKAAT_KEYS.map((k) => (
                 <button
                   key={k.label}
                   type="button"
                   onClick={() => insertChar(k.char)}
-                  className="px-2 py-1 min-w-[34px] bg-white border border-[#DED9CC] rounded text-sm font-arabic cursor-pointer"
+                  className="px-2 py-1 min-w-[34px] bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-lg text-sm font-arabic text-[#0B3D2E] dark:text-[#F2D58C] cursor-pointer"
                 >
                   {k.label === '←' ? 'حذف' : k.char}
                 </button>
@@ -1184,7 +1180,7 @@ function WrittenQuestionCard({
             onChange={(e) => onDraftChange({ typedText: e.target.value })}
             rows={4}
             maxLength={4000}
-            className="w-full px-3.5 py-2.5 border border-[#DED9CC] rounded-xl bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34] text-base font-arabic leading-[2]"
+            className="maktab-input w-full px-3.5 py-2.5 text-base font-arabic leading-[2]"
           />
         </div>
       ) : (
@@ -1202,25 +1198,25 @@ function WrittenQuestionCard({
               type="button"
               disabled={compressing || locked}
               onClick={() => fileInputRef.current?.click()}
-              className="w-full border-2 border-dashed border-[#DED9CC] hover:border-[#0F3D34] bg-[#F6F4EE] rounded-xl p-6 flex flex-col items-center gap-1.5 cursor-pointer"
+              className="w-full border-2 border-dashed border-[#C9A227]/60 hover:border-[#0B3D2E] bg-[#FAF6EA]/70 dark:bg-[#101C19] rounded-2xl p-6 flex flex-col items-center gap-1.5 cursor-pointer"
             >
-              <ImageIcon className="w-7 h-7 text-[#0F3D34]" />
-              <span className="text-xs sm:text-sm font-semibold text-[#1A211F]">
+              <ImageIcon className="w-7 h-7 text-[#0B3D2E] dark:text-[#F2D58C]" />
+              <span className="text-xs sm:text-sm font-semibold text-[#16221E] dark:text-[#F0ECE1]">
                 {compressing ? 'تصویر تیار ہو رہی ہے...' : 'رجسٹر یا کاپی کی تصویر منتخب کریں'}
               </span>
             </button>
           ) : (
             <div className="space-y-2">
-              <div className="bg-[#F6F4EE] border border-[#DED9CC] rounded-xl p-2 flex justify-center">
-                <img src={photoPreview} alt="رجسٹر تصویر" className="max-h-60 rounded-lg object-contain" />
+              <div className="maktab-inset p-2 flex justify-center">
+                <img src={photoPreview} alt="رجسٹر تصویر" className="max-h-60 rounded-xl object-contain" />
               </div>
-              <div className="flex items-center justify-between text-xs text-[#525E59]">
+              <div className="flex items-center justify-between text-xs text-[#52615B] dark:text-[#A8B6B0]">
                 <span>{formatBytesUrdu(photoSize)}</span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={handleRotate}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 border border-[#DED9CC] bg-white rounded-lg cursor-pointer"
+                    className="maktab-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 cursor-pointer"
                   >
                     <RotateCw className="w-3.5 h-3.5" />
                     <span>گھمائیں</span>
@@ -1228,7 +1224,7 @@ function WrittenQuestionCard({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="px-2.5 py-1 border border-[#DED9CC] bg-white rounded-lg cursor-pointer"
+                    className="maktab-btn-secondary px-2.5 py-1 cursor-pointer"
                   >
                     تبدیل کریں
                   </button>
@@ -1239,13 +1235,13 @@ function WrittenQuestionCard({
 
           {existingSub?.hasPhoto && !photoPreview && (
             existingPhotoUrl ? (
-              <img src={existingPhotoUrl} alt="محفوظ تصویر" className="max-h-52 rounded-lg border border-[#DED9CC]" />
+              <img src={existingPhotoUrl} alt="محفوظ تصویر" className="max-h-52 rounded-xl border border-[#E2DAC6] dark:border-[#243B35]" />
             ) : (
               <button
                 type="button"
                 onClick={handleLoadExistingPhoto}
                 disabled={loadingExistingPhoto}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs bg-[#EFECE4] rounded-lg cursor-pointer"
+                className="maktab-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs cursor-pointer"
               >
                 <Eye className="w-3.5 h-3.5" />
                 <span>{loadingExistingPhoto ? 'کھل رہی ہے...' : 'پچھلی تصویر دیکھیں'}</span>
@@ -1255,7 +1251,7 @@ function WrittenQuestionCard({
         </div>
       )}
 
-      {error && <p className="text-xs text-[#9A3434]">{error}</p>}
+      {error && <p className="text-xs text-[#9A3434] dark:text-[#F09A9A]">{error}</p>}
 
       {!locked && (
         <div className="flex justify-end">
@@ -1263,7 +1259,7 @@ function WrittenQuestionCard({
             type="button"
             disabled={saving || compressing}
             onClick={handleSaveSingle}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#EEF3FA] hover:bg-[#DCE7F5] text-[#1E3A5F] text-xs font-semibold rounded-lg cursor-pointer"
+            className="maktab-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" />
             <span>{saving ? submittingLabel : submitLabel}</span>

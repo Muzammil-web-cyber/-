@@ -11,6 +11,91 @@ export interface DailyQuestionsDraft {
   currentIndex: number;
 }
 
+export interface KarachiDateParts {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  second: number;
+  dayOfWeek: number; // 0=Sun, 1=Mon, ..., 6=Sat
+}
+
+const WEEKDAY_MAP: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
+};
+
+/**
+ * Extract calendar & wall-clock components strictly in Pakistan Standard Time (Asia/Karachi, UTC+5, no DST).
+ */
+export function getKarachiDateParts(date: Date = new Date()): KarachiDateParts {
+  try {
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Karachi',
+      weekday: 'short',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    });
+    const parts = formatter.formatToParts(date);
+    const get = (type: string) => parts.find((p) => p.type === type)?.value || '';
+    const year = Number(get('year'));
+    const month = Number(get('month'));
+    const day = Number(get('day'));
+    const rawHour = Number(get('hour'));
+    const hour = rawHour === 24 ? 0 : rawHour;
+    const minute = Number(get('minute'));
+    const second = Number(get('second'));
+    const dayOfWeek = WEEKDAY_MAP[get('weekday')] ?? 0;
+
+    if (
+      Number.isFinite(year) &&
+      Number.isFinite(month) &&
+      Number.isFinite(day) &&
+      Number.isFinite(hour) &&
+      Number.isFinite(minute) &&
+      Number.isFinite(second)
+    ) {
+      return { year, month, day, hour, minute, second, dayOfWeek };
+    }
+  } catch {
+    // Fall through to fixed UTC+5 calculation
+  }
+
+  const pkt = new Date(date.getTime() + 5 * 3600 * 1000);
+  return {
+    year: pkt.getUTCFullYear(),
+    month: pkt.getUTCMonth() + 1,
+    day: pkt.getUTCDate(),
+    hour: pkt.getUTCHours(),
+    minute: pkt.getUTCMinutes(),
+    second: pkt.getUTCSeconds(),
+    dayOfWeek: pkt.getUTCDay(),
+  };
+}
+
+function formatUtcDateKey(utcDate: Date): string {
+  const y = utcDate.getUTCFullYear();
+  const m = String(utcDate.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(utcDate.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function getKarachiDateKey(date: Date = new Date()): string {
+  const p = getKarachiDateParts(date);
+  return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
+}
+
 export function getLocalDateKey(date: Date = new Date()): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -19,9 +104,9 @@ export function getLocalDateKey(date: Date = new Date()): string {
 }
 
 export function getWeeklyCutoffDateKey(days: number = 7, now: Date = new Date()): string {
-  const d = new Date(now);
-  d.setDate(d.getDate() - (days - 1));
-  return getLocalDateKey(d);
+  const p = getKarachiDateParts(now);
+  const cutoff = new Date(Date.UTC(p.year, p.month - 1, p.day - (days - 1)));
+  return formatUtcDateKey(cutoff);
 }
 
 /**
@@ -34,27 +119,137 @@ export function parseLocalDateKey(dateKey: string): Date {
 }
 
 /**
- * Competition week runs Monday 00:00:00 through Sunday 23:59:59 (local time).
- * Returns the YYYY-MM-DD key of that week's Monday.
+ * Given a YYYY-MM-DD calendar date key, return that week's Monday YYYY-MM-DD key
+ * cleanly using UTC calendar arithmetic (timezone-independent).
  */
-export function getWeekStartDateKey(date: Date = new Date()): string {
-  const day = date.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
+export function getWeekStartDateKeyFromDateKey(dateKey: string): string {
+  const [y, m, d] = dateKey.split('-').map((n) => Number(n));
+  if (!y || !m || !d) return getWeekStartDateKey();
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const day = dt.getUTCDay(); // 0=Sun, 1=Mon, ..., 6=Sat
   const diffToMonday = day === 0 ? 6 : day - 1;
-  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate() - diffToMonday);
-  return getLocalDateKey(monday);
+  const monday = new Date(Date.UTC(y, m - 1, d - diffToMonday));
+  return formatUtcDateKey(monday);
 }
 
 /**
- * Weekly Top 3 positions are shown every Saturday from 23:55 (11:55 PM)
- * through Sunday 23:59:59 (ending Sunday night at 12:00 AM midnight).
+ * Competition week runs Monday 00:00:00 through Sunday 23:59:59 in Asia/Karachi (PKT).
+ * On Saturday and Sunday, this returns the Monday key of the Mon-Fri study week just ended.
+ */
+export function getWeekStartDateKey(date: Date = new Date()): string {
+  const p = getKarachiDateParts(date);
+  const diffToMonday = p.dayOfWeek === 0 ? 6 : p.dayOfWeek - 1;
+  const monday = new Date(Date.UTC(p.year, p.month - 1, p.day - diffToMonday));
+  return formatUtcDateKey(monday);
+}
+
+/**
+ * Given a Monday YYYY-MM-DD key, return the Friday YYYY-MM-DD key of that Mon-Fri study week.
+ */
+export function getWeekEndDateKey(weekStartDateKey: string): string {
+  const [y, m, d] = weekStartDateKey.split('-').map((n) => Number(n));
+  if (!y || !m || !d) return weekStartDateKey;
+  const friday = new Date(Date.UTC(y, m - 1, d + 4));
+  return formatUtcDateKey(friday);
+}
+
+export function formatKarachiDateKeyUrdu(dateKey: string): string {
+  const [y, m, d] = dateKey.split('-').map((n) => Number(n));
+  if (!y || !m || !d) return dateKey;
+  try {
+    const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+    return new Intl.DateTimeFormat('ur-PK-u-nu-latn', {
+      timeZone: 'Asia/Karachi',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(dt);
+  } catch {
+    return dateKey;
+  }
+}
+
+/**
+ * Weekly Top 3 positions are announced every Saturday at 00:00 PKT (Asia/Karachi midnight)
+ * and remain displayed through Sunday 23:59:59 PKT (resetting Monday 00:00 PKT).
  */
 export function isLeaderBoardRevealWindow(now: Date = new Date()): boolean {
-  const day = now.getDay(); // 0=Sun, 6=Sat
-  if (day === 0) return true;
-  if (day === 6) {
-    return now.getHours() * 60 + now.getMinutes() >= 23 * 60 + 55;
+  const p = getKarachiDateParts(now);
+  return p.dayOfWeek === 6 || p.dayOfWeek === 0;
+}
+
+export interface SaturdayAnnouncementCountdown {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+  isAnnounced: boolean;
+  targetSaturdayKey: string;
+  announcedWeekStartKey: string;
+  announcedWeekEndKey: string;
+}
+
+/**
+ * Live time remaining until the upcoming Saturday 00:00:00 Pakistan time (Asia/Karachi).
+ * From Saturday 00:00:00 PKT through Sunday 23:59:59 PKT, `isAnnounced` is true
+ * and the countdown points to next week's Saturday 00:00:00 PKT announcement.
+ */
+export function getNextSaturdayAnnouncementCountdown(
+  now: Date = new Date()
+): SaturdayAnnouncementCountdown {
+  const p = getKarachiDateParts(now);
+  const isAnnounced = p.dayOfWeek === 6 || p.dayOfWeek === 0;
+  let daysUntilSaturday = (6 - p.dayOfWeek + 7) % 7;
+
+  const karachiNowPseudoUtc = Date.UTC(
+    p.year,
+    p.month - 1,
+    p.day,
+    p.hour,
+    p.minute,
+    p.second
+  );
+  let karachiTargetPseudoUtc = Date.UTC(
+    p.year,
+    p.month - 1,
+    p.day + daysUntilSaturday,
+    0,
+    0,
+    0
+  );
+
+  if (karachiTargetPseudoUtc <= karachiNowPseudoUtc) {
+    daysUntilSaturday += 7;
+    karachiTargetPseudoUtc = Date.UTC(
+      p.year,
+      p.month - 1,
+      p.day + daysUntilSaturday,
+      0,
+      0,
+      0
+    );
   }
-  return false;
+
+  const totalSec = Math.max(
+    0,
+    Math.floor((karachiTargetPseudoUtc - karachiNowPseudoUtc) / 1000)
+  );
+  const targetSaturdayKey = formatUtcDateKey(
+    new Date(Date.UTC(p.year, p.month - 1, p.day + daysUntilSaturday))
+  );
+  const announcedWeekStartKey = getWeekStartDateKey(now);
+  const announcedWeekEndKey = getWeekEndDateKey(announcedWeekStartKey);
+
+  return {
+    days: Math.floor(totalSec / 86400),
+    hours: Math.floor((totalSec % 86400) / 3600),
+    minutes: Math.floor((totalSec % 3600) / 60),
+    seconds: totalSec % 60,
+    isAnnounced,
+    targetSaturdayKey,
+    announcedWeekStartKey,
+    announcedWeekEndKey,
+  };
 }
 
 export function getNextRevealCountdown(now: Date = new Date()): {
@@ -63,26 +258,7 @@ export function getNextRevealCountdown(now: Date = new Date()): {
   minutes: number;
   seconds: number;
 } {
-  const day = now.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
-  const daysUntilSaturday = (6 - day + 7) % 7;
-  const target = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate() + daysUntilSaturday,
-    23,
-    55,
-    0,
-    0
-  );
-  if (target.getTime() <= now.getTime()) {
-    target.setDate(target.getDate() + 7);
-  }
-  const diffMs = Math.max(0, target.getTime() - now.getTime());
-  const totalSec = Math.floor(diffMs / 1000);
-  const days = Math.floor(totalSec / 86400);
-  const hours = Math.floor((totalSec % 86400) / 3600);
-  const minutes = Math.floor((totalSec % 3600) / 60);
-  const seconds = totalSec % 60;
+  const { days, hours, minutes, seconds } = getNextSaturdayAnnouncementCountdown(now);
   return { days, hours, minutes, seconds };
 }
 
@@ -96,189 +272,35 @@ export function getNextMondayKarachiCountdown(now: Date = new Date()): {
   minutes: number;
   seconds: number;
 } {
-  try {
-    const formatter = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'Asia/Karachi',
-      weekday: 'short',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false,
-    });
-    const parts = formatter.formatToParts(now);
-    const get = (type: string) => parts.find((p) => p.type === type)?.value || '';
-    const year = Number(get('year'));
-    const month = Number(get('month'));
-    const day = Number(get('day'));
-    const rawHour = Number(get('hour'));
-    const hour = rawHour === 24 ? 0 : rawHour;
-    const minute = Number(get('minute'));
-    const second = Number(get('second'));
-    const weekdayMap: Record<string, number> = {
-      Sun: 0,
-      Mon: 1,
-      Tue: 2,
-      Wed: 3,
-      Thu: 4,
-      Fri: 5,
-      Sat: 6,
-    };
-    const dayOfWeek = weekdayMap[get('weekday')] ?? 0;
-    const daysUntilNextMonday = dayOfWeek === 1 ? 7 : (8 - dayOfWeek) % 7;
+  const p = getKarachiDateParts(now);
+  const daysUntilNextMonday = p.dayOfWeek === 1 ? 7 : (8 - p.dayOfWeek) % 7;
 
-    const karachiNowPseudoUtc = Date.UTC(year, month - 1, day, hour, minute, second);
-    const karachiNextMondayPseudoUtc = Date.UTC(
-      year,
-      month - 1,
-      day + daysUntilNextMonday,
-      0,
-      0,
-      0
-    );
-    const totalSec = Math.max(
-      0,
-      Math.floor((karachiNextMondayPseudoUtc - karachiNowPseudoUtc) / 1000)
-    );
-    return {
-      days: Math.floor(totalSec / 86400),
-      hours: Math.floor((totalSec % 86400) / 3600),
-      minutes: Math.floor((totalSec % 3600) / 60),
-      seconds: totalSec % 60,
-    };
-  } catch {
-    // Fallback fixed UTC+5 (Asia/Karachi has no DST)
-    const offsetMs = 5 * 3600 * 1000;
-    const pkt = new Date(now.getTime() + offsetMs);
-    const dayOfWeek = pkt.getUTCDay();
-    const daysUntilNextMonday = dayOfWeek === 1 ? 7 : (8 - dayOfWeek) % 7;
-    const targetUtc = Date.UTC(
-      pkt.getUTCFullYear(),
-      pkt.getUTCMonth(),
-      pkt.getUTCDate() + daysUntilNextMonday,
-      0,
-      0,
-      0
-    );
-    const totalSec = Math.max(0, Math.floor((targetUtc - pkt.getTime()) / 1000));
-    return {
-      days: Math.floor(totalSec / 86400),
-      hours: Math.floor((totalSec % 86400) / 3600),
-      minutes: Math.floor((totalSec % 3600) / 60),
-      seconds: totalSec % 60,
-    };
-  }
-}
-
-/**
- * Live time remaining until the next Saturday 23:55:00 Pakistan time (Asia/Karachi).
- * Matches the weekly position announcement schedule (Sat 11:55 PM PKT).
- */
-export function getNextSaturdayAnnouncementCountdown(now: Date = new Date()): {
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-} {
-  try {
-    const formatter = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'Asia/Karachi',
-      weekday: 'short',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false,
-    });
-    const parts = formatter.formatToParts(now);
-    const get = (type: string) => parts.find((p) => p.type === type)?.value || '';
-    const year = Number(get('year'));
-    const month = Number(get('month'));
-    const day = Number(get('day'));
-    const rawHour = Number(get('hour'));
-    const hour = rawHour === 24 ? 0 : rawHour;
-    const minute = Number(get('minute'));
-    const second = Number(get('second'));
-    const weekdayMap: Record<string, number> = {
-      Sun: 0,
-      Mon: 1,
-      Tue: 2,
-      Wed: 3,
-      Thu: 4,
-      Fri: 5,
-      Sat: 6,
-    };
-    const dayOfWeek = weekdayMap[get('weekday')] ?? 0;
-    let daysUntilSaturday = (6 - dayOfWeek + 7) % 7;
-
-    const karachiNowPseudoUtc = Date.UTC(year, month - 1, day, hour, minute, second);
-    let karachiTargetPseudoUtc = Date.UTC(
-      year,
-      month - 1,
-      day + daysUntilSaturday,
-      23,
-      55,
-      0
-    );
-    if (karachiTargetPseudoUtc <= karachiNowPseudoUtc) {
-      daysUntilSaturday += 7;
-      karachiTargetPseudoUtc = Date.UTC(
-        year,
-        month - 1,
-        day + daysUntilSaturday,
-        23,
-        55,
-        0
-      );
-    }
-
-    const totalSec = Math.max(
-      0,
-      Math.floor((karachiTargetPseudoUtc - karachiNowPseudoUtc) / 1000)
-    );
-    return {
-      days: Math.floor(totalSec / 86400),
-      hours: Math.floor((totalSec % 86400) / 3600),
-      minutes: Math.floor((totalSec % 3600) / 60),
-      seconds: totalSec % 60,
-    };
-  } catch {
-    // Fallback fixed UTC+5 (Asia/Karachi has no DST)
-    const offsetMs = 5 * 3600 * 1000;
-    const pkt = new Date(now.getTime() + offsetMs);
-    const dayOfWeek = pkt.getUTCDay();
-    let daysUntilSaturday = (6 - dayOfWeek + 7) % 7;
-    let targetUtc = Date.UTC(
-      pkt.getUTCFullYear(),
-      pkt.getUTCMonth(),
-      pkt.getUTCDate() + daysUntilSaturday,
-      23,
-      55,
-      0
-    );
-    if (targetUtc <= pkt.getTime()) {
-      daysUntilSaturday += 7;
-      targetUtc = Date.UTC(
-        pkt.getUTCFullYear(),
-        pkt.getUTCMonth(),
-        pkt.getUTCDate() + daysUntilSaturday,
-        23,
-        55,
-        0
-      );
-    }
-    const totalSec = Math.max(0, Math.floor((targetUtc - pkt.getTime()) / 1000));
-    return {
-      days: Math.floor(totalSec / 86400),
-      hours: Math.floor((totalSec % 86400) / 3600),
-      minutes: Math.floor((totalSec % 3600) / 60),
-      seconds: totalSec % 60,
-    };
-  }
+  const karachiNowPseudoUtc = Date.UTC(
+    p.year,
+    p.month - 1,
+    p.day,
+    p.hour,
+    p.minute,
+    p.second
+  );
+  const karachiNextMondayPseudoUtc = Date.UTC(
+    p.year,
+    p.month - 1,
+    p.day + daysUntilNextMonday,
+    0,
+    0,
+    0
+  );
+  const totalSec = Math.max(
+    0,
+    Math.floor((karachiNextMondayPseudoUtc - karachiNowPseudoUtc) / 1000)
+  );
+  return {
+    days: Math.floor(totalSec / 86400),
+    hours: Math.floor((totalSec % 86400) / 3600),
+    minutes: Math.floor((totalSec % 3600) / 60),
+    seconds: totalSec % 60,
+  };
 }
 
 const DIACRITICS_AND_MARKS_RE = /[\u064B-\u065F\u0670\u0640«»()[\]؟،۔:\s/·—\-]/g;

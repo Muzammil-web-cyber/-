@@ -16,11 +16,11 @@ interface LevelsHubViewProps {
 }
 
 const BOOK_SPINES = [
+  'bg-gradient-to-b from-[#14532D] to-[#0B3D2E]',
+  'bg-gradient-to-b from-[#0B3D2E] to-[#07281E]',
   'bg-gradient-to-b from-[#175B4B] to-[#0B2E26]',
-  'bg-gradient-to-b from-[#234A78] to-[#132944]',
-  'bg-gradient-to-b from-[#723244] to-[#411824]',
-  'bg-gradient-to-b from-[#9A6F22] to-[#5E410F]',
-  'bg-gradient-to-b from-[#2E5548] to-[#162C24]',
+  'bg-gradient-to-b from-[#B38922] to-[#7A5917]',
+  'bg-gradient-to-b from-[#204E40] to-[#0E2921]',
 ];
 
 export function LevelsHubView({
@@ -101,8 +101,8 @@ export function LevelsHubView({
                   locked
                     ? 'bg-[#F2EEE4] dark:bg-[#141E1C] border-[#D5CCBA] dark:border-[#283834]'
                     : isRules
-                      ? 'bg-gradient-to-br from-[#FFFDF9] via-[#FDF5F6] to-[#F7ECEE] dark:from-[#21191D] dark:to-[#181316] border-[#5B2333]/35 dark:border-[#8D4A5E]/40'
-                      : 'bg-gradient-to-br from-[#FFFFFF] via-[#FCFBF7] to-[#F3F0E6] dark:from-[#172824] dark:to-[#111E1B] border-[#D8D0BE] dark:border-[#28423B]'
+                      ? 'bg-gradient-to-br from-[#FFFDF8] via-[#FFF9E8] to-[#F7EBCB]/70 dark:from-[#1B2B25] dark:to-[#1F1A0D] border-2 border-[#C9A227]/75 dark:border-[#D4AF5A]/60'
+                      : 'bg-gradient-to-br from-[#FFFDF8] via-[#FCFBF7] to-[#F3F0E6] dark:from-[#172824] dark:to-[#111E1B] border-[#E2DAC6] dark:border-[#28423B] hover:border-[#C9A227]'
                 }`}
               >
                 {/* 3D Book Spine Edge */}
@@ -130,8 +130,8 @@ export function LevelsHubView({
                         locked
                           ? 'text-[#6A6F6C] dark:text-[#96A29E]'
                           : isRules
-                            ? 'text-[#5B2333] dark:text-[#E5A7B9]'
-                            : 'text-[#0F3D34] dark:text-[#A9DFCE]'
+                            ? 'text-[#8A651E] dark:text-[#F2D58C]'
+                            : 'text-[#0B3D2E] dark:text-[#A9DFCE]'
                       }`}
                     >
                       {t.stageWord} {idx + 1}
@@ -163,9 +163,7 @@ export function LevelsHubView({
                     className={`font-editorial text-[20px] sm:text-[23px] font-bold transition-colors py-0 ${
                       locked
                         ? 'text-[#525E59] dark:text-[#8E9B96]'
-                        : isRules
-                          ? 'text-[#2D171E] dark:text-[#F5E6EA] group-hover:text-[#5B2333] dark:group-hover:text-[#F2BAC9]'
-                          : 'text-[#1A211F] dark:text-[#F0ECE1] group-hover:text-[#0F3D34] dark:group-hover:text-[#F2D58C]'
+                        : 'text-[#16221E] dark:text-[#F0ECE1] group-hover:text-[#0B3D2E] dark:group-hover:text-[#F2D58C]'
                     }`}
                   >
                     {stage.title.split(':')[1]?.trim() || stage.title}
@@ -205,8 +203,8 @@ export function LevelsHubView({
                       <span
                         className={`font-bold inline-flex items-center gap-1 ${
                           isRules
-                            ? 'text-[#5B2333] dark:text-[#E5A7B9]'
-                            : 'text-[#0F3D34] dark:text-[#E5BC5E]'
+                            ? 'text-[#8A651E] dark:text-[#F2D58C]'
+                            : 'text-[#0B3D2E] dark:text-[#E5BC5E]'
                         }`}
                       >
                         <span>{t.openPage}</span>

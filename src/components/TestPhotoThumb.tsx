@@ -65,7 +65,7 @@ export function TestPhotoThumb({
       <div
         className={`${
           compact ? 'w-24 h-24' : 'w-32 h-32'
-        } rounded-xl border border-[#DED9CC] dark:border-[#243B35] bg-[#F6F4EE] dark:bg-[#0E1A18] flex items-center justify-center text-[#525E59]`}
+        } rounded-xl border border-[#E2DAC6] dark:border-[#243B35] bg-[#FAF6EA] dark:bg-[#0E1A18] flex items-center justify-center text-[#52615B]`}
       >
         <Loader2 className="w-5 h-5 animate-spin" />
       </div>
@@ -77,7 +77,7 @@ export function TestPhotoThumb({
       <div
         className={`${
           compact ? 'w-24 h-24' : 'w-32 h-32'
-        } rounded-xl border border-[#DED9CC] dark:border-[#243B35] bg-[#F6F4EE] dark:bg-[#0E1A18] flex flex-col items-center justify-center gap-1 p-2 text-center text-[10px] text-[#9A3434]`}
+        } rounded-xl border border-[#E2DAC6] dark:border-[#243B35] bg-[#FAF6EA] dark:bg-[#0E1A18] flex flex-col items-center justify-center gap-1 p-2 text-center text-[10px] text-[#9A3434]`}
       >
         <Eye className="w-4 h-4" />
         <span>تصویر دستیاب نہیں</span>
@@ -92,7 +92,7 @@ export function TestPhotoThumb({
         onClick={() => onZoom?.(dataUrl, alt)}
         className={`${
           compact ? 'w-24 h-24' : 'w-36 h-36 sm:w-44 sm:h-40'
-        } rounded-xl border border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34] dark:hover:border-[#E5BC5E] bg-white dark:bg-[#0E1A18] overflow-hidden p-1 flex items-center justify-center cursor-zoom-in transition-colors`}
+        } rounded-xl border border-[#E2DAC6] dark:border-[#243B35] hover:border-[#0B3D2E] dark:hover:border-[#C9A227] bg-[#FFFDF8] dark:bg-[#0E1A18] overflow-hidden p-1 flex items-center justify-center cursor-zoom-in transition-colors`}
       >
         <img
           src={dataUrl}

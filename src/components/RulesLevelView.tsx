@@ -328,39 +328,39 @@ export function RulesLevelView({
     <div className="space-y-6">
       {/* Level 3 Short Revision */}
       {revisionHint && (
-        <div className="bg-[#FAF6EA] border border-[#DEC98A] rounded-2xl p-5 text-[#563E10] space-y-1.5">
+        <div className="maktab-card-gold p-5 text-[#563E10] dark:text-[#F2D58C] space-y-1.5">
           <p className="font-bold text-base">مختصر اعادہ (پچھلے درجے سے ربط)</p>
-          <p className="leading-[2.1]">{revisionHint}</p>
+          <p className="leading-[2.1] text-[#343E3B] dark:text-[#DCE8E3]">{revisionHint}</p>
         </div>
       )}
 
       {offlineError && (
-        <div className="bg-[#FAF0F0] border border-[#9A3434]/35 text-[#9A3434] rounded-2xl p-4 flex items-start gap-2.5 text-sm leading-[2.2]">
+        <div className="bg-[#FAF0F0] dark:bg-[#321B1B] border border-[#9A3434]/35 text-[#9A3434] dark:text-[#F09A9A] rounded-2xl p-4 flex items-start gap-2.5 text-sm leading-[2.2]">
           <WifiOff className="w-5 h-5 shrink-0 mt-1" />
           <span>{offlineError}</span>
         </div>
       )}
 
       {/* Downloadable PDF Banner + Overall Progress */}
-      <div className="bg-white border border-[#DED9CC] rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 shadow-xs">
+      <div className="maktab-card p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="space-y-2 flex-1">
-          <h2 className="font-editorial text-[22px] sm:text-[26px] font-bold text-[#0F3D34]">
+          <h2 className="font-editorial text-[22px] sm:text-[26px] font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
             صرفی قوانین
           </h2>
-          <p className="text-[#525E59] leading-[2.2]">
+          <p className="text-[#52615B] dark:text-[#A8B6B0] leading-[2.2]">
             ہر قاعدہ ترتیب سے پڑھیں، مشق کریں اور امتحان پاس کر کے اگلا باب کھولیں۔
           </p>
-          <div className="flex flex-wrap items-center gap-4 pt-1 text-sm font-semibold text-[#1A211F] leading-[2.2]">
+          <div className="flex flex-wrap items-center gap-4 pt-1 text-sm font-semibold text-[#16221E] dark:text-[#E6EFEA] leading-[2.2]">
             <span>
               مکمل ابواب:{' '}
-              <span className="ltr-frac text-[#0F3D34]">
+              <span className="ltr-frac text-[#0B3D2E] dark:text-[#F2D58C]">
                 {formatUrduFraction(babPassedCount, QAWANIN_ABWAB.length)}
               </span>
             </span>
             <button
               type="button"
               onClick={() => setShowIntro((v) => !v)}
-              className="text-[#0F3D34] hover:underline cursor-pointer touch-btn px-2"
+              className="text-[#0B3D2E] dark:text-[#A9DFCE] hover:underline cursor-pointer touch-btn px-2"
             >
               {showIntro ? 'دیباچہ چھپائیں' : 'رسالے کا دیباچہ پڑھیں'}
             </button>
@@ -370,7 +370,7 @@ export function RulesLevelView({
         <a
           href={QAWANIN_PDF_URL}
           download={QAWANIN_PDF_NAME}
-          className="touch-btn inline-flex items-center justify-center gap-2.5 px-6 py-3 bg-[#5B2333] hover:bg-[#712D41] text-white font-bold rounded-xl transition-colors shrink-0 shadow-xs"
+          className="maktab-btn-gold touch-btn inline-flex items-center justify-center gap-2.5 px-6 py-3 shrink-0"
         >
           <Download className="w-5 h-5 shrink-0" />
           <span>پی ڈی ایف ڈاؤنلوڈ کریں</span>
@@ -378,52 +378,48 @@ export function RulesLevelView({
       </div>
 
       {showIntro && (
-        <div className="bg-[#F6F4EE] border border-[#DED9CC] rounded-2xl p-5 sm:p-6 space-y-2">
-          <p className="font-arabic text-xl text-[#0F3D34] text-center">
+        <div className="maktab-inset p-5 sm:p-6 space-y-2">
+          <p className="font-arabic text-xl text-[#0B3D2E] dark:text-[#F2D58C] text-center">
             بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
           </p>
-          <p className="text-[#1A211F] leading-[2.2]">{QAWANIN_INTRO}</p>
+          <p className="text-[#16221E] dark:text-[#DCE8E3] leading-[2.2]">{QAWANIN_INTRO}</p>
         </div>
       )}
 
       {/* Level 4 Completed Celebration */}
       {allAbwabPassed && (
-        <div className="bg-[#E7F0ED] border border-[#0F3D34]/35 rounded-2xl p-6 space-y-4">
+        <div className="maktab-card-gold p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1 flex-1">
-              <p className="inline-flex items-center gap-2 font-bold text-[#0F3D34] text-lg">
-                <Award className="w-6 h-6 shrink-0" />
+              <p className="inline-flex items-center gap-2 font-bold text-[#0B3D2E] dark:text-[#F2D58C] text-lg">
+                <Award className="w-6 h-6 shrink-0 text-[#C9A227]" />
                 <span>ماشاءاللہ! درجہ 4 مکمل ہو گیا</span>
               </p>
-              <p className="text-[#1A211F] leading-[2.1]">{QAWANIN_CONCLUSION}</p>
+              <p className="text-[#16221E] dark:text-[#DCE8E3] leading-[2.1]">{QAWANIN_CONCLUSION}</p>
             </div>
             <button
               type="button"
               onClick={onOpenLevel5}
-              className="touch-btn inline-flex items-center gap-2 px-6 py-3 bg-[#0F3D34] hover:bg-[#175246] text-white font-bold rounded-xl cursor-pointer shrink-0"
+              className="maktab-btn-primary touch-btn inline-flex items-center gap-2 px-6 py-3 cursor-pointer shrink-0"
             >
               <span>درجہ 5: تعلیلات کھولیں</span>
               <ArrowLeft className="w-4 h-4 shrink-0" />
             </button>
           </div>
           {syncingLevel && (
-            <p className="text-sm text-[#0F3D34]">پیش رفت محفوظ ہو رہی ہے...</p>
+            <p className="text-sm text-[#0B3D2E] dark:text-[#A9DFCE]">پیش رفت محفوظ ہو رہی ہے...</p>
           )}
         </div>
       )}
 
       {/* 8 Bab Sequential Selector */}
-      <div className="bg-white border border-[#DED9CC] rounded-2xl p-4 sm:p-5 space-y-3">
-        <p className="font-bold text-[#1A211F]">ابواب منتخب کریں (ترتیب سے کھلیں گے):</p>
+      <div className="maktab-card p-4 sm:p-5 space-y-3">
+        <p className="font-bold text-[#16221E] dark:text-[#F0ECE1]">ابواب منتخب کریں (ترتیب سے کھلیں گے):</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           {QAWANIN_ABWAB.map((bab) => {
             const unlocked = isBabUnlocked(bab.id);
             const passed = progress.passedBabIds.includes(bab.id);
             const active = bab.id === activeBab.id;
-            const rulesInBab = getRulesByBab(bab.id);
-            const doneInBab = rulesInBab.filter((r) =>
-              progress.passedRuleIds.includes(r.id)
-            ).length;
 
             return (
               <button
@@ -431,19 +427,19 @@ export function RulesLevelView({
                 type="button"
                 disabled={!unlocked}
                 onClick={() => handleSelectBab(bab.id)}
-                className={`touch-btn text-start px-4 py-3 rounded-xl border transition-all flex flex-col justify-between gap-1.5 ${
+                className={`touch-btn text-start px-4 py-3 rounded-2xl border transition-all flex flex-col justify-between gap-1.5 ${
                   !unlocked
-                    ? 'bg-[#F4F1E9] border-[#DED9CC] text-[#7D8582] cursor-not-allowed opacity-80'
+                    ? 'bg-[#F4F1E9] dark:bg-[#0D1614] border-[#E2DAC6] dark:border-[#243B35] text-[#7D8582] cursor-not-allowed opacity-75'
                     : active
-                      ? 'bg-[#0F3D34] border-[#0F3D34] text-white cursor-pointer shadow-xs'
-                      : 'bg-[#FAF9F5] border-[#DED9CC] text-[#1A211F] hover:border-[#0F3D34] cursor-pointer'
+                      ? 'bg-[#0B3D2E] border-[#C9A227]/70 text-white cursor-pointer shadow-xs'
+                      : 'bg-[#FAF6EA] dark:bg-[#101C19] border-[#E2DAC6] dark:border-[#243B35] text-[#16221E] dark:text-[#F0ECE1] hover:border-[#C9A227] cursor-pointer'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 w-full">
                   <span className="font-bold">باب {toUrduDigits(bab.id)}</span>
                   {passed ? (
                     <CheckCircle2
-                      className={`w-4 h-4 shrink-0 ${active ? 'text-[#e3c485]' : 'text-[#0F3D34]'}`}
+                      className={`w-4 h-4 shrink-0 ${active ? 'text-[#F2D58C]' : 'text-[#0B3D2E] dark:text-[#A9DFCE]'}`}
                     />
                   ) : !unlocked ? (
                     <Lock className="w-4 h-4 shrink-0 text-[#9A3434]" />
@@ -457,13 +453,13 @@ export function RulesLevelView({
       </div>
 
       {/* Active Bab Header + Rule / Combined Test / Teacher Preview Tabs */}
-      <div className="bg-white border border-[#DED9CC] rounded-2xl p-5 sm:p-6 space-y-5 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#EFECE4] pb-4">
+      <div className="maktab-card p-5 sm:p-6 space-y-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E2DAC6] dark:border-[#243B35] pb-4">
           <div className="space-y-1">
-            <h3 className="font-editorial text-[20px] sm:text-[26px] font-bold text-[#0F3D34]">
+            <h3 className="font-editorial text-[20px] sm:text-[26px] font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
               {mode === 'teacher_preview' ? 'استاد کا جائزہ' : activeBab.title}
             </h3>
-            <p className="text-[#525E59] leading-[2.2]">
+            <p className="text-[#52615B] dark:text-[#A8B6B0] leading-[2.2]">
               {mode === 'teacher_preview'
                 ? 'تمام ابواب کے قوانین، مثالیں، مشقیں اور امتحانات مع جوابات۔'
                 : activeBab.description}
@@ -474,10 +470,10 @@ export function RulesLevelView({
             <button
               type="button"
               onClick={() => setMode('rule')}
-              className={`touch-btn px-4 py-2 rounded-xl font-bold border transition-colors cursor-pointer text-sm ${
+              className={`touch-btn px-4 py-2 rounded-2xl font-bold border transition-colors cursor-pointer text-sm ${
                 mode === 'rule'
-                  ? 'bg-[#0F3D34] border-[#0F3D34] text-white'
-                  : 'bg-[#F6F4EE] border-[#DED9CC] text-[#1A211F] hover:border-[#0F3D34]'
+                  ? 'bg-[#0B3D2E] border-[#0B3D2E] text-white'
+                  : 'bg-[#FAF6EA] dark:bg-[#101C19] border-[#E2DAC6] dark:border-[#243B35] text-[#16221E] dark:text-[#F0ECE1] hover:border-[#C9A227]'
               }`}
             >
               قوانین (ایک ایک کر کے)
@@ -489,12 +485,12 @@ export function RulesLevelView({
                 setMode('bab_test');
                 resetBabTestState();
               }}
-              className={`touch-btn px-4 py-2 rounded-xl font-bold border transition-colors inline-flex items-center gap-2 text-sm ${
+              className={`touch-btn px-4 py-2 rounded-2xl font-bold border transition-colors inline-flex items-center gap-2 text-sm ${
                 !canTakeBabTest
-                  ? 'bg-[#F4F1E9] border-[#DED9CC] text-[#7D8582] cursor-not-allowed'
+                  ? 'bg-[#F4F1E9] dark:bg-[#0D1614] border-[#E2DAC6] dark:border-[#243B35] text-[#7D8582] cursor-not-allowed'
                   : mode === 'bab_test'
-                    ? 'bg-[#5B2333] border-[#5B2333] text-white cursor-pointer'
-                    : 'bg-[#FAF2F3] border-[#5B2333]/35 text-[#5B2333] hover:bg-[#5B2333] hover:text-white cursor-pointer'
+                    ? 'bg-gradient-to-l from-[#D4AF5A] via-[#C9A227] to-[#E5BC5E] border-[#C9A227] text-[#093326] cursor-pointer'
+                    : 'bg-[#FAF6EA] dark:bg-[#241C0C] border-[#C9A227]/60 text-[#6B4E16] dark:text-[#F2D58C] hover:bg-[#F5EBD0] cursor-pointer'
               }`}
             >
               {!canTakeBabTest && <Lock className="w-4 h-4 shrink-0" />}
@@ -504,10 +500,10 @@ export function RulesLevelView({
               <button
                 type="button"
                 onClick={() => setMode('teacher_preview')}
-                className={`touch-btn px-4 py-2 rounded-xl font-bold border transition-colors inline-flex items-center gap-2 cursor-pointer text-sm ${
+                className={`touch-btn px-4 py-2 rounded-2xl font-bold border transition-colors inline-flex items-center gap-2 cursor-pointer text-sm ${
                   mode === 'teacher_preview'
-                    ? 'bg-[#1E3A5F] border-[#1E3A5F] text-white'
-                    : 'bg-[#EEF3FA] border-[#1E3A5F]/35 text-[#1E3A5F] hover:bg-[#1E3A5F] hover:text-white'
+                    ? 'bg-[#0B3D2E] border-[#0B3D2E] text-white'
+                    : 'bg-[#FFFDF8] dark:bg-[#14221F] border-[#C9A227]/50 text-[#0B3D2E] dark:text-[#F2D58C] hover:border-[#C9A227]'
                 }`}
               >
                 <Eye className="w-4 h-4 shrink-0" />
@@ -532,14 +528,14 @@ export function RulesLevelView({
                     type="button"
                     disabled={!unlocked}
                     onClick={() => handleSelectRule(rule.id, idx)}
-                    className={`touch-btn min-w-[64px] px-3 py-2 rounded-xl border font-bold transition-colors inline-flex items-center justify-center gap-1.5 ${
+                    className={`touch-btn min-w-[64px] px-3 py-2 rounded-2xl border font-bold transition-colors inline-flex items-center justify-center gap-1.5 ${
                       !unlocked
-                        ? 'bg-[#F4F1E9] border-[#DED9CC] text-[#848C88] cursor-not-allowed'
+                        ? 'bg-[#F4F1E9] dark:bg-[#0D1614] border-[#E2DAC6] dark:border-[#243B35] text-[#848C88] cursor-not-allowed'
                         : active
-                          ? 'bg-[#0F3D34] border-[#0F3D34] text-white cursor-pointer'
+                          ? 'bg-[#0B3D2E] border-[#0B3D2E] text-white cursor-pointer'
                           : passed
-                            ? 'bg-[#E7F0ED] border-[#0F3D34]/40 text-[#0F3D34] cursor-pointer'
-                            : 'bg-white border-[#DED9CC] text-[#1A211F] hover:border-[#0F3D34] cursor-pointer'
+                            ? 'bg-[#E8F2EE] dark:bg-[#19382F] border-[#0B3D2E]/40 text-[#0B3D2E] dark:text-[#A9DFCE] cursor-pointer'
+                            : 'bg-[#FFFDF8] dark:bg-[#14221F] border-[#E2DAC6] dark:border-[#243B35] text-[#16221E] dark:text-[#F0ECE1] hover:border-[#C9A227] cursor-pointer'
                     }`}
                   >
                     {!unlocked ? (
@@ -554,16 +550,16 @@ export function RulesLevelView({
             </div>
 
             {/* Active Rule Card */}
-            <div className="bg-[#FAF9F5] border border-[#DED9CC] rounded-2xl p-5 sm:p-7 space-y-5">
+            <div className="maktab-inset p-5 sm:p-7 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="font-bold text-[#0F3D34] text-lg">
+                <span className="font-bold text-[#0B3D2E] dark:text-[#F2D58C] text-lg">
                   قانون {activeRule.id}{' '}
-                  <span className="ltr-frac text-sm text-[#525E59]">
+                  <span className="ltr-frac text-sm text-[#52615B] dark:text-[#A8B6B0]">
                     ({activeRuleIndex + 1}/{babRules.length})
                   </span>
                 </span>
                 <span
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border font-bold text-sm leading-[2] ${badge.box}`}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-2xl border font-bold text-sm leading-[2] ${badge.box}`}
                 >
                   <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${badge.dot}`} />
                   <span>{activeRule.rulingLabel}</span>
@@ -571,13 +567,13 @@ export function RulesLevelView({
               </div>
 
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <p className="text-[#1A211F] dark:text-[#F0ECE1] font-bold leading-[2.3] text-[20px] flex-1 min-w-[220px]">
+                <p className="text-[#16221E] dark:text-[#F0ECE1] font-bold leading-[2.3] text-[20px] flex-1 min-w-[220px]">
                   {activeRule.ruleText}
                 </p>
                 <button
                   type="button"
                   onClick={() => speakUrdu(`قانون ${activeRule.id}. ${activeRule.ruleText}`)}
-                  className="touch-btn inline-flex items-center gap-2 px-3.5 py-2 bg-[#0F3D34] hover:bg-[#175246] text-white text-xs sm:text-sm font-bold rounded-xl cursor-pointer shrink-0"
+                  className="maktab-btn-primary touch-btn inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm cursor-pointer shrink-0"
                 >
                   <Volume2 className="w-4 h-4 shrink-0" />
                   <span>قاعدہ سنیں</span>
@@ -585,17 +581,17 @@ export function RulesLevelView({
               </div>
 
               {/* Arabic Example */}
-              <div className="bg-white border border-[#DED9CC] rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <p className="text-sm text-[#525E59]">مثال:</p>
-                  <p className="font-arabic text-[26px] leading-[2.2] text-[#0F3D34]">
+                  <p className="text-sm text-[#52615B] dark:text-[#A8B6B0]">مثال:</p>
+                  <p className="font-arabic text-[26px] leading-[2.2] text-[#0B3D2E] dark:text-[#F2D58C]">
                     {activeRule.example}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => speakArabic(activeRule.example.replace(/[←،/]/g, ' '))}
-                  className="touch-btn inline-flex items-center gap-2 px-4 py-2 bg-[#E7F0ED] hover:bg-[#d8e7e2] text-[#0F3D34] font-bold rounded-xl cursor-pointer"
+                  className="maktab-btn-secondary touch-btn inline-flex items-center gap-2 px-4 py-2 cursor-pointer"
                 >
                   <Volume2 className="w-5 h-5 shrink-0" />
                   <span>سنیں</span>
@@ -603,30 +599,30 @@ export function RulesLevelView({
               </div>
 
               {/* Short Practice */}
-              <div className="bg-white border border-[#DED9CC] rounded-xl p-4 sm:p-5 space-y-3">
+              <div className="bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-2xl p-4 sm:p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-bold text-[#0F3D34] inline-flex items-center gap-2">
+                  <p className="font-bold text-[#0B3D2E] dark:text-[#F2D58C] inline-flex items-center gap-2">
                     <FileText className="w-4 h-4 shrink-0" />
                     <span>چھوٹی مشق</span>
                   </p>
                   <button
                     type="button"
                     onClick={() => setShowPracticeHint((v) => !v)}
-                    className="touch-btn px-3 text-sm font-bold text-[#0F3D34] hover:underline cursor-pointer"
+                    className="touch-btn px-3 text-sm font-bold text-[#0B3D2E] dark:text-[#A9DFCE] hover:underline cursor-pointer"
                   >
                     {showPracticeHint ? 'جواب / اشارہ چھپائیں' : 'جواب / اشارہ دیکھیں'}
                   </button>
                 </div>
-                <p className="text-[#1A211F] leading-[2.1]">{activeRule.practicePrompt}</p>
+                <p className="text-[#16221E] dark:text-[#F0ECE1] leading-[2.1]">{activeRule.practicePrompt}</p>
                 <textarea
                   value={practiceText}
                   onChange={(e) => setPracticeText(e.target.value)}
                   rows={2}
                   placeholder="اپنی مشق یہاں لکھیں..."
-                  className="w-full px-4 py-3 bg-[#F6F4EE] border border-[#DED9CC] rounded-xl focus:bg-white focus:outline-none focus:border-[#0F3D34] text-[#1A211F] leading-[2]"
+                  className="maktab-input w-full px-4 py-3 leading-[2]"
                 />
                 {showPracticeHint && (
-                  <div className="bg-[#E7F0ED] border border-[#0F3D34]/25 rounded-xl p-4 text-[#0F3D34] leading-[2.1]">
+                  <div className="bg-[#E8F2EE] dark:bg-[#19382F] border border-[#0B3D2E]/25 dark:border-[#2C5C50] rounded-2xl p-4 text-[#0B3D2E] dark:text-[#DCE8E3] leading-[2.1]">
                     <strong>رہنمائی: </strong>
                     {activeRule.practiceHint}
                   </div>
@@ -634,20 +630,20 @@ export function RulesLevelView({
               </div>
 
               {/* Single-Rule Mini Quiz */}
-              <div className="bg-white border border-[#0F3D34]/25 rounded-xl p-4 sm:p-5 space-y-4">
+              <div className="bg-[#FFFDF8] dark:bg-[#14221F] border border-[#C9A227]/45 dark:border-[#2C5C50] rounded-2xl p-4 sm:p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-bold text-[#0F3D34]">
+                  <p className="font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
                     اس قانون کا چھوٹا امتحان (پاس کریں تاکہ اگلا قانون کھلے)
                   </p>
                   {ruleQuizPassed && (
-                    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0F3D34]">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0B3D2E] dark:text-[#A9DFCE]">
                       <CheckCircle2 className="w-4 h-4 shrink-0" />
                       <span>پاس</span>
                     </span>
                   )}
                 </div>
 
-                <p className="font-bold text-[#1A211F] leading-[2.1]">
+                <p className="font-bold text-[#16221E] dark:text-[#F0ECE1] leading-[2.1]">
                   {activeRule.quiz.question}
                 </p>
 
@@ -657,14 +653,14 @@ export function RulesLevelView({
                     const picked = selectedRuleOpt === optIdx;
                     const isCorrect = optIdx === activeRule.quiz.correctIndex;
                     let cls =
-                      'bg-[#F6F4EE] border-[#DED9CC] text-[#1A211F] hover:border-[#0F3D34]';
+                      'bg-[#FAF6EA]/80 dark:bg-[#101C19] border-[#E2DAC6] dark:border-[#243B35] text-[#16221E] dark:text-[#F0ECE1] hover:border-[#C9A227]';
                     if (locked) {
                       if (isCorrect) {
-                        cls = 'bg-[#E7F0ED] border-[#0F3D34] text-[#0F3D34] font-bold';
+                        cls = 'bg-[#E8F2EE] dark:bg-[#19382F] border-[#0B3D2E] text-[#0B3D2E] dark:text-[#A9DFCE] font-bold';
                       } else if (picked && !isCorrect) {
-                        cls = 'bg-[#FAF0F0] border-[#9A3434] text-[#9A3434] font-bold';
+                        cls = 'bg-[#FAF0F0] dark:bg-[#321B1B] border-[#9A3434] text-[#9A3434] dark:text-[#F09A9A] font-bold';
                       } else {
-                        cls = 'bg-[#F4F3EF] border-[#E3DFD4] text-[#7D8582] opacity-75';
+                        cls = 'bg-[#F4F3EF] dark:bg-[#0D1614] border-[#E2DAC6] dark:border-[#1E332E] text-[#7D8582] opacity-75';
                       }
                     }
 
@@ -674,7 +670,7 @@ export function RulesLevelView({
                         type="button"
                         disabled={locked}
                         onClick={() => handlePickRuleOption(optIdx)}
-                        className={`touch-btn px-4 py-3 rounded-xl border text-start flex items-center justify-between gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed ${cls}`}
+                        className={`touch-btn px-4 py-3 rounded-2xl border text-start flex items-center justify-between gap-2 transition-colors cursor-pointer disabled:cursor-not-allowed ${cls}`}
                       >
                         <span className="leading-[2]">{opt}</span>
                         {locked && isCorrect && <CheckCircle2 className="w-5 h-5 shrink-0" />}
@@ -688,10 +684,10 @@ export function RulesLevelView({
 
                 {selectedRuleOpt !== null && (
                   <div
-                    className={`rounded-xl p-4 border space-y-2 ${
+                    className={`rounded-2xl p-4 border space-y-2 ${
                       ruleOptCorrect
-                        ? 'bg-[#E7F0ED] border-[#0F3D34]/30 text-[#0F3D34]'
-                        : 'bg-[#FAF0F0] border-[#9A3434]/30 text-[#9A3434]'
+                        ? 'bg-[#E8F2EE] dark:bg-[#19382F] border-[#0B3D2E]/30 text-[#0B3D2E] dark:text-[#A9DFCE]'
+                        : 'bg-[#FAF0F0] dark:bg-[#321B1B] border-[#9A3434]/30 text-[#9A3434] dark:text-[#F09A9A]'
                     }`}
                   >
                     <p className="font-bold">
@@ -699,14 +695,14 @@ export function RulesLevelView({
                         ? 'درست جواب! ماشاءاللہ، اگلا قانون کھل گیا ہے۔'
                         : 'یہ جواب درست نہیں ہے۔ وضاحت پڑھ کر دوبارہ کوشش کریں۔'}
                     </p>
-                    <p className="text-[#1A211F] leading-[2.1]">
+                    <p className="text-[#16221E] dark:text-[#DCE8E3] leading-[2.1]">
                       <strong>وضاحت:</strong> {activeRule.quiz.explanation}
                     </p>
                     {!ruleOptCorrect && (
                       <button
                         type="button"
                         onClick={() => setSelectedRuleOpt(null)}
-                        className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#9A3434] hover:bg-[#7F2424] text-white font-bold rounded-xl cursor-pointer"
+                        className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#9A3434] hover:bg-[#7F2424] text-white font-bold rounded-2xl cursor-pointer"
                       >
                         <RotateCcw className="w-4 h-4 shrink-0" />
                         <span>دوبارہ کوشش کریں</span>
@@ -717,7 +713,7 @@ export function RulesLevelView({
               </div>
 
               {/* Prev / Next Rule Controls */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#DED9CC]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E2DAC6] dark:border-[#243B35]">
                 <button
                   type="button"
                   disabled={activeRuleIndex <= 0}
@@ -725,7 +721,7 @@ export function RulesLevelView({
                     const prev = babRules[activeRuleIndex - 1];
                     if (prev) handleSelectRule(prev.id, activeRuleIndex - 1);
                   }}
-                  className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-[#DED9CC] hover:border-[#0F3D34] text-[#1A211F] font-bold rounded-xl disabled:opacity-40 cursor-pointer"
+                  className="maktab-btn-secondary touch-btn inline-flex items-center gap-2 px-5 py-2.5 disabled:opacity-40 cursor-pointer"
                 >
                   <ArrowRight className="w-4 h-4 shrink-0" />
                   <span>پچھلا قانون</span>
@@ -739,7 +735,7 @@ export function RulesLevelView({
                       const next = babRules[activeRuleIndex + 1];
                       if (next) handleSelectRule(next.id, activeRuleIndex + 1);
                     }}
-                    className="touch-btn inline-flex items-center gap-2 px-6 py-2.5 bg-[#0F3D34] hover:bg-[#175246] text-white font-bold rounded-xl disabled:opacity-45 cursor-pointer"
+                    className="maktab-btn-primary touch-btn inline-flex items-center gap-2 px-6 py-2.5 disabled:opacity-45 cursor-pointer"
                   >
                     {!isRuleUnlocked(activeRuleIndex + 1) && (
                       <Lock className="w-4 h-4 shrink-0" />
@@ -755,7 +751,7 @@ export function RulesLevelView({
                       setMode('bab_test');
                       resetBabTestState();
                     }}
-                    className="touch-btn inline-flex items-center gap-2 px-6 py-2.5 bg-[#5B2333] hover:bg-[#712D41] text-white font-bold rounded-xl disabled:opacity-45 cursor-pointer"
+                    className="maktab-btn-gold touch-btn inline-flex items-center gap-2 px-6 py-2.5 disabled:opacity-45 cursor-pointer"
                   >
                     {!canTakeBabTest && <Lock className="w-4 h-4 shrink-0" />}
                     <span>اب باب {activeBab.id} کا مشترکہ ٹیسٹ دیں</span>
@@ -770,12 +766,12 @@ export function RulesLevelView({
         {/* MODE 2: COMBINED BAB TEST (90% TO UNLOCK NEXT BAB) */}
         {mode === 'bab_test' && (
           <div className="space-y-5">
-            <div className="bg-[#FAF2F3] border border-[#5B2333]/25 rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="maktab-card-gold p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-1">
-                <p className="font-bold text-[#5B2333] text-lg">
+                <p className="font-bold text-[#0B3D2E] dark:text-[#F2D58C] text-lg">
                   باب {activeBab.id} کا مشترکہ امتحان — مثالوں کے ساتھ
                 </p>
-                <p className="text-[#3A2B30] text-sm">
+                <p className="text-[#343E3B] dark:text-[#DCE8E3] text-sm">
                   کامیابی کے لیے کم از کم{' '}
                   <strong className="ltr-frac">
                     {combinedRequired}/{combinedQuestions.length} (90%)
@@ -783,7 +779,7 @@ export function RulesLevelView({
                   درست جوابات ضروری ہیں۔ ایک بار جواب منتخب ہونے کے بعد بدلا نہیں جا سکتا۔
                 </p>
               </div>
-              <span className="font-bold text-[#5B2333] ltr-frac">
+              <span className="font-bold text-[#6B4E16] dark:text-[#F2D58C] ltr-frac">
                 {combinedAnsweredCount}/{combinedQuestions.length}
               </span>
             </div>
@@ -792,8 +788,8 @@ export function RulesLevelView({
               <div
                 className={`rounded-2xl p-5 border space-y-3 ${
                   babTestResult.passed
-                    ? 'bg-[#E7F0ED] border-[#0F3D34]/35 text-[#0F3D34]'
-                    : 'bg-[#FAF0F0] border-[#9A3434]/35 text-[#9A3434]'
+                    ? 'bg-[#E8F2EE] dark:bg-[#19382F] border-[#0B3D2E]/35 text-[#0B3D2E] dark:text-[#A9DFCE]'
+                    : 'bg-[#FAF0F0] dark:bg-[#321B1B] border-[#9A3434]/35 text-[#9A3434] dark:text-[#F09A9A]'
                 }`}
               >
                 <p className="font-editorial text-2xl font-bold">
@@ -802,7 +798,7 @@ export function RulesLevelView({
                     {babTestResult.score}/{babTestResult.total} ({babTestResult.percent}%)
                   </span>
                 </p>
-                <p className="text-[#1A211F] leading-[2.1]">
+                <p className="text-[#16221E] dark:text-[#DCE8E3] leading-[2.1]">
                   {babTestResult.passed
                     ? activeBab.id < QAWANIN_ABWAB.length
                       ? `ماشاءاللہ! آپ باب ${activeBab.id} کا مشترکہ ٹیسٹ پاس کر چکے ہیں۔ اب باب ${activeBab.id + 1} کھل گیا ہے۔`
@@ -814,7 +810,7 @@ export function RulesLevelView({
                     <button
                       type="button"
                       onClick={handleMarkNextBab}
-                      className="touch-btn inline-flex items-center gap-2 px-6 py-2.5 bg-[#0F3D34] hover:bg-[#175246] text-white font-bold rounded-xl cursor-pointer"
+                      className="maktab-btn-primary touch-btn inline-flex items-center gap-2 px-6 py-2.5 cursor-pointer"
                     >
                       <span>باب {activeBab.id + 1} شروع کریں</span>
                       <ArrowLeft className="w-4 h-4 shrink-0" />
@@ -824,7 +820,7 @@ export function RulesLevelView({
                     <button
                       type="button"
                       onClick={onOpenLevel5}
-                      className="touch-btn inline-flex items-center gap-2 px-6 py-2.5 bg-[#0F3D34] hover:bg-[#175246] text-white font-bold rounded-xl cursor-pointer"
+                      className="maktab-btn-primary touch-btn inline-flex items-center gap-2 px-6 py-2.5 cursor-pointer"
                     >
                       <span>درجہ 5: تعلیلات کھولیں</span>
                       <ArrowLeft className="w-4 h-4 shrink-0" />
@@ -834,7 +830,7 @@ export function RulesLevelView({
                     <button
                       type="button"
                       onClick={resetBabTestState}
-                      className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#9A3434] hover:bg-[#7F2424] text-white font-bold rounded-xl cursor-pointer"
+                      className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#9A3434] hover:bg-[#7F2424] text-white font-bold rounded-2xl cursor-pointer"
                     >
                       <RotateCcw className="w-4 h-4 shrink-0" />
                       <span>دوبارہ ٹیسٹ دیں</span>
@@ -851,38 +847,38 @@ export function RulesLevelView({
                 return (
                   <div
                     key={q.ruleId}
-                    className="bg-[#FAF9F5] border border-[#DED9CC] rounded-xl p-4 sm:p-5 space-y-3"
+                    className="maktab-inset p-4 sm:p-5 space-y-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-bold text-[#0F3D34]">
+                      <span className="font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
                         سوال {qIdx + 1}{' '}
-                        <span className="ltr-frac text-sm text-[#525E59]">
+                        <span className="ltr-frac text-sm text-[#52615B] dark:text-[#A8B6B0]">
                           ({qIdx + 1}/{combinedQuestions.length})
                         </span>
                       </span>
                       {babTestSubmitted && (
-                        <span className="font-arabic text-xl text-[#0F3D34]">{q.example}</span>
+                        <span className="font-arabic text-xl text-[#0B3D2E] dark:text-[#F2D58C]">{q.example}</span>
                       )}
                     </div>
-                    <p className="font-bold text-[#1A211F] leading-[2.1]">{q.question}</p>
+                    <p className="font-bold text-[#16221E] dark:text-[#F0ECE1] leading-[2.1]">{q.question}</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {q.options.map((opt, optIdx) => {
                         const chosen = picked === optIdx;
                         const isCorrect = optIdx === q.correctIndex;
                         let cls =
-                          'bg-white border-[#DED9CC] text-[#1A211F] hover:border-[#0F3D34]';
+                          'bg-[#FFFDF8] dark:bg-[#14221F] border-[#E2DAC6] dark:border-[#243B35] text-[#16221E] dark:text-[#F0ECE1] hover:border-[#C9A227]';
                         if (babTestSubmitted) {
                           if (isCorrect) {
-                            cls = 'bg-[#E7F0ED] border-[#0F3D34] text-[#0F3D34] font-bold';
+                            cls = 'bg-[#E8F2EE] dark:bg-[#19382F] border-[#0B3D2E] text-[#0B3D2E] dark:text-[#A9DFCE] font-bold';
                           } else if (chosen && !isCorrect) {
-                            cls = 'bg-[#FAF0F0] border-[#9A3434] text-[#9A3434] font-bold';
+                            cls = 'bg-[#FAF0F0] dark:bg-[#321B1B] border-[#9A3434] text-[#9A3434] dark:text-[#F09A9A] font-bold';
                           } else {
-                            cls = 'bg-[#F4F3EF] border-[#E3DFD4] text-[#7D8582] opacity-75';
+                            cls = 'bg-[#F4F3EF] dark:bg-[#0D1614] border-[#E2DAC6] dark:border-[#1E332E] text-[#7D8582] opacity-75';
                           }
                         } else if (chosen) {
-                          cls = 'bg-[#0F3D34] border-[#0F3D34] text-white font-bold';
+                          cls = 'bg-[#0B3D2E] border-[#0B3D2E] text-white font-bold';
                         } else if (isLocked) {
-                          cls = 'bg-[#F4F3EF] border-[#E3DFD4] text-[#7D8582] opacity-75';
+                          cls = 'bg-[#F4F3EF] dark:bg-[#0D1614] border-[#E2DAC6] dark:border-[#1E332E] text-[#7D8582] opacity-75';
                         }
 
                         return (
@@ -891,7 +887,7 @@ export function RulesLevelView({
                             type="button"
                             disabled={isLocked}
                             onClick={() => handlePickCombinedOption(q.ruleId, optIdx)}
-                            className={`touch-btn px-4 py-2.5 rounded-xl border text-start flex items-center justify-between gap-2 cursor-pointer disabled:cursor-not-allowed ${cls}`}
+                            className={`touch-btn px-4 py-2.5 rounded-2xl border text-start flex items-center justify-between gap-2 cursor-pointer disabled:cursor-not-allowed ${cls}`}
                           >
                             <span className="leading-[2]">{opt}</span>
                             {babTestSubmitted && isCorrect && (
@@ -905,7 +901,7 @@ export function RulesLevelView({
                       })}
                     </div>
                     {babTestSubmitted && (
-                      <p className="text-sm text-[#525E59] pt-2 border-t border-[#DED9CC] leading-[2]">
+                      <p className="text-sm text-[#52615B] dark:text-[#A8B6B0] pt-2 border-t border-[#E2DAC6] dark:border-[#243B35] leading-[2]">
                         <strong>وضاحت:</strong> {q.explanation}
                       </p>
                     )}
@@ -919,14 +915,14 @@ export function RulesLevelView({
                 <button
                   type="button"
                   onClick={() => setMode('rule')}
-                  className="touch-btn px-5 py-2.5 bg-white border border-[#DED9CC] hover:border-[#0F3D34] text-[#1A211F] font-bold rounded-xl cursor-pointer"
+                  className="maktab-btn-secondary touch-btn px-5 py-2.5 cursor-pointer"
                 >
                   قوانین پر واپس جائیں
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleSubmitBabTest()}
-                  className="touch-btn px-7 py-3 bg-[#5B2333] hover:bg-[#712D41] text-white font-bold rounded-xl cursor-pointer shadow-xs"
+                  className="maktab-btn-gold touch-btn px-7 py-3 cursor-pointer"
                 >
                   مشترکہ ٹیسٹ جمع کروائیں
                 </button>
@@ -938,13 +934,13 @@ export function RulesLevelView({
         {/* MODE 3: TEACHER-ONLY PREVIEW OF ALL 81 RULES & COMBINED TESTS */}
         {isTeacher && mode === 'teacher_preview' && (
           <div className="space-y-6">
-            <div className="bg-[#EEF3FA] border border-[#1E3A5F]/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="maktab-card-gold p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-1">
-                <p className="font-bold text-[#1E3A5F] inline-flex items-center gap-2">
-                  <Eye className="w-5 h-5 shrink-0" />
+                <p className="font-bold text-[#0B3D2E] dark:text-[#F2D58C] inline-flex items-center gap-2">
+                  <Eye className="w-5 h-5 shrink-0 text-[#C9A227]" />
                   <span>استاد کا جائزہ</span>
                 </p>
-                <p className="text-sm text-[#394B61] leading-[2.2]">
+                <p className="text-sm text-[#343E3B] dark:text-[#DCE8E3] leading-[2.2]">
                   ہر باب کے تمام قواعد، مثالیں اور امتحانی جوابات ذیل میں موجود ہیں۔
                 </p>
               </div>
@@ -956,7 +952,7 @@ export function RulesLevelView({
                   onChange={(e) =>
                     setPreviewBabFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))
                   }
-                  className="min-h-[46px] px-4 py-2 rounded-xl border border-[#1E3A5F]/35 bg-white text-[#1E3A5F] font-bold text-sm"
+                  className="maktab-input min-h-[46px] px-4 py-2 font-bold text-sm"
                 >
                   <option value="all">تمام ابواب</option>
                   {QAWANIN_ABWAB.map((b) => (
@@ -978,13 +974,13 @@ export function RulesLevelView({
               return (
                 <div
                   key={bab.id}
-                  className="border border-[#DED9CC] rounded-2xl overflow-hidden bg-[#FAF9F5]"
+                  className="border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl overflow-hidden bg-[#FAF6EA]/60 dark:bg-[#101C19]"
                 >
-                  <div className="bg-[#0F3D34] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-2">
+                  <div className="bg-gradient-to-l from-[#093326] via-[#0B3D2E] to-[#14532D] border-b border-[#C9A227]/40 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-2">
                     <h4 className="font-editorial text-[20px] sm:text-[22px] font-bold">
                       {bab.title}
                     </h4>
-                    <span className="text-sm text-white/90">
+                    <span className="text-sm text-[#F2D58C]">
                       قوانین{' '}
                       <span className="ltr-frac">
                         {toUrduDigits(bab.ruleRange[0])}-{toUrduDigits(bab.ruleRange[1])}
@@ -999,13 +995,13 @@ export function RulesLevelView({
                       return (
                         <div
                           key={rule.id}
-                          className="bg-white border border-[#DED9CC] rounded-2xl p-4 sm:p-5 space-y-3"
+                          className="maktab-card p-4 sm:p-5 space-y-3"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-[#0F3D34]">
+                            <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
                               <span>قانون {toUrduDigits(rule.id)}</span>
-                              <span aria-hidden="true" className="text-[#DED9CC]">·</span>
-                              <span className="text-[#525E59]">{bab.shortTitle}</span>
+                              <span aria-hidden="true" className="text-[#C9A227]">·</span>
+                              <span className="text-[#52615B] dark:text-[#A8B6B0]">{bab.shortTitle}</span>
                             </div>
                             <span
                               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border font-bold text-xs leading-[2] ${rBadge.box}`}
@@ -1015,18 +1011,18 @@ export function RulesLevelView({
                             </span>
                           </div>
 
-                          <p className="font-bold text-[#1A211F] leading-[2.25] text-[17px] sm:text-[18px]">
+                          <p className="font-bold text-[#16221E] dark:text-[#F0ECE1] leading-[2.25] text-[17px] sm:text-[18px]">
                             {rule.ruleText}
                           </p>
 
-                          <div className="bg-[#FAF9F5] border border-[#E6E0D3] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                            <p dir="rtl" lang="ar" className="font-arabic text-[22px] sm:text-[24px] leading-[2.2] text-[#0F3D34]">
+                          <div className="maktab-inset px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                            <p dir="rtl" lang="ar" className="font-arabic text-[22px] sm:text-[24px] leading-[2.2] text-[#0B3D2E] dark:text-[#F2D58C]">
                               {rule.example}
                             </p>
                             <button
                               type="button"
                               onClick={() => speakArabic(rule.example.replace(/[←،/]/g, ' '))}
-                              className="touch-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#E7F0ED] text-[#0F3D34] text-xs font-bold rounded-xl cursor-pointer"
+                              className="maktab-btn-secondary touch-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs cursor-pointer"
                             >
                               <Volume2 className="w-4 h-4 shrink-0" />
                               <span>سنیں</span>
@@ -1034,24 +1030,24 @@ export function RulesLevelView({
                           </div>
 
                           {/* Practice + Correct Guidance */}
-                          <div className="bg-[#F6F4EE] border border-[#DED9CC] rounded-xl p-3.5 space-y-1 text-sm leading-[2.2]">
-                            <p className="font-bold text-[#0F3D34]">مشق: <span className="font-normal text-[#1A211F]">{rule.practicePrompt}</span></p>
-                            <p className="text-[#145333]"><strong>درست جواب / رہنمائی:</strong> {rule.practiceHint}</p>
+                          <div className="maktab-inset p-3.5 space-y-1 text-sm leading-[2.2]">
+                            <p className="font-bold text-[#0B3D2E] dark:text-[#F2D58C]">مشق: <span className="font-normal text-[#16221E] dark:text-[#DCE8E3]">{rule.practicePrompt}</span></p>
+                            <p className="text-[#14532D] dark:text-[#A9DFCE]"><strong>درست جواب / رہنمائی:</strong> {rule.practiceHint}</p>
                           </div>
 
                           {/* Single-Rule Quiz + Correct Answer */}
-                          <div className="bg-[#FAFBFD] border border-[#C9D6E6] rounded-xl p-3.5 space-y-2 text-sm leading-[2.2]">
-                            <p className="font-bold text-[#1E3A5F]">چھوٹا امتحان: <span className="font-normal text-[#1A211F]">{rule.quiz.question}</span></p>
+                          <div className="bg-[#FAF6EA]/80 dark:bg-[#13221F] border border-[#C9A227]/35 dark:border-[#243B35] rounded-2xl p-3.5 space-y-2 text-sm leading-[2.2]">
+                            <p className="font-bold text-[#0B3D2E] dark:text-[#F2D58C]">چھوٹا امتحان: <span className="font-normal text-[#16221E] dark:text-[#DCE8E3]">{rule.quiz.question}</span></p>
                             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                               {rule.quiz.options.map((opt, oIdx) => {
                                 const isAns = oIdx === rule.quiz.correctIndex;
                                 return (
                                   <li
                                     key={oIdx}
-                                    className={`px-3 py-1.5 rounded-lg border leading-[2.1] flex items-center justify-between gap-2 ${
+                                    className={`px-3 py-1.5 rounded-xl border leading-[2.1] flex items-center justify-between gap-2 ${
                                       isAns
-                                        ? 'bg-[#E7F0ED] border-[#0F3D34] text-[#0F3D34] font-bold'
-                                        : 'bg-white border-[#DED9CC] text-[#525E59]'
+                                        ? 'bg-[#E8F2EE] dark:bg-[#19382F] border-[#0B3D2E] text-[#0B3D2E] dark:text-[#A9DFCE] font-bold'
+                                        : 'bg-[#FFFDF8] dark:bg-[#101C19] border-[#E2DAC6] dark:border-[#243B35] text-[#52615B] dark:text-[#A8B6B0]'
                                     }`}
                                   >
                                     <span>{opt}</span>
@@ -1060,40 +1056,40 @@ export function RulesLevelView({
                                 );
                               })}
                             </ul>
-                            <p className="text-[#343E3B]"><strong>وضاحت:</strong> {rule.quiz.explanation}</p>
+                            <p className="text-[#343E3B] dark:text-[#DCE8E3]"><strong>وضاحت:</strong> {rule.quiz.explanation}</p>
                           </div>
                         </div>
                       );
                     })}
 
                     {/* Combined Test for this Bab with Correct Answers */}
-                    <div className="bg-[#FAF2F3] border border-[#5B2333]/30 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div className="maktab-card-gold p-4 sm:p-5 space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h5 className="font-editorial text-[19px] font-bold text-[#5B2333]">
+                        <h5 className="font-editorial text-[19px] font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
                           باب {toUrduDigits(bab.id)} کا مشترکہ ٹیسٹ — درست جوابات ({toUrduDigits(babTest.length)} سوالات)
                         </h5>
-                        <span className="text-xs sm:text-sm font-bold text-[#5B2333]">
+                        <span className="text-xs sm:text-sm font-bold text-[#6B4E16] dark:text-[#F2D58C]">
                           پاسنگ حد: {formatUrduPercent(90)}
                         </span>
                       </div>
 
                       <div className="space-y-3">
                         {babTest.map((tq, idx) => (
-                          <div key={tq.ruleId} className="bg-white border border-[#E6CFD5] rounded-xl p-3.5 space-y-2 text-sm leading-[2.2]">
+                          <div key={tq.ruleId} className="maktab-card p-3.5 space-y-2 text-sm leading-[2.2]">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="font-bold text-[#5B2333]">
+                              <span className="font-bold text-[#6B4E16] dark:text-[#F2D58C]">
                                 سوال {toUrduDigits(idx + 1)} (قانون {toUrduDigits(tq.ruleId)})
                               </span>
-                              <span dir="rtl" lang="ar" className="font-arabic text-lg text-[#0F3D34]">
+                              <span dir="rtl" lang="ar" className="font-arabic text-lg text-[#0B3D2E] dark:text-[#F2D58C]">
                                 {tq.example}
                               </span>
                             </div>
-                            <p className="font-bold text-[#1A211F]">{tq.question}</p>
-                            <p className="text-[#0F3D34] bg-[#E7F0ED] border border-[#0F3D34]/25 rounded-lg px-3 py-1.5 font-bold inline-flex items-center gap-1.5">
+                            <p className="font-bold text-[#16221E] dark:text-[#F0ECE1]">{tq.question}</p>
+                            <p className="text-[#0B3D2E] dark:text-[#A9DFCE] bg-[#E8F2EE] dark:bg-[#19382F] border border-[#0B3D2E]/25 rounded-xl px-3 py-1.5 font-bold inline-flex items-center gap-1.5">
                               <CheckCircle2 className="w-4 h-4 shrink-0" />
                               <span>درست جواب: {tq.options[tq.correctIndex]}</span>
                             </p>
-                            <p className="text-[#525E59]"><strong>وضاحت:</strong> {tq.explanation}</p>
+                            <p className="text-[#52615B] dark:text-[#A8B6B0]"><strong>وضاحت:</strong> {tq.explanation}</p>
                           </div>
                         ))}
                       </div>

@@ -238,16 +238,16 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
   return (
     <div className="max-w-4xl mx-auto px-3 sm:px-6 py-6 sm:py-10 pb-20 space-y-6 page-enter">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#DED9CC] dark:border-[#243B35] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E2DAC6] dark:border-[#243B35] pb-5">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F3D34] dark:text-[#E5BC5E]">
-            <Bell className="w-4 h-4 text-[#A67C2E] dark:text-[#E5BC5E]" />
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B3D2E] dark:text-[#E5BC5E]">
+            <Bell className="w-4 h-4 text-[#9A711D] dark:text-[#E5BC5E]" />
             <span>میرا درجہ: {getTestLevelLabel(studentLevelId, true)}</span>
           </div>
-          <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+          <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
             My Test
           </h1>
-          <p className="text-xs sm:text-sm text-[#525E59] dark:text-[#A8B6B0]">
+          <p className="text-xs sm:text-sm text-[#52615B] dark:text-[#A8B6B0]">
             استادِ محترم کے دیے ہوئے ٹیسٹ حل کریں، اپنی کاپی کی تصاویر اپلوڈ کریں اور نمبر و تبصرہ دیکھیں۔
           </p>
         </div>
@@ -256,7 +256,7 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
           type="button"
           onClick={() => void loadData()}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34] text-[#0F3D34] dark:text-[#F2D58C] rounded-xl cursor-pointer self-start sm:self-auto"
+          className="maktab-btn-secondary px-4 py-2 text-xs cursor-pointer self-start sm:self-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>تازہ کریں</span>
@@ -264,19 +264,19 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
       </div>
 
       {error && (
-        <div className="p-4 bg-[#FAF0F0] border border-[#9A3434]/30 rounded-xl text-sm text-[#9A3434] flex items-center gap-2 font-semibold">
+        <div className="p-4 bg-[#FAF0F0] dark:bg-[#311A1A] border border-[#9A3434]/30 rounded-2xl text-sm text-[#9A3434] dark:text-[#F3B0B0] flex items-center gap-2 font-semibold">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {!activeTest && pendingTestsCount > 0 && (
-        <div className="p-4 rounded-2xl bg-[#E7F0ED] dark:bg-[#17362F] border border-[#0F3D34]/25 dark:border-[#E5BC5E]/35 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 text-sm font-bold text-[#0F3D34] dark:text-[#F2D58C]">
-            <Bell className="w-5 h-5 text-[#A67C2E] dark:text-[#E5BC5E] shrink-0" />
+        <div className="maktab-card-gold p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-sm font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
+            <Bell className="w-5 h-5 text-[#9A711D] dark:text-[#E5BC5E] shrink-0" />
             <span>آپ کا نیا ٹیسٹ آ گیا ہے ({pendingTestsCount} ٹیسٹ منتظر)</span>
           </div>
-          <span className="text-xs font-semibold text-[#525E59] dark:text-[#C5D1CC]">
+          <span className="text-xs font-semibold text-[#52615B] dark:text-[#C5D1CC]">
             نیچے فہرست سے کھول کر حل کریں
           </span>
         </div>
@@ -319,7 +319,7 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
                 <button
                   type="button"
                   onClick={() => setActiveTest(null)}
-                  className="px-4 py-2 text-xs font-bold border border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34] rounded-xl text-[#525E59] dark:text-[#C5D1CC] cursor-pointer"
+                  className="maktab-btn-secondary px-4 py-2 text-xs cursor-pointer"
                 >
                   ← واپس تمام ٹیسٹ
                 </button>
@@ -373,8 +373,8 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
 
               {/* Overall Question Paper Photos (if teacher uploaded paper images) */}
               {activeTest.questionPhotoIds?.length > 0 && (
-                <div className="p-4 sm:p-5 bg-[#F6F4EE] dark:bg-[#0E1A18] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl space-y-3">
-                  <p className="text-xs sm:text-sm font-bold text-[#0F3D34] dark:text-[#F2D58C] flex items-center gap-1.5">
+                <div className="p-4 sm:p-5 maktab-inset space-y-3">
+                  <p className="text-xs sm:text-sm font-bold text-[#0B3D2E] dark:text-[#F2D58C] flex items-center gap-1.5">
                     <Camera className="w-4 h-4" />
                     <span>سوالنامے کی تصاویر ({activeTest.questionPhotoIds.length}) — بڑا کر کے دیکھنے کے لیے کلک کریں</span>
                   </p>
@@ -428,7 +428,7 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
                         )}
                       </div>
 
-                      <div className="space-y-1.5 pt-2 border-t border-[#DED9CC]/70 dark:border-[#243B35]">
+                      <div className="space-y-1.5 pt-2 border-t border-[#E2DAC6]/70 dark:border-[#243B35]">
                         <label className="text-xs font-bold text-[#52615B] dark:text-[#C5D1CC]">
                           آپ کا جواب:
                         </label>
@@ -557,7 +557,7 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
                     type="button"
                     disabled={submitting || uploadingPhoto}
                     onClick={handleSubmitTest}
-                    className="inline-flex items-center gap-2 px-6 py-3 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-50 text-white text-sm font-bold rounded-xl cursor-pointer shadow-md"
+                    className="maktab-btn-primary px-6 py-3 disabled:opacity-50 text-sm cursor-pointer shadow-md"
                   >
                     <Send className="w-4 h-4" />
                     <span>
@@ -576,16 +576,16 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
       ) : (
         <div className="space-y-4">
           {loading ? (
-            <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-12 text-center text-sm text-[#525E59] dark:text-[#A8B6B0]">
+            <div className="maktab-card p-12 text-center text-sm text-[#52615B] dark:text-[#A8B6B0]">
               ٹیسٹ لوڈ ہو رہے ہیں...
             </div>
           ) : tests.length === 0 ? (
-            <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-12 text-center space-y-3">
-              <FileText className="w-10 h-10 text-[#0F3D34] dark:text-[#E5BC5E] mx-auto" strokeWidth={1.5} />
-              <p className="font-editorial text-xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+            <div className="maktab-card p-12 text-center space-y-3">
+              <FileText className="w-10 h-10 text-[#0B3D2E] dark:text-[#E5BC5E] mx-auto" strokeWidth={1.5} />
+              <p className="font-editorial text-xl font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
                 فی الحال آپ کے لیے کوئی ٹیسٹ موجود نہیں
               </p>
-              <p className="text-sm text-[#525E59] dark:text-[#A8B6B0]">
+              <p className="text-sm text-[#52615B] dark:text-[#A8B6B0]">
                 جب استادِ محترم آپ کے درجے کا نیا ٹیسٹ جاری کریں گے تو گھنٹی (Bell) پر اطلاع کے ساتھ وہ یہاں ظاہر ہوگا۔
               </p>
             </div>
@@ -600,28 +600,28 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
               return (
                 <div
                   key={test.id}
-                  className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34] dark:hover:border-[#E5BC5E] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
+                  className="maktab-card-interactive p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-bold text-[#0F3D34] dark:text-[#A9DFCE] bg-[#E7F0ED] dark:bg-[#193B33] px-2.5 py-0.5 rounded-lg">
+                      <span className="font-bold text-[#0B3D2E] dark:text-[#A9DFCE] bg-[#E8F2EE] dark:bg-[#193B33] px-2.5 py-0.5 rounded-lg">
                         {getTestLevelLabel(test.level, true)}
                       </span>
-                      <span className="text-[#525E59] dark:text-[#A8B6B0] inline-flex items-center gap-1">
+                      <span className="text-[#52615B] dark:text-[#A8B6B0] inline-flex items-center gap-1">
                         <Calendar className="w-3.5 h-3.5" />
                         {formatDateUrdu(test.testDate)}
                       </span>
-                      <span className="text-[#A67C2E] dark:text-[#E5BC5E] inline-flex items-center gap-1 font-semibold">
+                      <span className="text-[#9A711D] dark:text-[#E5BC5E] inline-flex items-center gap-1 font-semibold">
                         <Clock className="w-3.5 h-3.5" />
                         آخری تاریخ: {formatDeadlineUrdu(test.deadline)}
                       </span>
                     </div>
 
-                    <h3 className="font-editorial text-xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+                    <h3 className="font-editorial text-xl font-bold text-[#16221E] dark:text-[#F0ECE1]">
                       {test.title}
                     </h3>
 
-                    <p className="text-xs text-[#525E59] dark:text-[#A8B6B0] tabular-nums">
+                    <p className="text-xs text-[#52615B] dark:text-[#A8B6B0] tabular-nums">
                       سوالات: {test.questions.length}
                       {test.questionPhotoIds?.length > 0
                         ? ` · سوالنامہ تصاویر: ${test.questionPhotoIds.length}`
@@ -632,20 +632,20 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
 
                   <div className="flex flex-wrap items-center gap-2.5">
                     {isGraded ? (
-                      <span className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#E7F0ED] dark:bg-[#16362E] text-[#0F3D34] dark:text-[#A9DFCE]">
+                      <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-[#E8F2EE] dark:bg-[#16362E] text-[#0B3D2E] dark:text-[#A9DFCE]">
                         نتیجہ: {sub!.teacherScore}/{maxMarks}
                       </span>
                     ) : sub ? (
-                      <span className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#FBF3E0] dark:bg-[#2F2411] text-[#7A5917] dark:text-[#F2D58C]">
+                      <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-[#FBF3E0] dark:bg-[#2F2411] text-[#7A5917] dark:text-[#F2D58C]">
                         جمع ہو گیا
                       </span>
                     ) : closedNow ? (
-                      <span className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#FAF0F0] dark:bg-[#321B1B] text-[#9A3434] dark:text-[#F09A9A]">
+                      <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-[#FAF0F0] dark:bg-[#321B1B] text-[#9A3434] dark:text-[#F09A9A]">
                         {test.isClosed ? 'بند شدہ' : 'آخری تاریخ ختم'}
                       </span>
                     ) : (
-                      <span className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#F2D58C] inline-flex items-center gap-1">
-                        <Bell className="w-3.5 h-3.5 text-[#A67C2E] dark:text-[#E5BC5E]" />
+                      <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#F2D58C] inline-flex items-center gap-1">
+                        <Bell className="w-3.5 h-3.5 text-[#9A711D] dark:text-[#E5BC5E]" />
                         <span>نیا ٹیسٹ</span>
                       </span>
                     )}
@@ -653,7 +653,7 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
                     <button
                       type="button"
                       onClick={() => handleOpenTest(test)}
-                      className="px-4 py-2 bg-[#0F3D34] hover:bg-[#175246] text-white text-xs font-bold rounded-xl cursor-pointer"
+                      className="maktab-btn-primary px-4 py-2 text-xs cursor-pointer"
                     >
                       {isGraded
                         ? 'نتیجہ دیکھیں'
@@ -680,27 +680,27 @@ export function StudentTestView({ user, isTeacher = false, onSignIn }: StudentTe
           onClick={() => setLightboxUrl(null)}
         >
           <div
-            className="max-w-4xl w-full bg-white dark:bg-[#13221F] rounded-2xl overflow-hidden shadow-2xl"
+            className="max-w-4xl w-full bg-[#FFFDF8] dark:bg-[#13221F] border border-[#C9A227]/60 rounded-3xl overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-[#DED9CC] dark:border-[#243B35] bg-[#F6F4EE] dark:bg-[#0D1816]">
-              <p className="text-sm font-bold text-[#1A211F] dark:text-[#F0ECE1] truncate">
+            <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-[#E2DAC6] dark:border-[#243B35] bg-[#FAF6EA] dark:bg-[#0D1816]">
+              <p className="text-sm font-bold text-[#0B3D2E] dark:text-[#F2D58C] truncate">
                 {lightboxCaption || 'تصویر کا مشاہدہ'}
               </p>
               <button
                 type="button"
                 onClick={() => setLightboxUrl(null)}
-                className="p-1.5 text-[#525E59] hover:text-[#1A211F] rounded-lg cursor-pointer"
+                className="p-1.5 text-[#52615B] hover:text-[#0B3D2E] dark:text-[#B5C4BE] dark:hover:text-[#F2D58C] rounded-xl cursor-pointer"
                 aria-label="بند کریں"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-4 bg-[#1A211F] flex items-center justify-center max-h-[78vh] overflow-auto">
+            <div className="p-4 bg-[#0D1715] flex items-center justify-center max-h-[78vh] overflow-auto">
               <img
                 src={lightboxUrl}
                 alt={lightboxCaption || 'تصویر'}
-                className="max-w-full max-h-[74vh] object-contain rounded-lg"
+                className="max-w-full max-h-[74vh] object-contain rounded-xl"
               />
             </div>
           </div>

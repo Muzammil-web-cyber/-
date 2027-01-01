@@ -90,24 +90,24 @@ export function GlobalSearchModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#2B4840] rounded-2xl shadow-2xl overflow-hidden page-enter"
+        className="w-full max-w-lg bg-[#FFFDF8] dark:bg-[#13221F] border-2 border-[#C9A227]/60 rounded-3xl shadow-2xl overflow-hidden page-enter"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="p-3 border-b border-[#EFECE4] dark:border-[#243B35] flex items-center gap-2">
-          <Search className="w-4 h-4 text-[#0F3D34] dark:text-[#E5BC5E] shrink-0" />
+        <div className="p-3.5 border-b border-[#E2DAC6] dark:border-[#243B35] bg-[#FAF6EA] dark:bg-[#0D1816] flex items-center gap-2">
+          <Search className="w-4 h-4 text-[#0B3D2E] dark:text-[#E5BC5E] shrink-0" />
           <input
             type="search"
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="کوئی باب، فعل، سبق، قاعدہ یا فولڈر تلاش کریں..."
-            className="flex-1 bg-transparent text-xs sm:text-sm text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none py-1"
+            className="flex-1 bg-transparent text-xs sm:text-sm text-[#16221E] dark:text-[#F0ECE1] focus:outline-none py-1"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="بند کریں"
-            className="p-1.5 rounded-lg text-[#525E59] hover:text-[#1A211F] dark:text-[#A8B6B0] cursor-pointer"
+            className="p-1.5 rounded-xl text-[#52615B] hover:text-[#0B3D2E] dark:text-[#A8B6B0] dark:hover:text-[#F2D58C] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -115,7 +115,7 @@ export function GlobalSearchModal({
 
         <div className="max-h-[60vh] overflow-y-auto divide-y divide-[#EFECE4] dark:divide-[#20332F]">
           {results.length === 0 ? (
-            <p className="p-6 text-center text-xs sm:text-sm text-[#525E59] dark:text-[#A8B6B0]">
+            <p className="p-6 text-center text-xs sm:text-sm text-[#52615B] dark:text-[#A8B6B0]">
               کوئی نتیجہ نہیں ملا۔
             </p>
           ) : (
@@ -128,9 +128,9 @@ export function GlobalSearchModal({
                   setQuery('');
                   onClose();
                 }}
-                className="w-full px-4 py-2.5 text-start flex items-center gap-3 hover:bg-[#E7F0ED]/60 dark:hover:bg-[#19332D] transition-colors cursor-pointer"
+                className="w-full px-4 py-2.5 text-start flex items-center gap-3 hover:bg-[#E8F2EE]/65 dark:hover:bg-[#19332D] transition-colors cursor-pointer"
               >
-                <span className="w-8 h-8 rounded-lg bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#E5BC5E] flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-xl bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#E5BC5E] flex items-center justify-center shrink-0">
                   {hit.type === 'gardan' ? (
                     <Repeat2 className="w-4 h-4" />
                   ) : hit.type === 'lesson' ? (
@@ -142,10 +142,10 @@ export function GlobalSearchModal({
                   )}
                 </span>
                 <div className="min-w-0">
-                  <p className="text-xs sm:text-sm font-bold text-[#1A211F] dark:text-[#F0ECE1] leading-[1.8]">
+                  <p className="text-xs sm:text-sm font-bold text-[#16221E] dark:text-[#F0ECE1] leading-[1.8]">
                     {hit.title}
                   </p>
-                  <p className="text-[10.5px] text-[#525E59] dark:text-[#A8B6B0] leading-[1.6]">
+                  <p className="text-[10.5px] text-[#52615B] dark:text-[#A8B6B0] leading-[1.6]">
                     {hit.subtitle}
                   </p>
                 </div>

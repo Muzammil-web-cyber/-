@@ -284,25 +284,25 @@ export function TeacherFeaturedPanel({
   return (
     <div className="space-y-6">
       {/* Privacy & Weekend Display Notice */}
-      <div className="bg-gradient-to-l from-[#6B4E16] via-[#7E5D1E] to-[#563E10] text-white rounded-2xl p-5 sm:p-6 border border-[#E5BC5E]/40 space-y-3">
+      <div className="maktab-hero p-5 sm:p-6 space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F8E2A6]">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F5D77A]">
               <Crown className="w-4 h-4" />
               <span>صرف استاد کے پینل کے لیے مکمل فہرست</span>
             </div>
             <h2 className="font-editorial text-xl sm:text-2xl font-bold text-white">
               نمایاں طالب علم کی نامزدگی اور ہفتہ وار پہلی پوزیشن
             </h2>
-            <p className="text-xs sm:text-sm text-[#F5E4BE]/95 leading-[1.95] max-w-2xl">
+            <p className="text-xs sm:text-sm text-white/85 leading-[1.95] max-w-2xl">
               مکمل فہرست صرف آپ کو یہاں نظر آتی ہے۔ دیگر تمام طلباء کو صرف وہی نام دکھائی دیتے ہیں جنہیں آپ نامزد کریں۔ ہوم ڈسپلے پر یہ نام ہفتہ اور اتوار (2 دن) خودکار نظر آتے ہیں، اور «نمایاں طالب علم» فولڈر میں پہلی پوزیشن والے طالب علم کا نام خوبصورت انداز میں نمایاں رہتا ہے۔
             </p>
           </div>
           <div
             className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2 shrink-0 border ${
               weekendLive
-                ? 'bg-[#0F3D34] border-[#A9DFCE]/50 text-[#A9DFCE]'
-                : 'bg-black/25 border-[#F5E4BE]/35 text-[#F8E2A6]'
+                ? 'bg-[#093326] border-[#C9A227]/60 text-[#F5D77A]'
+                : 'bg-white/10 border-[#C9A227]/45 text-[#F5D77A]'
             }`}
           >
             <CalendarDays className="w-4 h-4" />
@@ -315,7 +315,7 @@ export function TeacherFeaturedPanel({
         </div>
 
         <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-white/15">
-          <label className="text-xs font-semibold text-[#F5E4BE]">
+          <label className="text-xs font-semibold text-[#F5D77A]">
             ہفتہ کا عنوان (نئی نامزدگی کے لیے):
           </label>
           <input
@@ -323,7 +323,7 @@ export function TeacherFeaturedPanel({
             value={defaultWeekLabel}
             onChange={(e) => setDefaultWeekLabel(e.target.value)}
             maxLength={60}
-            className="px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-white/95 text-[#1A211F] border border-[#E5BC5E]/40 focus:outline-none focus:border-[#F2D58C] w-full sm:w-72"
+            className="px-3 py-1.5 text-xs sm:text-sm rounded-xl bg-white/95 text-[#16221E] border border-[#C9A227]/50 focus:outline-none focus:border-[#F5D77A] w-full sm:w-72"
           />
         </div>
       </div>
@@ -355,7 +355,7 @@ export function TeacherFeaturedPanel({
         </div>
 
         {sortedFeatured.length === 0 ? (
-          <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-8 text-center text-sm text-[#525E59] dark:text-[#C5D1CC]">
+          <div className="maktab-card p-8 text-center text-sm text-[#52615B] dark:text-[#C5D1CC]">
             ابھی کوئی طالب علم نامزد نہیں ہے۔ نیچے مکمل فہرست سے «پوزیشن 1» یا «نامزد کریں» دبائیں تاکہ وہ «نمایاں طالب علم» فولڈر اور ہفتہ / اتوار کے ڈسپلے پر ظاہر ہو۔
           </div>
         ) : (
@@ -379,21 +379,21 @@ export function TeacherFeaturedPanel({
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Star className="w-5 h-5 text-[#0F3D34]" />
-            <h3 className="font-editorial text-xl font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+            <Star className="w-5 h-5 text-[#0B3D2E] dark:text-[#F2D58C]" />
+            <h3 className="font-editorial text-xl font-bold text-[#16221E] dark:text-[#F0ECE1]">
               تمام طلباء کی مکمل فہرست — صرف استاد کے لیے ({mergedStandings.length})
             </h3>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex p-1 rounded-lg bg-[#EFECE4] dark:bg-[#192A26] border border-[#DED9CC] dark:border-[#243B35]">
+            <div className="maktab-tab-bar">
               <button
                 type="button"
                 onClick={() => setSortBy('weeklyCoins')}
-                className={`px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer ${
+                className={`px-2.5 py-1 text-xs cursor-pointer ${
                   sortBy === 'weeklyCoins'
-                    ? 'bg-[#A67C2E] text-white'
-                    : 'text-[#525E59] dark:text-[#C5D1CC]'
+                    ? 'maktab-btn-gold rounded-lg'
+                    : 'maktab-tab-idle'
                 }`}
               >
                 ہفتہ وار کوائن
@@ -401,33 +401,33 @@ export function TeacherFeaturedPanel({
               <button
                 type="button"
                 onClick={() => setSortBy('lights')}
-                className={`px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer ${
+                className={`px-2.5 py-1 text-xs cursor-pointer ${
                   sortBy === 'lights'
-                    ? 'bg-[#0F3D34] text-white'
-                    : 'text-[#525E59] dark:text-[#C5D1CC]'
+                    ? 'maktab-tab-active'
+                    : 'maktab-tab-idle'
                 }`}
               >
                 انوارِ علم
               </button>
             </div>
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#525E59] absolute right-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-[#52615B] dark:text-[#B5C4BE] absolute right-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="نام یا ای میل تلاش کریں..."
-                className="pr-8 pl-3 py-2 text-xs border border-[#DED9CC] dark:border-[#243B35] rounded-lg bg-white dark:bg-[#13221F] text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34] w-48 sm:w-56"
+                className="maktab-input pr-8 pl-3 py-2 text-xs w-48 sm:w-56"
               />
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl overflow-hidden">
+        <div className="maktab-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm min-w-[860px]">
               <thead>
-                <tr className="bg-[#EFECE4] dark:bg-[#192A26] border-b border-[#DED9CC] dark:border-[#243B35]">
+                <tr className="bg-[#F2EDE1] dark:bg-[#192A26] border-b border-[#E2DAC6] dark:border-[#243B35]">
                   <th className="py-3 px-4 text-right font-semibold">درجہ</th>
                   <th className="py-3 px-4 text-right font-semibold">طالب علم</th>
                   <th className="py-3 px-4 text-right font-semibold">ہفتہ وار کوائن (7 دن)</th>
@@ -528,7 +528,7 @@ export function TeacherFeaturedPanel({
                               type="button"
                               disabled={isBusy}
                               onClick={() => handleQuickNominate(row, 1)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#A67C2E] hover:bg-[#8E6822] disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+                              className="maktab-btn-gold px-2.5 py-1.5 rounded-xl disabled:opacity-50 text-xs cursor-pointer"
                             >
                               <Crown className="w-3 h-3" />
                               <span>پہلی پوزیشن</span>
@@ -537,7 +537,7 @@ export function TeacherFeaturedPanel({
                               type="button"
                               disabled={isBusy}
                               onClick={() => handleQuickNominate(row)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+                              className="maktab-btn-primary px-2.5 py-1.5 rounded-xl disabled:opacity-50 text-xs cursor-pointer"
                             >
                               <Trophy className="w-3 h-3" />
                               <span>نامزد کریں</span>
@@ -591,10 +591,8 @@ function NominatedStudentEditorCard({
 
   return (
     <div
-      className={`rounded-2xl p-4 sm:p-5 border space-y-3 ${
-        isFirst && isActive
-          ? 'bg-gradient-to-l from-[#FFF9E8] via-white to-[#F7EBCB]/70 dark:from-[#2C2312] dark:via-[#17211E] dark:to-[#241C0D] border-[#D4AF5A]'
-          : 'bg-white dark:bg-[#13221F] border-[#DED9CC] dark:border-[#243B35]'
+      className={`p-4 sm:p-5 space-y-3 ${
+        isFirst && isActive ? 'maktab-card-gold' : 'maktab-card'
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -603,7 +601,7 @@ function NominatedStudentEditorCard({
             className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 font-bold ${
               isFirst && isActive
                 ? 'gold-seal-3d text-[#0B2822]'
-                : 'bg-[#E7F0ED] dark:bg-[#193B33] text-[#0F3D34] dark:text-[#A9DFCE]'
+                : 'bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#A9DFCE]'
             }`}
           >
             {isFirst ? <Crown className="w-5 h-5" /> : <span className="tabular-nums">{position}</span>}
@@ -615,10 +613,10 @@ function NominatedStudentEditorCard({
             onZoom={onOpenLightbox}
           />
           <div>
-            <p className="font-editorial text-lg font-bold text-[#1A211F] dark:text-[#F0ECE1] leading-snug">
+            <p className="font-editorial text-lg font-bold text-[#16221E] dark:text-[#F0ECE1] leading-snug">
               {item.displayName}
             </p>
-            <p className="text-xs text-[#525E59] dark:text-[#A8B6B0]">
+            <p className="text-xs text-[#52615B] dark:text-[#A8B6B0]">
               {item.rankTitle || 'طالب علم'} · {item.knowledgeLights} انوارِ علم · {item.chaptersCompleted}/{TOTAL_REQUIRED_MODULES} اسباق
             </p>
           </div>
@@ -628,10 +626,10 @@ function NominatedStudentEditorCard({
           <button
             type="button"
             onClick={() => setIsActive((v) => !v)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
               isActive
-                ? 'bg-[#E7F0ED] border-[#0F3D34]/30 text-[#0F3D34]'
-                : 'bg-[#EFECE4] border-[#DED9CC] text-[#525E59]'
+                ? 'bg-[#E8F2EE] dark:bg-[#193B33] border-[#0B3D2E]/30 text-[#0B3D2E] dark:text-[#A9DFCE]'
+                : 'bg-[#F2EDE1] dark:bg-[#192A26] border-[#E2DAC6] dark:border-[#243B35] text-[#52615B] dark:text-[#B5C4BE]'
             }`}
           >
             {isActive ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
@@ -641,7 +639,7 @@ function NominatedStudentEditorCard({
             type="button"
             disabled={busy}
             onClick={() => onRemove(item)}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FAF0F0] hover:bg-[#f4dfdf] text-[#9A3434] border border-[#9A3434]/20 text-xs font-bold cursor-pointer"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FAF0F0] hover:bg-[#f4dfdf] text-[#9A3434] border border-[#9A3434]/20 text-xs font-bold cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>ہٹائیں</span>
@@ -651,7 +649,7 @@ function NominatedStudentEditorCard({
 
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
         <div className="sm:col-span-2 space-y-1">
-          <label className="text-[11px] font-bold text-[#525E59] dark:text-[#C5D1CC]">
+          <label className="text-[11px] font-bold text-[#52615B] dark:text-[#C5D1CC]">
             پوزیشن
           </label>
           <input
@@ -660,11 +658,11 @@ function NominatedStudentEditorCard({
             max={50}
             value={position}
             onChange={(e) => setPosition(Math.max(1, Math.min(50, Number(e.target.value) || 1)))}
-            className="w-full px-3 py-2 text-sm font-bold border border-[#DED9CC] dark:border-[#243B35] rounded-lg bg-[#F6F4EE] dark:bg-[#0D1816] text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34]"
+            className="maktab-input w-full px-3 py-2 text-sm font-bold"
           />
         </div>
         <div className="sm:col-span-4 space-y-1">
-          <label className="text-[11px] font-bold text-[#525E59] dark:text-[#C5D1CC]">
+          <label className="text-[11px] font-bold text-[#52615B] dark:text-[#C5D1CC]">
             ہفتہ / دورانیہ
           </label>
           <input
@@ -672,11 +670,11 @@ function NominatedStudentEditorCard({
             value={weekLabel}
             onChange={(e) => setWeekLabel(e.target.value)}
             maxLength={60}
-            className="w-full px-3 py-2 text-xs sm:text-sm border border-[#DED9CC] dark:border-[#243B35] rounded-lg bg-[#F6F4EE] dark:bg-[#0D1816] text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34]"
+            className="maktab-input w-full px-3 py-2 text-xs sm:text-sm"
           />
         </div>
         <div className="sm:col-span-6 space-y-1">
-          <label className="text-[11px] font-bold text-[#525E59] dark:text-[#C5D1CC]">
+          <label className="text-[11px] font-bold text-[#52615B] dark:text-[#C5D1CC]">
             تعریفی جملہ / کامیابی کی وجہ
           </label>
           <input
@@ -685,7 +683,7 @@ function NominatedStudentEditorCard({
             onChange={(e) => setNote(e.target.value)}
             maxLength={300}
             placeholder="مثلاً: اس ہفتے بہترین کارکردگی اور پہلی پوزیشن..."
-            className="w-full px-3 py-2 text-xs sm:text-sm border border-[#DED9CC] dark:border-[#243B35] rounded-lg bg-[#F6F4EE] dark:bg-[#0D1816] text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34]"
+            className="maktab-input w-full px-3 py-2 text-xs sm:text-sm"
           />
         </div>
       </div>
@@ -703,7 +701,7 @@ function NominatedStudentEditorCard({
               isActive,
             })
           }
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
+          className="maktab-btn-primary px-4 py-2 disabled:opacity-50 text-xs cursor-pointer"
         >
           <Check className="w-3.5 h-3.5" />
           <span>{busy ? 'محفوظ ہو رہا ہے...' : 'تبدیلیاں محفوظ کریں'}</span>

@@ -24,7 +24,11 @@ import {
   OperationType,
   storage,
 } from './firebase';
-import { getWeekStartDateKey, parseLocalDateKey } from './dailyQuestions';
+import {
+  getWeekStartDateKey,
+  getWeekStartDateKeyFromDateKey,
+  isLeaderBoardRevealWindow,
+} from './dailyQuestions';
 import { computeUpdatedStreak, getRankForLights } from './ranks';
 import {
   formatDeadlineUrdu,
@@ -429,13 +433,13 @@ export async function fetchLeaderboard(): Promise<LeaderboardEntry[]> {
 }
 
 export function isWeekendDisplayDay(date: Date = new Date()): boolean {
-  const day = date.getDay();
-  return day === 6 || day === 0; // Saturday (ہفتہ) = 6, Sunday (اتوار) = 0
+  return isLeaderBoardRevealWindow(date); // Saturday 00:00 PKT through Sunday 23:59:59 PKT (Asia/Karachi)
 }
 
 export function getDefaultWeekLabel(date: Date = new Date()): string {
   try {
     const formatted = new Intl.DateTimeFormat('ur-PK-u-nu-latn', {
+      timeZone: 'Asia/Karachi',
       day: 'numeric',
       month: 'long',
       year: 'numeric',
@@ -600,7 +604,7 @@ export async function submitDailyQuizAttempt(params: {
     questionIds: params.questionIds.slice(0, 5).map((q) => String(q).slice(0, 40)),
   };
 
-  const weekKey = getWeekStartDateKey(parseLocalDateKey(safeDate));
+  const weekKey = getWeekStartDateKeyFromDateKey(safeDate);
   const scoreId = `${safeUid}__${weekKey}`;
   const scoreRef = doc(db, 'dailyWeeklyScores', scoreId);
   const attemptRef = doc(db, 'dailyQuizAttempts', attemptId);

@@ -217,17 +217,17 @@ export function ProfileView({
   return (
     <div dir="rtl" lang="ur" className="max-w-5xl mx-auto px-4 sm:px-6 py-10 pb-20 space-y-8 page-enter">
       {/* Identity Header with Editable Avatar */}
-      <div className="bg-white border border-[#DED9CC] rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="maktab-card-gold p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-5 flex-1">
           <div className="relative w-20 h-20 shrink-0">
             {user.photoUrl ? (
               <img
                 src={user.photoUrl}
                 alt={user.displayName}
-                className="w-20 h-20 rounded-full object-cover border-2 border-[#0F3D34]"
+                className="w-20 h-20 rounded-full object-cover border-2 border-[#0B3D2E] dark:border-[#C9A227]"
               />
             ) : (
-              <div className="w-20 h-20 rounded-full bg-[#E7F0ED] text-[#0F3D34] border-2 border-[#0F3D34]/20 flex items-center justify-center">
+              <div className="w-20 h-20 rounded-full bg-[#E8F2EE] dark:bg-[#193B33] text-[#0B3D2E] dark:text-[#F2D58C] border-2 border-[#C9A227]/60 flex items-center justify-center">
                 <UserIcon className="w-9 h-9" />
               </div>
             )}
@@ -236,7 +236,7 @@ export function ProfileView({
               disabled={photoBusy}
               onClick={() => fileInputRef.current?.click()}
               title="پروفائل تصویر تبدیل کریں"
-              className="absolute bottom-0 left-0 w-9 h-9 rounded-full bg-[#0F3D34] hover:bg-[#175246] text-white flex items-center justify-center shadow-sm cursor-pointer disabled:opacity-60"
+              className="absolute bottom-0 left-0 w-9 h-9 rounded-full bg-[#0B3D2E] hover:bg-[#14532D] border border-[#C9A227]/60 text-white flex items-center justify-center shadow-sm cursor-pointer disabled:opacity-60"
             >
               <Camera className="w-4 h-4" />
             </button>
@@ -250,8 +250,8 @@ export function ProfileView({
           </div>
 
           <div className="space-y-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-sm text-[#525E59]">
-              <span className="font-bold text-[#0F3D34]">
+            <div className="flex flex-wrap items-center gap-2 text-sm text-[#52615B] dark:text-[#B5C4BE]">
+              <span className="font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
                 {isTeacher ? 'استاد کا اکاؤنٹ' : 'طالب علم اکاؤنٹ'}
               </span>
               {user.username && (
@@ -264,13 +264,13 @@ export function ProfileView({
               <span dir="ltr" className="truncate font-ui">{user.email}</span>
             </div>
 
-            <h1 className="font-editorial text-[26px] sm:text-[30px] font-bold text-[#1A211F] truncate">
+            <h1 className="font-editorial text-[26px] sm:text-[30px] font-bold text-[#0B3D2E] dark:text-[#F2D58C] truncate">
               {user.displayName}
             </h1>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               {isVerified ? (
-                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0F3D34]">
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0B3D2E] dark:text-[#A9DFCE]">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>ای میل تصدیق شدہ</span>
                 </span>
@@ -279,18 +279,18 @@ export function ProfileView({
                   type="button"
                   onClick={handleResendVerification}
                   disabled={busy}
-                  className="touch-btn inline-flex items-center gap-1.5 px-2 text-sm font-bold text-[#A67C2E] hover:underline cursor-pointer"
+                  className="touch-btn inline-flex items-center gap-1.5 px-2 text-sm font-bold text-[#9A711D] dark:text-[#E5BC5E] hover:underline cursor-pointer"
                 >
                   <Mail className="w-4 h-4 shrink-0" />
                   <span>تصدیقی ای میل دوبارہ بھیجیں</span>
                 </button>
               )}
-              <span aria-hidden="true" className="text-[#DED9CC]">|</span>
+              <span aria-hidden="true" className="text-[#E2DAC6] dark:text-[#243B35]">|</span>
               <button
                 type="button"
                 onClick={handleSendPasswordReset}
                 disabled={busy}
-                className="touch-btn inline-flex items-center gap-1.5 px-2 text-sm font-bold text-[#0F3D34] hover:underline cursor-pointer"
+                className="touch-btn inline-flex items-center gap-1.5 px-2 text-sm font-bold text-[#0B3D2E] dark:text-[#F2D58C] hover:underline cursor-pointer"
               >
                 <KeyRound className="w-4 h-4 shrink-0" />
                 <span>ری سیٹ لنک بھیجیں</span>
@@ -303,14 +303,14 @@ export function ProfileView({
           <button
             type="button"
             onClick={() => onNavigate('certificate')}
-            className="touch-btn px-5 py-2.5 text-sm font-bold bg-[#E7F0ED] text-[#0F3D34] hover:bg-[#d8e7e2] rounded-xl transition-colors cursor-pointer"
+            className="maktab-btn-secondary touch-btn px-5 py-2.5 text-sm cursor-pointer"
           >
             اسناد اور انباکس
           </button>
           <button
             type="button"
             onClick={onSignOut}
-            className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-[#9A3434] bg-[#FAF0F0] hover:bg-[#f4dfdf] rounded-xl transition-colors cursor-pointer"
+            className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-[#9A3434] dark:text-[#F3B0B0] bg-[#FAF0F0] dark:bg-[#311A1A] border border-[#9A3434]/30 hover:bg-[#f4dfdf] dark:hover:bg-[#3E2222] rounded-2xl transition-colors cursor-pointer"
           >
             <LogOut className="w-4 h-4 shrink-0" />
             <span>لاگ آؤٹ</span>
@@ -320,10 +320,10 @@ export function ProfileView({
 
       {notice && (
         <div
-          className={`px-4 py-3 rounded-xl border text-sm flex items-center gap-2.5 leading-[2.1] ${
+          className={`px-4 py-3 rounded-2xl border text-sm flex items-center gap-2.5 leading-[2.1] ${
             notice.type === 'ok'
-              ? 'bg-[#E7F0ED] border-[#0F3D34]/25 text-[#0F3D34]'
-              : 'bg-[#FAF0F0] border-[#9A3434]/30 text-[#9A3434]'
+              ? 'bg-[#E8F2EE] dark:bg-[#132E27] border-[#0B3D2E]/25 text-[#0B3D2E] dark:text-[#A9DFCE]'
+              : 'bg-[#FAF0F0] dark:bg-[#311A1A] border-[#9A3434]/30 text-[#9A3434] dark:text-[#F3B0B0]'
           }`}
         >
           {notice.type === 'ok' ? (
@@ -336,21 +336,21 @@ export function ProfileView({
       )}
 
       {/* Display Settings Folder: Font Selector + Accent Theme + Light/Dark Mode */}
-      <section className="bg-white dark:bg-[#13221F] border border-[#DED9CC] dark:border-[#243B35] rounded-2xl p-5 sm:p-6 space-y-5">
+      <section className="maktab-card p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFECE4] dark:border-[#243B35] pb-3">
           <div className="space-y-0.5">
-            <h2 className="font-editorial text-[20px] sm:text-[22px] font-bold text-[#0F3D34] dark:text-[#F2D58C] inline-flex items-center gap-2 py-0">
+            <h2 className="font-editorial text-[20px] sm:text-[22px] font-bold text-[#0B3D2E] dark:text-[#F2D58C] inline-flex items-center gap-2 py-0">
               <Type className="w-5 h-5 shrink-0" />
               <span>Settings</span>
             </h2>
-            <p className="text-xs sm:text-sm text-[#525E59] dark:text-[#B5C4BE]">
+            <p className="text-xs sm:text-sm text-[#52615B] dark:text-[#B5C4BE]">
               اپنی پسند کا اردو/عربی خط اور ویب سائٹ کا رنگ یہاں سے تبدیل کریں۔
             </p>
           </div>
           <button
             type="button"
             onClick={onToggleTheme}
-            className="touch-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#DED9CC] dark:border-[#2A423C] bg-[#F6F4EE] dark:bg-[#0D1816] text-[#0F3D34] dark:text-[#F2D58C] text-xs sm:text-sm font-bold cursor-pointer hover:border-[#0F3D34]"
+            className="maktab-btn-secondary touch-btn px-4 py-2 text-xs sm:text-sm cursor-pointer"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             <span>{theme === 'dark' ? 'روشنی موڈ (Light)' : 'تاریک موڈ (Dark)'}</span>
@@ -359,8 +359,8 @@ export function ProfileView({
 
         {/* Font Selector Cards */}
         <div className="space-y-2.5">
-          <p className="text-xs sm:text-sm font-bold text-[#1A211F] dark:text-[#F0ECE1] inline-flex items-center gap-1.5">
-            <Type className="w-4 h-4 text-[#0F3D34] dark:text-[#E5BC5E]" />
+          <p className="text-xs sm:text-sm font-bold text-[#16221E] dark:text-[#F0ECE1] inline-flex items-center gap-1.5">
+            <Type className="w-4 h-4 text-[#0B3D2E] dark:text-[#E5BC5E]" />
             <span>فونٹ (خط) تبدیل کریں</span>
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
@@ -404,19 +404,19 @@ export function ProfileView({
                   key={opt.id}
                   type="button"
                   onClick={() => onSelectFont(opt.id)}
-                  className={`rounded-xl border p-3 text-center transition-all cursor-pointer space-y-1 overflow-visible ${
+                  className={`rounded-2xl border p-3 text-center transition-all cursor-pointer space-y-1 overflow-visible ${
                     active
-                      ? 'bg-[#E7F0ED] dark:bg-[#193B33] border-[#0F3D34] dark:border-[#E5BC5E] shadow-xs'
-                      : 'bg-[#FAF8F2] dark:bg-[#0E1A18] border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34]'
+                      ? 'bg-[#E8F2EE] dark:bg-[#193B33] border-[#0B3D2E] dark:border-[#C9A227] shadow-xs'
+                      : 'bg-[#FAF6EA] dark:bg-[#0E1A18] border-[#E2DAC6] dark:border-[#243B35] hover:border-[#C9A227]'
                   }`}
                 >
                   <p
                     style={{ fontFamily: opt.previewFont }}
-                    className="text-base sm:text-lg font-bold text-[#0F3D34] dark:text-[#F2D58C] leading-[2.2] py-1 overflow-visible"
+                    className="text-base sm:text-lg font-bold text-[#0B3D2E] dark:text-[#F2D58C] leading-[2.2] py-1 overflow-visible"
                   >
                     {opt.sample}
                   </p>
-                  <p className="text-xs font-bold text-[#525E59] dark:text-[#C5D1CC]">
+                  <p className="text-xs font-bold text-[#52615B] dark:text-[#C5D1CC]">
                     {opt.title} {active ? '✓' : ''}
                   </p>
                 </button>
@@ -427,8 +427,8 @@ export function ProfileView({
 
         {/* Accent Theme Selector */}
         <div className="space-y-2.5 pt-2 border-t border-[#EFECE4] dark:border-[#243B35]">
-          <p className="text-xs sm:text-sm font-bold text-[#1A211F] dark:text-[#F0ECE1] inline-flex items-center gap-1.5">
-            <Palette className="w-4 h-4 text-[#A67C2E] dark:text-[#E5BC5E]" />
+          <p className="text-xs sm:text-sm font-bold text-[#16221E] dark:text-[#F0ECE1] inline-flex items-center gap-1.5">
+            <Palette className="w-4 h-4 text-[#9A711D] dark:text-[#E5BC5E]" />
             <span>ویب سائٹ کا رنگ (Theme)</span>
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -437,17 +437,17 @@ export function ProfileView({
                 {
                   id: 'parchment' as AccentTheme,
                   title: 'کلاسک کاغذی (Parchment)',
-                  swatch: 'bg-[#F6F4EE] border-[#DED9CC]',
+                  swatch: 'bg-[#F6F4EE] border-[#E2DAC6]',
                 },
                 {
                   id: 'emerald' as AccentTheme,
                   title: 'زمردی سبز (Emerald)',
-                  swatch: 'bg-[#0F3D34] border-[#0A2C25]',
+                  swatch: 'bg-[#0B3D2E] border-[#093326]',
                 },
                 {
                   id: 'gold' as AccentTheme,
                   title: 'شاہی سنہری (Royal Gold)',
-                  swatch: 'bg-[#D4AF5A] border-[#A67C2E]',
+                  swatch: 'bg-[#C9A227] border-[#9A711D]',
                 },
               ]
             ).map((th) => {
@@ -457,14 +457,14 @@ export function ProfileView({
                   key={th.id}
                   type="button"
                   onClick={() => onSelectAccent(th.id)}
-                  className={`touch-btn rounded-xl border px-3.5 py-2.5 flex items-center gap-2.5 text-start transition-all cursor-pointer ${
+                  className={`touch-btn rounded-2xl border px-3.5 py-2.5 flex items-center gap-2.5 text-start transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#E7F0ED] dark:bg-[#193B33] border-[#0F3D34] dark:border-[#E5BC5E]'
-                      : 'bg-[#FAF8F2] dark:bg-[#0E1A18] border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34]'
+                      ? 'bg-[#E8F2EE] dark:bg-[#193B33] border-[#0B3D2E] dark:border-[#C9A227]'
+                      : 'bg-[#FAF6EA] dark:bg-[#0E1A18] border-[#E2DAC6] dark:border-[#243B35] hover:border-[#C9A227]'
                   }`}
                 >
                   <span className={`w-6 h-6 rounded-full border shrink-0 ${th.swatch}`} />
-                  <span className="text-xs sm:text-sm font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+                  <span className="text-xs sm:text-sm font-bold text-[#16221E] dark:text-[#F0ECE1]">
                     {th.title} {active ? '✓' : ''}
                   </span>
                 </button>
@@ -478,36 +478,36 @@ export function ProfileView({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <form
           onSubmit={handleSaveName}
-          className="bg-white border border-[#DED9CC] rounded-2xl p-6 space-y-4"
+          className="maktab-card p-6 space-y-4"
         >
-          <h2 className="font-editorial text-[24px] font-bold text-[#1A211F]">نام تبدیل کریں</h2>
-          <p className="text-sm text-[#525E59] leading-[2.1]">
+          <h2 className="font-editorial text-[24px] font-bold text-[#0B3D2E] dark:text-[#F2D58C]">نام تبدیل کریں</h2>
+          <p className="text-sm text-[#52615B] dark:text-[#B5C4BE] leading-[2.1]">
             یہ نام آپ کی Profile، نمایاں طالب علم کی فہرست اور سرکاری سند پر دکھایا جائے گا۔
           </p>
           <div className="space-y-1.5">
-            <label className="text-sm font-bold text-[#1A211F]">پورا نام</label>
+            <label className="text-sm font-bold text-[#16221E] dark:text-[#F0ECE1]">پورا نام</label>
             <input
               type="text"
               required
               maxLength={80}
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
-              className="w-full min-h-[48px] px-4 py-2.5 text-base border border-[#DED9CC] rounded-xl bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
+              className="maktab-input w-full min-h-[48px] px-4 py-2.5 text-base"
             />
           </div>
           <button
             type="submit"
             disabled={nameBusy}
-            className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-sm font-bold rounded-xl cursor-pointer"
+            className="maktab-btn-primary touch-btn px-5 py-2.5 disabled:opacity-60 text-sm cursor-pointer"
           >
             <Save className="w-4 h-4 shrink-0" />
             <span>{nameBusy ? 'محفوظ ہو رہا ہے...' : 'تبدیلیاں محفوظ کریں'}</span>
           </button>
         </form>
 
-        <div className="bg-white border border-[#DED9CC] rounded-2xl p-6 space-y-4">
-          <h2 className="font-editorial text-[24px] font-bold text-[#1A211F]">پاسورڈ تبدیل کریں</h2>
-          <p className="text-sm text-[#525E59] leading-[2]">
+        <div className="maktab-card p-6 space-y-4">
+          <h2 className="font-editorial text-[24px] font-bold text-[#0B3D2E] dark:text-[#F2D58C]">پاسورڈ تبدیل کریں</h2>
+          <p className="text-sm text-[#52615B] dark:text-[#B5C4BE] leading-[2]">
             قواعد: کم از کم 8 حروف، بڑا اور چھوٹا حرف، ایک عدد اور ایک خاص علامت (@ # $) شامل ہو۔
           </p>
           {hasPasswordProvider ? (
@@ -519,7 +519,7 @@ export function ProfileView({
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Current password"
-                className="w-full min-h-[48px] px-4 py-2.5 text-base font-ui border border-[#DED9CC] rounded-xl bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
+                className="maktab-input w-full min-h-[48px] px-4 py-2.5 text-base font-ui"
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
@@ -529,7 +529,7 @@ export function ProfileView({
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="New password (min 8)"
-                  className="w-full min-h-[48px] px-4 py-2.5 text-base font-ui border border-[#DED9CC] rounded-xl bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
+                  className="maktab-input w-full min-h-[48px] px-4 py-2.5 text-base font-ui"
                 />
                 <input
                   dir="ltr"
@@ -538,20 +538,20 @@ export function ProfileView({
                   value={confirmNewPassword}
                   onChange={(e) => setConfirmNewPassword(e.target.value)}
                   placeholder="Confirm new password"
-                  className="w-full min-h-[48px] px-4 py-2.5 text-base font-ui border border-[#DED9CC] rounded-xl bg-[#F6F4EE] focus:bg-white focus:outline-none focus:border-[#0F3D34]"
+                  className="maktab-input w-full min-h-[48px] px-4 py-2.5 text-base font-ui"
                 />
               </div>
               <button
                 type="submit"
                 disabled={pwBusy}
-                className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-60 text-white text-sm font-bold rounded-xl cursor-pointer"
+                className="maktab-btn-primary touch-btn px-5 py-2.5 disabled:opacity-60 text-sm cursor-pointer"
               >
                 <KeyRound className="w-4 h-4 shrink-0" />
                 <span>{pwBusy ? 'تبدیل ہو رہا ہے...' : 'پاسورڈ اپڈیٹ کریں'}</span>
               </button>
             </form>
           ) : (
-            <div className="space-y-3 text-sm text-[#525E59] leading-[2.1]">
+            <div className="space-y-3 text-sm text-[#52615B] dark:text-[#B5C4BE] leading-[2.1]">
               <p>
                 آپ نے Google اکاؤنٹ سے سائن ان کیا ہے۔ ای میل کے ساتھ پاسورڈ بنانے کے لیے نیچے
                 بٹن دبا کر ری سیٹ لنک منگوائیں۔
@@ -560,7 +560,7 @@ export function ProfileView({
                 type="button"
                 onClick={handleSendPasswordReset}
                 disabled={busy}
-                className="touch-btn px-5 py-2.5 bg-[#E7F0ED] text-[#0F3D34] text-sm font-bold rounded-xl cursor-pointer"
+                className="maktab-btn-secondary touch-btn px-5 py-2.5 text-sm cursor-pointer"
               >
                 پاسورڈ سیٹ اپ لنک بھیجیں
               </button>
@@ -571,28 +571,28 @@ export function ProfileView({
 
       {/* Stats Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-[#DED9CC] rounded-xl p-5">
-          <p className="text-sm text-[#525E59] mb-1">موجودہ درجہ</p>
-          <p className="text-lg font-bold text-[#0F3D34]">{rankInfo.current.title}</p>
+        <div className="maktab-card p-5">
+          <p className="text-sm text-[#52615B] dark:text-[#B5C4BE] mb-1">موجودہ درجہ</p>
+          <p className="text-lg font-bold text-[#0B3D2E] dark:text-[#F2D58C]">{rankInfo.current.title}</p>
         </div>
-        <div className="bg-white border border-[#DED9CC] rounded-xl p-5">
-          <p className="text-sm text-[#525E59] mb-1">انوارِ علم</p>
-          <p className="text-2xl font-bold text-[#A67C2E] tabular-nums inline-flex items-center gap-1.5">
+        <div className="maktab-card p-5">
+          <p className="text-sm text-[#52615B] dark:text-[#B5C4BE] mb-1">انوارِ علم</p>
+          <p className="text-2xl font-bold text-[#9A711D] dark:text-[#E5BC5E] tabular-nums inline-flex items-center gap-1.5">
             <Sun className="w-5 h-5 shrink-0" />
             <span>{user.knowledgeLights}</span>
           </p>
         </div>
-        <div className="bg-white border border-[#DED9CC] rounded-xl p-5">
-          <p className="text-sm text-[#525E59] mb-1">حاصل کردہ مہریں</p>
-          <p className="text-2xl font-bold text-[#0F3D34] tabular-nums inline-flex items-center gap-1.5">
+        <div className="maktab-card p-5">
+          <p className="text-sm text-[#52615B] dark:text-[#B5C4BE] mb-1">حاصل کردہ مہریں</p>
+          <p className="text-2xl font-bold text-[#0B3D2E] dark:text-[#A9DFCE] tabular-nums inline-flex items-center gap-1.5">
             <Award className="w-5 h-5 shrink-0" />
             <span>{user.earnedSeals?.length ?? 0}</span>
           </p>
         </div>
-        <div className="bg-white border border-[#DED9CC] rounded-xl p-5">
-          <p className="text-sm text-[#525E59] mb-1">تسلسل (اسٹریک)</p>
-          <p className="text-2xl font-bold text-[#1A211F] tabular-nums inline-flex items-center gap-1.5">
-            <Flame className="w-5 h-5 shrink-0" />
+        <div className="maktab-card p-5">
+          <p className="text-sm text-[#52615B] dark:text-[#B5C4BE] mb-1">تسلسل (اسٹریک)</p>
+          <p className="text-2xl font-bold text-[#16221E] dark:text-[#F0ECE1] tabular-nums inline-flex items-center gap-1.5">
+            <Flame className="w-5 h-5 shrink-0 text-[#C9A227]" />
             <span>{user.streakDays || 1} دن</span>
           </p>
         </div>
@@ -600,25 +600,25 @@ export function ProfileView({
 
       {/* Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="bg-white border border-[#DED9CC] rounded-2xl p-6 space-y-4">
-          <h2 className="font-editorial text-[24px] font-bold text-[#1A211F]">
+        <section className="maktab-card p-6 space-y-4">
+          <h2 className="font-editorial text-[24px] font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
             حالیہ معروضی نتائج ({attempts.length})
           </h2>
           {attempts.length === 0 ? (
-            <p className="text-sm text-[#525E59]">ابھی کوئی معروضی امتحان درج نہیں ہوا۔</p>
+            <p className="text-sm text-[#52615B] dark:text-[#B5C4BE]">ابھی کوئی معروضی امتحان درج نہیں ہوا۔</p>
           ) : (
-            <div className="divide-y divide-[#EFECE4]">
+            <div className="divide-y divide-[#EFECE4] dark:divide-[#243B35]">
               {attempts.slice(0, 6).map((a) => (
                 <button
                   key={a.id}
                   type="button"
                   onClick={() => onOpenChapter(a.chapterId)}
-                  className="touch-btn w-full py-3 text-start flex items-center justify-between gap-3 hover:bg-[#F6F4EE]/60 px-2 rounded-lg cursor-pointer"
+                  className="touch-btn w-full py-3 text-start flex items-center justify-between gap-3 hover:bg-[#FAF6EA]/60 dark:hover:bg-[#193B33]/40 px-2 rounded-xl cursor-pointer transition-colors"
                 >
-                  <p className="text-sm font-bold text-[#1A211F] truncate">
+                  <p className="text-sm font-bold text-[#16221E] dark:text-[#F0ECE1] truncate">
                     {a.chapterTitle}
                   </p>
-                  <span className="ltr-frac text-sm font-bold text-[#0F3D34] shrink-0">
+                  <span className="ltr-frac text-sm font-bold text-[#0B3D2E] dark:text-[#A9DFCE] shrink-0">
                     {a.score}/{a.total || 10}
                   </span>
                 </button>
@@ -627,36 +627,36 @@ export function ProfileView({
           )}
         </section>
 
-        <section className="bg-white border border-[#DED9CC] rounded-2xl p-6 space-y-4">
-          <h2 className="font-editorial text-[24px] font-bold text-[#1A211F]">
+        <section className="maktab-card p-6 space-y-4">
+          <h2 className="font-editorial text-[24px] font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
             تحریری و تصویری مشقیں ({submissions.length})
           </h2>
           {submissions.length === 0 ? (
-            <p className="text-sm text-[#525E59]">ابھی کوئی مشقی جواب جمع نہیں کروایا گیا۔</p>
+            <p className="text-sm text-[#52615B] dark:text-[#B5C4BE]">ابھی کوئی مشقی جواب جمع نہیں کروایا گیا۔</p>
           ) : (
-            <div className="divide-y divide-[#EFECE4]">
+            <div className="divide-y divide-[#EFECE4] dark:divide-[#243B35]">
               {submissions.slice(0, 6).map((s) => (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => onOpenChapter(s.chapterId)}
-                  className="touch-btn w-full py-3 text-start flex items-center justify-between gap-3 hover:bg-[#F6F4EE]/60 px-2 rounded-lg cursor-pointer"
+                  className="touch-btn w-full py-3 text-start flex items-center justify-between gap-3 hover:bg-[#FAF6EA]/60 dark:hover:bg-[#193B33]/40 px-2 rounded-xl cursor-pointer transition-colors"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-[#1A211F] truncate">
+                    <p className="text-sm font-bold text-[#16221E] dark:text-[#F0ECE1] truncate">
                       {s.chapterTitle} — سوال {s.questionIndex}
                     </p>
-                    <p className="text-xs text-[#525E59]">
+                    <p className="text-xs text-[#52615B] dark:text-[#B5C4BE]">
                       {s.submissionType === 'photo' ? 'رجسٹر کی تصویر' : 'ٹائپ شدہ جواب'}
                     </p>
                   </div>
                   <span
                     className={`text-sm font-bold shrink-0 ${
                       s.status === 'approved'
-                        ? 'text-[#0F3D34]'
+                        ? 'text-[#0B3D2E] dark:text-[#A9DFCE]'
                         : s.status === 'needs_revision'
-                          ? 'text-[#9A3434]'
-                          : 'text-[#A67C2E]'
+                          ? 'text-[#9A3434] dark:text-[#F3B0B0]'
+                          : 'text-[#9A711D] dark:text-[#E5BC5E]'
                     }`}
                   >
                     {s.status === 'approved' ? (

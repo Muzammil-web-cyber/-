@@ -177,9 +177,9 @@ export function VoiceRecorderField({
   };
 
   return (
-    <div className="bg-[#FAF9F5] dark:bg-[#101C19] border border-[#DED9CC] dark:border-[#243B35] rounded-xl p-4 space-y-3">
+    <div className="maktab-inset p-4 space-y-3">
       {error && (
-        <p className="text-xs sm:text-sm text-[#9A3434] bg-[#FAF0F0] border border-[#9A3434]/25 rounded-lg px-3 py-2 leading-[1.9]">
+        <p className="text-xs sm:text-sm text-[#9A3434] dark:text-[#F3B0B0] bg-[#FAF0F0] dark:bg-[#311A1A] border border-[#9A3434]/25 rounded-xl px-3 py-2 leading-[1.9]">
           {error}
         </p>
       )}
@@ -191,7 +191,7 @@ export function VoiceRecorderField({
               type="button"
               disabled={disabled}
               onClick={() => void handleStart()}
-              className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#0F3D34] hover:bg-[#175246] disabled:opacity-50 text-white text-sm font-bold rounded-xl cursor-pointer transition-colors"
+              className="maktab-btn-primary touch-btn px-5 py-2.5 disabled:opacity-50 text-sm cursor-pointer"
             >
               <Mic className="w-4 h-4 shrink-0" />
               <span>آواز ریکارڈ کریں</span>
@@ -200,7 +200,7 @@ export function VoiceRecorderField({
             <button
               type="button"
               onClick={handleStop}
-              className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#9A3434] hover:bg-[#7D2828] text-white text-sm font-bold rounded-xl cursor-pointer transition-colors"
+              className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-[#9A3434] hover:bg-[#7D2828] text-white text-sm font-bold rounded-2xl cursor-pointer transition-colors"
             >
               <Square className="w-4 h-4 shrink-0 fill-current" />
               <span>ریکارڈنگ روکیں</span>
@@ -208,7 +208,7 @@ export function VoiceRecorderField({
           )}
 
           {recording && (
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#FAF0F0] border border-[#9A3434]/30 rounded-lg text-sm font-bold text-[#9A3434] tabular-nums">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#FAF0F0] dark:bg-[#311A1A] border border-[#9A3434]/30 rounded-xl text-sm font-bold text-[#9A3434] dark:text-[#F3B0B0] tabular-nums">
               <span className="w-2.5 h-2.5 rounded-full bg-[#9A3434] animate-pulse" />
               <span dir="ltr">{formatElapsed(elapsed)}</span>
             </div>
@@ -219,11 +219,11 @@ export function VoiceRecorderField({
       {previewUrl && (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-            <span className="font-bold text-[#0F3D34] dark:text-[#A9DFCE] tabular-nums">
+            <span className="font-bold text-[#0B3D2E] dark:text-[#A9DFCE] tabular-nums">
               دورانیہ: <span dir="ltr">{formatElapsed(value?.durationSec ?? elapsed)}</span>
             </span>
             {value?.sent && (
-              <span className="inline-flex items-center gap-1.5 font-bold text-[#0F3D34] dark:text-[#A9DFCE]">
+              <span className="inline-flex items-center gap-1.5 font-bold text-[#0B3D2E] dark:text-[#A9DFCE]">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>ریکارڈنگ بھیج دی گئی</span>
               </span>
@@ -238,7 +238,7 @@ export function VoiceRecorderField({
                 <button
                   type="button"
                   onClick={handleMarkSent}
-                  className="touch-btn inline-flex items-center gap-2 px-5 py-2 bg-[#0F3D34] hover:bg-[#175246] text-white text-xs sm:text-sm font-bold rounded-xl cursor-pointer"
+                  className="maktab-btn-primary touch-btn px-5 py-2 text-xs sm:text-sm cursor-pointer"
                 >
                   <Send className="w-4 h-4 shrink-0" />
                   <span>ریکارڈنگ بھیجیں</span>
@@ -247,7 +247,7 @@ export function VoiceRecorderField({
               <button
                 type="button"
                 onClick={handleReset}
-                className="touch-btn inline-flex items-center gap-1.5 px-4 py-2 bg-white dark:bg-[#162622] border border-[#DED9CC] dark:border-[#2C4740] text-[#1A211F] dark:text-[#F0ECE1] text-xs sm:text-sm font-bold rounded-xl cursor-pointer"
+                className="maktab-btn-secondary touch-btn px-4 py-2 text-xs sm:text-sm cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4 shrink-0" />
                 <span>دوبارہ ریکارڈ کریں</span>

@@ -427,13 +427,13 @@ export function LevelExamView({
       </div>
 
       {/* Exam Header */}
-      <div className="bg-gradient-to-l from-[#5B2333] via-[#6B2B3D] to-[#0B3D2E] text-white rounded-3xl p-6 sm:p-8 space-y-2 shadow-lg border border-[#C9A227]/45">
+      <div className="maktab-hero p-6 sm:p-8 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-white/90">
           <span className="inline-flex items-center gap-1.5 font-bold text-[#F5D77A]">
             <ClipboardCheck className="w-4 h-4 shrink-0" />
             <span>درجہ {exam.levelNumber}</span>
           </span>
-          <span className="tabular-nums font-bold">
+          <span className="tabular-nums font-bold text-[#F2D58C]">
             کل سوالات: {exam.questions.length} · کل نمبرز: {totalMarks}
           </span>
         </div>
@@ -444,22 +444,22 @@ export function LevelExamView({
 
       {/* Result Banner (after submission) */}
       {submittedRecord && (
-        <div className="bg-[#E7F0ED] dark:bg-[#163029] border border-[#0F3D34]/30 dark:border-[#2C5C50] rounded-2xl p-5 sm:p-6 space-y-3">
+        <div className="maktab-card-gold p-5 sm:p-6 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="inline-flex items-center gap-2 font-editorial text-2xl font-bold text-[#0F3D34] dark:text-[#F2D58C]">
-              <CheckCircle2 className="w-6 h-6 shrink-0" />
+            <p className="inline-flex items-center gap-2 font-editorial text-2xl font-bold text-[#0B3D2E] dark:text-[#F2D58C]">
+              <CheckCircle2 className="w-6 h-6 shrink-0 text-[#C9A227]" />
               <span>امتحان جمع ہو گیا</span>
             </p>
             <button
               type="button"
               onClick={() => void handleRetake()}
-              className="touch-btn inline-flex items-center gap-1.5 px-4 py-2 bg-white dark:bg-[#101C19] border border-[#0F3D34]/30 text-[#0F3D34] dark:text-[#A9DFCE] text-xs sm:text-sm font-bold rounded-xl cursor-pointer"
+              className="maktab-btn-secondary touch-btn inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm cursor-pointer"
             >
               <RotateCcw className="w-4 h-4 shrink-0" />
               <span>دوبارہ امتحان دیں</span>
             </button>
           </div>
-          <p className="text-sm sm:text-base text-[#1A211F] dark:text-[#E6EFEA] leading-[2] tabular-nums">
+          <p className="text-sm sm:text-base text-[#16221E] dark:text-[#E6EFEA] leading-[2] tabular-nums">
             معروضی نمبرز:{' '}
             <strong dir="ltr">
               {submittedRecord.mcqScoreMarks}/{submittedRecord.mcqTotalMarks}
@@ -486,17 +486,17 @@ export function LevelExamView({
               return (
                 <div
                   key={vq.id}
-                  className="bg-white/80 dark:bg-[#101C19]/80 border border-[#0F3D34]/20 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm flex items-center justify-between gap-2 tabular-nums"
+                  className="bg-[#FFFDF8]/85 dark:bg-[#101C19]/85 border border-[#C9A227]/35 dark:border-[#243B35] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm flex items-center justify-between gap-2 tabular-nums"
                 >
-                  <span className="font-bold text-[#1A211F] dark:text-[#F0ECE1]">
+                  <span className="font-bold text-[#16221E] dark:text-[#F0ECE1]">
                     {questionKindLabel(vq)}
                   </span>
                   {awardedScore !== null ? (
-                    <span className="font-bold text-[#0F3D34] dark:text-[#A9DFCE]" dir="ltr">
+                    <span className="font-bold text-[#0B3D2E] dark:text-[#A9DFCE]" dir="ltr">
                       {awardedScore}/{vq.marks}
                     </span>
                   ) : (
-                    <span className="text-[#6B4E16] dark:text-[#E5BC5E] font-semibold">
+                    <span className="text-[#6B4E16] dark:text-[#F2D58C] font-semibold">
                       استاد کے جائزے کا انتظار
                     </span>
                   )}
@@ -541,16 +541,16 @@ export function LevelExamView({
             key={q.id}
             className="bg-[#FFFDF8] dark:bg-[#14221F] border border-[#E2DAC6] dark:border-[#243B35] rounded-3xl p-5 sm:p-6 space-y-4 shadow-[0_8px_22px_-14px_rgba(11,61,46,0.14)]"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE4] dark:border-[#203530] pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2DAC6] dark:border-[#243B35] pb-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs sm:text-sm font-bold text-[#0F3D34] dark:text-[#A9DFCE] tabular-nums">
+                <span className="text-xs sm:text-sm font-bold text-[#0B3D2E] dark:text-[#A9DFCE] tabular-nums">
                   سوال {idx + 1}
                 </span>
-                <span className="text-xs font-bold text-[#525E59] dark:text-[#B5C4BE]">
+                <span className="text-xs font-bold text-[#52615B] dark:text-[#B5C4BE]">
                   · {questionKindLabel(q)}
                 </span>
                 {q.isVoiceRecitation && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#5B2333] dark:text-[#F2BAC9]">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#6B4E16] dark:text-[#F2D58C]">
                     <Mic className="w-3.5 h-3.5 shrink-0" />
                     <span>صوتی جواب</span>
                   </span>
@@ -558,24 +558,24 @@ export function LevelExamView({
               </div>
 
               {/* Marks strictly visible ONLY during exam */}
-              <span className="px-3 py-1 rounded-lg bg-[#FAF6EA] border border-[#DEC98A] text-[#6B4E16] text-xs font-bold tabular-nums">
+              <span className="px-3 py-1 rounded-xl bg-[#FAF6EA] dark:bg-[#241C0C] border border-[#C9A227]/45 text-[#6B4E16] dark:text-[#F2D58C] text-xs font-bold tabular-nums">
                 {q.marks} نمبرز
               </span>
             </div>
 
-            <p className="text-base font-bold text-[#1A211F] dark:text-[#F0ECE1] leading-[2]">
+            <p className="text-base font-bold text-[#16221E] dark:text-[#F0ECE1] leading-[2]">
               {q.prompt}
             </p>
 
             {q.arabicPrompt && (
-              <div className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#FAF9F5] dark:bg-[#101C19] border border-[#DED9CC] dark:border-[#243B35] rounded-xl">
-                <span className="font-arabic text-2xl text-[#0F3D34] dark:text-[#F2D58C]">
+              <div className="inline-flex items-center gap-2 px-3.5 py-2 maktab-inset">
+                <span className="font-arabic text-2xl text-[#0B3D2E] dark:text-[#F2D58C]">
                   {q.arabicPrompt}
                 </span>
                 <button
                   type="button"
                   onClick={() => speakArabic(q.arabicPrompt!.replace(/[—./]/g, ' '))}
-                  className="p-1 text-[#0F3D34] dark:text-[#A9DFCE] cursor-pointer"
+                  className="p-1 text-[#0B3D2E] dark:text-[#A9DFCE] cursor-pointer"
                 >
                   <Volume2 className="w-4 h-4" />
                 </button>
@@ -604,17 +604,17 @@ export function LevelExamView({
                   const active = picked === oIdx;
                   const isCorrect = oIdx === q.correctIndex;
                   let cls =
-                    'bg-[#FAF9F5] dark:bg-[#101C19] border-[#DED9CC] dark:border-[#243B35] text-[#1A211F] dark:text-[#F0ECE1] hover:border-[#0F3D34]';
+                    'bg-[#FAF6EA]/80 dark:bg-[#101C19] border-[#E2DAC6] dark:border-[#243B35] text-[#16221E] dark:text-[#F0ECE1] hover:border-[#C9A227]';
                   if (submitted) {
                     if (isCorrect) {
-                      cls = 'bg-[#E7F0ED] border-[#0F3D34] text-[#0F3D34] font-bold';
+                      cls = 'bg-[#E8F2EE] dark:bg-[#19382F] border-[#0B3D2E] text-[#0B3D2E] dark:text-[#A9DFCE] font-bold';
                     } else if (active && !isCorrect) {
-                      cls = 'bg-[#FAF0F0] border-[#9A3434] text-[#9A3434] font-bold';
+                      cls = 'bg-[#FAF0F0] dark:bg-[#321B1B] border-[#9A3434] text-[#9A3434] dark:text-[#F09A9A] font-bold';
                     } else {
-                      cls = 'bg-[#F4F3EF] dark:bg-[#0D1614] border-[#E3DFD4] dark:border-[#1E332E] text-[#7D8582] opacity-75';
+                      cls = 'bg-[#F4F3EF] dark:bg-[#0D1614] border-[#E2DAC6] dark:border-[#1E332E] text-[#7D8582] opacity-75';
                     }
                   } else if (active) {
-                    cls = 'bg-[#0F3D34] border-[#0F3D34] text-white font-bold';
+                    cls = 'bg-[#0B3D2E] border-[#0B3D2E] text-white font-bold';
                   }
 
                   return (
@@ -653,7 +653,7 @@ export function LevelExamView({
                     }))
                   }
                   placeholder="اپنا جواب یہاں لکھیں..."
-                  className="w-full px-4 py-3 bg-[#FAF9F5] dark:bg-[#101C19] border border-[#DED9CC] dark:border-[#243B35] rounded-xl text-sm sm:text-base text-[#1A211F] dark:text-[#F0ECE1] focus:outline-none focus:border-[#0F3D34] leading-[2]"
+                  className="w-full px-4 py-3 maktab-input text-sm sm:text-base leading-[2]"
                 />
                 {!submitted && (
                   <div className="space-y-2">

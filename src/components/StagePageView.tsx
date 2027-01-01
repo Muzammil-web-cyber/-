@@ -26,23 +26,23 @@ const LIBRARY_IMG = '/src/assets/images/library_abwab_banner_1797782043563.jpg';
 
 const STAGE_THEME: Record<StageId, { softBg: string; levelNum: string }> = {
   foundation: {
-    softBg: 'from-[#0F3D34]/90 via-[#0F3D34]/75 to-[#175246]/55',
+    softBg: 'from-[#093326]/92 via-[#0B3D2E]/82 to-[#14532D]/65',
     levelNum: 'درجہ 1',
   },
   core: {
-    softBg: 'from-[#144c41]/92 via-[#0F3D34]/75 to-[#2c5c50]/55',
+    softBg: 'from-[#0B3D2E]/94 via-[#14532D]/82 to-[#1D5E44]/65',
     levelNum: 'درجہ 2',
   },
   abwab: {
-    softBg: 'from-[#3a2d12]/92 via-[#524019]/75 to-[#0F3D34]/55',
+    softBg: 'from-[#093326]/94 via-[#1F4A37]/82 to-[#5C4514]/70',
     levelNum: 'درجہ 3',
   },
   rules: {
-    softBg: 'from-[#461926]/94 via-[#5B2333]/80 to-[#0F3D34]/55',
+    softBg: 'from-[#0B3D2E]/94 via-[#14532D]/80 to-[#6B4E16]/72',
     levelNum: 'درجہ 4',
   },
   advanced: {
-    softBg: 'from-[#182120]/95 via-[#0F3D34]/80 to-[#223431]/60',
+    softBg: 'from-[#07281E]/95 via-[#0B3D2E]/84 to-[#14532D]/70',
     levelNum: 'درجہ 5',
   },
 };
@@ -356,12 +356,16 @@ export function StagePageView({
           })}
 
           {/* End-of-Level Exam Button (All 5 Levels) */}
-          <div className="bg-gradient-to-l from-[#5B2333] via-[#6B2B3D] to-[#0B3D2E] text-white rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg border border-[#C9A227]/40 mt-6">
-            <div className="space-y-1">
-              <h2 className="font-editorial text-2xl font-bold text-white">
+          <div className="maktab-hero p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-6">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-2 rounded-2xl border border-[#F2D58C]/20"
+            />
+            <div className="relative z-10 space-y-1">
+              <h2 className="font-editorial text-2xl font-bold text-[#FFF7DC]">
                 {stage.title.split(':')[0]} کا امتحان
               </h2>
-              <p className="text-sm text-white/90">
+              <p className="text-sm text-[#D7EAE4]">
                 اسی درجے کے اسباق سے معروضی، مختصر اور زبانی گردان کے سوالات
               </p>
             </div>
@@ -371,7 +375,7 @@ export function StagePageView({
                 setExamOpen(true);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="touch-btn inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#E5BC5E] hover:bg-[#D4AF37] text-[#093326] text-sm sm:text-base font-bold rounded-2xl cursor-pointer shrink-0 shadow-sm"
+              className="relative z-10 touch-btn maktab-btn-gold px-6 py-3 text-sm sm:text-base cursor-pointer shrink-0"
             >
               <ClipboardCheck className="w-5 h-5 shrink-0" />
               <span>امتحان شروع کریں</span>
@@ -381,12 +385,12 @@ export function StagePageView({
       )}
 
       {/* Prev / Next Stage Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-[#DED9CC] dark:border-[#243B35]">
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-[#E2DAC6] dark:border-[#243B35]">
         {prevStage ? (
           <button
             type="button"
             onClick={() => onSelectStage(prevStage.id)}
-            className="touch-btn inline-flex items-center gap-2 px-5 py-2.5 bg-white dark:bg-[#14221F] border border-[#DED9CC] dark:border-[#243B35] hover:border-[#0F3D34] text-[#1A211F] dark:text-[#F0ECE1] text-sm font-bold rounded-xl transition-colors cursor-pointer"
+            className="touch-btn maktab-btn-secondary px-5 py-2.5 text-sm cursor-pointer"
           >
             <ArrowRight className="w-4 h-4 shrink-0" />
             <span>پچھلا درجہ: {prevStage.title.split(':')[0]}</span>
@@ -399,10 +403,10 @@ export function StagePageView({
           <button
             type="button"
             onClick={() => onSelectStage(nextStage.id)}
-            className={`touch-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-xl transition-colors cursor-pointer ${
+            className={`touch-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-2xl transition-colors cursor-pointer ${
               nextLockInfo?.unlocked
-                ? 'bg-[#0F3D34] hover:bg-[#175246] text-white'
-                : 'bg-[#EFECE4] dark:bg-[#162622] text-[#525E59] dark:text-[#A8B6B0] border border-[#DED9CC] dark:border-[#243B35]'
+                ? 'maktab-btn-primary'
+                : 'bg-[#F2EDE1] dark:bg-[#162622] text-[#52615B] dark:text-[#A8B6B0] border border-[#E2DAC6] dark:border-[#243B35]'
             }`}
           >
             {!nextLockInfo?.unlocked && <Lock className="w-4 h-4 shrink-0" />}
